@@ -25,16 +25,15 @@ function openShiftForm(id=null,initialDate=null,preset=null){
  </div><div class="form-actions"><button class="btn primary" type="submit">${s?'Salvar alterações':'Salvar plantão'}</button><button class="btn" type="button" id="cancelModal">Cancelar</button></div></form>`);
  $('fStatus').value=data.status;$('fTransito').checked=!!data.transito;$('fSwap').checked=!!data.swap;$('fSwapDirection').value=data.swapDirection||'assumed';$('fSwapWith').value=data.swapWith||'';$('fSwapReturn').value=data.swapReturnDate||'';$('fDate').value=data.date;$('fStart').value=data.start;$('fEnd').value=data.end;$('fLocation').value=data.location||'';$('fDesc').value=data.description||'';$('fTeam').value=teamOthers(cleanTeam(data.team).join(', ')).join(', ');const tp=()=>{$('teamPrev').innerHTML=cleanTeam([...(me?[me]:[]),...teamOthers($('fTeam').value)]).map(n=>gcmChip(n,me)).join(' ')};$('fTeam').addEventListener('input',tp);tp();
  noteEd=initRichEditor('fNotes',data.notesRich||textToRich(data.notes));
- $('fNotePrint').onclick=()=>{const d=$('fDate').value,a=$('fStart').value,z=$('fEnd').value;if(!d||!a||!z||a===z){toast('Preencha data e horários para imprimir.');return}const r=noteEd.get();printOccurrence({type:curType,date:d,start:a,end:z,location:$('fLocation').value.trim(),description:$('fDesc').value.trim(),status:$('fStatus').value,transito:curType!=='normal'&&$('fTransito').checked,team:cleanTeam([...(me?[me]:[]),...teamOthers($('fTeam').value)]),owner:me||undefined,notes:r.text,notesRich:r.html})};
+ $('fNotePrint').onclick=()=>{const d=$('fDate').value,a=$('fStart').value,z=$('fEnd').value;if(!d||!a||!z){toast('Preencha data e horários para imprimir.');return}const r=noteEd.get();printOccurrence({type:curType,date:d,start:a,end:z,location:$('fLocation').value.trim(),description:$('fDesc').value.trim(),status:$('fStatus').value,transito:curType!=='normal'&&$('fTransito').checked,team:cleanTeam([...(me?[me]:[]),...teamOthers($('fTeam').value)]),owner:me||undefined,notes:r.text,notesRich:r.html})};
  const updateSwap=()=>{$('fSwapBox').classList.toggle('hidden',curType!=='normal');if(curType!=='normal')$('fSwap').checked=false;$('fSwapDetails').classList.toggle('hidden',curType!=='normal'||!$('fSwap').checked)};$('fSwap').addEventListener('change',updateSwap);const setType=t=>{curType=t;$('fTransitoBox').classList.toggle('hidden',t==='normal');updateSwap();document.querySelectorAll('#fTypeSeg .seg-btn').forEach(b=>{const on=b.dataset.v===t;b.classList.toggle('active',on);b.setAttribute('aria-checked',on)})};setType(curType);
  $('fTypeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){setType(b.dataset.v);preview()}});
  $('shiftForm').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(b){const [a,z]=b.dataset.pre.split('-');$('fStart').value=a;$('fEnd').value=z;preview()}});
  $('closeModal').onclick=close;$('cancelModal').onclick=close;
  const preview=()=>{const date=$('fDate').value,st=$('fStart').value,en=$('fEnd').value,box=$('durationPreview');box.className='hint';
   if(!date||!st||!en){box.textContent='Informe data e horários para calcular a duração.';return}
-  if(st===en){box.textContent='Início e término iguais: informe um término diferente.';box.className='hint err';return}
   const temp={id:editingId||'__new',type:curType,date,start:st,end:en,status:$('fStatus').value,swap:curType==='normal'&&$('fSwap').checked,swapDirection:$('fSwapDirection').value},x=shiftInterval(temp);
-  let msg=`Duração: ${fmtH(x.minutes)}${en<st?' · termina no dia seguinte':''}`;
+  let msg=`Duração: ${fmtH(x.minutes)}${en<=st?' · termina no dia seguinte':''}${en===st?' (plantão de 24h)':''}`;
   if(x.minutes>1440){box.textContent=msg+' · excede o máximo de 24 horas';box.className='hint err';return}
   const cf=getConflicts([...state.shifts.filter(v=>v.id!==temp.id),temp]).filter(c=>c.a.id===temp.id||c.b.id===temp.id);
   if(cf.length){msg+=' · ⚠ '+cf.map(c=>alertText(c).title.toLowerCase()).join(', ');box.className='hint warn'}
@@ -49,7 +48,6 @@ function saveShift(e,getType,close){e.preventDefault();
  if(base.swap&&!base.swapWith){toast('Informe o nome do colega envolvido na troca.');$('fSwapWith').focus();return}
  if(base.swap&&base.swapDirection==='ceded'&&base.status==='Realizado'){toast('Um plantão cedido não pode ser marcado como realizado por você.');return}
  if(!base.date||!base.start||!base.end){toast('Preencha data e horários.');return}
- if(base.start===base.end){toast('Início e término iguais. Informe uma duração válida.');return}
  const x=shiftInterval(base);if(!(x.minutes>0)||x.minutes>1440){toast('A duração deve ser maior que zero e não passar de 24 horas.');return}
  let news=[];
  if(editingId)news=[{...base,id:editingId,owner:(state.shifts.find(v=>v.id===editingId)||{}).owner}];

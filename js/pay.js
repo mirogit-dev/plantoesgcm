@@ -6,7 +6,7 @@
 const PAY_FIELDS=['base','riskPct','food','rasRate','rasTransit','prevPct','vtPct','consig','other'];
 /* Padrão: Guarda Civil Municipal · 3ª Categoria · Padrão A (contracheque de out/2026). Carga horária: 40 h semanais. */
 const PAY_CARGO='Guarda Civil Municipal · 3ª Categoria · Padrão A';
-const PAY_DEF={base:247108,riskPct:20,food:40000,rasRate:3858,rasTransit:4050,prevPct:14,vtPct:0,consig:0,other:0};
+const PAY_DEF={base:247108,riskPct:20,food:40000,rasRate:3858,rasTransit:4050,prevPct:14,vtPct:0,consig:0,other:0,nightPct:25,nightFrom:22,nightTo:5,nightPrev:1};
 const PAY_OLD_DEF={base:228200,riskPct:20,food:40000,rasRate:3880,rasTransit:4050,prevPct:14,vtPct:0,consig:0,other:0};
 function defaultPay(){return{start:'2026-10-09',comm:true,weekly:40,profiles:[{from:'2000-01',...PAY_DEF}]}}
 const payIsDefault=pr=>Object.keys(PAY_DEF).every(k=>Number(pr[k])===PAY_DEF[k]);
@@ -20,6 +20,9 @@ function sanitizePay(p){
  for(const r of p.profiles){if(!r||!isYM(r.from)||seen.has(r.from))continue;seen.add(r.from);
   const o={from:r.from};
   for(const k of PAY_FIELDS){let v=Math.round(Number(r[k]));if(!Number.isFinite(v)||v<0)v=0;if(k==='riskPct'||k==='prevPct'||k==='vtPct')v=Math.min(100,Math.round(Number(r[k])*100)/100||0);else v=Math.min(v,1e9);o[k]=v}
+  /* adicional noturno (v5.2): vigências antigas, sem estes campos, recebem o padrão */
+  const nn=(k,lo,hi)=>{const v=r[k]===undefined||r[k]===null||r[k]===''?PAY_DEF[k]:Number(r[k]);return Number.isFinite(v)?Math.min(hi,Math.max(lo,k==='nightPct'?Math.round(v*100)/100:Math.round(v))):PAY_DEF[k]};
+  o.nightPct=nn('nightPct',0,100);o.nightFrom=nn('nightFrom',0,23);o.nightTo=nn('nightTo',0,24);o.nightPrev=r.nightPrev===undefined?PAY_DEF.nightPrev:(Number(r.nightPrev)?1:0);
   out.push(o)}
  /* quem nunca alterou os valores antigos de fábrica passa a usar o padrão atualizado */
  for(const o of out)if(o.from==='2000-01'&&Object.keys(PAY_OLD_DEF).every(k=>o[k]===PAY_OLD_DEF[k]))Object.assign(o,PAY_DEF);
@@ -50,6 +53,22 @@ function startFactor(pay,ym){
 function missedNormal(shifts,pay,ym){let min=0,n=0;
  for(const s of shifts){if(s.type!=='normal'||s.status!=='Não realizado'||isCededShift(s)||ymOf(s.date)!==ym)continue;if(pay.start&&s.date<pay.start)continue;min+=shiftInterval(s).minutes;n++}
  return{minutes:min,count:n}}
+/* adicional noturno: só plantão NORMAL de 24h. Minutos do plantão dentro da janela noturna (padrão 22h às 5h) */
+const isShift24=s=>!!s&&s.type==='normal'&&shiftInterval(s).minutes>=1440;
+function nightMinutes(s,from,to){
+ if(from===to)return 0;const x=shiftInterval(s),[y,m,d]=s.date.split('-').map(Number);let tot=0;
+ for(let k=-1;k<=2;k++){const ws=new Date(y,m-1,d+k,from).getTime(),we=to>from?new Date(y,m-1,d+k,to).getTime():new Date(y,m-1,d+k+1,to).getTime();
+  const a=Math.max(ws,x.start),b=Math.min(we,x.end);if(b>a)tot+=(b-a)/MIN}
+ return Math.round(tot)}
+/* adicional noturno de um mês: realizados (pagos) e previstos (só projeção) */
+function nightMonth(shifts,pay,ym,pr,divH){
+ const z=()=>({minutes:0,count:0,cents:0}),r={done:z(),planned:z()};
+ if(!pr.nightPct)return r;
+ for(const s of shifts){if(!isShift24(s)||isCededShift(s)||ymOf(s.date)!==ym)continue;if(pay.start&&s.date<pay.start)continue;
+  const b=s.status==='Realizado'?r.done:s.status==='Previsto'?r.planned:null;if(!b)continue;
+  const mi=nightMinutes(s,pr.nightFrom,pr.nightTo);if(!mi)continue;b.minutes+=mi;b.count++}
+ for(const b of [r.done,r.planned])b.cents=Math.round(pr.base*(b.minutes/60)/divH*pr.nightPct/100);
+ r.hourCents=Math.round(pr.base/divH);return r}
 /* contracheque estimado do mês ym */
 function statement(shifts,pay,ym,nowYM){
  const pr=profileFor(pay,ym),sf=startFactor(pay,ym),factor=sf.f;
@@ -57,10 +76,10 @@ function statement(shifts,pay,ym,nowYM){
  const faltaCents=factor===0?0:Math.min(baseStart,Math.round(pr.base*(mn.minutes/60)/divH)),faltas={...mn,cents:faltaCents,divH,weekly};
  const base=baseStart-faltaCents,risk=Math.round(base*pr.riskPct/100),food=Math.round(pr.food*factor);
  const prevMonth=addMonths(ym,-1),paid=rasMonth(shifts,pay,prevMonth).done,next=rasMonth(shifts,pay,ym);
- const plan=rasMonth(shifts,pay,prevMonth).planned,gross=base+risk+food+paid.cents;
- const prev=Math.round((base+risk)*pr.prevPct/100),vt=Math.round(base*pr.vtPct/100),consig=pr.consig,other=pr.other;
+ const plan=rasMonth(shifts,pay,prevMonth).planned,night=nightMonth(shifts,pay,ym,pr,divH),gross=base+risk+food+paid.cents+night.done.cents;
+ const prevOn=pr.nightPrev?1:0,prev=Math.round((base+risk+(prevOn?night.done.cents:0))*pr.prevPct/100),prevNightPlan=prevOn?Math.round(night.planned.cents*pr.prevPct/100):0,vt=Math.round(base*pr.vtPct/100),consig=pr.consig,other=pr.other;
  const disc=prev+vt+consig+other;
- return{ym,profile:pr,baseStart,faltas,days:sf.days,denom:sf.denom,partial:factor<1&&factor>0,beforeStart:factor===0,start:pay.start,factor,base,risk,food,rasPaid:paid,rasPaidFrom:prevMonth,gross,prev,vt,consig,other,disc,net:gross-disc,rasPlanned:plan,grossPlan:gross+plan.cents,netPlan:gross-disc+plan.cents,rasNext:next,rasNextMonth:addMonths(ym,1)}}
+ return{ym,profile:pr,baseStart,faltas,days:sf.days,denom:sf.denom,partial:factor<1&&factor>0,beforeStart:factor===0,start:pay.start,factor,base,risk,food,rasPaid:paid,rasPaidFrom:prevMonth,gross,prev,vt,consig,other,disc,net:gross-disc,rasPlanned:plan,night,nightPlanNet:night.planned.cents-prevNightPlan,grossPlan:gross+plan.cents+night.planned.cents,netPlan:gross-disc+plan.cents+night.planned.cents-prevNightPlan,rasNext:next,rasNextMonth:addMonths(ym,1)}}
 /* ---------- moeda ---------- */
 const BRL=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 function fmtBRL(c){return BRL.format((Math.round(c)||0)/100).replace(/ /g,' ')}

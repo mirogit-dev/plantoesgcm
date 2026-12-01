@@ -23,7 +23,7 @@ function renderPayBase(st){
  $('payBase').classList.toggle('is-def',def);
  $('payBase').innerHTML=`<div class="pb-top"><div class="label">Base de cálculo</div><span class="badge pb-chip ${def?'def':'cust'}">${def?'Padrão do cargo':'Personalizado ✓'}</span></div>
  <div class="pb-cargo">${def?esc(PAY_CARGO):'Meus valores'} <small>· ${Number(pay.weekly)||40} h semanais</small></div>
- <div class="pb-grid">${tile('Vencimento base',fmtBRL(pr.base))}${tile('RAS por hora',fmtBRL(pr.rasRate))}${tile('RAS trânsito',fmtBRL(pr.rasTransit))}${tile('Risco de vida',pr.riskPct+'%')}${tile('Previdência',pr.prevPct+'%')}</div>
+ <div class="pb-grid">${tile('Vencimento base',fmtBRL(pr.base))}${tile('RAS por hora',fmtBRL(pr.rasRate))}${tile('RAS trânsito',fmtBRL(pr.rasTransit))}${tile('Risco de vida',pr.riskPct+'%')}${tile('Previdência',pr.prevPct+'%')}${tile('Adicional noturno',pr.nightPct?pr.nightPct+'% · '+pr.nightFrom+'h–'+pr.nightTo+'h':'desligado')}</div>
  <div class="pb-note">${def?'Estes são os valores <b>padrão</b> de um Guarda Civil Municipal. Seu salário mudou, é diferente ou algo não bate com o contracheque? <b>Ajuste quando quiser</b>: os meses anteriores não são alterados.':`Valores personalizados, vigentes ${since}. Mudou o salário ou o valor do RAS? Crie uma nova vigência e os meses antigos continuam como estão.`}</div>
  <button type="button" class="btn ${def?'primary':''} pb-btn" id="payBaseBtn">⚙ ${def?'Conferir e ajustar meus valores':'Ajustar meus valores'}</button>`}
 function renderPay(){
@@ -32,25 +32,27 @@ function renderPay(){
  $('payLabel').textContent=ymLabel(payYM);renderPayBase(st);
  const isFuture=payYM>now,isNow=payYM===now;
  $('payHero').innerHTML=`<div class="label">Líquido estimado · ${ymLabel(payYM)}</div><div class="pay-big">${fmtBRL(st.net)}</div><div class="pay-sub"><span>Bruto <b>${fmtBRL(st.gross)}</b></span><span>Descontos <b>${fmtBRL(st.disc)}</b></span></div>${isFuture?'<span class="pill">Projeção</span>':isNow?'<span class="pill">Mês atual</span>':''}`+
-  `<div class="pay-plan"><div class="pp-l">Com RAS previstos <small>(realizados + previstos)</small></div><div class="pp-v">${fmtBRL(st.netPlan)}</div><div class="pp-n">${st.rasPlanned.count?`Soma <b>${fmtBRL(st.rasPlanned.cents)}</b> de ${st.rasPlanned.count} RAS ainda previsto(s) de ${ymLabel(st.rasPaidFrom)}. Vale se você realizar todos.`:`Nenhum RAS previsto de ${ymLabel(st.rasPaidFrom)}: igual ao líquido acima.`}</div></div>`;
+  `<div class="pay-plan"><div class="pp-l">Com previstos <small>(realizados + previstos)</small></div><div class="pp-v">${fmtBRL(st.netPlan)}</div><div class="pp-n">${st.rasPlanned.count||st.night.planned.count?`Soma ${st.rasPlanned.count?`<b>${fmtBRL(st.rasPlanned.cents)}</b> de ${st.rasPlanned.count} RAS previsto(s) de ${ymLabel(st.rasPaidFrom)}`:''}${st.rasPlanned.count&&st.night.planned.count?' e ':''}${st.night.planned.count?`<b>${fmtBRL(st.night.planned.cents)}</b> de adicional noturno em ${st.night.planned.count} plantão(ões) de 24h previsto(s)`:''}. Vale se você realizar todos.`:`Nenhum RAS nem plantão de 24h previsto: igual ao líquido acima.`}</div></div>`;
  const rp=st.rasPaid;
  const rasNote=rp.count?`${rp.count} RAS · ${fmtH(rp.minutes)}${rp.transitCount?` · ${rp.transitCount} no trânsito`:''}`:'nenhum RAS realizado';
  $('payBreak').innerHTML=
   `<div class="pay-group">Proventos</div>`+
   prow('Vencimento base',baseNote(st),fmtBRL(st.base))+
   prow(`Risco de vida (${fmtPct(pr.riskPct)})`,'sobre o vencimento base',fmtBRL(st.risk))+
+  (st.night.done.count?prow(`Adicional noturno (${fmtPct(pr.nightPct)})`,`${st.night.done.count} plantão(ões) de 24h · ${fmtH(st.night.done.minutes)} entre ${pr.nightFrom}h e ${pr.nightTo}h · hora = ${fmtBRL(st.night.hourCents)}`,fmtBRL(st.night.done.cents)):'')+
   prow('Vale alimentação',st.partial?'proporcional ao mês de início':'pago junto com o vencimento',fmtBRL(st.food))+
   prow(`RAS de ${ymLabel(st.rasPaidFrom)}`,rasNote,fmtBRL(rp.cents))+
   (st.rasPlanned.count?prow(`RAS previstos de ${ymLabel(st.rasPaidFrom)}`,`${st.rasPlanned.count} RAS · ${fmtH(st.rasPlanned.minutes)} · ainda não realizados (fora do total)`,'+ '+fmtBRL(st.rasPlanned.cents),'plan'):'')+
+  (st.night.planned.count?prow('Adicional noturno previsto',`${st.night.planned.count} plantão(ões) de 24h ainda não realizados (fora do total)`,'+ '+fmtBRL(st.night.planned.cents),'plan'):'')+
   prow('Total bruto','',fmtBRL(st.gross),'total')+
   `<div class="pay-group">Descontos</div>`+
-  prow(`Previdência (${fmtPct(pr.prevPct)})`,'sobre base + risco de vida','− '+fmtBRL(st.prev),'neg')+
+  prow(`Previdência (${fmtPct(pr.prevPct)})`,pr.nightPrev&&st.night.done.count?'sobre base + risco + adicional noturno':'sobre base + risco de vida','− '+fmtBRL(st.prev),'neg')+
   (pr.vtPct>0?prow(`Vale transporte (${fmtPct(pr.vtPct)})`,'sobre o vencimento base','− '+fmtBRL(st.vt),'neg'):'')+
   (st.consig>0?prow('Empréstimo consignado','parcela fixa mensal','− '+fmtBRL(st.consig),'neg'):'')+
   (st.other>0?prow('Outros descontos','','− '+fmtBRL(st.other),'neg'):'')+
   prow('Total de descontos','','− '+fmtBRL(st.disc),'total neg')+
   prow('Líquido estimado','só com RAS realizados',fmtBRL(st.net),'total net')+
-  (st.rasPlanned.count?prow('Líquido com RAS previstos','se todos os RAS marcados forem realizados',fmtBRL(st.netPlan),'total net plan'):'');
+  (st.rasPlanned.count||st.night.planned.count?prow('Líquido com previstos','se todos os RAS e plantões de 24h marcados forem realizados',fmtBRL(st.netPlan),'total net plan'):'');
  const nx=st.rasNext,d=nx.done,p=nx.planned;
  $('payRas').innerHTML=`<div class="label">RAS feito em ${ymLabel(payYM)}</div><div class="pay-mid">${fmtBRL(d.cents)}</div><div class="sub">Será pago no contracheque de <b>${ymLabel(st.rasNextMonth)}</b>.</div>`+
   `<div class="pay-chips"><span class="badge">${IC('car')}${d.normalCount} normal · ${fmtBRL(d.normalCents)}</span><span class="badge">${IC('light')}${d.transitCount} trânsito · ${fmtBRL(d.transitCents)}</span><span class="badge">${IC('timer')}${fmtH(d.minutes)}</span></div>`+
@@ -74,6 +76,11 @@ function openPayConfig(sel){
  <div class="form-group full"><span class="lbl">RAS (valor por hora)</span></div>
  ${money('pyRas','RAS padrão (R$/h)',r.rasRate,'vale para RAS e RAS Especial')}
  ${money('pyTr','RAS trânsito '+IC('light')+' (R$/h)',r.rasTransit,'quando marcado “atividade no trânsito”')}
+ <div class="form-group full"><span class="lbl">Adicional noturno (plantão normal de 24h)</span></div>
+ ${pct('pyNight','Adicional noturno (%)',r.nightPct,'sobre a hora do vencimento base. 0 desliga')}
+ <div class="form-group"><label for="pyNightFrom">Das (hora)</label><input id="pyNightFrom" type="number" min="0" max="23" step="1" value="${r.nightFrom}"></div>
+ <div class="form-group"><label for="pyNightTo">Às (hora)</label><input id="pyNightTo" type="number" min="0" max="24" step="1" value="${r.nightTo}"></div>
+ <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="pyNightPrev" type="checkbox" style="width:auto"${r.nightPrev?' checked':''}> Previdência incide sobre o adicional noturno</label><span class="hint">Só plantões normais de 24h com situação “Realizado”. Valor da hora = vencimento base ÷ (carga semanal × 5). Padrão: 25% das 22h às 5h (7 horas por plantão).</span></div>
  <div class="form-group full"><span class="lbl">Descontos</span></div>
  ${pct('pyPrev','Previdência (%)',r.prevPct,'sobre base + risco de vida')}
  ${pct('pyVt','Vale transporte (%)',r.vtPct,'opcional, de 7% a 14% da base; 0 se não tem')}
@@ -89,7 +96,7 @@ function openPayConfig(sel){
  document.querySelector('.pay-vig').addEventListener('click',e=>{const b=e.target.closest('[data-vig]');if(b)openPayConfig(b.dataset.vig)});
  $('pySave').onclick=()=>{
   const m=id=>parseMoney($(id).value),pc=id=>parsePct($(id).value);
-  const rec={from:$('pyFrom').value,base:m('pyBase'),riskPct:pc('pyRisk'),food:m('pyFood'),rasRate:m('pyRas'),rasTransit:m('pyTr'),prevPct:pc('pyPrev'),vtPct:pc('pyVt'),consig:m('pyCons'),other:m('pyOth')};
+  const rec={from:$('pyFrom').value,base:m('pyBase'),riskPct:pc('pyRisk'),food:m('pyFood'),rasRate:m('pyRas'),rasTransit:m('pyTr'),prevPct:pc('pyPrev'),vtPct:pc('pyVt'),consig:m('pyCons'),other:m('pyOth'),nightPct:pc('pyNight'),nightFrom:Number($('pyNightFrom').value),nightTo:Number($('pyNightTo').value),nightPrev:$('pyNightPrev').checked?1:0};
   if(!isYM(rec.from)){toast('Informe o mês em que estes valores começam a valer.');return}
   if(PAY_FIELDS.some(k=>rec[k]===null)){toast('Confira os valores: use apenas números (ex.: 2.282,00) e percentuais de 0 a 100.');return}
   if(ps.some(x=>x.from===rec.from&&x.from!==orig)){toast('Já existe uma vigência neste mês. Escolha-a na lista para editar.');return}

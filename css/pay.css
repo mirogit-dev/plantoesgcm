@@ -119,3 +119,4 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 .pb-btn{width:100%;min-height:46px;font-size:15px}
 .pay-base.is-def .pb-btn{animation:pbGlow 2.8s ease-in-out infinite}
 @keyframes pbGlow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 35%,transparent)}}
+.s-time .nd{font-size:9px;margin-left:2px;color:var(--gold);font-weight:700}

@@ -58,7 +58,7 @@ function openPlanDialog(){
  <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="plMet" type="checkbox" style="width:auto"> Incluir meses com a meta de RAS já batida (realizados + previstos)</label></div></div>
  <div class="form-actions"><button class="btn primary" id="plGo">Destacar na agenda</button><button class="btn" id="plCancel">Cancelar</button></div>`);
  $('plStart').value=plan.start;$('plEnd').value=plan.end;$('plMet').checked=plan.includeMet;
- const info=()=>{const a=$('plStart').value,b=$('plEnd').value,box=$('plInfo');box.className='hint';if(!a||!b){box.textContent='Informe início e término.';return false}if(a===b){box.textContent='Início e término iguais: informe um término diferente.';box.className='hint err';return false}const x=shiftInterval({date:'2000-01-01',start:a,end:b});box.textContent=`Duração: ${fmtH(x.minutes)}${b<a?' · termina no dia seguinte':''}`;return true};
+ const info=()=>{const a=$('plStart').value,b=$('plEnd').value,box=$('plInfo');box.className='hint';if(!a||!b){box.textContent='Informe início e término.';return false}const x=shiftInterval({date:'2000-01-01',start:a,end:b});box.textContent=`Duração: ${fmtH(x.minutes)}${b<=a?' · termina no dia seguinte':''}${a===b?' (24h)':''}`;return true};
  ['plStart','plEnd'].forEach(i=>$(i).addEventListener('input',info));info();
  document.querySelector('#modalRoot .seg').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(b){const [a,z]=b.dataset.pre.split('-');$('plStart').value=a;$('plEnd').value=z;info()}});
  $('plClose').onclick=close;$('plCancel').onclick=close;

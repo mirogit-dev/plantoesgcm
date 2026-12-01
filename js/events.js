@@ -22,6 +22,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='goal')openGoalDialog();
  else if(act==='share')openShareDialog();
  else if(act==='planclear'){plan.on=false;plan.from='';plan.to='';planSave();renderCalendar()}
+ else if(act==='crew')openCrewDialog(id);
  else if(act==='agadd')openAgDialog(selectedDate);
  else if(act==='agedit')openAgDialog(null,id);
  else if(act==='agdel')removeAg(id);

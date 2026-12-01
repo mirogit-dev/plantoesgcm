@@ -76,7 +76,6 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
 .day.plan{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel2))}.day.plan::after{content:"✓";position:absolute;right:5px;bottom:3px;color:var(--ok);font-size:11px;font-weight:800}
 .btn:disabled{opacity:.5;cursor:not-allowed}.share-prev{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font:13.5px/1.55 system-ui,sans-serif;max-height:40vh;overflow:auto;margin:0}
 .gcm-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.gcm{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:color-mix(in srgb,var(--accent) 14%,var(--panel2));color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}.gcm-list:empty{display:none}
-.alarm-bar{position:fixed;z-index:80;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(94vw,560px);background:var(--warn);color:#1a1300;border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:flex-start;font-weight:650;font-size:14px}.alarm-bar .btn{color:#1a1300;background:#fff7;border-color:#0003}
 .q-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .day-detail{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .day-detail-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
@@ -189,7 +188,7 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* ---- grupamento: destaque do usuário ---- */
 .gcm.me{background:color-mix(in srgb,var(--ok) 20%,var(--panel2));color:color-mix(in srgb,var(--ok) 70%,var(--text));border-color:color-mix(in srgb,var(--ok) 50%,var(--line));font-weight:800}
-/* ---- Registro de Ocorrências: cartão, leitura e editor ---- */
+/* ---- Anotações: cartão, leitura e editor ---- */
 .note-box{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
 .note-lbl{font-size:11px;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
 .note-sum{color:var(--text);font-size:13px;margin:3px 0 7px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}

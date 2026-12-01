@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=25">
-<link rel="stylesheet" href="css/pay.css?v=25">
-<link rel="stylesheet" href="css/brand.css?v=25">
+<link rel="stylesheet" href="css/app.css?v=26">
+<link rel="stylesheet" href="css/pay.css?v=26">
+<link rel="stylesheet" href="css/brand.css?v=26">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -60,7 +60,7 @@
 </section>
 
 <section id="page-register" class="page">
-  <div class="section-head"><div><h2>Meus plantões</h2><div class="muted">Cadastre, confirme e gerencie seus serviços.</div></div><div class="s-actions"><button class="btn" id="icsAll"><svg class="i i-alarm" viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="7"/><path d="M12 9.6V13l2.4 1.4M4.5 5.5L7.4 3M19.5 5.5L16.6 3"/></svg>Previstos no calendário</button><button class="btn primary" id="newShiftBtn"><svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo plantão</button></div></div>
+  <div class="section-head"><div><h2>Meus plantões</h2><div class="muted">Cadastre, confirme e gerencie seus serviços.</div></div><div class="s-actions"><button class="btn" id="icsAll"><svg class="i i-alarm" viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="7"/><path d="M12 9.6V13l2.4 1.4M4.5 5.5L7.4 3M19.5 5.5L16.6 3"/></svg>Exportar .ics</button><button class="btn primary" id="newShiftBtn"><svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo plantão</button></div></div>
   <div class="card">
     <div class="filters"><input id="listSearch" type="text" placeholder="Buscar local, descrição…" aria-label="Buscar"><select id="listType" aria-label="Tipo"><option value="">Todos os tipos</option><option value="normal">Plantão Normal</option><option value="ras">RAS</option><option value="especial">RAS Especial</option></select><select id="listStatus" aria-label="Situação"><option value="">Todas as situações</option><option>Previsto</option><option>Realizado</option><option>Cancelado</option><option>Não realizado</option></select></div>
     <div id="swapBalance"></div><div id="allShifts"></div>
@@ -159,39 +159,38 @@
   </button>
   <span class="fab-cap" id="fabCap">Menu</span>
 </div>
-<div id="alarmBar" class="alarm-bar hidden" role="alert" aria-live="assertive"></div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=25"></script>
-<script src="js/icons.js?v=25"></script>
-<script src="js/copy.js?v=25"></script>
-<script src="js/pay.js?v=25"></script>
-<script src="js/storage.js?v=25"></script>
-<script src="js/theme.js?v=25"></script>
-<script src="js/rich.js?v=25"></script>
-<script src="js/components.js?v=25"></script>
-<script src="js/feriados.js?v=25"></script>
-<script src="js/meta.js?v=25"></script>
-<script src="js/home.js?v=25"></script>
-<script src="js/share.js?v=25"></script>
-<script src="js/list-stats.js?v=25"></script>
-<script src="js/vencimentos.js?v=25"></script>
-<script src="js/rasr.js?v=25"></script>
-<script src="js/render.js?v=25"></script>
-<script src="js/forms.js?v=25"></script>
-<script src="js/settings.js?v=25"></script>
-<script src="js/backup.js?v=25"></script>
-<script src="js/backuppage.js?v=25"></script>
-<script src="js/native.js?v=25"></script>
-<script src="js/alarm.js?v=25"></script>
-<script src="js/ctb.js?v=25"></script>
-<script src="js/pdf.js?v=25"></script>
-<script src="js/finepdf.js?v=25"></script>
-<script src="js/fines.js?v=25"></script>
-<script src="js/events.js?v=25"></script>
-<script src="js/menu.js?v=25"></script>
-<script src="js/fx.js?v=25"></script>
+<script src="js/core.js?v=26"></script>
+<script src="js/icons.js?v=26"></script>
+<script src="js/copy.js?v=26"></script>
+<script src="js/pay.js?v=26"></script>
+<script src="js/storage.js?v=26"></script>
+<script src="js/theme.js?v=26"></script>
+<script src="js/rich.js?v=26"></script>
+<script src="js/components.js?v=26"></script>
+<script src="js/feriados.js?v=26"></script>
+<script src="js/meta.js?v=26"></script>
+<script src="js/home.js?v=26"></script>
+<script src="js/share.js?v=26"></script>
+<script src="js/list-stats.js?v=26"></script>
+<script src="js/vencimentos.js?v=26"></script>
+<script src="js/rasr.js?v=26"></script>
+<script src="js/render.js?v=26"></script>
+<script src="js/forms.js?v=26"></script>
+<script src="js/settings.js?v=26"></script>
+<script src="js/backup.js?v=26"></script>
+<script src="js/backuppage.js?v=26"></script>
+<script src="js/native.js?v=26"></script>
+<script src="js/ics.js?v=26"></script>
+<script src="js/ctb.js?v=26"></script>
+<script src="js/pdf.js?v=26"></script>
+<script src="js/finepdf.js?v=26"></script>
+<script src="js/fines.js?v=26"></script>
+<script src="js/events.js?v=26"></script>
+<script src="js/menu.js?v=26"></script>
+<script src="js/fx.js?v=26"></script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

@@ -12,6 +12,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='del')deleteShift(id);
  else if(act==='read')openReader(id);
  else if(act==='print'){const s=state.shifts.find(x=>x.id===id);if(s)printOccurrence(s)}
+ else if(act==='ics'){const s=state.shifts.find(x=>x.id===id);if(s)exportIcs([s],`plantao-${s.date}.ics`,true)}
  else if(act==='swapreturn'){const q=state.shifts.find(x=>x.id===id);if(q){q.swapReturned=true;if(save()){renderAll();toast('Troca marcada como devolvida.')}}}
  else if(act==='done')setStatus(id,'Realizado');
  else if(act==='notdone')setStatus(id,'Não realizado');
@@ -20,7 +21,6 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='plan')openPlanDialog();
  else if(act==='goal')openGoalDialog();
  else if(act==='share')openShareDialog();
- else if(act==='ics'){const s=state.shifts.find(x=>x.id===id);if(s)exportIcs([s],`plantao-${s.date}.ics`)}
  else if(act==='planclear'){plan.on=false;renderCalendar()}
  else if(act==='planuse')openShiftForm(null,selectedDate,{type:'ras',start:plan.start,end:plan.end,status:'Previsto'});
  else if(act==='add')openShiftForm(null,selectedDate)});
@@ -31,4 +31,4 @@ $('statsStart').onchange=renderStats;$('statsEnd').onchange=renderStats;
 $('basisSeg').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;basis=b.dataset.b;document.querySelectorAll('#basisSeg .seg-btn').forEach(x=>x.classList.toggle('on',x===b));renderStats()});
 setInterval(()=>{renderHeader();if(page==='home'&&!closeModalFn){renderKpis()}},60000);
 
-loadState().then(renderAll,renderAll).then(tickAlarms);
+loadState().then(renderAll,renderAll);

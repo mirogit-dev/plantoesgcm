@@ -1,5 +1,5 @@
 'use strict';
-/* ---------- Registro de Ocorrências: texto formatado ----------
+/* ---------- Anotações: texto formatado ----------
    Guardamos dois campos em cada plantão:
    - notes     → texto simples (busca, calendário, compatibilidade com backups antigos)
    - notesRich → HTML limpo, só com as marcas permitidas abaixo
@@ -75,7 +75,7 @@ function richEditorHtml(id){
   <span class="rt-sep"></span>${B('ul','•≡','Lista com marcadores')}${B('ol','1.≡','Lista numerada')}
   <span class="rt-sep"></span>${B('sz-s','<small>A</small>','Texto pequeno')}${B('sz-n','A','Texto padrão')}${B('sz-l','<big>A</big>','Texto grande')}
   <span class="rt-sep"></span>${B('clear','Tx','Limpar formatação')}</div>
-  <div class="rt-ed" id="${id}" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Registro de Ocorrências" data-ph="Descreva as ocorrências do plantão…" spellcheck="true"></div>
+  <div class="rt-ed" id="${id}" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Anotações" data-ph="Anotações sobre o plantão…" spellcheck="true"></div>
   <div class="rt-foot"><span class="hint">Enter = novo parágrafo · Shift+Enter = pular linha</span><span class="hint" id="${id}Count"></span></div></div>`}
 function initRichEditor(id,html,onPrint){
  const ed=$(id),wrap=$(id+'Wrap'),cnt=$(id+'Count');
@@ -118,27 +118,27 @@ function initRichEditor(id,html,onPrint){
 function printSheet(s){
  const me=s.owner||state.settings.userName,x=shiftInterval(s),t=TYPES[s.type],team=cleanTeam(s.team),html=noteHtml(s);
  const row=(l,v)=>v?`<div class="pr-row"><span>${l}</span><b>${esc(v)}</b></div>`:'';
- return `<div class="pr-head"><div><h1>Registro de Ocorrências</h1><div class="pr-sub">Guarda Civil Municipal · Campos dos Goytacazes</div></div><div class="pr-by">${me?`GCM ${esc(me)}`:''}</div></div>
+ return `<div class="pr-head"><div><h1>Anotações</h1><div class="pr-sub">Guarda Civil Municipal · Campos dos Goytacazes</div></div><div class="pr-by">${me?`GCM ${esc(me)}`:''}</div></div>
  <div class="pr-grid">${row('Data',cap(fmtDate(s.date,{weekday:'long',day:'2-digit',month:'long',year:'numeric'})))}${row('Horário',`${s.start} às ${s.end} (${fmtH(x.minutes)})`)}${row('Tipo',t.label+(s.transito&&s.type!=='normal'?' · Trânsito':''))}${row('Situação',s.status)}${row('Local',s.location)}${row('Descrição',s.description)}${row('Grupamento',team.map(n=>'GCM '+n).join(', '))}</div>
- <div class="pr-body rt-view">${html||'<p><i>Sem registro de ocorrências.</i></p>'}</div>
+ <div class="pr-body rt-view">${html||'<p><i>Sem anotações.</i></p>'}</div>
  <div class="pr-sign"><div></div><span>${me?`GCM ${esc(me)}`:'Assinatura'}</span></div>
  <div class="pr-foot">Emitido em ${new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>`}
 function printOccurrence(s){
  let root=$('printRoot');if(!root){root=document.createElement('div');root.id='printRoot';document.body.appendChild(root)}
  root.innerHTML=printSheet(s);
- const old=document.title;document.title=`Registro de Ocorrências ${s.date}`;
+ const old=document.title;document.title=`Anotações ${s.date}`;
  const back=()=>{document.title=old;window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);setTimeout(back,60000);
  try{window.print()}catch(e){back();toast('Este navegador não conseguiu abrir a impressão.')}}
 function openReader(id){
  const s=state.shifts.find(v=>v.id===id);if(!s)return;
  const x=shiftInterval(s),t=TYPES[s.type];
- const close=openModal(`<div class="modal-head"><h2>📄 Registro de Ocorrências</h2><button class="icon-btn" id="rdClose" aria-label="Fechar">×</button></div>
+ const close=openModal(`<div class="modal-head"><h2>📄 Anotações</h2><button class="icon-btn" id="rdClose" aria-label="Fechar">×</button></div>
  <div class="rd-meta"><div class="s-title">${esc(s.description||t.label)}<span class="badge t-${s.type}">${t.svg}${t.label}</span></div><div class="s-meta">${esc(fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}))} · ${s.start}–${s.end} · ${esc(s.location||'Local não informado')}</div>${gcmChips(s.team,s.owner)}</div>
- <div class="rt-view rd-body">${noteHtml(s)||'<p class="muted">Nenhum registro de ocorrências neste plantão.</p>'}</div>
+ <div class="rt-view rd-body">${noteHtml(s)||'<p class="muted">Nenhuma anotação neste plantão.</p>'}</div>
  <div class="form-actions"><button class="btn primary" id="rdPrint">${IC('print')}Imprimir</button><button class="btn" id="rdEdit">${IC('edit')}Editar</button><button class="btn" id="rdCancel">Fechar</button></div>`);
  $('rdClose').onclick=close;$('rdCancel').onclick=close;$('rdPrint').onclick=()=>printOccurrence(s);$('rdEdit').onclick=()=>{close();openShiftForm(id)}}
 /* bloco do Registro dentro do cartão: resumo + botões */
 function noteBlock(s){
  const t=noteText(s).trim();if(!t)return'';
  const sum=noteSummary(s),more=sum!==t.replace(/\s+/g,' ')||/\n/.test(t)||!!s.notesRich&&/<(strong|em|mark|ul|ol|span)/.test(s.notesRich);
- return `<div class="note-box"><div class="note-lbl">📄 Registro de Ocorrências</div><div class="note-sum">${esc(sum)}</div><div class="s-actions"><button class="btn small" data-act="read" data-id="${esc(s.id)}">${more?'Ler completo':'Abrir'}</button><button class="btn small" data-act="print" data-id="${esc(s.id)}">${IC('print')}Imprimir</button></div></div>`}
+ return `<div class="note-box"><div class="note-lbl">📄 Anotações</div><div class="note-sum">${esc(sum)}</div><div class="s-actions"><button class="btn small" data-act="read" data-id="${esc(s.id)}">${more?'Ler completo':'Abrir'}</button><button class="btn small" data-act="print" data-id="${esc(s.id)}">${IC('print')}Imprimir</button></div></div>`}

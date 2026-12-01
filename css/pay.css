@@ -154,7 +154,10 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 .sw-filter{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px 10px;border:1px dashed var(--accent);border-radius:12px;font-size:13px;font-weight:600}
 
 /* Curso (v6.0) */
-.day .ico .tc-curso{color:var(--curso)}.is-curso .only-work{display:none!important}
+.day .ico .tc-curso{color:var(--curso)}.day .ico .tc-outros{color:var(--outros)}.is-curso .only-work{display:none!important}
 
 /* v6.1 */
 .pay-tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+
+/* v6.3: estatísticas de cursos */
+.cs-row{margin:8px 0}.cs-top{display:flex;justify-content:space-between;gap:10px;font-size:14px}.cs-top span{color:var(--muted);white-space:nowrap}.cs-bar{height:8px;border-radius:99px;background:var(--panel2);margin-top:4px;overflow:hidden}.cs-bar i{display:block;height:100%;border-radius:99px;background:var(--curso)}

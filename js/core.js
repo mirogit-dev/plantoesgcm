@@ -1,10 +1,12 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'light',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='6.1';
+const SCHEMA_VERSION=2,APP_VERSION='6.3';
 const MIN=60000,H=3600000,DAY=86400000;
-const TYPES={normal:{label:'Plantão Normal',icon:'🛡️',color:'var(--normal)'},ras:{label:'RAS',icon:'🚓',color:'var(--ras)'},especial:{label:'RAS Especial',icon:'⭐',color:'var(--especial)'},curso:{label:'Curso',icon:'🎓',color:'var(--curso)'}};
+const TYPES={normal:{label:'Plantão Normal',icon:'🛡️',color:'var(--normal)'},ras:{label:'RAS',icon:'🚓',color:'var(--ras)'},especial:{label:'RAS Especial',icon:'⭐',color:'var(--especial)'},curso:{label:'Curso',icon:'🎓',color:'var(--curso)'},outros:{label:'Outros',icon:'📌',color:'var(--outros)'}};
 const isCurso=s=>!!s&&s.type==='curso';
+/* curso e outros são compromissos avulsos: fora de horas, vencimentos, estatísticas de plantão e regra de descanso */
+const isAvulso=s=>!!s&&(s.type==='curso'||s.type==='outros');
 const PRESETS=['07:00-19:00','07:00-07:00','07:00-13:00','13:00-19:00','18:00-00:00','00:00-06:00'];
 const presetLabel=p=>{const [a,b]=p.split('-');return p.replace(/:00/g,'h').replace('-','–')+(a===b?' · 24h':'')};
 let lastType='normal';

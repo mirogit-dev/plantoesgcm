@@ -6,7 +6,7 @@ function getConflicts(shifts){
  for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++){const A=arr[i],B=arr[j];if(B.i.start>=A.i.end+rest)break;
   if(A.s.date===B.s.date&&A.s.start===B.s.start&&A.s.end===B.s.end&&A.s.type===B.s.type)out.push({kind:'duplicate',a:A.s,b:B.s,mins:0});
   else if(B.i.start<A.i.end)out.push({kind:'overlap',a:A.s,b:B.s,mins:Math.round((Math.min(A.i.end,B.i.end)-B.i.start)/MIN)});
-  else if(!isCurso(A.s)&&!isCurso(B.s))out.push({kind:'rest',a:A.s,b:B.s,mins:Math.round((B.i.start-A.i.end)/MIN)});}
+  else if(!isAvulso(A.s)&&!isAvulso(B.s))out.push({kind:'rest',a:A.s,b:B.s,mins:Math.round((B.i.start-A.i.end)/MIN)});}
  return out;
 }
 function alertText(c){const A=shiftInterval(c.a),B=shiftInterval(c.b),na=c.a.description||TYPES[c.a.type].label,nb=c.b.description||TYPES[c.b.type].label;

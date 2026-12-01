@@ -12,7 +12,7 @@ function buildIcs(list,partial){
  for(const s of list){
   if(s._ag){L.push('BEGIN:VEVENT',`UID:${s.id}@plantoes-gcm`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,`DTSTART:${icsDT(s.ms)}`,`DTEND:${icsDT(s.ms+15*MIN)}`,`SUMMARY:${icsEsc('⏰ '+AG_TIPO)}`,`DESCRIPTION:${icsEsc('Tipo: '+AG_TIPO+'\nEntrar no sistema e agendar os dias de RAS.')}`,'STATUS:CONFIRMED','TRANSP:TRANSPARENT',`X-PLANTOES-ANTECEDENCIA:${AG_LEAD}`);if(partial)L.push('X-PLANTOES-PARCIAL:1');L.push('END:VEVENT');continue}
   const x=shiftInterval(s),t=TYPES[s.type],team=cleanTeam(s.team);
-  const desc=[`Tipo: ${t.label}`,s.description?(s.type==='curso'?'Curso: ':'Ordem de Serviço: ')+s.description:'',isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):'',team.length?'Grupamento: '+team.map(n=>'GCM '+n).join(', '):''].filter(Boolean).join('\n');
+  const desc=[`Tipo: ${t.label}`,s.description?(s.type==='curso'?'Curso: ':s.type==='outros'?'Descrição: ':'Ordem de Serviço: ')+s.description:'',isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):'',team.length?'Grupamento: '+team.map(n=>'GCM '+n).join(', '):''].filter(Boolean).join('\n');
   L.push('BEGIN:VEVENT',`UID:${s.id}@plantoes-gcm`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,`DTSTART:${icsDT(x.start)}`,`DTEND:${icsDT(x.end)}`,`SUMMARY:${icsEsc(`${t.icon} ${t.label}${s.description?' · '+s.description:''}`)}`);
   if(s.location)L.push(`LOCATION:${icsEsc(s.location)}`);
   L.push(`DESCRIPTION:${icsEsc(desc)}`,'STATUS:CONFIRMED','TRANSP:OPAQUE');

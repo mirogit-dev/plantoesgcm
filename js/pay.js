@@ -4,7 +4,12 @@
    Cada "vigência" vale a partir de um mês (YYYY-MM) e continua valendo até a próxima;
    assim, mudar o salário depois não altera os meses antigos. */
 const PAY_FIELDS=['base','riskPct','food','rasRate','rasTransit','prevPct','vtPct','consig','other'];
-function defaultPay(){return{start:'2026-10-09',comm:true,profiles:[{from:'2000-01',base:228200,riskPct:20,food:40000,rasRate:3880,rasTransit:4050,prevPct:14,vtPct:0,consig:0,other:0}]}}
+/* Padrão: Guarda Civil Municipal · 3ª Categoria · Padrão A (contracheque de out/2026). Carga horária: 40 h semanais. */
+const PAY_CARGO='Guarda Civil Municipal · 3ª Categoria · Padrão A';
+const PAY_DEF={base:247108,riskPct:20,food:40000,rasRate:3858,rasTransit:4050,prevPct:14,vtPct:0,consig:0,other:0};
+const PAY_OLD_DEF={base:228200,riskPct:20,food:40000,rasRate:3880,rasTransit:4050,prevPct:14,vtPct:0,consig:0,other:0};
+function defaultPay(){return{start:'2026-10-09',comm:true,weekly:40,profiles:[{from:'2000-01',...PAY_DEF}]}}
+const payIsDefault=pr=>Object.keys(PAY_DEF).every(k=>Number(pr[k])===PAY_DEF[k]);
 const isYM=s=>typeof s==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 function ymOf(dateStr){return String(dateStr).slice(0,7)}
 function addMonths(ym,n){let [y,m]=ym.split('-').map(Number);const t=y*12+(m-1)+n;return `${Math.floor(t/12)}-${String(t%12+1).padStart(2,'0')}`}
@@ -16,9 +21,11 @@ function sanitizePay(p){
   const o={from:r.from};
   for(const k of PAY_FIELDS){let v=Math.round(Number(r[k]));if(!Number.isFinite(v)||v<0)v=0;if(k==='riskPct'||k==='prevPct'||k==='vtPct')v=Math.min(100,Math.round(Number(r[k])*100)/100||0);else v=Math.min(v,1e9);o[k]=v}
   out.push(o)}
+ /* quem nunca alterou os valores antigos de fábrica passa a usar o padrão atualizado */
+ for(const o of out)if(o.from==='2000-01'&&Object.keys(PAY_OLD_DEF).every(k=>o[k]===PAY_OLD_DEF[k]))Object.assign(o,PAY_DEF);
  out.sort((a,b)=>a.from<b.from?-1:1);
  const st=typeof p.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.start)&&!isNaN(new Date(p.start+'T12:00:00'))?p.start:'';
- return{start:st,comm:p.comm!==false,profiles:out.length?out:d.profiles}}
+ const wk=Math.round(Number(p.weekly));return{start:st,comm:p.comm!==false,weekly:wk>=10&&wk<=60?wk:40,profiles:out.length?out:d.profiles}}
 function profileFor(pay,ym){const ps=pay.profiles;let cur=ps[0];for(const r of ps){if(r.from<=ym)cur=r;else break}return cur}
 /* valor (centavos) de um plantão RAS; 0 para plantão normal. Usa os valores vigentes no mês em que o serviço foi feito. */
 function rasValue(s,pay){
@@ -39,15 +46,21 @@ function startFactor(pay,ym){
  if(!pay.start)return{f:1};const sy=ymOf(pay.start);if(ym<sy)return{f:0};if(ym>sy)return{f:1};
  const dim=daysInMonth(ym),sd=Number(pay.start.slice(8,10)),denom=pay.comm?30:dim,days=pay.comm?Math.max(1,30-sd+1):dim-sd+1;
  return{f:Math.min(1,days/denom),days,denom}}
+/* faltas: minutos de plantões NORMAIS (carga horária) com situação "Não realizado" no mês; cedidos em troca não contam */
+function missedNormal(shifts,pay,ym){let min=0,n=0;
+ for(const s of shifts){if(s.type!=='normal'||s.status!=='Não realizado'||isCededShift(s)||ymOf(s.date)!==ym)continue;if(pay.start&&s.date<pay.start)continue;min+=shiftInterval(s).minutes;n++}
+ return{minutes:min,count:n}}
 /* contracheque estimado do mês ym */
 function statement(shifts,pay,ym,nowYM){
  const pr=profileFor(pay,ym),sf=startFactor(pay,ym),factor=sf.f;
- const base=Math.round(pr.base*factor),risk=Math.round(base*pr.riskPct/100),food=factor===0?0:pr.food;
+ const weekly=Number(pay.weekly)||40,divH=weekly*5,baseStart=Math.round(pr.base*factor),mn=missedNormal(shifts,pay,ym);
+ const faltaCents=factor===0?0:Math.min(baseStart,Math.round(pr.base*(mn.minutes/60)/divH)),faltas={...mn,cents:faltaCents,divH,weekly};
+ const base=baseStart-faltaCents,risk=Math.round(base*pr.riskPct/100),food=Math.round(pr.food*factor);
  const prevMonth=addMonths(ym,-1),paid=rasMonth(shifts,pay,prevMonth).done,next=rasMonth(shifts,pay,ym);
  const plan=rasMonth(shifts,pay,prevMonth).planned,gross=base+risk+food+paid.cents;
  const prev=Math.round((base+risk)*pr.prevPct/100),vt=Math.round(base*pr.vtPct/100),consig=pr.consig,other=pr.other;
  const disc=prev+vt+consig+other;
- return{ym,profile:pr,days:sf.days,denom:sf.denom,partial:factor<1&&factor>0,beforeStart:factor===0,start:pay.start,factor,base,risk,food,rasPaid:paid,rasPaidFrom:prevMonth,gross,prev,vt,consig,other,disc,net:gross-disc,rasPlanned:plan,grossPlan:gross+plan.cents,netPlan:gross-disc+plan.cents,rasNext:next,rasNextMonth:addMonths(ym,1)}}
+ return{ym,profile:pr,baseStart,faltas,days:sf.days,denom:sf.denom,partial:factor<1&&factor>0,beforeStart:factor===0,start:pay.start,factor,base,risk,food,rasPaid:paid,rasPaidFrom:prevMonth,gross,prev,vt,consig,other,disc,net:gross-disc,rasPlanned:plan,grossPlan:gross+plan.cents,netPlan:gross-disc+plan.cents,rasNext:next,rasNextMonth:addMonths(ym,1)}}
 /* ---------- moeda ---------- */
 const BRL=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 function fmtBRL(c){return BRL.format((Math.round(c)||0)/100).replace(/ /g,' ')}

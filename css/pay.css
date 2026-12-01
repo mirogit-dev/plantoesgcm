@@ -94,3 +94,38 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 .cp-btn:hover,.cp-btn:focus-visible{background:var(--panel2);color:var(--text)}
 .cp-btn.done{color:var(--ok);transform:scale(1.15);transition:transform .15s}
 .fine-top .cp-btn{margin-left:-6px}
+
+/* v4.9 · cabeçalho, tema e créditos */
+.top-actions{display:flex;gap:8px;flex:none}
+.theme-btn{color:var(--gold)}.theme-btn.is-moon{color:#9db8ff}.theme-btn .i{width:20px;height:20px;margin:0}
+.theme-btn.spin .i{animation:themeSpin .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes themeSpin{from{transform:rotate(-120deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
+.footer-note{margin-top:26px}
+.footer-note .ft-line{font-size:11.5px}
+.credits{display:flex;gap:12px;align-items:center;justify-content:center;text-align:left;margin:16px auto 4px;padding:12px 16px;max-width:320px;border-radius:16px;background:var(--panel);border:1px solid var(--line);position:relative;overflow:hidden}
+.credits::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.cr-mark{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--brand);color:#fff;box-shadow:var(--shadow)}
+.cr-mark .i{width:22px;height:22px;margin:0}
+.cr-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.cr-k{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.cr-txt>b{font-family:var(--font-display);font-size:19px;color:var(--text)}
+.cr-s{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.cr-ai{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted)}.cr-ai b{color:var(--text)}
+.cr-ai .spark{color:var(--gold);display:inline-block;animation:sparkle 3.2s ease-in-out infinite}
+@keyframes sparkle{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.25) rotate(15deg);opacity:1}}
+
+/* v4.9 · Vencimentos: base de cálculo em destaque */
+.pay-base{border:1px solid var(--line)}
+.pay-base.is-def{border:1.5px dashed var(--gold);background:color-mix(in srgb,var(--gold) 7%,var(--panel))}
+.pb-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pb-top .label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+.pb-chip.def{background:color-mix(in srgb,var(--gold) 22%,var(--panel2));border-color:var(--gold);color:var(--text)}
+.pb-chip.cust{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}
+.pb-cargo{font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.2;margin:6px 0 10px}.pb-cargo small{font-family:var(--font-body);font-size:13px;color:var(--muted);font-weight:500}
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.pb-t{display:flex;flex-direction:column;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);min-width:0}
+.pb-t span{font-size:11px;color:var(--muted)}.pb-t b{font-variant-numeric:tabular-nums;font-size:15px}
+.pb-note{font-size:13px;color:var(--muted);margin:10px 0 12px;line-height:1.45}.pb-note b{color:var(--text)}
+.pb-btn{width:100%;min-height:46px;font-size:15px}
+.pay-base.is-def .pb-btn{animation:pbGlow 2.8s ease-in-out infinite}
+@keyframes pbGlow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 35%,transparent)}}

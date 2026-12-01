@@ -1,6 +1,8 @@
 'use strict';
 /* ---------- render geral ---------- */
-function renderFooter(){const b=state.settings.lastBackup;$('footerNote').textContent=`Dados guardados apenas neste navegador · ${b?'Último backup: '+new Date(b).toLocaleDateString('pt-BR'):'Nenhum backup exportado ainda'} · Versão ${APP_VERSION}`}
+function renderFooter(){const b=state.settings.lastBackup;
+ $('footerNote').innerHTML=`<div class="ft-line">Dados guardados apenas neste navegador · ${b?'Último backup: '+new Date(b).toLocaleDateString('pt-BR'):'Nenhum backup exportado ainda'} · Versão ${APP_VERSION}</div>
+ <div class="credits"><div class="cr-mark">${IC('shield')}</div><div class="cr-txt"><span class="cr-k">Desenvolvido por</span><b>GCM Prado</b><span class="cr-s">GCMCG/RJ</span><div class="cr-ai"><span class="spark" aria-hidden="true">✦</span> Programado por IA · <b>Claude</b></div></div></div>`}
 function renderAll(){
  ctx.conf=getConflicts(state.shifts);ctx.pending=state.shifts.filter(s=>s.status==='Previsto'&&!isCededShift(s)&&shiftInterval(s).end<Date.now());
  if(page==='home'){renderBackupBanner();renderKpis();renderCalendar();renderAlerts()}

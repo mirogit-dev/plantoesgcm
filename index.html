@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=24">
-<link rel="stylesheet" href="css/pay.css?v=24">
-<link rel="stylesheet" href="css/brand.css?v=24">
+<link rel="stylesheet" href="css/app.css?v=25">
+<link rel="stylesheet" href="css/pay.css?v=25">
+<link rel="stylesheet" href="css/brand.css?v=25">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -32,7 +32,7 @@
     <h1 id="greetTitle">Olá, GCM.</h1>
     <p class="greet-msg" id="greetMsg" aria-live="polite"></p>
   </div>
-  <button type="button" class="icon-btn eye-btn" id="eyeBtn" aria-pressed="false" aria-label="Esconder valores" title="Esconder valores"></button>
+  <div class="top-actions"><button type="button" class="icon-btn theme-btn" id="themeBtn" aria-label="Alternar tema" title="Alternar tema"></button><button type="button" class="icon-btn eye-btn" id="eyeBtn" aria-pressed="false" aria-label="Esconder valores" title="Esconder valores"></button></div>
 </header>
 
 <main>
@@ -68,12 +68,13 @@
 </section>
 
 <section id="page-pay" class="page">
-  <div class="section-head"><div><h2>Vencimentos</h2><div class="muted">Estimativa do seu contracheque, calculada com os plantões da agenda.</div></div><div class="s-actions"><button class="btn" id="payConfig"><svg class="i i-sliders" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle class="d" cx="16" cy="7" r="2.4"/><circle cx="16" cy="7" r="2.4"/><circle class="d" cx="8" cy="17" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>Meus valores</button></div></div>
+  <div class="section-head"><div><h2>Vencimentos</h2><div class="muted">Estimativa do seu contracheque, calculada com os plantões da agenda.</div></div><div class="s-actions"><button class="btn primary" id="payConfig"><svg class="i i-sliders" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle class="d" cx="16" cy="7" r="2.4"/><circle cx="16" cy="7" r="2.4"/><circle class="d" cx="8" cy="17" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>Meus valores</button></div></div>
   <div class="card nav-card"><div class="nav-mini"><button class="icon-btn" id="payPrev" aria-label="Mês anterior">‹</button><button class="month-label" id="payLabel" title="Voltar ao mês atual"></button><button class="icon-btn" id="payNext" aria-label="Próximo mês">›</button></div></div>
+  <div class="card pay-base" id="payBase"></div>
   <div class="card pay-hero" id="payHero" aria-live="polite"></div>
   <div class="card"><div class="card-head"><h3>Composição</h3></div><div id="payBreak"></div></div>
   <div class="card" id="payRas"></div>
-  <div class="notice">Estimativa aproximada, que não substitui o contracheque oficial. Não considera imposto de renda, férias, 13º, faltas, adicional noturno nem outras rubricas. O RAS é pago no mês seguinte ao que foi realizado. Os valores ficam só neste aparelho.</div>
+  <div class="notice">Estimativa aproximada, que não substitui o contracheque oficial. Considera 40 h semanais: plantões normais “Não realizados” descontam do vencimento base na proporção das horas. Não considera imposto de renda, férias, 13º, adicional noturno nem outras rubricas. O RAS é pago no mês seguinte ao que foi realizado. Os valores ficam só neste aparelho.</div>
 </section>
 
 <section id="page-rasr" class="page">
@@ -162,34 +163,35 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=24"></script>
-<script src="js/icons.js?v=24"></script>
-<script src="js/copy.js?v=24"></script>
-<script src="js/pay.js?v=24"></script>
-<script src="js/storage.js?v=24"></script>
-<script src="js/rich.js?v=24"></script>
-<script src="js/components.js?v=24"></script>
-<script src="js/feriados.js?v=24"></script>
-<script src="js/meta.js?v=24"></script>
-<script src="js/home.js?v=24"></script>
-<script src="js/share.js?v=24"></script>
-<script src="js/list-stats.js?v=24"></script>
-<script src="js/vencimentos.js?v=24"></script>
-<script src="js/rasr.js?v=24"></script>
-<script src="js/render.js?v=24"></script>
-<script src="js/forms.js?v=24"></script>
-<script src="js/settings.js?v=24"></script>
-<script src="js/backup.js?v=24"></script>
-<script src="js/backuppage.js?v=24"></script>
-<script src="js/native.js?v=24"></script>
-<script src="js/alarm.js?v=24"></script>
-<script src="js/ctb.js?v=24"></script>
-<script src="js/pdf.js?v=24"></script>
-<script src="js/finepdf.js?v=24"></script>
-<script src="js/fines.js?v=24"></script>
-<script src="js/events.js?v=24"></script>
-<script src="js/menu.js?v=24"></script>
-<script src="js/fx.js?v=24"></script>
+<script src="js/core.js?v=25"></script>
+<script src="js/icons.js?v=25"></script>
+<script src="js/copy.js?v=25"></script>
+<script src="js/pay.js?v=25"></script>
+<script src="js/storage.js?v=25"></script>
+<script src="js/theme.js?v=25"></script>
+<script src="js/rich.js?v=25"></script>
+<script src="js/components.js?v=25"></script>
+<script src="js/feriados.js?v=25"></script>
+<script src="js/meta.js?v=25"></script>
+<script src="js/home.js?v=25"></script>
+<script src="js/share.js?v=25"></script>
+<script src="js/list-stats.js?v=25"></script>
+<script src="js/vencimentos.js?v=25"></script>
+<script src="js/rasr.js?v=25"></script>
+<script src="js/render.js?v=25"></script>
+<script src="js/forms.js?v=25"></script>
+<script src="js/settings.js?v=25"></script>
+<script src="js/backup.js?v=25"></script>
+<script src="js/backuppage.js?v=25"></script>
+<script src="js/native.js?v=25"></script>
+<script src="js/alarm.js?v=25"></script>
+<script src="js/ctb.js?v=25"></script>
+<script src="js/pdf.js?v=25"></script>
+<script src="js/finepdf.js?v=25"></script>
+<script src="js/fines.js?v=25"></script>
+<script src="js/events.js?v=25"></script>
+<script src="js/menu.js?v=25"></script>
+<script src="js/fx.js?v=25"></script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

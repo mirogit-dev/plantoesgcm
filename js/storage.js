@@ -84,8 +84,9 @@ async function loadState(){
  }else if(hadData){
   integrity='falha';saveBlocked=true;
   setTimeout(()=>alert('Não foi possível ler os dados salvos e não há cópia interna íntegra. Nada foi apagado: use Configurações → Importar backup para restaurar o seu arquivo.'),600);
-  if(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)state.settings.theme='light';
- }else if(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)state.settings.theme='light';
+ }
+ if(!state.settings.themeUser)state.settings.theme='light';/* padrão: claro em todos os aparelhos; só muda se a pessoa escolher */
+ if(state.settings.pay)state.settings.pay=sanitizePay(state.settings.pay);
  applyTheme();
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
 
@@ -119,5 +120,5 @@ async function storageInfo(){
  return r}
 async function askPersist(){try{if(navigator.storage&&navigator.storage.persist)return await navigator.storage.persist()}catch(e){}return false}
 
-function applyTheme(){const l=state.settings.theme==='light';document.documentElement.dataset.theme=l?'light':'dark'}
+function applyTheme(){const l=state.settings.theme==='light';document.documentElement.dataset.theme=l?'light':'dark';try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#EEF2F7':'#0B1626'}catch(e){}}
 function toast(msg,label,fn){const t=$('toast');t.innerHTML=`<span>${esc(msg)}</span>${label?`<button type="button" id="toastAct">${esc(label)}</button>`:''}`;t.classList.remove('hidden');if(label)$('toastAct').onclick=()=>{clearTimeout(toastTimer);t.classList.add('hidden');fn()};clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),label?9000:3500)}

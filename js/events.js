@@ -22,6 +22,10 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='goal')openGoalDialog();
  else if(act==='share')openShareDialog();
  else if(act==='planclear'){plan.on=false;plan.from='';plan.to='';planSave();renderCalendar()}
+ else if(act==='agadd')openAgDialog(selectedDate);
+ else if(act==='agedit')openAgDialog(null,id);
+ else if(act==='agdel')removeAg(id);
+ else if(act==='agics'){const m=getAg().find(x=>x.id===id);if(m)exportIcs([{_ag:true,id:m.id,ms:agMs(m)}],`agendamento-ras-${m.date}.ics`,true)}
  else if(act==='mkadd')openMarkDialog(selectedDate);
  else if(act==='mkedit')openMarkDialog(null,id);
  else if(act==='mkdel')removeMark(id);

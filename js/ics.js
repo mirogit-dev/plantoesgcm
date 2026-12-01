@@ -9,7 +9,9 @@ function icsFold(line){const enc=new TextEncoder();let out='',cur='',len=0;for(c
 function buildIcs(list,partial){
  const stamp=icsDT(Date.now()),seq=Math.floor(Date.now()/1000);
  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Plantoes GCM//PT-BR//','CALSCALE:GREGORIAN','X-WR-CALNAME:Plantões GCM',`X-PLANTOES-VERSAO:${APP_VERSION}`];
- for(const s of list){const x=shiftInterval(s),t=TYPES[s.type],team=cleanTeam(s.team);
+ for(const s of list){
+  if(s._ag){L.push('BEGIN:VEVENT',`UID:${s.id}@plantoes-gcm`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,`DTSTART:${icsDT(s.ms)}`,`DTEND:${icsDT(s.ms+15*MIN)}`,`SUMMARY:${icsEsc('⏰ '+AG_TIPO)}`,`DESCRIPTION:${icsEsc('Tipo: '+AG_TIPO+'\nEntrar no sistema e agendar os dias de RAS.')}`,'STATUS:CONFIRMED','TRANSP:TRANSPARENT',`X-PLANTOES-ANTECEDENCIA:${AG_LEAD}`);if(partial)L.push('X-PLANTOES-PARCIAL:1');L.push('END:VEVENT');continue}
+  const x=shiftInterval(s),t=TYPES[s.type],team=cleanTeam(s.team);
   const desc=[`Tipo: ${t.label}`,s.description?'Ordem de Serviço: '+s.description:'',isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):'',team.length?'Grupamento: '+team.map(n=>'GCM '+n).join(', '):''].filter(Boolean).join('\n');
   L.push('BEGIN:VEVENT',`UID:${s.id}@plantoes-gcm`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,`DTSTART:${icsDT(x.start)}`,`DTEND:${icsDT(x.end)}`,`SUMMARY:${icsEsc(`${t.icon} ${t.label}${s.description?' · '+s.description:''}`)}`);
   if(s.location)L.push(`LOCATION:${icsEsc(s.location)}`);
@@ -20,8 +22,8 @@ function buildIcs(list,partial){
 function deliverIcs(text,name,n){
  const blob=new Blob([text],{type:'text/calendar;charset=utf-8'});
  const mobile=/Android|iPhone|iPad|iPod/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- function dl(){if(NATIVE){nativeSave(blob,name);return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(n>1?`Arquivo com ${n} plantões baixado. Abra-o no Plantões GCM Alarmes.`:'Arquivo baixado. Abra-o no Plantões GCM Alarmes.')}
+ function dl(){if(NATIVE){nativeSave(blob,name);return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(n>1?`Arquivo com ${n} itens baixado. Abra-o no Plantões GCM Alarmes.`:'Arquivo baixado. Abra-o no Plantões GCM Alarmes.')}
  if(mobile&&navigator.canShare&&typeof File==='function'){try{const f=new File([blob],name,{type:'text/calendar'});if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Plantões GCM'}).catch(e=>{if(!e||e.name!=='AbortError')dl()});toast('Escolha “Plantões GCM Alarmes” na lista.');return}}catch(e){}}
  dl()}
-function exportIcs(list,name,partial){const l=list.filter(Boolean);if(!l.length){toast('Nenhum plantão previsto para enviar ao app de alarmes.');return}deliverIcs(buildIcs(l,!!partial),name,l.length)}
-$('icsAll').onclick=()=>exportIcs(sortedShifts(state.shifts.filter(s=>isBlocking(s)&&s.status==='Previsto'&&shiftInterval(s).end>Date.now())),'plantoes-previstos.ics',false);
+function exportIcs(list,name,partial){const l=list.filter(Boolean);if(!l.length){toast('Nada previsto para enviar ao app de alarmes.');return}deliverIcs(buildIcs(l,!!partial),name,l.length)}
+$('icsAll').onclick=()=>exportIcs(sortedShifts(state.shifts.filter(s=>isBlocking(s)&&s.status==='Previsto'&&shiftInterval(s).end>Date.now())).concat(agExportList()),'plantoes-previstos.ics',false);

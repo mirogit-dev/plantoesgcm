@@ -3,6 +3,8 @@
    Guardados em settings.rasMarks = [{id,date,start,end,transito,location}]. Não são plantões: não entram em horas, RAS nem vencimentos
    até serem transformados em RAS (botão "Virar RAS"). */
 ICONS.compass='<circle class="d" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2 5.2-5.2 2 2-5.2z"/>';
+ICONS.entra='<path d="M3 12h11M10 8l4 4-4 4M20 5v14"/>';
+ICONS.sai='<path d="M4 5v14M9 12h11M16 8l4 4-4 4"/>';
 const xl=t=>t.endsWith(':00')?t.slice(0,2):t;
 const xRange=(a,b)=>`${xl(a)}x${xl(b)}`;
 function getMarks(){const a=Array.isArray(state.settings.rasMarks)?state.settings.rasMarks:[];
@@ -11,7 +13,7 @@ const marksOn=ds=>getMarks().filter(m=>m.date===ds).sort((a,b)=>a.start<b.start?
 function mergeMarks(a,b){const out=[],ids=new Set();for(const m of [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])]){if(m&&m.id&&!ids.has(m.id)){ids.add(m.id);out.push(m)}}return out}
 function markMinutes(m){return shiftInterval({date:m.date,start:m.start,end:m.end}).minutes}
 function markCard(m){const mins=markMinutes(m);
- return `<div class="mk-card"><div class="mk-h">${IC('compass')}<b>RAS Planejado</b><span class="badge">${xRange(m.start,m.end)} · ${shortH(mins)}</span>${m.transito?`<span class="badge">${IC('light')}trânsito</span>`:''}</div>${m.location?`<div class="mk-s">${esc(m.location)}</div>`:''}<div class="hint">Ainda não é um plantão: não entra nas horas nem nos valores até virar RAS.</div><div class="s-actions"><button class="btn small ok" data-act="mkdo" data-id="${esc(m.id)}">✓ Virar RAS</button><button class="btn small" data-act="mkedit" data-id="${esc(m.id)}">Editar</button><button class="btn small danger" data-act="mkdel" data-id="${esc(m.id)}">Remover</button></div></div>`}
+ return `<div class="mk-card"><div class="mk-h">${IC('compass')}<b>RAS Planejado</b><span class="badge">${xRange(m.start,m.end)} · ${shortH(mins)}</span>${m.date<isoDate(new Date())?'<span class="badge warn">vencido</span>':''}${m.transito?`<span class="badge">${IC('light')}trânsito</span>`:''}</div>${m.location?`<div class="mk-s">${esc(m.location)}</div>`:''}<div class="hint">Ainda não é um plantão: não entra nas horas nem nos valores até virar RAS.</div><div class="s-actions"><button class="btn small ok" data-act="mkdo" data-id="${esc(m.id)}">✓ Virar RAS</button><button class="btn small" data-act="mkedit" data-id="${esc(m.id)}">Editar</button><button class="btn small danger" data-act="mkdel" data-id="${esc(m.id)}">Remover</button></div></div>`}
 function openMarkDialog(ds,id){
  const ex=id?getMarks().find(m=>m.id===id):null;ds=ex?ex.date:ds;
  const d0=ex||{start:plan.on?plan.start:'07:00',end:plan.on?plan.end:'13:00',transito:false,location:''};

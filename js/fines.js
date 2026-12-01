@@ -243,7 +243,7 @@ function printFines(sc,onlyPend,showVal){
  let root=$('printRoot');if(!root){root=document.createElement('div');root.id='printRoot';document.body.appendChild(root)}
  root.innerHTML=fineSheet(sc,onlyPend,showVal);root.classList.add('pf');
  const st=document.createElement('style');st.id='printPage';st.textContent='@page{size:A4 landscape;margin:10mm}';document.head.appendChild(st);
- const old=document.title;document.title=`Pré Autuações ${fineScope(sc).s.toISOString().slice(0,10)}`;
+ const old=document.title;document.title=`Pré Autuações ${isoDate(fineScope(sc).s)}`;
  const back=()=>{document.title=old;root.classList.remove('pf');const s=$('printPage');if(s)s.remove();window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);setTimeout(back,60000);
  try{window.print()}catch(e){back();toast('Este navegador não conseguiu abrir a impressão.')}}
 function openFinePrint(){

@@ -128,3 +128,15 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 .mk-card{border:1.5px dashed var(--gold);border-radius:14px;padding:11px 12px;margin-bottom:10px;background:color-mix(in srgb,var(--gold) 8%,var(--panel))}
 .mk-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mk-h .i{width:18px;height:18px;color:var(--gold)}.mk-s{font-size:13px;color:var(--muted);margin-top:4px}
 .mk-card .hint{margin:6px 0 8px}
+
+/* v5.4 · entrada/saída na agenda, marcadores vencidos, início do trabalho */
+.ico.eo-wrap{position:relative;display:inline-block;padding-right:5px;padding-bottom:3px}
+.eo{position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-style:normal;line-height:0}
+.eo .i{width:10px;height:10px;stroke-width:2.6}
+.eo.in{color:var(--ok)}.eo.out{color:var(--danger)}
+.eo-out>.i{opacity:.55}
+.exit-card{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-left:4px solid var(--danger);border-radius:12px;padding:9px 11px;margin-bottom:10px;background:var(--panel2)}
+.exit-card>div{flex:1;min-width:0}.exit-card .hint{margin:2px 0 0}.ec-i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent)}.ec-i .i{width:16px;height:16px}
+.badge.warn{color:var(--warn,#b45309);border-color:currentColor}
+.pb-start{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.45}.pb-start b{color:var(--text)}
+.link-btn{background:none;border:0;padding:0 2px;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}

@@ -8,7 +8,7 @@ const PAY_FIELDS=['base','riskPct','food','rasRate','rasTransit','prevPct','vtPc
 const PAY_CARGO='Guarda Civil Municipal · 3ª Categoria · Padrão A';
 const PAY_DEF={base:247108,riskPct:20,food:40000,rasRate:3858,rasTransit:4050,prevPct:14,vtPct:0,consig:0,other:0,nightPct:25,nightFrom:22,nightTo:5,nightPrev:1};
 const PAY_OLD_DEF={base:228200,riskPct:20,food:40000,rasRate:3880,rasTransit:4050,prevPct:14,vtPct:0,consig:0,other:0};
-function defaultPay(){return{start:'2026-10-09',comm:true,weekly:40,profiles:[{from:'2000-01',...PAY_DEF}]}}
+function defaultPay(){return{start:'',comm:true,weekly:40,profiles:[{from:'2000-01',...PAY_DEF}]}}
 const payIsDefault=pr=>Object.keys(PAY_DEF).every(k=>Number(pr[k])===PAY_DEF[k]);
 const isYM=s=>typeof s==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 function ymOf(dateStr){return String(dateStr).slice(0,7)}
@@ -69,6 +69,11 @@ function nightMonth(shifts,pay,ym,pr,divH){
   const mi=nightMinutes(s,pr.nightFrom,pr.nightTo);if(!mi)continue;b.minutes+=mi;b.count++}
  for(const b of [r.done,r.planned])b.cents=Math.round(pr.base*(b.minutes/60)/divH*pr.nightPct/100);
  r.hourCents=Math.round(pr.base/divH);return r}
+/* adicional noturno de UM plantão (estatísticas): {min,cents}; 0 se não tem direito */
+function nightOfShift(s,pay){
+ if(!isShift24(s)||isCededShift(s)||(pay.start&&s.date<pay.start))return{min:0,cents:0};
+ const pr=profileFor(pay,ymOf(s.date)),divH=(Number(pay.weekly)||40)*5;if(!pr.nightPct)return{min:0,cents:0};
+ const min=nightMinutes(s,pr.nightFrom,pr.nightTo);return{min,cents:Math.round(pr.base*(min/60)/divH*pr.nightPct/100)}}
 /* contracheque estimado do mês ym */
 function statement(shifts,pay,ym,nowYM){
  const pr=profileFor(pay,ym),sf=startFactor(pay,ym),factor=sf.f;

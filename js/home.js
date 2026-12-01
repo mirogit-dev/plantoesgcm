@@ -9,34 +9,51 @@ function renderKpis(){
  $('nextCard').innerHTML=next;
  /* Meta de RAS: só aparece se o usuário configurou uma meta para o mês */
  const g=goalCard(),box=$('goalCard');box.innerHTML=g;box.classList.toggle('hidden',!g)}
+/* ícones do dia: marcador de RAS planejado, plantões que ENTRAM neste dia (seta →|) e plantões que SAEM neste dia (|→) */
+function dayIcons(ds,blk,sw,byEnd,mkSet){
+ const items=[];
+ marksOn(ds).slice(0,1).forEach(m=>items.push(`<span class="ico mk-ico" title="RAS planejado ${xRange(m.start,m.end)}">${IC('compass')}</span>`));
+ sortedShifts([...blk,...sw.filter(isCededShift)]).forEach(s=>{const ov=!isCededShift(s)&&isoDate(new Date(shiftInterval(s).end-1))!==s.date;
+  items.push(`<span class="ico${isCededShift(s)?' swap-day-ceded':''}${ov?' eo-wrap':''}" title="${isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):TYPES[s.type].label}${ov?' · entra às '+s.start+' e sai '+s.end+' do dia seguinte':''}">${isSwapShift(s)?IC('swap'):TYPES[s.type].svg}${ov?`<i class="eo in">${IC('entra')}</i>`:''}</span>`)});
+ (byEnd.get(ds)||[]).forEach(s=>items.push(`<span class="ico eo-wrap eo-out" title="Saída do plantão iniciado em ${fmtDate(s.date)} às ${s.start} · termina hoje às ${s.end}">${TYPES[s.type].svg}<i class="eo out">${IC('sai')}</i></span>`));
+ const lim=3;return items.slice(0,lim).join('')+(items.length>lim?`<span class="more">+${items.length-lim}</span>`:'')}
 function renderCalendar(){
+ planLoad();
  const y=viewDate.getFullYear(),m=viewDate.getMonth();
  $('monthLabel').textContent=cap(viewDate.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
  const first=new Date(y,m,1),off=first.getDay(),dim=new Date(y,m+1,0).getDate(),cells=Math.ceil((off+dim)/7)*7,start=new Date(y,m,1-off);
  const by=new Map();for(const s of state.shifts){let a=by.get(s.date);if(!a){a=[];by.set(s.date,a)}a.push(s)}
+ const byEnd=new Map();for(const s of state.shifts){if(!isBlocking(s))continue;const ed=isoDate(new Date(shiftInterval(s).end-1));if(ed!==s.date){let a=byEnd.get(ed);if(!a){a=[];byEnd.set(ed,a)}a.push(s)}}
  const alertDates=new Set();ctx.conf.forEach(c=>{alertDates.add(c.a.date);alertDates.add(c.b.date)});
  const today=isoDate(new Date());
  const gridDates=[];for(let i=0;i<cells;i++){const d=new Date(start);d.setDate(start.getDate()+i);gridDates.push(isoDate(d))}
  const planSet=planDays(gridDates);ctx.planSet=planSet;const mkSet=new Set(getMarks().map(m=>m.date));
  let h=WD.map(n=>`<div class="weekday">${n}</div>`).join('');
  for(let i=0;i<cells;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=isoDate(d),hol=feriadoDe(ds),sh=by.get(ds)||[],sw=sh.filter(isSwapShift),blk=sh.filter(isBlocking),types=[...new Set(blk.map(s=>s.type))],mins=blk.reduce((n,s)=>n+shiftInterval(s).minutes,0);
-  h+=`<button class="day${d.getMonth()!==m?' outside':''}${ds===today?' today':''}${ds===selectedDate?' selected':''}${planSet.has(ds)?' plan':''}${mkSet.has(ds)?' has-mk':''}${sw.length?' has-swap':''}${hol?' hol hol-'+hol.kind:''}" data-day="${ds}"${hol?` title="${esc(hol.name)}"`:''} aria-label="${fmtDate(ds)}${hol?', '+FERIADO_TIPO[hol.kind]+': '+hol.name:''}${blk.length?', '+blk.length+' plantão(ões)':''}"><span class="dn">${d.getDate()}</span>${hol?`<span class="hn">${esc(hol.name)}</span>`:''}${alertDates.has(ds)?'<span class="da">'+IC('warn')+'</span>':''}<span class="dots">${marksOn(ds).slice(0,1).map(m=>`<span class="ico mk-ico" title="RAS planejado ${xRange(m.start,m.end)}">${IC('compass')}</span>`).join('')}${sortedShifts([...blk,...sw.filter(isCededShift)]).slice(0,mkSet.has(ds)?2:3).map(s=>`<span class="ico${isCededShift(s)?' swap-day-ceded':''}" title="${isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):TYPES[s.type].label}">${isSwapShift(s)?IC('swap'):TYPES[s.type].svg}</span>`).join('')}${blk.length>(mkSet.has(ds)?2:3)?`<span class="more">+${blk.length-(mkSet.has(ds)?2:3)}</span>`:''}</span>${mins?`<span class="dh">${shortH(mins)}</span>`:''}</button>`}
+  h+=`<button class="day${d.getMonth()!==m?' outside':''}${ds===today?' today':''}${ds===selectedDate?' selected':''}${planSet.has(ds)?' plan':''}${mkSet.has(ds)?' has-mk':''}${sw.length?' has-swap':''}${hol?' hol hol-'+hol.kind:''}" data-day="${ds}"${hol?` title="${esc(hol.name)}"`:''} aria-label="${fmtDate(ds)}${hol?', '+FERIADO_TIPO[hol.kind]+': '+hol.name:''}${blk.length?', '+blk.length+' plantão(ões)':''}${(byEnd.get(ds)||[]).length?', saída de plantão':''}"><span class="dn">${d.getDate()}</span>${hol?`<span class="hn">${esc(hol.name)}</span>`:''}${alertDates.has(ds)?'<span class="da">'+IC('warn')+'</span>':''}<span class="dots">${dayIcons(ds,blk,sw,byEnd,mkSet)}</span>${mins?`<span class="dh">${shortH(mins)}</span>`:''}</button>`}
  $('calendar').innerHTML=h;
  const a=first.getTime(),b=new Date(y,m+1,1).getTime();let r=0,p=0;for(const s of state.shifts){if(!isBlocking(s))continue;const v=minutesIn(s,a,b);if(s.status==='Realizado')r+=v;else p+=v}
  $('monthSum').innerHTML=`<span>Realizadas <b>${fmtH(r)}</b></span><span>Previstas <b>${fmtH(p)}</b></span>`;
  const fm=feriadosDoMes(y,m);$('holMonth').innerHTML=fm.map(f=>`<span class="hk-${f.kind}"><b>${+f.iso.slice(8)}</b> ${esc(f.name)}</span>`).join('');$('lgHol').classList.toggle('hidden',!fm.length);
  $('lgMk').classList.toggle('hidden',!mkSet.size);
  renderPlanBar(planSet,y,m);renderSelectedDay()}
-function renderSelectedDay(){const hd=feriadoDe(selectedDate),hc=$('selectedHoliday');hc.classList.toggle('hidden',!hd);if(hd)hc.innerHTML=`🎉 ${esc(hd.name)} <span>· ${FERIADO_TIPO[hd.kind]}</span>`;const arr=sortedShifts(state.shifts.filter(s=>s.date===selectedDate));$('selectedDateTitle').textContent=`${cap(fmtDate(selectedDate,{weekday:'long',day:'2-digit',month:'long'}))} · ${arr.length} plantão(ões)`;const mk=marksOn(selectedDate);$('selectedDayShifts').innerHTML=mk.map(markCard).join('')+(arr.length?arr.map(s=>shiftCard(s)).join(''):mk.length?'':'<div class="empty">Nenhum plantão neste dia.</div>');$('planMark').classList.toggle('hidden',selectedDate<isoDate(new Date()));const pu=$('planUse'),ok=plan.on&&ctx.planSet&&ctx.planSet.has(selectedDate);pu.classList.toggle('hidden',!ok);if(ok)pu.textContent=`＋ RAS ${rl(plan.start)}–${rl(plan.end)}`}
+function renderSelectedDay(){const hd=feriadoDe(selectedDate),hc=$('selectedHoliday');hc.classList.toggle('hidden',!hd);if(hd)hc.innerHTML=`🎉 ${esc(hd.name)} <span>· ${FERIADO_TIPO[hd.kind]}</span>`;const arr=sortedShifts(state.shifts.filter(s=>s.date===selectedDate));$('selectedDateTitle').textContent=`${cap(fmtDate(selectedDate,{weekday:'long',day:'2-digit',month:'long'}))} · ${arr.length} plantão(ões)`;const outs=state.shifts.filter(s=>isBlocking(s)&&s.date!==selectedDate&&isoDate(new Date(shiftInterval(s).end-1))===selectedDate),outHtml=sortedShifts(outs).map(s=>`<div class="exit-card"><span class="ec-i">${IC('sai')}</span><div><b>Saída do plantão</b> · ${TYPES[s.type].label}<div class="hint">Começou em ${fmtDate(s.date)} às ${s.start} e termina hoje às ${s.end}.</div></div><button class="btn small" data-act="edit" data-id="${esc(s.id)}">Abrir</button></div>`).join(''),mk=marksOn(selectedDate);$('selectedDayShifts').innerHTML=outHtml+mk.map(markCard).join('')+(arr.length?arr.map(s=>shiftCard(s)).join(''):(mk.length||outs.length)?'':'<div class="empty">Nenhum plantão neste dia.</div>');$('planMark').classList.toggle('hidden',selectedDate<isoDate(new Date()));const pu=$('planUse'),ok=plan.on&&ctx.planSet&&ctx.planSet.has(selectedDate);pu.classList.toggle('hidden',!ok);if(ok)pu.textContent=`＋ RAS ${rl(plan.start)}–${rl(plan.end)}`}
 function renderAlerts(){
- const box=$('alertsList'),pend=ctx.pending,conf=ctx.conf;$('alertCount').textContent=pend.length+conf.length;
- if(!pend.length&&!conf.length){box.innerHTML='<div class="empty">Tudo certo: nenhum conflito nem pendência.</div>';return}
+ const box=$('alertsList'),pend=ctx.pending,conf=ctx.conf,mkOld=getMarks().filter(m=>m.date<isoDate(new Date())).sort((a,b)=>a.date<b.date?-1:1);$('alertCount').textContent=pend.length+conf.length+mkOld.length;
+ if(!pend.length&&!conf.length&&!mkOld.length){box.innerHTML='<div class="empty">Tudo certo: nenhum conflito nem pendência.</div>';return}
  const pHtml=sortedShifts(pend,true).slice(0,5).map(s=>`<div class="alert info"><strong>Confirmar situação</strong><p>${esc(s.description||TYPES[s.type].label)} · ${fmtDate(s.date)} ${s.start}–${s.end} já terminou e continua como “Previsto”.</p><div class="s-actions"><button class="btn small ok" data-act="done" data-id="${esc(s.id)}">✓ Realizado</button><button class="btn small danger" data-act="notdone" data-id="${esc(s.id)}">Não realizado</button><button class="btn small" data-act="edit" data-id="${esc(s.id)}">Editar</button></div></div>`).join('')+(pend.length>5?`<div class="hint">E mais ${pend.length-5} pendência(s) na lista de plantões.</div>`:'');
  const cHtml=conf.slice(0,6).map(c=>{const t=alertText(c);return `<div class="alert"><strong>${esc(t.title)}</strong><p>${esc(t.desc)}</p><div class="s-actions"><button class="btn small" data-act="edit" data-id="${esc(c.a.id)}">Ver 1º registro</button><button class="btn small" data-act="edit" data-id="${esc(c.b.id)}">Ver 2º registro</button></div></div>`}).join('')+(conf.length>6?`<div class="hint">E mais ${conf.length-6} alerta(s).</div>`:'');
- box.innerHTML=pHtml+cHtml}
+ const mHtml=mkOld.slice(0,4).map(m=>`<div class="alert info"><strong>RAS planejado vencido</strong><p>${fmtDate(m.date)} ${xRange(m.start,m.end)} passou e o marcador continua na agenda. O RAS foi marcado?</p><div class="s-actions"><button class="btn small ok" data-act="mkdo" data-id="${esc(m.id)}">✓ Virar RAS</button><button class="btn small danger" data-act="mkdel" data-id="${esc(m.id)}">Remover</button></div></div>`).join('')+(mkOld.length>4?`<div class="hint">E mais ${mkOld.length-4} marcador(es) vencido(s).</div>`:'');
+ box.innerHTML=mHtml+pHtml+cHtml}
 
 /* ---------- planejamento de RAS na agenda ---------- */
 const plan={on:false,start:'07:00',end:'15:00',includeMet:false,from:'',to:''};
+let planTouched=false;
+function planLoad(){if(planTouched)return;const p=state.settings.rasPlan;if(!p||typeof p!=='object')return;planTouched=true;
+ const tm=/^\d{2}:\d{2}$/,dt=/^\d{4}-\d{2}-\d{2}$/;
+ if(tm.test(p.start))plan.start=p.start;if(tm.test(p.end))plan.end=p.end;plan.includeMet=!!p.includeMet;plan.from=dt.test(p.from)?p.from:'';plan.to=dt.test(p.to)?p.to:'';plan.on=!!p.on;
+ if(plan.to&&plan.to<isoDate(new Date())){plan.on=false;plan.from='';plan.to=''}}
+function planSave(){planTouched=true;state.settings.rasPlan={on:plan.on,start:plan.start,end:plan.end,includeMet:plan.includeMet,from:plan.from,to:plan.to};save()}
 const fmtShort=ds=>ds.slice(8)+'/'+ds.slice(5,7);
 function winDates(a,b){const out=[];const d=parseDate(a),e=parseDate(b);for(let i=0;i<62&&d<=e;i++){out.push(isoDate(d));d.setDate(d.getDate()+1)}return out}
 const rl=t=>t.endsWith(':00')?t.slice(0,2)+'h':t;
@@ -71,5 +88,5 @@ function openPlanDialog(){
  ['plStart','plEnd'].forEach(i=>$(i).addEventListener('input',info));info();
  document.querySelector('#modalRoot .seg').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(b){const [a,z]=b.dataset.pre.split('-');$('plStart').value=a;$('plEnd').value=z;info()}});
  $('plClose').onclick=close;$('plCancel').onclick=close;
- $('plGo').onclick=()=>{if(!info()||!winInfo())return;plan.start=$('plStart').value;plan.end=$('plEnd').value;plan.includeMet=$('plMet').checked;plan.from=$('plFrom').value;plan.to=$('plTo').value;plan.on=true;close();const t=new Date(),ref=plan.from&&plan.from>isoDate(t)?parseDate(plan.from):t;viewDate=new Date(ref.getFullYear(),ref.getMonth(),1,12);renderCalendar();toast('Dias disponíveis destacados na agenda.')}}
+ $('plGo').onclick=()=>{if(!info()||!winInfo())return;plan.start=$('plStart').value;plan.end=$('plEnd').value;plan.includeMet=$('plMet').checked;plan.from=$('plFrom').value;plan.to=$('plTo').value;plan.on=true;planSave();close();const t=new Date(),ref=plan.from&&plan.from>isoDate(t)?parseDate(plan.from):t;viewDate=new Date(ref.getFullYear(),ref.getMonth(),1,12);renderCalendar();toast('Dias disponíveis destacados na agenda.')}}
 

@@ -24,6 +24,7 @@ function renderPayBase(st){
  $('payBase').innerHTML=`<div class="pb-top"><div class="label">Base de cálculo</div><span class="badge pb-chip ${def?'def':'cust'}">${def?'Padrão do cargo':'Personalizado ✓'}</span></div>
  <div class="pb-cargo">${def?esc(PAY_CARGO):'Meus valores'} <small>· ${Number(pay.weekly)||40} h semanais</small></div>
  <div class="pb-grid">${tile('Vencimento base',fmtBRL(pr.base))}${tile('RAS por hora',fmtBRL(pr.rasRate))}${tile('RAS trânsito',fmtBRL(pr.rasTransit))}${tile('Risco de vida',pr.riskPct+'%')}${tile('Previdência',pr.prevPct+'%')}${tile('Adicional noturno',pr.nightPct?pr.nightPct+'% · '+pr.nightFrom+'h–'+pr.nightTo+'h':'desligado')}</div>
+ <div class="pb-start">${pay.start?`Primeiro dia de trabalho: <b>${fmtDate(pay.start)}</b>. Meses anteriores ficam zerados e o mês de início é proporcional.`:'Primeiro dia de trabalho não informado: todos os meses são calculados <b>integrais</b>.'} <button type="button" class="link-btn" id="payStartBtn">Alterar</button></div>
  <div class="pb-note">${def?'Estes são os valores <b>padrão</b> de um Guarda Civil Municipal. Seu salário mudou, é diferente ou algo não bate com o contracheque? <b>Ajuste quando quiser</b>: os meses anteriores não são alterados.':`Valores personalizados, vigentes ${since}. Mudou o salário ou o valor do RAS? Crie uma nova vigência e os meses antigos continuam como estão.`}</div>
  <button type="button" class="btn ${def?'primary':''} pb-btn" id="payBaseBtn">⚙ ${def?'Conferir e ajustar meus valores':'Ajustar meus valores'}</button>`}
 function renderPay(){
@@ -107,7 +108,7 @@ $('payPrev').onclick=()=>{payYM=addMonths(payYM||nowYM(),-1);renderPay()};
 $('payNext').onclick=()=>{payYM=addMonths(payYM||nowYM(),1);renderPay()};
 $('payLabel').onclick=()=>{payYM=nowYM();renderPay()};
 $('payConfig').onclick=()=>openPayConfig();
-$('payBase').addEventListener('click',e=>{if(e.target.closest('#payBaseBtn'))openPayConfig()});
+$('payBase').addEventListener('click',e=>{if(e.target.closest('#payBaseBtn,#payStartBtn'))openPayConfig()});
 
 /* ---------- ganhos nas Estatísticas ---------- */
 function moneyBars(bk,aria){
@@ -126,6 +127,7 @@ function renderEarnStats(aa,bb){
   const b=s.status==='Realizado'?D:s.status==='Previsto'?P:null;if(!b)continue;const v=rasValue(s,pay);b.c+=v;b.n++;b.m+=shiftInterval(s).minutes;if(s.transito){b.tc+=v;b.tn++}}
  const met=(l,v,s)=>`<div class="metric"><div class="label">${l}</div><div class="value">${v}</div>${s?`<div class="sub">${s}</div>`:''}</div>`;
  $('earnMetrics').innerHTML=met('RAS ganho',fmtBRL(D.c),`${D.n} realizado(s)`)+met('RAS previsto',fmtBRL(P.c),`${P.n} previsto(s)`)+met('Média por RAS',D.n?fmtBRL(D.c/D.n):'—','realizados')+met('Ganho por hora',D.m?fmtBRL(D.c/(D.m/60)):'—','média dos realizados')+met('RAS no trânsito '+IC('light'),fmtBRL(D.tc),`${D.tn} realizado(s)`);
+ renderNightStats(aa,bb,pay);
  // últimos 6 meses (mês do serviço)
  const now=nowYM(),bk=[];for(let i=5;i>=0;i--){const ym=addMonths(now,-i),r=rasMonth(state.shifts,pay,ym);bk.push({label:ymShort(ym),r:r.done.cents,p:r.planned.cents,hi:ym===now,tip:ymLabel(ym)})}
  $('earnChart').innerHTML=bk.some(b=>b.r+b.p>0)?moneyBars(bk,'Ganhos de RAS por mês'):'<div class="empty">Nenhum RAS nos últimos 6 meses.</div>';
@@ -137,3 +139,13 @@ function renderEarnStats(aa,bb){
  const cr=(l,x,y)=>`<div class="cmp-row"><div class="cmp-l">${l}</div><div class="cmp-v"><b>${fmtBRL(x)}</b><span class="muted">antes: ${fmtBRL(y)}</span></div><div class="cmp-d">${deltaHtml(x,y)}</div></div>`;
  $('earnCompare').innerHTML=`<div class="hint" style="margin-bottom:6px">${ymLabel(now)} × ${ymLabel(addMonths(now,-1))}</div>`+cr('Líquido estimado',a.net,b.net)+cr('Bruto estimado',a.gross,b.gross)+cr('RAS recebido no mês',a.rasPaid.cents,b.rasPaid.cents)+cr('RAS feito no mês',a.rasNext.done.cents,b.rasNext.done.cents)
 }
+
+/* adicional noturno nas Estatísticas (v5.4): cartão só aparece para quem tem plantão normal de 24h */
+function renderNightStats(aa,bb,pay){
+ const card=$('nightCard'),has=state.shifts.some(isShift24);card.classList.toggle('hidden',!has);if(!has)return;
+ let D={c:0,m:0,n:0},P={c:0,n:0};
+ for(const s of state.shifts){if(!isShift24(s))continue;const st=shiftInterval(s).start;if(st<aa||st>=bb)continue;const b=s.status==='Realizado'?D:s.status==='Previsto'?P:null;if(!b)continue;const o=nightOfShift(s,pay);if(!o.min)continue;b.c+=o.cents;b.n++;if(b===D)b.m+=o.min}
+ const met=(l,v,s)=>`<div class="metric"><div class="label">${l}</div><div class="value">${v}</div>${s?`<div class="sub">${s}</div>`:''}</div>`;
+ $('nightMetrics').innerHTML=met('Adicional ganho',fmtBRL(D.c),`${D.n} plantão(ões) de 24h`)+met('Previsto',fmtBRL(P.c),`${P.n} plantão(ões)`)+met('Horas noturnas',fmtH(D.m),'dos realizados')+met('Média por plantão',D.n?fmtBRL(D.c/D.n):'—','realizados');
+ const now=nowYM(),bk=[];for(let i=5;i>=0;i--){const ym=addMonths(now,-i),pr=profileFor(pay,ym),n=nightMonth(state.shifts,pay,ym,pr,(Number(pay.weekly)||40)*5);bk.push({label:ymShort(ym),r:n.done.cents,p:n.planned.cents,hi:ym===now,tip:ymLabel(ym)})}
+ $('nightChart').innerHTML=bk.some(b=>b.r+b.p>0)?moneyBars(bk,'Adicional noturno por mês'):'<div class="empty">Nenhum adicional noturno nos últimos 6 meses.</div>'}

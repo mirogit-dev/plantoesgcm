@@ -85,7 +85,7 @@ async function loadState(){
   integrity='falha';saveBlocked=true;
   setTimeout(()=>alert('Não foi possível ler os dados salvos e não há cópia interna íntegra. Nada foi apagado: use Configurações → Importar backup para restaurar o seu arquivo.'),600);
  }
- if(!state.settings.themeUser)state.settings.theme='light';/* padrão: claro em todos os aparelhos; só muda se a pessoa escolher */
+ if(!state.settings.themeUser)state.settings.theme='light';delete state.settings.alarmLead;delete state.settings.alarmOn;/* padrão: claro em todos os aparelhos; só muda se a pessoa escolher */
  if(state.settings.pay)state.settings.pay=sanitizePay(state.settings.pay);
  applyTheme();
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}

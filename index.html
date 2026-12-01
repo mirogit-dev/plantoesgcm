@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0B1626">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#EEF2F7">
 <meta name="application-name" content="Plantões GCM">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=29">
-<link rel="stylesheet" href="css/pay.css?v=29">
-<link rel="stylesheet" href="css/brand.css?v=29">
+<link rel="stylesheet" href="css/app.css?v=30">
+<link rel="stylesheet" href="css/pay.css?v=30">
+<link rel="stylesheet" href="css/brand.css?v=30">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -131,6 +131,7 @@
   </div>
   <div class="grid2">
     <article class="card full"><div class="card-head"><h3><svg class="i i-coin tc-ok" viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M12 7v10M14.5 9.5c-.6-.8-1.5-1.1-2.5-1.1-1.4 0-2.5.7-2.5 1.8 0 2.5 5 1.2 5 3.7 0 1.1-1.1 1.9-2.5 1.9-1.1 0-2-.4-2.7-1.2"/></svg>Ganhos de RAS no período</h3></div><div class="stats-grid" id="earnMetrics"></div></article>
+    <article class="card full hidden" id="nightCard"><div class="card-head"><h3>🌙 Adicional noturno</h3></div><div class="stats-grid" id="nightMetrics"></div><div id="nightChart"></div><div class="chart-legend"><span><i style="background:var(--ok)"></i>Realizado</span><span><i style="background:var(--ok);opacity:.45"></i>Previsto</span><span>últimos 6 meses · plantão normal de 24h</span></div></article>
     <article class="card full"><div class="card-head"><h3>Ganhos de RAS por mês</h3></div><div id="earnChart"></div><div class="chart-legend"><span><i style="background:var(--ok)"></i>Realizado</span><span><i style="background:var(--ok);opacity:.45"></i>Previsto</span><span>últimos 6 meses</span></div></article>
     <article class="card"><div class="card-head"><h3>RAS padrão × trânsito</h3></div><div id="earnSplit" class="bar-chart"></div></article>
     <article class="card"><div class="card-head"><h3>Mês atual × mês anterior</h3></div><div id="earnCompare"></div></article>
@@ -162,36 +163,36 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=29"></script>
-<script src="js/icons.js?v=29"></script>
-<script src="js/copy.js?v=29"></script>
-<script src="js/pay.js?v=29"></script>
-<script src="js/storage.js?v=29"></script>
-<script src="js/theme.js?v=29"></script>
-<script src="js/rich.js?v=29"></script>
-<script src="js/components.js?v=29"></script>
-<script src="js/feriados.js?v=29"></script>
-<script src="js/meta.js?v=29"></script>
-<script src="js/home.js?v=29"></script>
-<script src="js/marks.js?v=29"></script>
-<script src="js/share.js?v=29"></script>
-<script src="js/list-stats.js?v=29"></script>
-<script src="js/vencimentos.js?v=29"></script>
-<script src="js/rasr.js?v=29"></script>
-<script src="js/render.js?v=29"></script>
-<script src="js/forms.js?v=29"></script>
-<script src="js/settings.js?v=29"></script>
-<script src="js/backup.js?v=29"></script>
-<script src="js/backuppage.js?v=29"></script>
-<script src="js/native.js?v=29"></script>
-<script src="js/ics.js?v=29"></script>
-<script src="js/ctb.js?v=29"></script>
-<script src="js/pdf.js?v=29"></script>
-<script src="js/finepdf.js?v=29"></script>
-<script src="js/fines.js?v=29"></script>
-<script src="js/events.js?v=29"></script>
-<script src="js/menu.js?v=29"></script>
-<script src="js/fx.js?v=29"></script>
+<script src="js/core.js?v=30"></script>
+<script src="js/icons.js?v=30"></script>
+<script src="js/copy.js?v=30"></script>
+<script src="js/pay.js?v=30"></script>
+<script src="js/storage.js?v=30"></script>
+<script src="js/theme.js?v=30"></script>
+<script src="js/rich.js?v=30"></script>
+<script src="js/components.js?v=30"></script>
+<script src="js/feriados.js?v=30"></script>
+<script src="js/meta.js?v=30"></script>
+<script src="js/home.js?v=30"></script>
+<script src="js/marks.js?v=30"></script>
+<script src="js/share.js?v=30"></script>
+<script src="js/list-stats.js?v=30"></script>
+<script src="js/vencimentos.js?v=30"></script>
+<script src="js/rasr.js?v=30"></script>
+<script src="js/render.js?v=30"></script>
+<script src="js/forms.js?v=30"></script>
+<script src="js/settings.js?v=30"></script>
+<script src="js/backup.js?v=30"></script>
+<script src="js/backuppage.js?v=30"></script>
+<script src="js/native.js?v=30"></script>
+<script src="js/ics.js?v=30"></script>
+<script src="js/ctb.js?v=30"></script>
+<script src="js/pdf.js?v=30"></script>
+<script src="js/finepdf.js?v=30"></script>
+<script src="js/fines.js?v=30"></script>
+<script src="js/events.js?v=30"></script>
+<script src="js/menu.js?v=30"></script>
+<script src="js/fx.js?v=30"></script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

@@ -6,7 +6,7 @@ function curPay(){if(!state.settings.pay||!Array.isArray(state.settings.pay.prof
 
 /* linha de valor nos cartões de plantão RAS */
 function rasLine(s){
- if(s.type==='normal'||(s.status!=='Realizado'&&s.status!=='Previsto'))return '';
+ if(s.type!=='ras'&&s.type!=='especial'||(s.status!=='Realizado'&&s.status!=='Previsto'))return '';
  const v=rasValue(s,curPay());if(!v)return '';
  return s.status==='Realizado'?`<div class="s-meta pay-line">${IC('coin')}<b>${fmtBRL(v)}</b> · recebe em ${ymShort(addMonths(ymOf(s.date),1))}</div>`:`<div class="s-meta pay-line muted">${IC('coin')}${fmtBRL(v)} previsto</div>`}
 
@@ -123,7 +123,7 @@ function moneyBars(bk,aria){
 function deltaHtml(a,b){const d=a-b;if(d===0&&a===0)return '<span class="muted">—</span>';const pc=b?Math.round(d/b*100):null;const cls=d>0?'up':d<0?'down':'';return `<span class="delta ${cls}">${d>0?'▲ +':d<0?'▼ −':'= '}${fmtBRL(Math.abs(d))}${pc===null?'':` (${d>0?'+':d<0?'−':''}${Math.abs(pc)}%)`}</span>`}
 function renderEarnStats(aa,bb){
  const pay=curPay(),z=()=>({c:0,n:0,m:0,tc:0,tn:0});let D=z(),P=z();
- for(const s of state.shifts){if(s.type==='normal')continue;const st=shiftInterval(s).start;if(st<aa||st>=bb)continue;
+ for(const s of state.shifts){if(s.type!=='ras'&&s.type!=='especial')continue;const st=shiftInterval(s).start;if(st<aa||st>=bb)continue;
   const b=s.status==='Realizado'?D:s.status==='Previsto'?P:null;if(!b)continue;const v=rasValue(s,pay);b.c+=v;b.n++;b.m+=shiftInterval(s).minutes;if(s.transito){b.tc+=v;b.tn++}}
  const met=(l,v,s)=>`<div class="metric"><div class="label">${l}</div><div class="value">${v}</div>${s?`<div class="sub">${s}</div>`:''}</div>`;
  $('earnMetrics').innerHTML=met('RAS ganho',fmtBRL(D.c),`${D.n} realizado(s)`)+met('RAS previsto',fmtBRL(P.c),`${P.n} previsto(s)`)+met('Média por RAS',D.n?fmtBRL(D.c/D.n):'—','realizados')+met('Ganho por hora',D.m?fmtBRL(D.c/(D.m/60)):'—','média dos realizados')+met('RAS no trânsito '+IC('light'),fmtBRL(D.tc),`${D.tn} realizado(s)`);

@@ -17,7 +17,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* ícones SVG */
 .i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;margin-right:.4em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .i .d{fill:currentColor;fill-opacity:.2;stroke:none}
-.tc-normal{color:var(--normal)}.tc-ras{color:var(--ras)}.tc-especial{color:var(--especial)}.tc-ok{color:var(--ok)}.tc-warn{color:var(--warn)}
+.tc-normal{color:var(--normal)}.tc-ras{color:var(--ras)}.tc-especial{color:var(--especial)}.tc-curso{color:var(--curso)}.tc-ok{color:var(--ok)}.tc-warn{color:var(--warn)}
 .seg-btn.on .i,.seg-btn.active .i,.btn.primary .i{color:currentColor}.seg-btn.active{color:#fff}
 .badge .i{width:1.1em;height:1.1em;margin-right:.3em;vertical-align:-.18em}
 .legend .i{margin-right:.1em}

@@ -24,7 +24,7 @@ function statsRange(){const p=$('statsPreset').value,n=new Date();let a,b;
  else{a=parseDate($('statsStart').value||isoDate(n));b=parseDate($('statsEnd').value||isoDate(n));if(b<a){const t=a;a=b;b=t}a.setHours(0,0,0,0);b.setHours(0,0,0,0);b.setDate(b.getDate()+1)}
  return[a.getTime(),b.getTime()]}
 function renderStats(){
- const [aa,bb]=statsRange(),arr=state.shifts.filter(s=>!isCededShift(s)&&overlaps(s,aa,bb)),sum=xs=>xs.reduce((n,s)=>n+minutesIn(s,aa,bb),0);
+ const [aa,bb]=statsRange(),arr=state.shifts.filter(s=>!isCededShift(s)&&!isCurso(s)&&overlaps(s,aa,bb)),sum=xs=>xs.reduce((n,s)=>n+minutesIn(s,aa,bb),0);
  const done=arr.filter(s=>s.status==='Realizado'),planned=arr.filter(s=>s.status==='Previsto'),notDone=arr.filter(s=>s.status==='Não realizado'),canc=arr.filter(s=>s.status==='Cancelado');
  const blk=arr.filter(isBlocking),rate=(done.length+notDone.length+canc.length)?Math.round(done.length/(done.length+notDone.length+canc.length)*100)+'%':'—';
  const met=(l,v,s='')=>`<div class="metric"><div class="label">${l}</div><div class="value">${v}</div>${s?`<div class="sub">${s}</div>`:''}</div>`;
@@ -36,7 +36,7 @@ function renderStats(){
  else{const mm=new Map();dm.forEach((e,k)=>{const mk=k.slice(0,7);const o=mm.get(mk)||{r:0,p:0};o.r+=e.r;o.p+=e.p;mm.set(mk,o)});const ks=[...mm.keys()].sort();if(ks.length){let [y,m]=ks[0].split('-').map(Number);const [ye,me]=ks[ks.length-1].split('-').map(Number);while(y<ye||(y===ye&&m<=me)){const k=`${y}-${pad(m)}`,e=mm.get(k)||{r:0,p:0},lb=parseDate(k+'-01').toLocaleDateString('pt-BR',{month:'short'}).replace('.','');bk.push({label:cap(lb),r:e.r,p:e.p,tip:cap(parseDate(k+'-01').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))});m++;if(m>12){m=1;y++}}}$('trendTitle').textContent='Horas por mês'}
  $('trendChart').innerHTML=bk.length&&bk.some(b=>b.r+b.p>0)?barsSvg(bk,{every:bk.length>14?5:0,aria:'Horas no período'}):'<div class="empty">Sem horas registradas neste período.</div>';
  // categoria
- const rows=Object.keys(TYPES).map(t=>({l:TYPES[t].label,h:TYPES[t].svg+esc(TYPES[t].label),v:sum(list.filter(s=>s.type===t)),c:TYPES[t].color})),tot=rows.reduce((n,r)=>n+r.v,0);
+ const rows=Object.keys(TYPES).filter(t=>t!=='curso').map(t=>({l:TYPES[t].label,h:TYPES[t].svg+esc(TYPES[t].label),v:sum(list.filter(s=>s.type===t)),c:TYPES[t].color})),tot=rows.reduce((n,r)=>n+r.v,0);
  $('typeChart').innerHTML=donut(rows,[fmtH(tot),'no período']);
  // situação
  $('statusChart').innerHTML=hbars(STATUSES.map(st=>({l:st,v:sum(arr.filter(s=>s.status===st)),c:STATUS_COLOR[st]})),'Sem registros neste período.');

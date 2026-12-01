@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=21">
-<link rel="stylesheet" href="css/pay.css?v=21">
-<link rel="stylesheet" href="css/brand.css?v=21">
+<link rel="stylesheet" href="css/app.css?v=23">
+<link rel="stylesheet" href="css/pay.css?v=23">
+<link rel="stylesheet" href="css/brand.css?v=23">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -87,6 +87,26 @@
   <div class="notice">Valores do RAS por mês de serviço, pelas taxas vigentes em “Meus valores” (Vencimentos). O RAS realizado em um mês é pago no contracheque do mês seguinte. Valores previstos só se confirmam se o RAS for realizado.</div>
 </section>
 
+<section id="page-backup" class="page">
+  <div class="section-head"><div><h2>Backup</h2><div class="muted">Guarde, confira e recupere os dados do app.</div></div></div>
+  <div class="card bk-hero"><div class="bk-top" id="bkStatus"></div><div class="bk-meta" id="bkMeta"></div><div class="form-actions" style="margin-top:14px"><button class="btn primary" type="button" id="bkNow" data-bk="now">⬇ Fazer backup agora</button></div><div class="hint" style="margin-top:8px">Abre o menu de compartilhar do celular: envie o arquivo para o Drive, e-mail ou WhatsApp. O mesmo arquivo serve para levar a agenda a outro aparelho.</div></div>
+  <div class="card"><div class="card-head"><h3>Importar e conferir</h3></div>
+   <div class="bk-actions"><button class="btn" type="button" data-bk="import">⬆ Importar backup</button><button class="btn" type="button" data-bk="verify">🔍 Validar arquivo</button><button class="btn" type="button" data-bk="undo">↩ Desfazer última alteração</button></div>
+   <input id="bkFile" type="file" accept=".json,application/json" class="hidden"><input id="bkVerifyFile" type="file" accept=".json,application/json" class="hidden">
+   <div class="hint" style="margin-top:8px">Ao importar, você escolhe entre <b>mesclar</b> (mantém o que existe e adiciona o novo) ou <b>substituir</b>. “Validar” confere um arquivo sem alterar nada. “Desfazer” volta à versão anterior à última alteração.</div></div>
+  <div class="card"><div class="card-head"><h3>Planilhas (Excel / Google Planilhas)</h3></div>
+   <div class="form-group"><label for="bkPeriod">Período</label><select id="bkPeriod"><option value="month">Este mês</option><option value="prev">Mês anterior</option><option value="year">Este ano</option><option value="all">Todo o período</option></select></div>
+   <div class="bk-actions" style="margin-top:10px"><button class="btn" type="button" data-bk="csvShift">📄 Plantões (CSV)</button><button class="btn" type="button" data-bk="csvFine">📄 Pré Autuações (CSV)</button></div>
+   <div class="hint" style="margin-top:8px">Para consultar ou imprimir fora do app. Planilha não é backup: ela não serve para restaurar os dados.</div></div>
+  <div class="card"><div class="card-head"><h3>Lembrete de backup</h3></div>
+   <div class="form-group"><label for="bkEvery">Avisar na tela inicial quando houver alterações sem backup há</label><select id="bkEvery"><option value="7">7 dias</option><option value="14">14 dias</option><option value="30">30 dias</option><option value="0">Nunca (desligado)</option></select><span class="hint">O aviso só aparece se algo mudou desde o último backup.</span></div></div>
+  <div class="card"><div class="card-head"><h3>Segurança dos dados</h3></div>
+   <div id="stInfo" class="st-info"><div class="hint">Verificando…</div></div>
+   <div class="bk-actions" style="margin-top:12px"><button class="btn" type="button" data-bk="copies">🗂 Cópias internas</button><button class="btn" type="button" data-bk="persist">🛡 Pedir proteção</button></div></div>
+  <div class="card bk-danger"><div class="card-head"><h3>Zona de perigo</h3></div><div class="hint" style="margin-bottom:10px">Apaga tudo deste aparelho: plantões, pré-autuações, configurações e cópias internas. Faça um backup antes.</div><button class="btn danger" type="button" data-bk="clear">Limpar todos os dados</button></div>
+  <div class="notice">Os dados ficam só neste aparelho e não são enviados a nenhum servidor. Guarde os backups fora do celular (Drive, e-mail) para não perder tudo se o aparelho for perdido ou formatado.</div>
+</section>
+
 <section id="page-fines" class="page">
   <div class="section-head"><div><h2>Pré Autuações</h2><div class="muted">Pré-cadastre as autuações do dia e confirme quando forem lançadas no sistema oficial.</div></div><div class="s-actions"><button class="btn" id="fnPrint"><svg class="i i-print" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M6 9h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2z"/><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>Imprimir</button><button class="btn primary" id="fnNew"><svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Autuar</button></div></div>
   <div class="card nav-card fn-nav"><div class="seg" id="fnMode" role="radiogroup" aria-label="Período"><button type="button" class="seg-btn" data-m="day">Dia</button><button type="button" class="seg-btn" data-m="week">Semana</button><button type="button" class="seg-btn" data-m="month">Mês</button></div><div class="nav-mini"><button class="icon-btn" id="fnPrev" aria-label="Período anterior">‹</button><button class="month-label" id="fnLabel" title="Voltar para hoje"></button><button class="icon-btn" id="fnNext" aria-label="Próximo período">›</button></div></div>
@@ -122,13 +142,14 @@
 
 <div class="menu-scrim" id="menuScrim"></div>
 <ul class="bubbles" id="bubbles" aria-label="Funções do app">
-  <li><button type="button" class="bubble" data-menu="settings" style="--i:6;--out:0"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span>Configurações</span></button></li>
-  <li><button type="button" class="bubble" data-page="stats" style="--i:5;--out:1"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><span>Estatísticas</span></button></li>
-  <li><button type="button" class="bubble" data-page="fines" style="--i:4;--out:2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span class="bd hidden" id="fineBd"></span></span><span>Pré Autuações</span></button></li>
-    <li><button type="button" class="bubble" data-page="pay" style="--i:3;--out:3"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg></span><span>Vencimentos</span></button></li>
-  <li><button type="button" class="bubble" data-page="rasr" style="--i:2;--out:4"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M14.5 9.5c-.6-.8-1.5-1.1-2.5-1.1-1.4 0-2.5.7-2.5 1.8 0 2.5 5 1.2 5 3.7 0 1.1-1.1 1.9-2.5 1.9-1.1 0-2-.4-2.7-1.2"/></svg></span><span>RAS a Receber</span></button></li>
-  <li><button type="button" class="bubble" data-page="register" style="--i:1;--out:5"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span>Plantões</span></button></li>
-  <li><button type="button" class="bubble" data-page="home" aria-current="page" style="--i:0;--out:6"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span>Início</span></button></li>
+  <li><button type="button" class="bubble" data-menu="settings" style="--i:7;--out:0"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span>Configurações</span></button></li>
+  <li><button type="button" class="bubble" data-page="backup" style="--i:6;--out:1"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5"/><path d="M12 11v8M9 16l3 3 3-3"/></svg></span><span>Backup</span></button></li>
+  <li><button type="button" class="bubble" data-page="stats" style="--i:5;--out:2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><span>Estatísticas</span></button></li>
+  <li><button type="button" class="bubble" data-page="fines" style="--i:4;--out:3"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span class="bd hidden" id="fineBd"></span></span><span>Pré Autuações</span></button></li>
+    <li><button type="button" class="bubble" data-page="pay" style="--i:3;--out:4"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg></span><span>Vencimentos</span></button></li>
+  <li><button type="button" class="bubble" data-page="rasr" style="--i:2;--out:5"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M14.5 9.5c-.6-.8-1.5-1.1-2.5-1.1-1.4 0-2.5.7-2.5 1.8 0 2.5 5 1.2 5 3.7 0 1.1-1.1 1.9-2.5 1.9-1.1 0-2-.4-2.7-1.2"/></svg></span><span>RAS a Receber</span></button></li>
+  <li><button type="button" class="bubble" data-page="register" style="--i:1;--out:6"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span>Plantões</span></button></li>
+  <li><button type="button" class="bubble" data-page="home" aria-current="page" style="--i:0;--out:7"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span>Início</span></button></li>
 </ul>
 <div class="fab-wrap" id="fabWrap">
   <button type="button" class="fab" id="fab" aria-expanded="false" aria-controls="bubbles" aria-label="Abrir menu">
@@ -141,30 +162,32 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=21"></script>
-<script src="js/icons.js?v=21"></script>
-<script src="js/pay.js?v=21"></script>
-<script src="js/storage.js?v=21"></script>
-<script src="js/rich.js?v=21"></script>
-<script src="js/components.js?v=21"></script>
-<script src="js/feriados.js?v=21"></script>
-<script src="js/meta.js?v=21"></script>
-<script src="js/home.js?v=21"></script>
-<script src="js/share.js?v=21"></script>
-<script src="js/list-stats.js?v=21"></script>
-<script src="js/vencimentos.js?v=21"></script>
-<script src="js/rasr.js?v=21"></script>
-<script src="js/render.js?v=21"></script>
-<script src="js/forms.js?v=21"></script>
-<script src="js/settings.js?v=21"></script>
-<script src="js/backup.js?v=21"></script>
-<script src="js/native.js?v=21"></script>
-<script src="js/alarm.js?v=21"></script>
-<script src="js/ctb.js?v=21"></script>
-<script src="js/fines.js?v=21"></script>
-<script src="js/events.js?v=21"></script>
-<script src="js/menu.js?v=21"></script>
-<script src="js/fx.js?v=21"></script>
+<script src="js/core.js?v=23"></script>
+<script src="js/icons.js?v=23"></script>
+<script src="js/copy.js?v=23"></script>
+<script src="js/pay.js?v=23"></script>
+<script src="js/storage.js?v=23"></script>
+<script src="js/rich.js?v=23"></script>
+<script src="js/components.js?v=23"></script>
+<script src="js/feriados.js?v=23"></script>
+<script src="js/meta.js?v=23"></script>
+<script src="js/home.js?v=23"></script>
+<script src="js/share.js?v=23"></script>
+<script src="js/list-stats.js?v=23"></script>
+<script src="js/vencimentos.js?v=23"></script>
+<script src="js/rasr.js?v=23"></script>
+<script src="js/render.js?v=23"></script>
+<script src="js/forms.js?v=23"></script>
+<script src="js/settings.js?v=23"></script>
+<script src="js/backup.js?v=23"></script>
+<script src="js/backuppage.js?v=23"></script>
+<script src="js/native.js?v=23"></script>
+<script src="js/alarm.js?v=23"></script>
+<script src="js/ctb.js?v=23"></script>
+<script src="js/fines.js?v=23"></script>
+<script src="js/events.js?v=23"></script>
+<script src="js/menu.js?v=23"></script>
+<script src="js/fx.js?v=23"></script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

@@ -69,3 +69,28 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 .rr-fill-d{background:var(--ok);height:100%}.rr-fill-p{background:var(--ok);opacity:.4;height:100%}
 .rr-leg{font-size:11.5px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:2px}.rr-leg i{width:10px;height:10px;border-radius:3px;background:var(--ok);display:inline-block}.rr-leg i.p{opacity:.4}
 @media(max-width:380px){.rr-c-row{grid-template-columns:62px repeat(3,1fr);font-size:12px}.rr-b{grid-template-columns:42px 1fr 80px}}
+
+/* v4.6 · menu Backup */
+.bubble[data-page="backup"]{--c:#0E8F8F}
+.bk-top{display:flex;gap:14px;align-items:center}
+.bk-badge{width:48px;height:48px;border-radius:15px;flex:none;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line)}
+.bk-badge .i{width:24px;height:24px;margin:0}
+.bk-badge.ok{background:color-mix(in srgb,var(--ok) 18%,var(--panel2));color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.bk-badge.warn,.bk-badge.none{background:color-mix(in srgb,var(--warn) 18%,var(--panel2));color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.bk-txt{display:flex;flex-direction:column;min-width:0}.bk-txt b{font-family:var(--font-display);font-size:24px;line-height:1.15}.bk-txt span{color:var(--muted);font-size:14px}
+.bk-hero.ok{border-left:4px solid var(--ok)}
+.bk-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.bk-stat{padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);display:flex;flex-direction:column;min-width:0}
+.bk-stat b{font-family:var(--font-display);font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}.bk-stat span{font-size:11.5px;color:var(--muted)}
+.bk-actions{display:flex;flex-wrap:wrap;gap:8px}
+.bk-danger{border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+
+/* v4.7 · textos selecionáveis e botão copiar */
+.btn,.icon-btn,.bubble,.fab,.fab-cap,.day,.seg-btn,.chip,.month-label,.pill,.badge,.cp-btn,.greet-link,.tabs button,.goal-edit,.ft-opt,.rr-row,.menu-scrim,.splash,.eye-btn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.s-title,.s-meta,.loc,.next-title,.sub,.fine-veh,.note-sum,.hint,.pr-l,.rr-m,.gcm,.greet-msg{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+::selection{background:color-mix(in srgb,var(--accent) 35%,transparent);color:inherit}
+.cp-btn{border:0;background:transparent;color:var(--muted);padding:3px 6px;margin-left:2px;border-radius:8px;vertical-align:middle;line-height:1;min-width:28px;min-height:28px;display:inline-grid;place-items:center}
+.cp-btn .i{width:15px;height:15px;margin:0;vertical-align:baseline}
+.cp-btn:hover,.cp-btn:focus-visible{background:var(--panel2);color:var(--text)}
+.cp-btn.done{color:var(--ok);transform:scale(1.15);transition:transform .15s}
+.fine-top .cp-btn{margin-left:-6px}

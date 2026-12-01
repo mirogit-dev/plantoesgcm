@@ -8,6 +8,7 @@ function renderAll(){
  else if(page==='pay')renderPay();
  else if(page==='fines')renderFines();
  else if(page==='rasr')renderRasr();
+ else if(page==='backup')renderBackup();
  else renderStats();
  renderFooter();renderHeader();renderFineBadge();if(!state.settings.userName&&!nameOpen)setTimeout(askName,0)}
 function navigate(p){page=p;document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.bubble[data-page]').forEach(b=>{if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});renderAll();window.scrollTo({top:0})}

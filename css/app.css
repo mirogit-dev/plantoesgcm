@@ -2,7 +2,7 @@
 [data-theme="light"]{--bg:#EEF2F7;--panel:#fff;--panel2:#F4F7FB;--text:#0E1B2C;--muted:#5A6B80;--line:#D6DEE9;--accent:#1A4A86;--brand:#12365F;--gold:#E8A821;--normal:#2f6fe0;--ras:#8a52d6;--especial:#d9770f;--swap:#12867f;--danger:#d93a49;--ok:#14996a;--warn:#b7791f;--shadow:0 8px 24px #20304a14;--scrim:#0e1b2c6b}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 var(--font-body);overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 var(--font-body);overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:text;user-select:text}
 button{cursor:pointer;font:inherit;color:inherit;-webkit-user-select:none;user-select:none}
 input,select,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}

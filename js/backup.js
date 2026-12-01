@@ -82,7 +82,7 @@ function renderBackupBanner(){
  box.innerHTML=`<div class="bb-text"><b>💾 ${esc(r.title)}</b><span>${esc(r.sub)}</span></div><div class="bb-actions"><button class="btn small primary" data-act="backupnow">Fazer backup agora</button><button class="btn small" data-act="backuplater">Depois</button></div>`}
 function snoozeBackup(){state.settings.backupSnoozeUntil=Date.now()+3*DAY;save();renderBackupBanner();toast('Tudo bem, lembro de novo em 3 dias.')}
 
-/* ---------- situação do armazenamento (Configurações) ---------- */
+/* ---------- situação do armazenamento (menu Backup) ---------- */
 async function fillStorageInfo(){
  const box=$('stInfo');if(!box)return;const i=await storageInfo();if(!$('stInfo'))return;
  const row=(ok,label,val,hint)=>`<div class="st-row"><span class="st-dot ${ok===true?'ok':ok===false?'bad':''}" aria-hidden="true">${ok===true?'✓':ok===false?'!':'•'}</span><div><b>${label}</b> <span>${val}</span>${hint?`<div class="hint">${hint}</div>`:''}</div></div>`;
@@ -102,7 +102,7 @@ async function openCopies(){
  const items=await listCopies();
  const rows=items.length?items.map((c,i)=>`<div class="copy-row"><div><b>${esc(c.label)}</b><span class="hint">${c.count} ${plural(c.count,'plantão','plantões')} · salvo em ${esc(fmtDT(c.savedAt))}</span></div><button class="btn small" data-copy="${i}">Restaurar</button></div>`).join(''):'<div class="empty">Ainda não há cópias internas. Elas são criadas automaticamente enquanto você usa o app.</div>';
  const close=openModal(`<div class="modal-head"><h2>Cópias internas</h2><button class="icon-btn" id="cpClose" aria-label="Fechar">×</button></div><div class="notice" style="margin-top:0">O app guarda sozinho a versão anterior e o estado dos últimos ${SNAP_KEEP} dias de uso, dentro do aparelho. Ao restaurar uma cópia, o estado atual também fica guardado, então dá para voltar atrás. Elas não substituem o backup em arquivo.</div><div class="copy-list">${rows}</div><div class="form-actions"><button class="btn" id="cpBack">Voltar</button></div>`);
- $('cpClose').onclick=close;$('cpBack').onclick=()=>{close();openSettings()};
+ $('cpClose').onclick=close;$('cpBack').onclick=close;
  document.querySelectorAll('#modalRoot [data-copy]').forEach(b=>b.onclick=async()=>{const c=items[Number(b.dataset.copy)];if(!c)return;
   if(!confirm(`Restaurar “${c.label}” (${c.count} ${plural(c.count,'plantão','plantões')})?\n\nO estado atual fica guardado e poderá ser recuperado depois.`))return;
   try{await restoreCopy(c.key);close();renderAll();toast('Cópia restaurada.')}catch(err){alert('Não foi possível restaurar: '+err.message)}})}

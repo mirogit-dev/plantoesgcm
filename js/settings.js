@@ -40,7 +40,7 @@ function renderHeader(){
   html=st.beforeStart?`Seus vencimentos começam em ${esc(monthName(addMonths(st.start?ymOf(st.start):now,0)))}. Saiba mais em ${go}.`
    :`Você tem cerca de ${mv()||`<span class="money">${fmtBRL(st.net)}</span>`} para receber esse mês. Saiba mais em ${go}.`;
   const d=st.rasNext.done.cents;
-  if(d>0)html+=`<span class="greet-ras">${IC('car')}RAS de ${monthName(now)}: ${hide?'R$ •••••':fmtBRL(d)} feitos, pagos em ${monthName(st.rasNextMonth)}.</span>`
+  if(d>0)html+=st.rasSplit?`<span class="greet-ras">${IC('car')}RAS de ${monthName(now)}: ${hide?'R$ •••••':fmtBRL(d)} feitos. Até ${fmtDate(st.rasSplit.cut).slice(0,5)} pagos em ${monthName(st.rasNextMonth)}; o restante, em ${monthName(addMonths(st.rasNextMonth,1))}.</span>`:`<span class="greet-ras">${IC('car')}RAS de ${monthName(now)}: ${hide?'R$ •••••':fmtBRL(d)} feitos, pagos em ${monthName(st.rasNextMonth)}.</span>`
  }catch(e){html='Bem-vindo ao seu app de plantões.'}
  m.innerHTML=html}
 let nameOpen=false;

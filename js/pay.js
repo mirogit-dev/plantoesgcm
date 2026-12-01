@@ -13,6 +13,8 @@ const payIsDefault=pr=>Object.keys(PAY_DEF).every(k=>Number(pr[k])===PAY_DEF[k])
 const isYM=s=>typeof s==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 function ymOf(dateStr){return String(dateStr).slice(0,7)}
 function addMonths(ym,n){let [y,m]=ym.split('-').map(Number);const t=y*12+(m-1)+n;return `${Math.floor(t/12)}-${String(t%12+1).padStart(2,'0')}`}
+function ymLast(ym){return `${ym}-${String(daysInMonth(ym)).padStart(2,'0')}`}
+function addDays(ds,n){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function daysInMonth(ym){const [y,m]=ym.split('-').map(Number);return new Date(y,m,0).getDate()}
 function sanitizePay(p){
  const d=defaultPay();if(!p||typeof p!=='object'||!Array.isArray(p.profiles))return d;
@@ -28,18 +30,25 @@ function sanitizePay(p){
  for(const o of out)if(o.from==='2000-01'&&Object.keys(PAY_OLD_DEF).every(k=>o[k]===PAY_OLD_DEF[k]))Object.assign(o,PAY_DEF);
  out.sort((a,b)=>a.from<b.from?-1:1);
  const st=typeof p.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.start)&&!isNaN(new Date(p.start+'T12:00:00'))?p.start:'';
- const wk=Math.round(Number(p.weekly));return{start:st,comm:p.comm!==false,weekly:wk>=10&&wk<=60?wk:40,profiles:out.length?out:d.profiles}}
+ const wk=Math.round(Number(p.weekly));const cortes={};if(p.cortes&&typeof p.cortes==='object')for(const k of Object.keys(p.cortes)){const v=p.cortes[k];if(isYM(k)&&typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&ymOf(v)===addMonths(k,-1)&&v<ymLast(ymOf(v)))cortes[k]=v}
+ const extras=[];if(Array.isArray(p.extras))for(const x of p.extras){if(!x||typeof x.id!=='string'||!isYM(x.ym))continue;const c=Math.round(Number(x.cents));if(!Number.isFinite(c)||c<=0||c>1e9)continue;extras.push({id:x.id.slice(0,40),ym:x.ym,kind:x.kind==='desc'?'desc':'prov',label:String(x.label||'').trim().slice(0,80)||'Lançamento',cents:c})}
+ const o2={start:st,comm:p.comm!==false,weekly:wk>=10&&wk<=60?wk:40,profiles:out.length?out:d.profiles};if(Object.keys(cortes).length)o2.cortes=cortes;if(extras.length)o2.extras=extras;return o2}
 function profileFor(pay,ym){const ps=pay.profiles;let cur=ps[0];for(const r of ps){if(r.from<=ym)cur=r;else break}return cur}
 /* valor (centavos) de um plantão RAS; 0 para plantão normal. Usa os valores vigentes no mês em que o serviço foi feito. */
 function rasValue(s,pay){
  if(!s||(s.type!=='ras'&&s.type!=='especial'))return 0;
  const mins=shiftInterval(s).minutes,pr=profileFor(pay,ymOf(s.date)),rate=s.transito?pr.rasTransit:pr.rasRate;
  return Math.round(mins*rate/60)}
-/* RAS de um mês de trabalho: separa realizado e previsto */
-function rasMonth(shifts,pay,ym){
+/* Janela de RAS paga no contracheque do mês P: por padrão, o RAS feito no mês anterior inteiro.
+   Em meses de folha fechada antes (ex.: dezembro, por causa do 13º), pay.cortes[P] guarda o último dia de RAS que entra;
+   o que sobra passa para o contracheque seguinte, cuja janela começa no dia depois do corte. */
+function rasCut(pay,P){const c=pay&&pay.cortes&&pay.cortes[P];return c&&ymOf(c)===addMonths(P,-1)?c:ymLast(addMonths(P,-1))}
+function rasWindow(pay,P){const to=rasCut(pay,P),from=addDays(rasCut(pay,addMonths(P,-1)),1);return{from,to,custom:!!(pay&&pay.cortes&&(pay.cortes[P]||pay.cortes[addMonths(P,-1)]))}}
+function rasMonth(shifts,pay,ym){return rasRange(shifts,pay,ym+'-01',ymLast(ym))}
+function rasRange(shifts,pay,d0,d1){
  const z=()=>({cents:0,count:0,minutes:0,transitCount:0,transitCents:0,normalCount:0,normalCents:0});
  const r={done:z(),planned:z()};
- for(const s of shifts){if((s.type!=='ras'&&s.type!=='especial')||ymOf(s.date)!==ym)continue;
+ for(const s of shifts){if((s.type!=='ras'&&s.type!=='especial')||s.date<d0||s.date>d1)continue;
   const b=s.status==='Realizado'?r.done:s.status==='Previsto'?r.planned:null;if(!b)continue;
   const v=rasValue(s,pay);b.cents+=v;b.count++;b.minutes+=shiftInterval(s).minutes;
   if(s.transito){b.transitCount++;b.transitCents+=v}else{b.normalCount++;b.normalCents+=v}}
@@ -80,11 +89,13 @@ function statement(shifts,pay,ym,nowYM){
  const weekly=Number(pay.weekly)||40,divH=weekly*5,baseStart=Math.round(pr.base*factor),mn=missedNormal(shifts,pay,ym);
  const faltaCents=factor===0?0:Math.min(baseStart,Math.round(pr.base*(mn.minutes/60)/divH)),faltas={...mn,cents:faltaCents,divH,weekly};
  const base=baseStart-faltaCents,risk=Math.round(base*pr.riskPct/100),food=Math.round(pr.food*factor);
- const prevMonth=addMonths(ym,-1),paid=rasMonth(shifts,pay,prevMonth).done,next=rasMonth(shifts,pay,ym);
- const plan=rasMonth(shifts,pay,prevMonth).planned,night=nightMonth(shifts,pay,ym,pr,divH),gross=base+risk+food+paid.cents+night.done.cents;
+ const prevMonth=addMonths(ym,-1),win=rasWindow(pay,ym),rw=rasRange(shifts,pay,win.from,win.to),paid=rw.done,next=rasMonth(shifts,pay,ym);
+ const nc=rasCut(pay,addMonths(ym,1)),split=nc<ymLast(ym)?{cut:nc,now:rasRange(shifts,pay,ym+'-01',nc),later:rasRange(shifts,pay,addDays(nc,1),ymLast(ym))}:null;
+ const ex=(pay.extras||[]).filter(x=>x.ym===ym),exP=ex.filter(x=>x.kind!=='desc').reduce((n,x)=>n+x.cents,0),exD=ex.filter(x=>x.kind==='desc').reduce((n,x)=>n+x.cents,0);
+ const plan=rw.planned,night=nightMonth(shifts,pay,ym,pr,divH),gross=base+risk+food+paid.cents+night.done.cents+exP;
  const prevOn=pr.nightPrev?1:0,prev=Math.round((base+risk+(prevOn?night.done.cents:0))*pr.prevPct/100),prevNightPlan=prevOn?Math.round(night.planned.cents*pr.prevPct/100):0,vt=Math.round(base*pr.vtPct/100),consig=pr.consig,other=pr.other;
- const disc=prev+vt+consig+other;
- return{ym,profile:pr,baseStart,faltas,days:sf.days,denom:sf.denom,partial:factor<1&&factor>0,beforeStart:factor===0,start:pay.start,factor,base,risk,food,rasPaid:paid,rasPaidFrom:prevMonth,gross,prev,vt,consig,other,disc,net:gross-disc,rasPlanned:plan,night,nightPlanNet:night.planned.cents-prevNightPlan,grossPlan:gross+plan.cents+night.planned.cents,netPlan:gross-disc+plan.cents+night.planned.cents-prevNightPlan,rasNext:next,rasNextMonth:addMonths(ym,1)}}
+ const disc=prev+vt+consig+other+exD;
+ return{ym,profile:pr,baseStart,faltas,days:sf.days,denom:sf.denom,partial:factor<1&&factor>0,beforeStart:factor===0,start:pay.start,factor,base,risk,food,rasPaid:paid,rasPaidFrom:prevMonth,rasWin:win,rasSplit:split,extras:ex,extraProv:exP,extraDesc:exD,gross,prev,vt,consig,other,disc,net:gross-disc,rasPlanned:plan,night,nightPlanNet:night.planned.cents-prevNightPlan,grossPlan:gross+plan.cents+night.planned.cents,netPlan:gross-disc+plan.cents+night.planned.cents-prevNightPlan,rasNext:next,rasNextMonth:addMonths(ym,1)}}
 /* ---------- moeda ---------- */
 const BRL=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 function fmtBRL(c){return BRL.format((Math.round(c)||0)/100).replace(/ /g,' ')}

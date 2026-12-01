@@ -155,3 +155,6 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 
 /* Curso (v6.0) */
 .day .ico .tc-curso{color:var(--curso)}.is-curso .only-work{display:none!important}
+
+/* v6.1 */
+.pay-tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}

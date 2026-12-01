@@ -8,11 +8,12 @@ function renderSwapBalance(){
 }
 function renderList(){renderSwapBalance();
  const q=$('listSearch').value.trim().toLowerCase(),type=$('listType').value,status=$('listStatus').value;
- const arr=sortedShifts(state.shifts,true).filter(s=>(!q||`${s.location} ${s.description} ${s.notes} ${s.swapWith||''}`.toLowerCase().includes(q))&&(!type||s.type===type)&&(!status||s.status===status));
- if(!arr.length){$('allShifts').innerHTML='<div class="empty">Nenhum plantão encontrado. Use “Novo plantão” para cadastrar um serviço.</div>';return}
+ const arr=sortedShifts(state.shifts,true).filter(s=>(!q||`${s.location} ${s.description} ${s.notes} ${s.swapWith||''}`.toLowerCase().includes(q))&&(!type||s.type===type)&&(!status||s.status===status)&&(!swapOnly||swapPending(s)));
+ const ban=swapOnly?`<div class="sw-filter"><span>🤝 Mostrando só as trocas pendentes de devolução</span><button class="btn small" data-act="swapall">Ver todos os plantões ✕</button></div>`:'';
+ if(!arr.length){$('allShifts').innerHTML=ban+(swapOnly?'<div class="empty">Nenhuma troca pendente. Tudo devolvido! 🤝</div>':'<div class="empty">Nenhum plantão encontrado. Use “Novo plantão” para cadastrar um serviço.</div>');return}
  const groups=new Map();for(const s of arr){const k=s.date.slice(0,7);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s)}
  let html='';for(const [k,list] of groups){const mins=list.filter(s=>!isCededShift(s)&&s.status==='Realizado').reduce((n,s)=>n+shiftInterval(s).minutes,0);html+=`<div class="month-head"><div>${cap(parseDate(k+'-01').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}</div><span>${list.length} plantão(ões) · ${fmtH(mins)} realizadas</span></div><div class="shift-list">${list.map(s=>shiftCard(s,true)).join('')}</div>`}
- $('allShifts').innerHTML=html}
+ $('allShifts').innerHTML=ban+html}
 
 /* ---------- estatísticas ---------- */
 function statsRange(){const p=$('statsPreset').value,n=new Date();let a,b;

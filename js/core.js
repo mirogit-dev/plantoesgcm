@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'light',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='5.8';
+const SCHEMA_VERSION=2,APP_VERSION='5.9';
 const MIN=60000,H=3600000,DAY=86400000;
 const TYPES={normal:{label:'Plantão Normal',icon:'🛡️',color:'var(--normal)'},ras:{label:'RAS',icon:'🚓',color:'var(--ras)'},especial:{label:'RAS Especial',icon:'⭐',color:'var(--especial)'}};
 const PRESETS=['07:00-19:00','07:00-07:00','07:00-13:00','13:00-19:00','18:00-00:00','00:00-06:00'];

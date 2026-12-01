@@ -10,9 +10,12 @@ function swapStats(){
  const pend=all.filter(s=>!s.swapReturned&&s.swapReturnDate).sort((a,b)=>a.swapReturnDate<b.swapReturnDate?-1:1);
  const open=all.filter(s=>!s.swapReturned).length;
  return{month:cnt(month),week:cnt(week),open,next:pend[0]||null}}
+let swapOnly=false;
+const swapPending=s=>isSwapShift(s)&&!s.swapReturned&&(s.status==='Previsto'||s.status==='Realizado');
+function showSwapsPending(){swapOnly=true;['listSearch','listType','listStatus'].forEach(i=>{$(i).value=''});navigate('register')}
 function swapCard(){
  const st=swapStats();if(!st.month.n&&!st.week.n)return '';
  const sub=c=>c.n?`${c.asm?`${c.asm} assumida${c.asm>1?'s':''}`:''}${c.asm&&c.ced?' · ':''}${c.ced?`${c.ced} cedida${c.ced>1?'s':''}`:''}`:'nenhuma';
  const blk=(t,c)=>`<div class="sw-blk"><div class="sw-t">${t}</div><div class="sw-n">${c.n}</div><div class="sw-s">${sub(c)}</div></div>`;
- const foot=st.open?`<div class="sw-f">↩ ${st.open} troca${st.open>1?'s':''} ainda não devolvida${st.open>1?'s':''}${st.next?` · próxima devolução em ${fmtDate(st.next.swapReturnDate)}`:''}</div>`:'';
+ const foot=st.open?`<div class="sw-f">↩ ${st.open} troca${st.open>1?'s':''} ainda não devolvida${st.open>1?'s':''}${st.next?` · próxima devolução em ${fmtDate(st.next.swapReturnDate)}`:''}</div><div class="s-actions" style="margin-top:8px"><button class="btn small" data-act="swappend">🤝 Ver trocas pendentes</button></div>`:'';
  return `<article class="card sw-card"><div class="sw-h">${IC('swap')}<b>Plantões trocados</b></div><div class="sw-grid">${blk('Esta semana',st.week)}${blk('Este mês',st.month)}</div>${foot}</article>`}

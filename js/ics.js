@@ -16,6 +16,7 @@ function buildIcs(list,partial){
   L.push('BEGIN:VEVENT',`UID:${s.id}@plantoes-gcm`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,`DTSTART:${icsDT(x.start)}`,`DTEND:${icsDT(x.end)}`,`SUMMARY:${icsEsc(`${t.icon} ${t.label}${s.description?' · '+s.description:''}`)}`);
   if(s.location)L.push(`LOCATION:${icsEsc(s.location)}`);
   L.push(`DESCRIPTION:${icsEsc(desc)}`,'STATUS:CONFIRMED','TRANSP:OPAQUE');
+  if(isAvulso(s))L.push(`X-PLANTOES-ANTECEDENCIA:${AG_LEAD}`);
   if(partial)L.push('X-PLANTOES-PARCIAL:1');
   L.push('END:VEVENT')}
  L.push('END:VCALENDAR');return L.map(icsFold).join('\r\n')+'\r\n'}

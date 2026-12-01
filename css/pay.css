@@ -145,3 +145,9 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 .ag-ico{color:#0e9f8e}
 .ag-card{border:1.5px solid #0e9f8e;border-left-width:5px;border-radius:14px;padding:11px 12px;margin-bottom:10px;background:color-mix(in srgb,#0e9f8e 8%,var(--panel))}
 .ag-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ag-h .i{width:18px;height:18px;color:#0e9f8e}.ag-s{font-size:13px;color:var(--muted);margin-top:4px}.ag-card .hint{margin:6px 0 8px}
+
+/* Card de trocas (v5.8) */
+.sw-card{margin-bottom:14px}.sw-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.sw-h .i{width:20px;height:20px;color:var(--accent)}
+.sw-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sw-blk{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.sw-t{font-size:12px;font-weight:650;color:var(--muted)}.sw-n{font-size:30px;font-weight:800;line-height:1.1;margin:2px 0}.sw-s{font-size:12px;color:var(--muted)}
+.sw-f{margin-top:10px;font-size:13px;color:var(--muted)}

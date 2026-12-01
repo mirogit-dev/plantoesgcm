@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=35">
-<link rel="stylesheet" href="css/pay.css?v=35">
-<link rel="stylesheet" href="css/book.css?v=35">
-<link rel="stylesheet" href="css/brand.css?v=35">
+<link rel="stylesheet" href="css/app.css?v=36">
+<link rel="stylesheet" href="css/pay.css?v=36">
+<link rel="stylesheet" href="css/book.css?v=36">
+<link rel="stylesheet" href="css/brand.css?v=36">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -40,6 +40,7 @@
 <section id="page-home" class="page active">
   <div id="backupBanner" class="backup-banner hidden" role="status"></div>
   <div class="home-next" id="nextCard"></div>
+  <div id="swapCard" class="hidden"></div>
   <div class="cols">
     <article class="card">
       <div class="card-head"><h3><svg class="i i-cal" viewBox="0 0 24 24" aria-hidden="true"><rect class="d" x="4" y="5" width="16" height="15" rx="3"/><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Calendário</h3><div class="nav-mini"><button class="icon-btn" id="prevMonth" aria-label="Mês anterior">‹</button><div class="month-label" id="monthLabel"></div><button class="icon-btn" id="nextMonth" aria-label="Próximo mês">›</button></div></div>
@@ -173,39 +174,40 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=35"></script>
-<script src="js/icons.js?v=35"></script>
-<script src="js/copy.js?v=35"></script>
-<script src="js/pay.js?v=35"></script>
-<script src="js/storage.js?v=35"></script>
-<script src="js/theme.js?v=35"></script>
-<script src="js/rich.js?v=35"></script>
-<script src="js/components.js?v=35"></script>
-<script src="js/feriados.js?v=35"></script>
-<script src="js/meta.js?v=35"></script>
-<script src="js/home.js?v=35"></script>
-<script src="js/marks.js?v=35"></script>
-<script src="js/rasag.js?v=35"></script>
-<script src="js/crew.js?v=35"></script>
-<script src="js/book.js?v=35"></script>
-<script src="js/share.js?v=35"></script>
-<script src="js/list-stats.js?v=35"></script>
-<script src="js/vencimentos.js?v=35"></script>
-<script src="js/rasr.js?v=35"></script>
-<script src="js/render.js?v=35"></script>
-<script src="js/forms.js?v=35"></script>
-<script src="js/settings.js?v=35"></script>
-<script src="js/backup.js?v=35"></script>
-<script src="js/backuppage.js?v=35"></script>
-<script src="js/native.js?v=35"></script>
-<script src="js/ics.js?v=35"></script>
-<script src="js/ctb.js?v=35"></script>
-<script src="js/pdf.js?v=35"></script>
-<script src="js/finepdf.js?v=35"></script>
-<script src="js/fines.js?v=35"></script>
-<script src="js/events.js?v=35"></script>
-<script src="js/menu.js?v=35"></script>
-<script src="js/fx.js?v=35"></script>
+<script src="js/core.js?v=36"></script>
+<script src="js/icons.js?v=36"></script>
+<script src="js/copy.js?v=36"></script>
+<script src="js/pay.js?v=36"></script>
+<script src="js/storage.js?v=36"></script>
+<script src="js/theme.js?v=36"></script>
+<script src="js/rich.js?v=36"></script>
+<script src="js/components.js?v=36"></script>
+<script src="js/feriados.js?v=36"></script>
+<script src="js/meta.js?v=36"></script>
+<script src="js/home.js?v=36"></script>
+<script src="js/marks.js?v=36"></script>
+<script src="js/rasag.js?v=36"></script>
+<script src="js/crew.js?v=36"></script>
+<script src="js/swapcard.js?v=36"></script>
+<script src="js/book.js?v=36"></script>
+<script src="js/share.js?v=36"></script>
+<script src="js/list-stats.js?v=36"></script>
+<script src="js/vencimentos.js?v=36"></script>
+<script src="js/rasr.js?v=36"></script>
+<script src="js/render.js?v=36"></script>
+<script src="js/forms.js?v=36"></script>
+<script src="js/settings.js?v=36"></script>
+<script src="js/backup.js?v=36"></script>
+<script src="js/backuppage.js?v=36"></script>
+<script src="js/native.js?v=36"></script>
+<script src="js/ics.js?v=36"></script>
+<script src="js/ctb.js?v=36"></script>
+<script src="js/pdf.js?v=36"></script>
+<script src="js/finepdf.js?v=36"></script>
+<script src="js/fines.js?v=36"></script>
+<script src="js/events.js?v=36"></script>
+<script src="js/menu.js?v=36"></script>
+<script src="js/fx.js?v=36"></script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

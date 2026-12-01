@@ -7,6 +7,7 @@ function renderKpis(){
  if(up){const x=shiftInterval(up);next=`<div class="kpi card next t-${up.type}"><div class="label">Próximo plantão</div><div class="next-title">${esc(up.description||TYPES[up.type].label)} <span class="badge t-${up.type}">${TYPES[up.type].svg}${TYPES[up.type].label}</span></div><div class="sub">${cap(fmtDate(up.date,{weekday:'long',day:'2-digit',month:'long'}))} · ${up.start}–${up.end} · ${fmtH(x.minutes)}<br><span class="loc">${esc(up.location||'Local não informado')}</span>${copyBtn(up.location)}</div>${gcmChips(up.team)}<span class="pill">${countdown(x)}</span></div>`}
  else next=`<div class="kpi card next"><div class="label">Próximo plantão</div><div class="next-title">Nenhum plantão previsto</div><div class="sub">Cadastre seus próximos serviços para acompanhá-los aqui.</div><button class="btn small" style="margin-top:10px" data-act="add">${IC('plus')}Cadastrar plantão</button></div>`;
  $('nextCard').innerHTML=next;
+ const sw=swapCard(),swb=$('swapCard');swb.innerHTML=sw;swb.classList.toggle('hidden',!sw);
  /* Meta de RAS: só aparece se o usuário configurou uma meta para o mês */
  const g=goalCard(),box=$('goalCard');box.innerHTML=g;box.classList.toggle('hidden',!g)}
 /* ícones do dia: marcador de RAS planejado, plantões que ENTRAM neste dia (seta →|) e plantões que SAEM neste dia (|→) */

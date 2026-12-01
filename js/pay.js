@@ -69,15 +69,16 @@ function nightMinutes(s,from,to){
  for(let k=-1;k<=2;k++){const ws=new Date(y,m-1,d+k,from).getTime(),we=to>from?new Date(y,m-1,d+k,to).getTime():new Date(y,m-1,d+k+1,to).getTime();
   const a=Math.max(ws,x.start),b=Math.min(we,x.end);if(b>a)tot+=(b-a)/MIN}
  return Math.round(tot)}
-/* adicional noturno de um mês: realizados (pagos) e previstos (só projeção) */
-function nightMonth(shifts,pay,ym,pr,divH){
- const z=()=>({minutes:0,count:0,cents:0}),r={done:z(),planned:z()};
- if(!pr.nightPct)return r;
- for(const s of shifts){if(!isShift24(s)||isCededShift(s)||ymOf(s.date)!==ym)continue;if(pay.start&&s.date<pay.start)continue;
+/* adicional noturno: feito num período e pago no contracheque seguinte, como o RAS. Usa os valores vigentes no mês em que o serviço foi feito. */
+function nightRange(shifts,pay,d0,d1,divH){
+ const z=()=>({minutes:0,count:0,cents:0,raw:0}),r={done:z(),planned:z()};let hc=0;
+ for(const s of shifts){if(!isShift24(s)||isCededShift(s)||s.date<d0||s.date>d1)continue;if(pay.start&&s.date<pay.start)continue;
+  const pr=profileFor(pay,ymOf(s.date));if(!pr.nightPct)continue;
   const b=s.status==='Realizado'?r.done:s.status==='Previsto'?r.planned:null;if(!b)continue;
-  const mi=nightMinutes(s,pr.nightFrom,pr.nightTo);if(!mi)continue;b.minutes+=mi;b.count++}
- for(const b of [r.done,r.planned])b.cents=Math.round(pr.base*(b.minutes/60)/divH*pr.nightPct/100);
- r.hourCents=Math.round(pr.base/divH);return r}
+  const mi=nightMinutes(s,pr.nightFrom,pr.nightTo);if(!mi)continue;b.minutes+=mi;b.count++;b.raw+=pr.base*(mi/60)/divH*pr.nightPct/100}
+ for(const b of [r.done,r.planned]){b.cents=Math.round(b.raw);delete b.raw}
+ return r}
+function nightMonth(shifts,pay,ym,pr,divH){const r=nightRange(shifts,pay,ym+'-01',ymLast(ym),divH);r.hourCents=Math.round(pr.base/divH);return r}
 /* adicional noturno de UM plantão (estatísticas): {min,cents}; 0 se não tem direito */
 function nightOfShift(s,pay){
  if(!isShift24(s)||isCededShift(s)||(pay.start&&s.date<pay.start))return{min:0,cents:0};
@@ -92,10 +93,10 @@ function statement(shifts,pay,ym,nowYM){
  const prevMonth=addMonths(ym,-1),win=rasWindow(pay,ym),rw=rasRange(shifts,pay,win.from,win.to),paid=rw.done,next=rasMonth(shifts,pay,ym);
  const nc=rasCut(pay,addMonths(ym,1)),split=nc<ymLast(ym)?{cut:nc,now:rasRange(shifts,pay,ym+'-01',nc),later:rasRange(shifts,pay,addDays(nc,1),ymLast(ym))}:null;
  const ex=(pay.extras||[]).filter(x=>x.ym===ym),exP=ex.filter(x=>x.kind!=='desc').reduce((n,x)=>n+x.cents,0),exD=ex.filter(x=>x.kind==='desc').reduce((n,x)=>n+x.cents,0);
- const plan=rw.planned,night=nightMonth(shifts,pay,ym,pr,divH),gross=base+risk+food+paid.cents+night.done.cents+exP;
+ const plan=rw.planned,wpr=profileFor(pay,prevMonth),night=Object.assign(nightRange(shifts,pay,win.from,win.to,divH),{hourCents:Math.round(wpr.base/divH)}),gross=base+risk+food+paid.cents+night.done.cents+exP;
  const prevOn=pr.nightPrev?1:0,prev=Math.round((base+risk+(prevOn?night.done.cents:0))*pr.prevPct/100),prevNightPlan=prevOn?Math.round(night.planned.cents*pr.prevPct/100):0,vt=Math.round(base*pr.vtPct/100),consig=pr.consig,other=pr.other;
  const disc=prev+vt+consig+other+exD;
- return{ym,profile:pr,baseStart,faltas,days:sf.days,denom:sf.denom,partial:factor<1&&factor>0,beforeStart:factor===0,start:pay.start,factor,base,risk,food,rasPaid:paid,rasPaidFrom:prevMonth,rasWin:win,rasSplit:split,extras:ex,extraProv:exP,extraDesc:exD,gross,prev,vt,consig,other,disc,net:gross-disc,rasPlanned:plan,night,nightPlanNet:night.planned.cents-prevNightPlan,grossPlan:gross+plan.cents+night.planned.cents,netPlan:gross-disc+plan.cents+night.planned.cents-prevNightPlan,rasNext:next,rasNextMonth:addMonths(ym,1)}}
+ return{ym,profile:pr,baseStart,faltas,days:sf.days,denom:sf.denom,partial:factor<1&&factor>0,beforeStart:factor===0,start:pay.start,factor,base,risk,food,nightProfile:wpr,rasPaid:paid,rasPaidFrom:prevMonth,rasWin:win,rasSplit:split,extras:ex,extraProv:exP,extraDesc:exD,gross,prev,vt,consig,other,disc,net:gross-disc,rasPlanned:plan,night,nightPlanNet:night.planned.cents-prevNightPlan,grossPlan:gross+plan.cents+night.planned.cents,netPlan:gross-disc+plan.cents+night.planned.cents-prevNightPlan,rasNext:next,rasNextMonth:addMonths(ym,1)}}
 /* ---------- moeda ---------- */
 const BRL=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 function fmtBRL(c){return BRL.format((Math.round(c)||0)/100).replace(/ /g,' ')}

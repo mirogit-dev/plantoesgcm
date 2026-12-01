@@ -33,7 +33,7 @@ function renderPay(){
  $('payLabel').textContent=ymLabel(payYM);renderPayBase(st);
  const isFuture=payYM>now,isNow=payYM===now;
  $('payHero').innerHTML=`<div class="label">Líquido estimado · ${ymLabel(payYM)}</div><div class="pay-big">${fmtBRL(st.net)}</div><div class="pay-sub"><span>Bruto <b>${fmtBRL(st.gross)}</b></span><span>Descontos <b>${fmtBRL(st.disc)}</b></span></div>${isFuture?'<span class="pill">Projeção</span>':isNow?'<span class="pill">Mês atual</span>':''}`+
-  `<div class="pay-plan"><div class="pp-l">Com previstos <small>(realizados + previstos)</small></div><div class="pp-v">${fmtBRL(st.netPlan)}</div><div class="pp-n">${st.rasPlanned.count||st.night.planned.count?`Soma ${st.rasPlanned.count?`<b>${fmtBRL(st.rasPlanned.cents)}</b> de ${st.rasPlanned.count} RAS previsto(s) de ${ymLabel(st.rasPaidFrom)}`:''}${st.rasPlanned.count&&st.night.planned.count?' e ':''}${st.night.planned.count?`<b>${fmtBRL(st.night.planned.cents)}</b> de adicional noturno em ${st.night.planned.count} plantão(ões) de 24h previsto(s)`:''}. Vale se você realizar todos.`:`Nenhum RAS nem plantão de 24h previsto: igual ao líquido acima.`}</div></div>`;
+  `<div class="pay-plan"><div class="pp-l">Com previstos <small>(realizados + previstos)</small></div><div class="pp-v">${fmtBRL(st.netPlan)}</div><div class="pp-n">${st.rasPlanned.count||st.night.planned.count?`Soma ${st.rasPlanned.count?`<b>${fmtBRL(st.rasPlanned.cents)}</b> de ${st.rasPlanned.count} RAS previsto(s) de ${ymLabel(st.rasPaidFrom)}`:''}${st.rasPlanned.count&&st.night.planned.count?' e ':''}${st.night.planned.count?`<b>${fmtBRL(st.night.planned.cents)}</b> de adicional noturno de ${ymLabel(st.rasPaidFrom)} em ${st.night.planned.count} plantão(ões) de 24h previsto(s)`:''}. Vale se você realizar todos.`:`Nenhum RAS nem plantão de 24h previsto: igual ao líquido acima.`}</div></div>`;
  const rp=st.rasPaid,w=st.rasWin,dm=d=>fmtDate(d).slice(0,5),rasTitle=w.custom?`RAS de ${dm(w.from)} a ${dm(w.to)}`:`RAS de ${ymLabel(st.rasPaidFrom)}`;
  const exRow=x=>prow(esc(x.label),`lançamento manual · <button type="button" class="link-btn" data-xe="${esc(x.id)}">Editar</button>`,(x.kind==='desc'?'− ':'')+fmtBRL(x.cents),x.kind==='desc'?'neg':'');
  const rasNote=(w.custom?'corte antecipado da folha · ':'')+(rp.count?`${rp.count} RAS · ${fmtH(rp.minutes)}${rp.transitCount?` · ${rp.transitCount} no trânsito`:''}`:'nenhum RAS realizado');
@@ -41,11 +41,11 @@ function renderPay(){
   `<div class="pay-group">Proventos</div>`+
   prow('Vencimento base',baseNote(st),fmtBRL(st.base))+
   prow(`Risco de vida (${fmtPct(pr.riskPct)})`,'sobre o vencimento base',fmtBRL(st.risk))+
-  (st.night.done.count?prow(`Adicional noturno (${fmtPct(pr.nightPct)})`,`${st.night.done.count} plantão(ões) de 24h · ${fmtH(st.night.done.minutes)} entre ${pr.nightFrom}h e ${pr.nightTo}h · hora = ${fmtBRL(st.night.hourCents)}`,fmtBRL(st.night.done.cents)):'')+
+  (st.night.done.count?prow(`${w.custom?`Adicional noturno de ${dm(w.from)} a ${dm(w.to)}`:`Adicional noturno de ${ymLabel(st.rasPaidFrom)}`} (${fmtPct(st.nightProfile.nightPct)})`,`${st.night.done.count} plantão(ões) de 24h · ${fmtH(st.night.done.minutes)} entre ${st.nightProfile.nightFrom}h e ${st.nightProfile.nightTo}h · hora = ${fmtBRL(st.night.hourCents)}`,fmtBRL(st.night.done.cents)):'')+
   prow('Vale alimentação',st.partial?'proporcional ao mês de início':'pago junto com o vencimento',fmtBRL(st.food))+
   prow(rasTitle,rasNote,fmtBRL(rp.cents))+
   (st.rasPlanned.count?prow(`${rasTitle.replace('RAS de','RAS previstos de')}`,`${st.rasPlanned.count} RAS · ${fmtH(st.rasPlanned.minutes)} · ainda não realizados (fora do total)`,'+ '+fmtBRL(st.rasPlanned.cents),'plan'):'')+
-  (st.night.planned.count?prow('Adicional noturno previsto',`${st.night.planned.count} plantão(ões) de 24h ainda não realizados (fora do total)`,'+ '+fmtBRL(st.night.planned.cents),'plan'):'')+
+  (st.night.planned.count?prow(`Adicional noturno previsto de ${w.custom?dm(w.from)+' a '+dm(w.to):ymLabel(st.rasPaidFrom)}`,`${st.night.planned.count} plantão(ões) de 24h ainda não realizados (fora do total)`,'+ '+fmtBRL(st.night.planned.cents),'plan'):'')+
   st.extras.filter(x=>x.kind!=='desc').map(exRow).join('')+
   prow('Total bruto','',fmtBRL(st.gross),'total')+
   `<div class="pay-group">Descontos</div>`+
@@ -82,7 +82,7 @@ function openPayConfig(sel){
  ${money('pyRas','RAS padrão (R$/h)',r.rasRate,'vale para RAS e RAS Especial')}
  ${money('pyTr','RAS trânsito '+IC('light')+' (R$/h)',r.rasTransit,'quando marcado “atividade no trânsito”')}
  <div class="form-group full"><span class="lbl">Adicional noturno (plantão normal de 24h)</span></div>
- ${pct('pyNight','Adicional noturno (%)',r.nightPct,'sobre a hora do vencimento base. 0 desliga')}
+ ${pct('pyNight','Adicional noturno (%)',r.nightPct,'sobre a hora do vencimento base. Feito num mês, é pago no mês seguinte, como o RAS. 0 desliga')}
  <div class="form-group"><label for="pyNightFrom">Das (hora)</label><input id="pyNightFrom" type="number" min="0" max="23" step="1" value="${r.nightFrom}"></div>
  <div class="form-group"><label for="pyNightTo">Às (hora)</label><input id="pyNightTo" type="number" min="0" max="24" step="1" value="${r.nightTo}"></div>
  <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="pyNightPrev" type="checkbox" style="width:auto"${r.nightPrev?' checked':''}> Previdência incide sobre o adicional noturno</label><span class="hint">Só plantões normais de 24h com situação “Realizado”. Valor da hora = vencimento base ÷ (carga semanal × 5). Padrão: 25% das 22h às 5h (7 horas por plantão).</span></div>

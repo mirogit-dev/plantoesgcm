@@ -120,3 +120,11 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 .pay-base.is-def .pb-btn{animation:pbGlow 2.8s ease-in-out infinite}
 @keyframes pbGlow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 35%,transparent)}}
 .s-time .nd{font-size:9px;margin-left:2px;color:var(--gold);font-weight:700}
+
+/* v5.3 · RAS Planejado */
+.day.has-mk{border-style:dashed;border-color:var(--gold)}
+.mk-ico{color:var(--gold)}
+.lg-mk{color:var(--gold)}
+.mk-card{border:1.5px dashed var(--gold);border-radius:14px;padding:11px 12px;margin-bottom:10px;background:color-mix(in srgb,var(--gold) 8%,var(--panel))}
+.mk-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mk-h .i{width:18px;height:18px;color:var(--gold)}.mk-s{font-size:13px;color:var(--muted);margin-top:4px}
+.mk-card .hint{margin:6px 0 8px}

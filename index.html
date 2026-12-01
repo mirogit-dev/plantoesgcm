@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=28">
-<link rel="stylesheet" href="css/pay.css?v=28">
-<link rel="stylesheet" href="css/brand.css?v=28">
+<link rel="stylesheet" href="css/app.css?v=29">
+<link rel="stylesheet" href="css/pay.css?v=29">
+<link rel="stylesheet" href="css/brand.css?v=29">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -46,8 +46,8 @@
       <div class="month-sum" id="monthSum"></div>
       <div class="hol-month" id="holMonth"></div>
       <div id="calendar" class="calendar"></div>
-      <div class="legend"><span><svg class="i i-shield tc-normal" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M12 3l7 3v5.2c0 4.4-2.9 8-7 9.8-4.1-1.8-7-5.4-7-9.8V6z"/><path d="M12 3l7 3v5.2c0 4.4-2.9 8-7 9.8-4.1-1.8-7-5.4-7-9.8V6zM9 12l2.2 2.2L15.2 10"/></svg>Normal</span><span><svg class="i i-car tc-ras" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M5 17v-5l1.6-4.1A2 2 0 0 1 8.5 6.6h7a2 2 0 0 1 1.9 1.3L19 12v5z"/><path d="M5 17v-5l1.6-4.1A2 2 0 0 1 8.5 6.6h7a2 2 0 0 1 1.9 1.3L19 12v5zM5 12h14M7.5 17v2.2M16.5 17v2.2M9.5 4h5"/><path d="M8.2 14.6h.01M15.8 14.6h.01" stroke-width="2.6"/></svg>RAS</span><span><svg class="i i-star tc-especial" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>RAS Especial</span><span style="color:var(--danger)"><svg class="i i-warn" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M12 4l9 16H3z"/><path d="M12 4l9 16H3zM12 10v4M12 17.2v.01"/></svg>conflito</span><span id="lgHol" class="lg-hol">● feriado</span><span id="lgPlan" class="hidden" style="color:var(--ok)">✓ livre para RAS</span></div>
-      <div class="day-detail"><div class="day-detail-head"><div><h4 id="selectedDateTitle"></h4><div class="hol-chip hidden" id="selectedHoliday"></div></div><div class="s-actions"><button class="btn small ok hidden" id="planUse" data-act="planuse"></button><button class="btn small" id="addOnDay"><svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Neste dia</button></div></div><div id="selectedDayShifts" class="shift-list"></div></div>
+      <div class="legend"><span><svg class="i i-shield tc-normal" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M12 3l7 3v5.2c0 4.4-2.9 8-7 9.8-4.1-1.8-7-5.4-7-9.8V6z"/><path d="M12 3l7 3v5.2c0 4.4-2.9 8-7 9.8-4.1-1.8-7-5.4-7-9.8V6zM9 12l2.2 2.2L15.2 10"/></svg>Normal</span><span><svg class="i i-car tc-ras" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M5 17v-5l1.6-4.1A2 2 0 0 1 8.5 6.6h7a2 2 0 0 1 1.9 1.3L19 12v5z"/><path d="M5 17v-5l1.6-4.1A2 2 0 0 1 8.5 6.6h7a2 2 0 0 1 1.9 1.3L19 12v5zM5 12h14M7.5 17v2.2M16.5 17v2.2M9.5 4h5"/><path d="M8.2 14.6h.01M15.8 14.6h.01" stroke-width="2.6"/></svg>RAS</span><span><svg class="i i-star tc-especial" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>RAS Especial</span><span style="color:var(--danger)"><svg class="i i-warn" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M12 4l9 16H3z"/><path d="M12 4l9 16H3zM12 10v4M12 17.2v.01"/></svg>conflito</span><span id="lgHol" class="lg-hol">● feriado</span><span id="lgPlan" class="hidden" style="color:var(--ok)">✓ livre para RAS</span><span id="lgMk" class="hidden lg-mk">◌ RAS planejado</span></div>
+      <div class="day-detail"><div class="day-detail-head"><div><h4 id="selectedDateTitle"></h4><div class="hol-chip hidden" id="selectedHoliday"></div></div><div class="s-actions"><button class="btn small ok hidden" id="planUse" data-act="planuse"></button><button class="btn small hidden" id="planMark" data-act="mkadd">🧭 RAS planejado</button><button class="btn small" id="addOnDay"><svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Neste dia</button></div></div><div id="selectedDayShifts" class="shift-list"></div></div>
     </article>
     <div class="stack">
       <div id="goalCard" class="hidden"></div>
@@ -162,35 +162,36 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=28"></script>
-<script src="js/icons.js?v=28"></script>
-<script src="js/copy.js?v=28"></script>
-<script src="js/pay.js?v=28"></script>
-<script src="js/storage.js?v=28"></script>
-<script src="js/theme.js?v=28"></script>
-<script src="js/rich.js?v=28"></script>
-<script src="js/components.js?v=28"></script>
-<script src="js/feriados.js?v=28"></script>
-<script src="js/meta.js?v=28"></script>
-<script src="js/home.js?v=28"></script>
-<script src="js/share.js?v=28"></script>
-<script src="js/list-stats.js?v=28"></script>
-<script src="js/vencimentos.js?v=28"></script>
-<script src="js/rasr.js?v=28"></script>
-<script src="js/render.js?v=28"></script>
-<script src="js/forms.js?v=28"></script>
-<script src="js/settings.js?v=28"></script>
-<script src="js/backup.js?v=28"></script>
-<script src="js/backuppage.js?v=28"></script>
-<script src="js/native.js?v=28"></script>
-<script src="js/ics.js?v=28"></script>
-<script src="js/ctb.js?v=28"></script>
-<script src="js/pdf.js?v=28"></script>
-<script src="js/finepdf.js?v=28"></script>
-<script src="js/fines.js?v=28"></script>
-<script src="js/events.js?v=28"></script>
-<script src="js/menu.js?v=28"></script>
-<script src="js/fx.js?v=28"></script>
+<script src="js/core.js?v=29"></script>
+<script src="js/icons.js?v=29"></script>
+<script src="js/copy.js?v=29"></script>
+<script src="js/pay.js?v=29"></script>
+<script src="js/storage.js?v=29"></script>
+<script src="js/theme.js?v=29"></script>
+<script src="js/rich.js?v=29"></script>
+<script src="js/components.js?v=29"></script>
+<script src="js/feriados.js?v=29"></script>
+<script src="js/meta.js?v=29"></script>
+<script src="js/home.js?v=29"></script>
+<script src="js/marks.js?v=29"></script>
+<script src="js/share.js?v=29"></script>
+<script src="js/list-stats.js?v=29"></script>
+<script src="js/vencimentos.js?v=29"></script>
+<script src="js/rasr.js?v=29"></script>
+<script src="js/render.js?v=29"></script>
+<script src="js/forms.js?v=29"></script>
+<script src="js/settings.js?v=29"></script>
+<script src="js/backup.js?v=29"></script>
+<script src="js/backuppage.js?v=29"></script>
+<script src="js/native.js?v=29"></script>
+<script src="js/ics.js?v=29"></script>
+<script src="js/ctb.js?v=29"></script>
+<script src="js/pdf.js?v=29"></script>
+<script src="js/finepdf.js?v=29"></script>
+<script src="js/fines.js?v=29"></script>
+<script src="js/events.js?v=29"></script>
+<script src="js/menu.js?v=29"></script>
+<script src="js/fx.js?v=29"></script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

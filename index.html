@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0B1626">
+<meta name="application-name" content="Plantões GCM">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plantões GCM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Plantões GCM — Campos dos Goytacazes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="css/app.css?v=14">
+<link rel="stylesheet" href="css/pay.css?v=14">
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="logo" aria-hidden="true">🛡️</div>
+  <div class="greet">
+    <h1 id="greetTitle">Olá, GCM.</h1>
+    <p class="greet-msg" id="greetMsg" aria-live="polite"></p>
+  </div>
+  <button type="button" class="icon-btn eye-btn" id="eyeBtn" aria-pressed="false" aria-label="Esconder valores" title="Esconder valores"></button>
+</header>
+
+<main>
+<section id="page-home" class="page active">
+  <div id="backupBanner" class="backup-banner hidden" role="status"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="cols">
+    <article class="card">
+      <div class="card-head"><h3>📅 Calendário</h3><div class="nav-mini"><button class="icon-btn" id="prevMonth" aria-label="Mês anterior">‹</button><div class="month-label" id="monthLabel"></div><button class="icon-btn" id="nextMonth" aria-label="Próximo mês">›</button></div></div>
+      <div class="plan-bar" id="planBar"></div>
+      <div class="month-sum" id="monthSum"></div>
+      <div class="hol-month" id="holMonth"></div>
+      <div id="calendar" class="calendar"></div>
+      <div class="legend"><span>🛡️ Normal</span><span>🚓 RAS</span><span>⭐ RAS Especial</span><span style="color:var(--danger)">⚠ conflito</span><span id="lgHol" class="lg-hol">● feriado</span><span id="lgPlan" class="hidden" style="color:var(--ok)">✓ livre para RAS</span></div>
+      <div class="day-detail"><div class="day-detail-head"><div><h4 id="selectedDateTitle"></h4><div class="hol-chip hidden" id="selectedHoliday"></div></div><div class="s-actions"><button class="btn small ok hidden" id="planUse" data-act="planuse"></button><button class="btn small" id="addOnDay">＋ Neste dia</button></div></div><div id="selectedDayShifts" class="shift-list"></div></div>
+    </article>
+    <div class="stack">
+      <article class="card">
+        <div class="card-head"><h3>📊 Semana</h3><div class="nav-mini"><button class="icon-btn" id="prevWeek" aria-label="Semana anterior">‹</button><span class="badge" id="weekLabel"></span><button class="icon-btn" id="nextWeek" aria-label="Próxima semana">›</button></div></div>
+        <div id="weekChart"></div>
+        <div class="month-sum" id="weekSum" style="margin:8px 0 0"></div>
+        <div class="chart-legend"><span><i style="background:var(--accent)"></i>Realizado</span><span><i style="background:var(--accent);opacity:.5"></i>Previsto</span></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><h3>⚠ Alertas e pendências</h3><span id="alertCount" class="badge">0</span></div>
+        <div id="alertsList" class="alerts"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="page-register" class="page">
+  <div class="section-head"><div><h2>Meus plantões</h2><div class="muted">Cadastre, confirme e gerencie seus serviços.</div></div><div class="s-actions"><button class="btn" id="icsAll">⏰ Previstos no calendário</button><button class="btn primary" id="newShiftBtn">＋ Novo plantão</button></div></div>
+  <div class="card">
+    <div class="filters"><input id="listSearch" type="text" placeholder="Buscar local, descrição…" aria-label="Buscar"><select id="listType" aria-label="Tipo"><option value="">Todos os tipos</option><option value="normal">Plantão Normal</option><option value="ras">RAS</option><option value="especial">RAS Especial</option></select><select id="listStatus" aria-label="Situação"><option value="">Todas as situações</option><option>Previsto</option><option>Realizado</option><option>Cancelado</option><option>Não realizado</option></select></div>
+    <div id="swapBalance"></div><div id="allShifts"></div>
+  </div>
+</section>
+
+<section id="page-pay" class="page">
+  <div class="section-head"><div><h2>Vencimentos</h2><div class="muted">Estimativa do seu contracheque, calculada com os plantões da agenda.</div></div><div class="s-actions"><button class="btn" id="payConfig">⚙ Meus valores</button></div></div>
+  <div class="card nav-card"><div class="nav-mini"><button class="icon-btn" id="payPrev" aria-label="Mês anterior">‹</button><button class="month-label" id="payLabel" title="Voltar ao mês atual"></button><button class="icon-btn" id="payNext" aria-label="Próximo mês">›</button></div></div>
+  <div class="card pay-hero" id="payHero" aria-live="polite"></div>
+  <div class="card"><div class="card-head"><h3>Composição</h3></div><div id="payBreak"></div></div>
+  <div class="card" id="payRas"></div>
+  <div class="notice">Estimativa aproximada, que não substitui o contracheque oficial. Não considera imposto de renda, férias, 13º, faltas, adicional noturno nem outras rubricas. O RAS é pago no mês seguinte ao que foi realizado. Os valores ficam só neste aparelho.</div>
+</section>
+
+<section id="page-stats" class="page">
+  <div class="section-head"><div><h2>Estatísticas</h2><div class="muted">Acompanhe sua rotina por período.</div></div></div>
+  <div class="card">
+    <div class="filters"><select id="statsPreset" aria-label="Período"><option value="week">Esta semana</option><option value="month" selected>Este mês</option><option value="lastmonth">Mês anterior</option><option value="year">Este ano</option><option value="custom">Período personalizado</option></select><input type="date" id="statsStart" class="hidden" aria-label="Data inicial"><input type="date" id="statsEnd" class="hidden" aria-label="Data final"></div>
+    <div class="seg" id="basisSeg" role="radiogroup" aria-label="Base dos gráficos"><button type="button" class="seg-btn on" data-b="real">Realizado</button><button type="button" class="seg-btn" data-b="prev">Previsto</button><button type="button" class="seg-btn" data-b="all">Ambos</button></div>
+    <div class="stats-grid" id="statsMetrics"></div>
+  </div>
+  <div class="grid2">
+    <article class="card full"><div class="card-head"><h3 id="trendTitle">Horas no período</h3></div><div id="trendChart"></div><div class="chart-legend"><span><i style="background:var(--accent)"></i>Realizado</span><span><i style="background:var(--accent);opacity:.5"></i>Previsto</span></div></article>
+    <article class="card"><div class="card-head"><h3>Horas por categoria</h3></div><div id="typeChart"></div></article>
+    <article class="card"><div class="card-head"><h3>Horas por situação</h3></div><div id="statusChart" class="bar-chart"></div></article>
+    <article class="card"><div class="card-head"><h3>Por dia da semana</h3></div><div id="weekdayChart"></div></article>
+    <article class="card"><div class="card-head"><h3>Locais mais frequentes</h3></div><div id="placeChart" class="bar-chart"></div></article>
+  </div>
+  <div class="grid2">
+    <article class="card full"><div class="card-head"><h3>💰 Ganhos de RAS no período</h3></div><div class="stats-grid" id="earnMetrics"></div></article>
+    <article class="card full"><div class="card-head"><h3>Ganhos de RAS por mês</h3></div><div id="earnChart"></div><div class="chart-legend"><span><i style="background:var(--ok)"></i>Realizado</span><span><i style="background:var(--ok);opacity:.45"></i>Previsto</span><span>últimos 6 meses</span></div></article>
+    <article class="card"><div class="card-head"><h3>RAS padrão × trânsito</h3></div><div id="earnSplit" class="bar-chart"></div></article>
+    <article class="card"><div class="card-head"><h3>Mês atual × mês anterior</h3></div><div id="earnCompare"></div></article>
+  </div>
+  <div class="notice">As estatísticas contabilizam a parcela de cada plantão dentro do período escolhido. Os valores em R$ são estimativas com base no que você configura em Vencimentos e não incluem outras rubricas.</div>
+</section>
+</main>
+<div class="footer-note" id="footerNote"></div>
+</div>
+
+<div class="menu-scrim" id="menuScrim"></div>
+<ul class="bubbles" id="bubbles" aria-label="Funções do app">
+  <li><button type="button" class="bubble" data-menu="settings" style="--i:4;--out:0"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span>Configurações</span></button></li>
+  <li><button type="button" class="bubble" data-page="stats" style="--i:3;--out:1"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><span>Estatísticas</span></button></li>
+  <li><button type="button" class="bubble" data-page="pay" style="--i:2;--out:2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg></span><span>Vencimentos</span></button></li>
+  <li><button type="button" class="bubble" data-page="register" style="--i:1;--out:3"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span>Plantões</span></button></li>
+  <li><button type="button" class="bubble" data-page="home" aria-current="page" style="--i:0;--out:4"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span>Início</span></button></li>
+</ul>
+<div class="fab-wrap" id="fabWrap">
+  <button type="button" class="fab" id="fab" aria-expanded="false" aria-controls="bubbles" aria-label="Abrir menu">
+    <svg class="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    <svg class="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <span class="fab-cap" id="fabCap">Menu</span>
+</div>
+<div id="alarmBar" class="alarm-bar hidden" role="alert" aria-live="assertive"></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
+<script src="js/core.js?v=14"></script>
+<script src="js/pay.js?v=14"></script>
+<script src="js/storage.js?v=14"></script>
+<script src="js/rich.js?v=14"></script>
+<script src="js/components.js?v=14"></script>
+<script src="js/feriados.js?v=14"></script>
+<script src="js/meta.js?v=14"></script>
+<script src="js/home.js?v=14"></script>
+<script src="js/share.js?v=14"></script>
+<script src="js/list-stats.js?v=14"></script>
+<script src="js/vencimentos.js?v=14"></script>
+<script src="js/render.js?v=14"></script>
+<script src="js/forms.js?v=14"></script>
+<script src="js/settings.js?v=14"></script>
+<script src="js/backup.js?v=14"></script>
+<script src="js/alarm.js?v=14"></script>
+<script src="js/events.js?v=14"></script>
+<script src="js/menu.js?v=14"></script>
+<script>
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+'use strict';
+/* ---------- backup v3.5: exportar/compartilhar, validar, importar, lembrete e cópias internas ---------- */
+const BACKUP_FORMAT=2;
+const plural=(n,s,p)=>n===1?s:p;
+const fmtBytes=b=>b==null?'—':b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1).replace('.',',')+' MB';
+
+/* ---------- exportar (menu de compartilhar do celular; download como alternativa) ---------- */
+function buildBackup(now){
+ const shifts=JSON.parse(JSON.stringify(state.shifts)),settings=JSON.parse(JSON.stringify(state.settings));
+ settings.lastBackup=now;settings.lastBackupHash=dataHash();settings.lastBackupCount=shifts.length;settings.backupSnoozeUntil=0;
+ return{app:'Plantões GCM — Campos dos Goytacazes',formatVersion:BACKUP_FORMAT,schemaVersion:SCHEMA_VERSION,appVersion:APP_VERSION,exportedAt:new Date(now).toISOString(),shiftCount:shifts.length,checksum:sumOf(shifts,settings),shifts,settings}}
+function downloadText(json,name){const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function exportBackup(){
+ const now=Date.now(),data=buildBackup(now),json=JSON.stringify(data,null,2),name=`plantoes-gcm-${isoDate(new Date(now))}.json`;
+ let done=false,shared=false;
+ try{
+  const file=new File([json],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Backup Plantões GCM'});done=true;shared=true}
+ }catch(e){if(e&&e.name==='AbortError'){toast('Backup cancelado.');return}}
+ if(!done){downloadText(json,name);done=true}
+ state.settings.lastBackup=now;state.settings.lastBackupHash=data.settings.lastBackupHash;state.settings.lastBackupCount=data.settings.lastBackupCount;state.settings.backupSnoozeUntil=0;save();
+ renderFooter();renderBackupBanner();
+ toast(shared?'Backup enviado. Confirme que o arquivo foi salvo no destino escolhido (Drive, e-mail…).':'Backup baixado. Guarde o arquivo em um local seguro (Drive, e-mail…).')}
+
+/* ---------- validar / importar ---------- */
+function validateBackup(x){
+ if(!x||typeof x!=='object'||!Array.isArray(x.shifts)||!x.settings||typeof x.settings!=='object')throw Error('Estrutura de backup inválida.');
+ const fv=Number(x.formatVersion)||0;
+ if(fv<1)throw Error('Este arquivo não parece ser um backup do Plantões GCM.');
+ if(fv>BACKUP_FORMAT)throw Error('Este backup foi criado por uma versão mais nova do app. Atualize o app e tente novamente.');
+ let integ='sem verificação (backup antigo)';
+ if(x.checksum){if(x.checksum!==sumOf(x.shifts,x.settings))throw Error('O arquivo está danificado ou foi alterado: a verificação de integridade falhou.');integ='íntegro'}
+ const tm=/^([01]\d|2[0-3]):[0-5]\d$/;
+ const shifts=x.shifts.map((s,i)=>{if(!s||typeof s!=='object'||!TYPES[s.type]||!STATUSES.includes(s.status)||typeof s.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!tm.test(s.start)||!tm.test(s.end)||s.start===s.end)throw Error(`Registro ${i+1} contém campos inválidos.`);const z=shiftInterval(s);if(!(z.minutes>0)||z.minutes>1440)throw Error(`Registro ${i+1} tem duração inválida.`);return{...s,id:typeof s.id==='string'&&s.id?s.id:uid(),location:String(s.location||''),description:String(s.description||''),...(()=>{const r=packRich(s.notesRich||textToRich(s.notes));return r.text?{notes:r.text,notesRich:r.html}:{notes:'',notesRich:''}})(),team:cleanTeam(s.team),transito:!!s.transito&&s.type!=='normal',owner:(typeof s.owner==='string'&&cleanName(s.owner))||undefined,swap:s.type==='normal'&&!!s.swap,swapDirection:s.type==='normal'&&s.swap&&['assumed','ceded'].includes(s.swapDirection)?s.swapDirection:'',swapWith:s.type==='normal'&&s.swap?cleanName(s.swapWith||''):'',swapReturnDate:s.type==='normal'&&s.swap&&/^\d{4}-\d{2}-\d{2}$/.test(s.swapReturnDate||'')?s.swapReturnDate:'',swapReturned:s.type==='normal'&&s.swap&&!!s.swapReturned}});
+ const st={...DEFAULTS,...x.settings};
+ if(!Number.isInteger(Number(st.weeklyGoal))||Number(st.weeklyGoal)<0||Number(st.weeklyGoal)>14||!Number.isFinite(Number(st.restHours))||Number(st.restHours)<0||Number(st.restHours)>48||!['dark','light'].includes(st.theme))throw Error('Configurações do backup inválidas.');
+ return{shifts,settings:{...st,weeklyGoal:Number(st.weeklyGoal),restHours:Number(st.restHours),defaultDuration:Number(st.defaultDuration)||480,includeSpecial:!!st.includeSpecial,lastBackup:Number(st.lastBackup)||0,userName:cleanName(st.userName),alarmLead:[30,60,90,120,180].includes(Number(st.alarmLead))?Number(st.alarmLead):90,alarmOn:!!st.alarmOn,hideValues:!!st.hideValues,backupEvery:[0,7,14,30].includes(Number(st.backupEvery))?Number(st.backupEvery):14,backupSnoozeUntil:0,lastBackupHash:String(st.lastBackupHash||'').slice(0,40),lastBackupCount:Math.max(0,Number(st.lastBackupCount)||0),...(st.pay?{pay:sanitizePay(st.pay)}:{}),...(st.rasGoal?{rasGoal:sanitizeGoal(st.rasGoal)}:{})},meta:{integrity:integ,exportedAt:x.exportedAt||'',appVersion:x.appVersion||'',formatVersion:fv}}}
+async function readBackupFile(e){const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return null;let raw;try{raw=JSON.parse(await file.text())}catch(err){throw Error('O arquivo não é um JSON válido.')}return validateBackup(raw)}
+/* confere o arquivo sem aplicar nada */
+async function verifyBackup(e){
+ try{const v=await readBackupFile(e);if(!v)return;
+  const ds=v.shifts.map(s=>s.date).sort(),per=ds.length?`${fmtDate(ds[0])} a ${fmtDate(ds[ds.length-1])}`:'sem plantões',m=v.meta;
+  alert(`Backup válido ✓\n\n• ${v.shifts.length} plantão(ões) (${per})\n• Integridade: ${m.integrity}\n• Criado em: ${m.exportedAt?new Date(m.exportedAt).toLocaleString('pt-BR'):'data desconhecida'}${m.appVersion?` (app ${m.appVersion})`:''}\n\nNada foi alterado. Este aparelho tem ${state.shifts.length} plantão(ões) agora.`)}
+ catch(err){alert(`Este backup NÃO é válido: ${err.message}\n\nNada foi alterado.`)}}
+async function undoLastChange(){
+ try{await restoreCopy(DB_PREV);renderAll();toast('Alteração desfeita: versão anterior restaurada.')}
+ catch(err){toast('Não foi possível desfazer: '+err.message)}}
+async function importBackup(e,close){
+ try{const v=await readBackupFile(e);if(!v)return;const incoming={shifts:v.shifts,settings:v.settings},L=state.settings;
+  if(confirm(`O arquivo contém ${incoming.shifts.length} plantão(ões); este aparelho tem ${state.shifts.length}.\n\nOK = mesclar (mantém os atuais e adiciona os novos).\nCancelar = ver a opção de substituir.`)){
+   const ids=new Set(state.shifts.map(s=>s.id)),merged=[...state.shifts];let added=0;
+   for(const s of incoming.shifts){if(!ids.has(s.id)){merged.push(s);ids.add(s.id);added++}else{const ex=merged.find(x=>x.id===s.id);if(JSON.stringify(ex)!==JSON.stringify(s)&&!merged.some(x=>x.date===s.date&&x.start===s.start&&x.end===s.end&&x.type===s.type&&x.location===s.location&&x.description===s.description)){merged.push({...s,id:uid()});added++}}}
+   state.shifts=merged;state.settings={...incoming.settings,userName:L.userName||incoming.settings.userName,alarmLead:L.alarmLead,alarmOn:L.alarmOn,pay:incoming.settings.pay||L.pay,hideValues:L.hideValues,lastBackup:L.lastBackup,lastBackupHash:L.lastBackupHash,lastBackupCount:L.lastBackupCount,backupEvery:L.backupEvery,backupSnoozeUntil:L.backupSnoozeUntil};
+   unlockSave();save();applyTheme();renderAll();if(close)close();toast(`Backup mesclado: ${added} registro(s) adicionado(s).`,'Desfazer',undoLastChange)}
+  else if(confirm(`Substituir os ${state.shifts.length} plantão(ões) atuais pelos ${incoming.shifts.length} do backup?\n\nO estado atual fica guardado nas cópias internas, e você poderá desfazer logo após a importação.`)){
+   const keepName=L.userName,keepEvery=L.backupEvery,keepHide=L.hideValues;state=incoming;if(!state.settings.userName)state.settings.userName=keepName;state.settings.backupEvery=keepEvery;state.settings.hideValues=keepHide;
+   state.settings.lastBackupHash=dataHash();state.settings.lastBackupCount=state.shifts.length;state.settings.backupSnoozeUntil=0;
+   unlockSave();save();applyTheme();renderAll();if(close)close();toast('Dados restaurados do backup.','Desfazer',undoLastChange)}
+  else toast('Importação cancelada; seus dados foram preservados.')}
+ catch(err){alert(`Não foi possível importar o backup: ${err.message}\n\nSeus dados foram preservados.`)}}
+
+/* ---------- lembrete de backup ---------- */
+function backupReason(){
+ const s=state.settings,every=Number(s.backupEvery)||0,n=state.shifts.length,now=Date.now();
+ if(!every||!n||now<(s.backupSnoozeUntil||0))return null;
+ const last=s.lastBackup||0,d=new Date();let r=null;
+ if(!last){if(n>=3)r={title:'Você ainda não fez nenhum backup',sub:`${n} plantões existem só neste aparelho. Salve uma cópia no Drive ou e-mail.`}}
+ else{
+  const days=Math.floor((now-last)/DAY),added=Math.max(0,n-(s.lastBackupCount||0)),firstOfMonth=new Date(d.getFullYear(),d.getMonth(),1).getTime();
+  if(d.getDate()<=5&&last<firstOfMonth){const pm=cap(new Date(d.getFullYear(),d.getMonth()-1,1).toLocaleDateString('pt-BR',{month:'long'}));r={title:`Mês fechado: faça o backup de ${pm}`,sub:`Último backup há ${days} ${plural(days,'dia','dias')}.`}}
+  else if(added>=10)r={title:`${added} plantões novos sem backup`,sub:`Último backup há ${days} ${plural(days,'dia','dias')}.`}
+  else if(days>=every)r={title:`Último backup há ${days} ${plural(days,'dia','dias')}`,sub:'Há alterações que ainda não estão no seu arquivo de backup.'}
+  /* se nada mudou desde o último backup, não incomoda */
+  if(r&&dataHash()===s.lastBackupHash)r=null}
+ return r}
+function renderBackupBanner(){
+ const box=$('backupBanner');if(!box)return;const r=page==='home'?backupReason():null;
+ if(!r){box.innerHTML='';box.classList.add('hidden');return}
+ box.classList.remove('hidden');
+ box.innerHTML=`<div class="bb-text"><b>💾 ${esc(r.title)}</b><span>${esc(r.sub)}</span></div><div class="bb-actions"><button class="btn small primary" data-act="backupnow">Fazer backup agora</button><button class="btn small" data-act="backuplater">Depois</button></div>`}
+function snoozeBackup(){state.settings.backupSnoozeUntil=Date.now()+3*DAY;save();renderBackupBanner();toast('Tudo bem, lembro de novo em 3 dias.')}
+
+/* ---------- situação do armazenamento (Configurações) ---------- */
+async function fillStorageInfo(){
+ const box=$('stInfo');if(!box)return;const i=await storageInfo();if(!$('stInfo'))return;
+ const row=(ok,label,val,hint)=>`<div class="st-row"><span class="st-dot ${ok===true?'ok':ok===false?'bad':''}" aria-hidden="true">${ok===true?'✓':ok===false?'!':'•'}</span><div><b>${label}</b> <span>${val}</span>${hint?`<div class="hint">${hint}</div>`:''}</div></div>`;
+ const integ={ok:['✓','Verificada a cada abertura'],legado:['✓','Atualizada para o formato 3.5'],recuperado:['!','Recuperada de uma cópia interna'],falha:['!','Falha na leitura: restaure um backup'],novo:['✓','Nenhum dado salvo ainda']}[i.integrity]||['✓','—'];
+ box.innerHTML=
+  row(i.dbOK?true:false,'Armazenamento',i.dbOK?'Banco do navegador (IndexedDB)':'Modo simples (IndexedDB indisponível)',i.dbOK?'':'Os dados estão em modo reserva. Faça backups com frequência.')+
+  row(i.persisted===true?true:i.persisted===false?false:null,'Proteção contra limpeza',i.persisted===true?'Garantida':i.persisted===false?'Não garantida':'Indisponível neste navegador',i.persisted===false?'Sem essa garantia, o navegador pode apagar dados se faltar espaço. Toque em “Pedir proteção” abaixo.':'')+
+  row(i.installed,'App na tela inicial',i.installed?'Instalado':'Aberto no navegador',i.installed?'':'Instalar o app na tela inicial protege melhor os dados, principalmente no iPhone (Compartilhar → Adicionar à Tela de Início).')+
+  row(integ[0]==='✓',  'Integridade',integ[1],'')+
+  row(i.copies>0?true:null,'Cópias internas',i.copies?`${i.copies} disponível(is)`:'Ainda nenhuma','')+
+  row(null,'Espaço usado',fmtBytes(i.usage),'')+
+  row(state.settings.lastBackup?true:false,'Último backup',state.settings.lastBackup?new Date(state.settings.lastBackup).toLocaleDateString('pt-BR'):'Nenhum ainda','')}
+async function pedirProtecao(){const ok=await askPersist();toast(ok?'Armazenamento protegido ✓':'O navegador não concedeu. Instale o app na tela inicial e tente novamente.');fillStorageInfo()}
+
+/* ---------- cópias internas ---------- */
+async function openCopies(){
+ const items=await listCopies();
+ const rows=items.length?items.map((c,i)=>`<div class="copy-row"><div><b>${esc(c.label)}</b><span class="hint">${c.count} ${plural(c.count,'plantão','plantões')} · salvo em ${esc(fmtDT(c.savedAt))}</span></div><button class="btn small" data-copy="${i}">Restaurar</button></div>`).join(''):'<div class="empty">Ainda não há cópias internas. Elas são criadas automaticamente enquanto você usa o app.</div>';
+ const close=openModal(`<div class="modal-head"><h2>Cópias internas</h2><button class="icon-btn" id="cpClose" aria-label="Fechar">×</button></div><div class="notice" style="margin-top:0">O app guarda sozinho a versão anterior e o estado dos últimos ${SNAP_KEEP} dias de uso, dentro do aparelho. Ao restaurar uma cópia, o estado atual também fica guardado, então dá para voltar atrás. Elas não substituem o backup em arquivo.</div><div class="copy-list">${rows}</div><div class="form-actions"><button class="btn" id="cpBack">Voltar</button></div>`);
+ $('cpClose').onclick=close;$('cpBack').onclick=()=>{close();openSettings()};
+ document.querySelectorAll('#modalRoot [data-copy]').forEach(b=>b.onclick=async()=>{const c=items[Number(b.dataset.copy)];if(!c)return;
+  if(!confirm(`Restaurar “${c.label}” (${c.count} ${plural(c.count,'plantão','plantões')})?\n\nO estado atual fica guardado e poderá ser recuperado depois.`))return;
+  try{await restoreCopy(c.key);close();renderAll();toast('Cópia restaurada.')}catch(err){alert('Não foi possível restaurar: '+err.message)}})}

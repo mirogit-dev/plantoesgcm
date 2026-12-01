@@ -1,0 +1,113 @@
+'use strict';
+/* ---------- Vencimentos: página, configuração de valores e ganhos nas estatísticas ---------- */
+let payYM=null;
+const nowYM=()=>ymOf(isoDate(new Date()));
+function curPay(){if(!state.settings.pay||!Array.isArray(state.settings.pay.profiles)||!state.settings.pay.profiles.length)state.settings.pay=defaultPay();return state.settings.pay}
+
+/* linha de valor nos cartões de plantão RAS */
+function rasLine(s){
+ if(s.type==='normal'||(s.status!=='Realizado'&&s.status!=='Previsto'))return '';
+ const v=rasValue(s,curPay());if(!v)return '';
+ return s.status==='Realizado'?`<div class="s-meta pay-line">💰 <b>${fmtBRL(v)}</b> · recebe em ${ymShort(addMonths(ymOf(s.date),1))}</div>`:`<div class="s-meta pay-line muted">💰 ${fmtBRL(v)} previsto</div>`}
+
+/* ---------- página ---------- */
+const prow=(l,note,v,cls='')=>`<div class="pay-row ${cls}"><div class="pr-l"><span>${l}</span>${note?`<small>${note}</small>`:''}</div><b class="pr-v">${v}</b></div>`;
+function renderPay(){
+ const pay=curPay(),now=nowYM();if(!payYM)payYM=now;
+ const st=statement(state.shifts,pay,payYM,now),pr=st.profile;
+ $('payLabel').textContent=ymLabel(payYM);
+ const isFuture=payYM>now,isNow=payYM===now;
+ $('payHero').innerHTML=`<div class="label">Líquido estimado · ${ymLabel(payYM)}</div><div class="pay-big">${fmtBRL(st.net)}</div><div class="pay-sub"><span>Bruto <b>${fmtBRL(st.gross)}</b></span><span>Descontos <b>${fmtBRL(st.disc)}</b></span></div>${isFuture?'<span class="pill">Projeção</span>':isNow?'<span class="pill">Mês atual</span>':''}`;
+ const rp=st.rasPaid;
+ const rasNote=rp.count?`${rp.count} RAS · ${fmtH(rp.minutes)}${rp.transitCount?` · ${rp.transitCount} no trânsito 🚦`:''}`:'nenhum RAS realizado';
+ $('payBreak').innerHTML=
+  `<div class="pay-group">Proventos</div>`+
+  prow('Vencimento base',st.beforeStart?'ainda não estava em exercício':st.partial?`proporcional: ${st.days}/${st.denom} dias · início em ${fmtDate(st.start)}`:'valor integral',fmtBRL(st.base))+
+  prow(`Risco de vida (${fmtPct(pr.riskPct)})`,'sobre o vencimento base',fmtBRL(st.risk))+
+  prow('Vale alimentação','pago junto com o vencimento',fmtBRL(st.food))+
+  prow(`RAS de ${ymLabel(st.rasPaidFrom)}`,rasNote,fmtBRL(rp.cents))+
+  prow('Total bruto','',fmtBRL(st.gross),'total')+
+  `<div class="pay-group">Descontos</div>`+
+  prow(`Previdência (${fmtPct(pr.prevPct)})`,'sobre base + risco de vida','− '+fmtBRL(st.prev),'neg')+
+  (pr.vtPct>0?prow(`Vale transporte (${fmtPct(pr.vtPct)})`,'sobre o vencimento base','− '+fmtBRL(st.vt),'neg'):'')+
+  (st.consig>0?prow('Empréstimo consignado','parcela fixa mensal','− '+fmtBRL(st.consig),'neg'):'')+
+  (st.other>0?prow('Outros descontos','','− '+fmtBRL(st.other),'neg'):'')+
+  prow('Total de descontos','','− '+fmtBRL(st.disc),'total neg')+
+  prow('Líquido estimado','',fmtBRL(st.net),'total net');
+ const nx=st.rasNext,d=nx.done,p=nx.planned;
+ $('payRas').innerHTML=`<div class="label">RAS feito em ${ymLabel(payYM)}</div><div class="pay-mid">${fmtBRL(d.cents)}</div><div class="sub">Será pago no contracheque de <b>${ymLabel(st.rasNextMonth)}</b>.</div>`+
+  `<div class="pay-chips"><span class="badge">🚓 ${d.normalCount} normal · ${fmtBRL(d.normalCents)}</span><span class="badge">🚦 ${d.transitCount} trânsito · ${fmtBRL(d.transitCents)}</span><span class="badge">⏱ ${fmtH(d.minutes)}</span></div>`+
+  (p.count?`<div class="hint" style="margin-top:10px">Mais ${p.count} RAS previsto(s) neste mês: <b>${fmtBRL(p.cents)}</b>. Total se todos forem realizados: <b>${fmtBRL(d.cents+p.cents)}</b>.</div>`:'')}
+function openPayConfig(sel){
+ const pay=curPay(),ps=pay.profiles,isNew=sel==='';
+ if(sel===undefined)sel=profileFor(pay,nowYM()).from;
+ const r=isNew?{...profileFor(pay,nowYM()),from:ps.some(x=>x.from===nowYM())?addMonths(nowYM(),1):nowYM()}:(ps.find(x=>x.from===sel)||ps[0]);
+ const orig=isNew?null:r.from,cur=profileFor(pay,nowYM()).from;
+ const lbl=f=>f<'2001-01'?'Valores iniciais':'A partir de '+ymLabel(f);
+ const money=(id,l,v,h)=>`<div class="form-group"><label for="${id}">${l}</label><input id="${id}" type="text" inputmode="decimal" autocomplete="off" value="${moneyInput(v)}">${h?`<span class="hint">${h}</span>`:''}</div>`;
+ const pct=(id,l,v,h)=>`<div class="form-group"><label for="${id}">${l}</label><input id="${id}" type="text" inputmode="decimal" autocomplete="off" value="${String(v).replace('.',',')}">${h?`<span class="hint">${h}</span>`:''}</div>`;
+ const close=openModal(`<div class="modal-head"><h2>Valores de vencimentos</h2><button class="icon-btn" id="pyClose" aria-label="Fechar">×</button></div>
+ <div class="hint" style="margin-bottom:10px">Cada conjunto de valores vale a partir de um mês. Quando seu salário mudar (progressão, reajuste), crie uma nova vigência: os meses anteriores continuam com os valores antigos.</div>
+ <div class="seg pay-vig">${ps.map(x=>`<button type="button" class="chip${x.from===orig?' on':''}" data-vig="${x.from}">${lbl(x.from)}${x.from===cur?' · atual':''}</button>`).join('')}<button type="button" class="chip${isNew?' on':''}" data-vig="">＋ Nova vigência</button></div>
+ <div class="form-layout" style="margin-top:14px">
+ <div class="form-group full"><label for="pyFrom">Vale a partir de</label><input id="pyFrom" type="month" value="${r.from}"></div>
+ ${money('pyBase','Vencimento base (R$)',r.base)}
+ ${pct('pyRisk','Risco de vida (%)',r.riskPct,'sobre o vencimento base')}
+ ${money('pyFood','Vale alimentação (R$)',r.food,'mensal, pago junto com o vencimento')}
+ <div class="form-group full"><span class="lbl">RAS (valor por hora)</span></div>
+ ${money('pyRas','RAS padrão (R$/h)',r.rasRate,'vale para RAS e RAS Especial')}
+ ${money('pyTr','RAS trânsito 🚦 (R$/h)',r.rasTransit,'quando marcado “atividade no trânsito”')}
+ <div class="form-group full"><span class="lbl">Descontos</span></div>
+ ${pct('pyPrev','Previdência (%)',r.prevPct,'sobre base + risco de vida')}
+ ${pct('pyVt','Vale transporte (%)',r.vtPct,'opcional, de 7% a 14% da base; 0 se não tem')}
+ ${money('pyCons','Empréstimo consignado (R$)',r.consig,'soma das parcelas fixas mensais')}
+ ${money('pyOth','Outros descontos (R$)',r.other)}
+ <div class="form-group full"><span class="lbl">Primeiro mês (proporcional)</span></div>
+ <div class="form-group"><label for="pyStart">Primeiro dia de trabalho</label><input id="pyStart" type="date" value="${pay.start||''}"><span class="hint">Só o mês de início é proporcional. Deixe vazio se recebe integral.</span></div>
+ <div class="form-group"><label for="pyComm">Proporção calculada em</label><select id="pyComm"><option value="30"${pay.comm?' selected':''}>30 dias (mês comercial)</option><option value="real"${pay.comm?'':' selected'}>Dias reais do mês</option></select><span class="hint">Confira no seu 1º contracheque qual bate.</span></div>
+ </div>
+ <div class="form-actions"><button class="btn primary" id="pySave">Salvar valores</button>${isNew||ps.length<2?'':'<button class="btn danger" id="pyDel">Excluir vigência</button>'}<button class="btn" id="pyCancel">Fechar</button></div>`);
+ $('pyClose').onclick=close;$('pyCancel').onclick=close;
+ document.querySelector('.pay-vig').addEventListener('click',e=>{const b=e.target.closest('[data-vig]');if(b)openPayConfig(b.dataset.vig)});
+ $('pySave').onclick=()=>{
+  const m=id=>parseMoney($(id).value),pc=id=>parsePct($(id).value);
+  const rec={from:$('pyFrom').value,base:m('pyBase'),riskPct:pc('pyRisk'),food:m('pyFood'),rasRate:m('pyRas'),rasTransit:m('pyTr'),prevPct:pc('pyPrev'),vtPct:pc('pyVt'),consig:m('pyCons'),other:m('pyOth')};
+  if(!isYM(rec.from)){toast('Informe o mês em que estes valores começam a valer.');return}
+  if(PAY_FIELDS.some(k=>rec[k]===null)){toast('Confira os valores: use apenas números (ex.: 2.282,00) e percentuais de 0 a 100.');return}
+  if(ps.some(x=>x.from===rec.from&&x.from!==orig)){toast('Já existe uma vigência neste mês. Escolha-a na lista para editar.');return}
+  state.settings.pay=sanitizePay({start:$('pyStart').value,comm:$('pyComm').value==='30',profiles:[...ps.filter(x=>x.from!==orig),rec]});
+  if(!save())return;close();renderAll();toast('Valores salvos.')};
+ if($('pyDel'))$('pyDel').onclick=()=>{if(!confirm('Excluir esta vigência? Os meses dela passam a usar a vigência anterior.'))return;state.settings.pay=sanitizePay({start:pay.start,comm:pay.comm,profiles:ps.filter(x=>x.from!==orig)});save();close();renderAll();toast('Vigência excluída.')}}
+$('payPrev').onclick=()=>{payYM=addMonths(payYM||nowYM(),-1);renderPay()};
+$('payNext').onclick=()=>{payYM=addMonths(payYM||nowYM(),1);renderPay()};
+$('payLabel').onclick=()=>{payYM=nowYM();renderPay()};
+$('payConfig').onclick=()=>openPayConfig();
+
+/* ---------- ganhos nas Estatísticas ---------- */
+function moneyBars(bk,aria){
+ const W=420,Ht=176,pl=8,pr=8,pt=18,pb=24,n=bk.length,cw=W-pl-pr,ch=Ht-pt-pb,mx=Math.max(1,...bk.map(b=>b.r+b.p)),slot=cw/n,bw=Math.min(40,slot*.62);
+ const bars=bk.map((b,i)=>{const cx=pl+slot*i+slot/2,x=cx-bw/2,hr=ch*b.r/mx,hp=ch*b.p/mx;let s='';
+  if(b.r>0)s+=`<rect x="${x}" y="${pt+ch-hr}" width="${bw}" height="${hr}" rx="3" style="fill:var(--ok)"/>`;
+  if(b.p>0)s+=`<rect x="${x}" y="${pt+ch-hr-hp}" width="${bw}" height="${hp}" rx="3" style="fill:var(--ok);opacity:.45"/>`;
+  if(b.r+b.p>0)s+=`<text x="${cx}" y="${pt+ch-hr-hp-4}" text-anchor="middle" class="vl">${Math.round((b.r+b.p)/100).toLocaleString('pt-BR')}</text>`;
+  s+=`<text x="${cx}" y="${Ht-8}" text-anchor="middle" class="ax${b.hi?' hi':''}">${esc(b.label)}</text>`;
+  return `<g><title>${esc(b.tip)}: ${fmtBRL(b.r)} realizado · ${fmtBRL(b.p)} previsto</title>${s}<rect x="${cx-slot/2}" y="${pt}" width="${slot}" height="${ch+pb}" fill="transparent"/></g>`}).join('');
+ return `<div class="chart-scroll"><svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${esc(aria)}"><line x1="${pl}" x2="${W-pr}" y1="${pt+ch}" y2="${pt+ch}" class="gl"/>${bars}</svg></div>`}
+function deltaHtml(a,b){const d=a-b;if(d===0&&a===0)return '<span class="muted">—</span>';const pc=b?Math.round(d/b*100):null;const cls=d>0?'up':d<0?'down':'';return `<span class="delta ${cls}">${d>0?'▲ +':d<0?'▼ −':'= '}${fmtBRL(Math.abs(d))}${pc===null?'':` (${d>0?'+':d<0?'−':''}${Math.abs(pc)}%)`}</span>`}
+function renderEarnStats(aa,bb){
+ const pay=curPay(),z=()=>({c:0,n:0,m:0,tc:0,tn:0});let D=z(),P=z();
+ for(const s of state.shifts){if(s.type==='normal')continue;const st=shiftInterval(s).start;if(st<aa||st>=bb)continue;
+  const b=s.status==='Realizado'?D:s.status==='Previsto'?P:null;if(!b)continue;const v=rasValue(s,pay);b.c+=v;b.n++;b.m+=shiftInterval(s).minutes;if(s.transito){b.tc+=v;b.tn++}}
+ const met=(l,v,s)=>`<div class="metric"><div class="label">${l}</div><div class="value">${v}</div>${s?`<div class="sub">${s}</div>`:''}</div>`;
+ $('earnMetrics').innerHTML=met('RAS ganho',fmtBRL(D.c),`${D.n} realizado(s)`)+met('RAS previsto',fmtBRL(P.c),`${P.n} previsto(s)`)+met('Média por RAS',D.n?fmtBRL(D.c/D.n):'—','realizados')+met('Ganho por hora',D.m?fmtBRL(D.c/(D.m/60)):'—','média dos realizados')+met('RAS no trânsito 🚦',fmtBRL(D.tc),`${D.tn} realizado(s)`);
+ // últimos 6 meses (mês do serviço)
+ const now=nowYM(),bk=[];for(let i=5;i>=0;i--){const ym=addMonths(now,-i),r=rasMonth(state.shifts,pay,ym);bk.push({label:ymShort(ym),r:r.done.cents,p:r.planned.cents,hi:ym===now,tip:ymLabel(ym)})}
+ $('earnChart').innerHTML=bk.some(b=>b.r+b.p>0)?moneyBars(bk,'Ganhos de RAS por mês'):'<div class="empty">Nenhum RAS nos últimos 6 meses.</div>';
+ // normal × trânsito (período)
+ const rows=[{l:'🚓 Padrão',v:D.c-D.tc,c:'var(--ras)'},{l:'🚦 Trânsito',v:D.tc,c:'var(--ok)'}];
+ $('earnSplit').innerHTML=rows.every(r=>!r.v)?'<div class="empty">Sem RAS realizado neste período.</div>':(()=>{const mx=Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="bar-row money"><span>${r.l}</span><div class="bar-track"><div class="bar-fill" style="width:${r.v/mx*100}%;background:${r.c}"></div></div><strong>${fmtBRL(r.v)}</strong></div>`).join('')})();
+ // mês atual × anterior (contracheques)
+ const a=statement(state.shifts,pay,now,now),b=statement(state.shifts,pay,addMonths(now,-1),now);
+ const cr=(l,x,y)=>`<div class="cmp-row"><div class="cmp-l">${l}</div><div class="cmp-v"><b>${fmtBRL(x)}</b><span class="muted">antes: ${fmtBRL(y)}</span></div><div class="cmp-d">${deltaHtml(x,y)}</div></div>`;
+ $('earnCompare').innerHTML=`<div class="hint" style="margin-bottom:6px">${ymLabel(now)} × ${ymLabel(addMonths(now,-1))}</div>`+cr('Líquido estimado',a.net,b.net)+cr('Bruto estimado',a.gross,b.gross)+cr('RAS recebido no mês',a.rasPaid.cents,b.rasPaid.cents)+cr('RAS feito no mês',a.rasNext.done.cents,b.rasNext.done.cents)
+}

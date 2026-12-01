@@ -1,0 +1,35 @@
+/* Vencimentos + ajustes de navegação (4 itens) */
+.page .card+.card,.page .card+.notice{margin-top:12px}
+.nav-card{padding:8px 12px}
+.nav-card .nav-mini{justify-content:space-between}
+.nav-card .month-label{flex:1;background:transparent;border:0;font:inherit;font-weight:750;font-size:17px;color:var(--text);min-height:44px}
+.pay-hero{border-left:4px solid var(--ok)}
+.pay-hero .label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+.pay-big{font-family:var(--font-display);font-size:52px;font-weight:700;line-height:1.05;letter-spacing:0;margin:4px 0 6px;font-variant-numeric:tabular-nums;color:var(--ok)}
+.pay-sub{display:flex;gap:6px 18px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.pay-sub b{color:var(--text)}
+.pay-mid{font-family:var(--font-display);font-size:36px;font-weight:700;line-height:1.1;letter-spacing:0;margin:4px 0;font-variant-numeric:tabular-nums}
+.pay-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pay-group{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:14px 0 4px}
+.pay-group:first-child{margin-top:0}
+.pay-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pay-row .pr-l{display:flex;flex-direction:column;min-width:0}
+.pay-row .pr-l small{color:var(--muted);font-size:12.5px;margin-top:1px}
+.pay-row .pr-v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pay-row.neg .pr-v{color:var(--danger)}
+.pay-row.total{border-bottom:0;font-weight:750}
+.pay-row.net{background:color-mix(in srgb,var(--ok) 12%,transparent);border-radius:12px;padding:12px;margin-top:8px;font-size:17px}
+.pay-row.net .pr-v{color:var(--ok);font-size:20px}
+.pay-line b{color:var(--ok)}
+.badge.b-transito{color:var(--ok)}
+.cmp-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.cmp-l{grid-column:1/-1;font-weight:650;font-size:14px}
+.cmp-v{display:flex;flex-direction:column;font-variant-numeric:tabular-nums}.cmp-v span{font-size:12px}
+.cmp-d{align-self:center;text-align:right;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.delta.up{color:var(--ok)}.delta.down{color:var(--danger)}
+.pay-vig .chip{min-height:40px}
+@media(max-width:560px){.pay-big{font-size:46px}}
+input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 11px;font:inherit;color:inherit;min-height:44px}
+.bar-row.money{grid-template-columns:118px 1fr 92px}
+.bar-row.money strong{text-align:right;white-space:nowrap}
+@media(max-width:560px){.bar-row.money{grid-template-columns:96px 1fr 84px}input,select,textarea{font-size:16px}}

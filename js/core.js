@@ -1,0 +1,44 @@
+'use strict';
+const STORE='gcm_plantao_app_v1';
+const DEFAULTS={theme:'dark',weeklyGoal:2,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',hideValues:false,alarmLead:90,alarmOn:false,showHolidays:true,holidaysExtra:''};
+const SCHEMA_VERSION=2,APP_VERSION='3.8';
+const MIN=60000,H=3600000,DAY=86400000;
+const TYPES={normal:{label:'Plantão Normal',icon:'🛡️',color:'var(--normal)'},ras:{label:'RAS',icon:'🚓',color:'var(--ras)'},especial:{label:'RAS Especial',icon:'⭐',color:'var(--especial)'}};
+const PRESETS=['07:00-19:00','07:00-13:00','13:00-18:00','18:00-00:00','00:00-06:00'];
+const presetLabel=p=>p.replace(/:00/g,'h').replace('-','–');
+let lastType='normal';
+const STATUSES=['Previsto','Realizado','Cancelado','Não realizado'];
+const STATUS_COLOR={'Realizado':'var(--ok)','Previsto':'var(--accent)','Cancelado':'var(--warn)','Não realizado':'var(--danger)'};
+const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const $=id=>document.getElementById(id);
+
+let state={shifts:[],settings:{...DEFAULTS}};
+let viewDate=new Date();viewDate.setDate(1);viewDate.setHours(12);
+let selectedDate=isoDate(new Date());
+let weekOffset=0,page='home',basis='real';
+let editingId=null,toastTimer=null,lastRecs=[],closeModalFn=null,ctx={conf:[],pending:[]};
+
+/* ---------- utilidades ---------- */
+function pad(n){return String(n).padStart(2,'0')}
+function uid(){return 's_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9)}
+function isoDate(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function parseDate(s){const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d,12)}
+function fmtDate(s,o){return parseDate(s).toLocaleDateString('pt-BR',o||{day:'2-digit',month:'2-digit',year:'numeric'})}
+function fmtTime(ms){return new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function fmtDT(ms){return new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function fmtH(min){min=Math.max(0,Math.round(min));const h=Math.floor(min/60),m=min%60;return m?`${h}h${pad(m)}`:`${h}h`}
+function shortH(min){const h=min/60;return (Number.isInteger(h)?h:h.toFixed(1).replace('.',','))+'h'}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function startOfWeek(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x}
+const ivCache=new Map();
+function shiftInterval(s){const k=s.date+'|'+s.start+'|'+s.end;let r=ivCache.get(k);if(!r){const [y,m,d]=s.date.split('-').map(Number),[sh,sm]=s.start.split(':').map(Number),[eh,em]=s.end.split(':').map(Number);const a=new Date(y,m-1,d,sh,sm),b=new Date(y,m-1,d,eh,em);if(b<=a)b.setDate(b.getDate()+1);r={start:a.getTime(),end:b.getTime(),minutes:(b-a)/MIN};ivCache.set(k,r)}return r}
+function isBlocking(s){return !isCededShift(s)&&(s.status==='Previsto'||s.status==='Realizado')}
+function isCededShift(s){return !!(s&&s.type==='normal'&&s.swap&&s.swapDirection==='ceded')}
+function isSwapShift(s){return !!(s&&s.swap&&s.type==='normal')}
+function sortedShifts(arr,desc){const r=[...arr].sort((a,b)=>shiftInterval(a).start-shiftInterval(b).start);return desc?r.reverse():r}
+function minutesIn(s,a,b){const x=shiftInterval(s);return Math.max(0,Math.min(x.end,b)-Math.max(x.start,a))/MIN}
+function overlaps(s,a,b){const x=shiftInterval(s);return x.start<b&&x.end>a}
+function dayMap(list,a,b){const m=new Map();for(const s of list){if(!isBlocking(s))continue;const x=shiftInterval(s);let c=Math.max(x.start,a);const end=Math.min(x.end,b);while(c<end){const nd=new Date(c);nd.setHours(24,0,0,0);const nx=Math.min(nd.getTime(),end);const k=isoDate(new Date(c));let e=m.get(k);if(!e){e={r:0,p:0};m.set(k,e)}e[s.status==='Realizado'?'r':'p']+=(nx-c)/MIN;c=nx}}return m}
+function countsRas(s){return s.type==='ras'||(state.settings.includeSpecial&&s.type==='especial')}
+

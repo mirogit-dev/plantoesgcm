@@ -1,0 +1,37 @@
+'use strict';
+/* ---------- eventos ---------- */
+/* navegação pelo menu flutuante: ver js/menu.js */
+$('eyeBtn').onclick=()=>{state.settings.hideValues=!state.settings.hideValues;save();renderHeader()};
+$('greetMsg').addEventListener('click',e=>{if(e.target.closest('[data-go="pay"]'))navigate('pay')});$('newShiftBtn').onclick=()=>openShiftForm(null,selectedDate);$('addOnDay').onclick=()=>openShiftForm(null,selectedDate);
+$('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};
+$('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};
+$('prevWeek').onclick=()=>{weekOffset--;renderKpis();renderWeekChart()};
+$('nextWeek').onclick=()=>{weekOffset++;renderKpis();renderWeekChart()};
+$('weekLabel').onclick=()=>{weekOffset=0;renderKpis();renderWeekChart()};
+$('calendar').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;selectedDate=b.dataset.day;const d=parseDate(selectedDate);if(d.getMonth()!==viewDate.getMonth()){viewDate=new Date(d.getFullYear(),d.getMonth(),1,12)}renderCalendar()});
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act;
+ if(act==='edit')openShiftForm(id);
+ else if(act==='dup'){const s=state.shifts.find(x=>x.id===id);if(s)openShiftForm(null,s.date,{...s,status:'Previsto',notes:'',notesRich:''})}
+ else if(act==='del')deleteShift(id);
+ else if(act==='read')openReader(id);
+ else if(act==='print'){const s=state.shifts.find(x=>x.id===id);if(s)printOccurrence(s)}
+ else if(act==='swapreturn'){const q=state.shifts.find(x=>x.id===id);if(q){q.swapReturned=true;if(save()){renderAll();toast('Troca marcada como devolvida.')}}}
+ else if(act==='done')setStatus(id,'Realizado');
+ else if(act==='notdone')setStatus(id,'Não realizado');
+ else if(act==='backupnow')exportBackup();
+ else if(act==='backuplater')snoozeBackup();
+ else if(act==='plan')openPlanDialog();
+ else if(act==='goal')openGoalDialog();
+ else if(act==='share')openShareDialog();
+ else if(act==='ics'){const s=state.shifts.find(x=>x.id===id);if(s)exportIcs([s],`plantao-${s.date}.ics`)}
+ else if(act==='planclear'){plan.on=false;renderCalendar()}
+ else if(act==='planuse')openShiftForm(null,selectedDate,{type:'ras',start:plan.start,end:plan.end,status:'Previsto'});
+ else if(act==='add')openShiftForm(null,selectedDate)});
+let tSearch;$('listSearch').addEventListener('input',()=>{clearTimeout(tSearch);tSearch=setTimeout(renderList,120)});
+$('listType').onchange=renderList;$('listStatus').onchange=renderList;
+$('statsPreset').onchange=()=>{const c=$('statsPreset').value==='custom';$('statsStart').classList.toggle('hidden',!c);$('statsEnd').classList.toggle('hidden',!c);renderStats()};
+$('statsStart').onchange=renderStats;$('statsEnd').onchange=renderStats;
+$('basisSeg').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;basis=b.dataset.b;document.querySelectorAll('#basisSeg .seg-btn').forEach(x=>x.classList.toggle('on',x===b));renderStats()});
+setInterval(()=>{renderHeader();if(page==='home'&&!closeModalFn){renderKpis()}},60000);
+
+loadState().then(renderAll,renderAll).then(tickAlarms);

@@ -1,0 +1,45 @@
+'use strict';
+/* ---------- conflitos ---------- */
+function getConflicts(shifts){
+ const rest=state.settings.restHours*H,out=[];
+ const arr=shifts.filter(isBlocking).map(s=>({s,i:shiftInterval(s)})).sort((x,y)=>x.i.start-y.i.start);
+ for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++){const A=arr[i],B=arr[j];if(B.i.start>=A.i.end+rest)break;
+  if(A.s.date===B.s.date&&A.s.start===B.s.start&&A.s.end===B.s.end&&A.s.type===B.s.type)out.push({kind:'duplicate',a:A.s,b:B.s,mins:0});
+  else if(B.i.start<A.i.end)out.push({kind:'overlap',a:A.s,b:B.s,mins:Math.round((Math.min(A.i.end,B.i.end)-B.i.start)/MIN)});
+  else out.push({kind:'rest',a:A.s,b:B.s,mins:Math.round((B.i.start-A.i.end)/MIN)});}
+ return out;
+}
+function alertText(c){const A=shiftInterval(c.a),B=shiftInterval(c.b),na=c.a.description||TYPES[c.a.type].label,nb=c.b.description||TYPES[c.b.type].label;
+ if(c.kind==='overlap')return{title:'Sobreposição de horários',desc:`${na} (${fmtDT(A.start)}–${fmtDT(A.end)}) e ${nb} (${fmtDT(B.start)}–${fmtDT(B.end)}).`};
+ if(c.kind==='rest')return{title:'Descanso insuficiente',desc:`Intervalo de ${fmtH(c.mins)} entre ${fmtDT(A.end)} e ${fmtDT(B.start)}; mínimo configurado: ${state.settings.restHours}h.`};
+ return{title:'Possível registro duplicado',desc:`Dois registros iguais em ${fmtDate(c.a.date)}, ${c.a.start}–${c.a.end}.`}}
+
+/* ---------- componentes gráficos (SVG) ---------- */
+function barsSvg(bk,o={}){
+ const n=bk.length,W=o.w||(n<=7?420:n<=12?480:640),Ht=176,pl=30,pr=6,pt=16,pb=24,cw=W-pl-pr,ch=Ht-pt-pb;
+ const mx=Math.max(60,...bk.map(b=>b.r+b.p)),mh=Math.ceil(mx/60);
+ const step=mh<=5?1:mh<=10?2:mh<=25?5:mh<=60?10:mh<=120?20:50,top=Math.ceil(mh/step)*step;
+ const y=v=>pt+ch*(1-v/(top*60));
+ let g='';for(let v=0;v<=top;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v*60)}" y2="${y(v*60)}" class="gl"/><text x="${pl-5}" y="${y(v*60)+3}" text-anchor="end" class="ax">${v}h</text>`;
+ const slot=cw/n,bw=Math.min(34,slot*.62);
+ const bars=bk.map((b,i)=>{const cx=pl+slot*i+slot/2,x=cx-bw/2,t=b.r+b.p,hr=ch*b.r/(top*60),hp=ch*b.p/(top*60);let s='';
+  if(b.r>0)s+=`<rect x="${x}" y="${pt+ch-hr}" width="${bw}" height="${hr}" rx="${Math.min(3,hr/2)}" style="fill:var(--accent)"/>`;
+  if(b.p>0)s+=`<rect x="${x}" y="${pt+ch-hr-hp}" width="${bw}" height="${hp}" rx="${Math.min(3,hp/2)}" style="fill:var(--accent);opacity:.5"/>`;
+  if(n<=12&&t>0)s+=`<text x="${cx}" y="${pt+ch-hr-hp-4}" text-anchor="middle" class="vl">${shortH(t)}</text>`;
+  if(!o.every||i%o.every===0)s+=`<text x="${cx}" y="${Ht-8}" text-anchor="middle" class="ax${b.hi?' hi':''}">${esc(b.label)}</text>`;
+  return `<g><title>${esc(b.tip||b.label)}: ${fmtH(b.r)} realizadas · ${fmtH(b.p)} previstas</title>${s}<rect x="${cx-slot/2}" y="${pt}" width="${slot}" height="${ch+pb}" fill="transparent"/></g>`}).join('');
+ return `<div class="chart-scroll"><svg viewBox="0 0 ${W} ${Ht}" style="min-width:${n>14?520:0}px" role="img" aria-label="${esc(o.aria||'Gráfico de barras')}">${g}${bars}</svg></div>`}
+function donut(rows,center){
+ const tot=rows.reduce((n,r)=>n+r.v,0);if(!tot)return '<div class="empty">Sem dados neste período.</div>';
+ const R=52,C=2*Math.PI*R;let off=0;
+ const segs=rows.filter(r=>r.v>0).map(r=>{const len=r.v/tot*C,s=`<circle cx="70" cy="70" r="${R}" fill="none" style="stroke:${r.c}" stroke-width="18" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=len;return s}).join('');
+ return `<div class="donut-wrap"><svg class="donut" viewBox="0 0 140 140" role="img" aria-label="Distribuição por categoria"><circle cx="70" cy="70" r="${R}" fill="none" style="stroke:var(--line)" stroke-width="18"/>${segs}<text x="70" y="70" text-anchor="middle" class="d-big">${esc(center[0])}</text><text x="70" y="85" text-anchor="middle" class="d-sub">${esc(center[1])}</text></svg><div class="d-legend">${rows.map(r=>`<div><i style="background:${r.c}"></i>${esc(r.l)}<em>${fmtH(r.v)} · ${Math.round(r.v/tot*100)}%</em></div>`).join('')}</div></div>`}
+function ring(pct,color,big,sub){const R=30,C=2*Math.PI*R,p=Math.max(0,Math.min(1,pct));return `<svg class="ring" viewBox="0 0 80 80" role="img" aria-label="${esc(big+' '+sub)}"><circle cx="40" cy="40" r="${R}" fill="none" style="stroke:var(--line)" stroke-width="9"/><circle cx="40" cy="40" r="${R}" fill="none" style="stroke:${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${p*C} ${C}" transform="rotate(-90 40 40)"/><text x="40" y="45" text-anchor="middle" font-size="17">${esc(big)}</text></svg>`}
+function hbars(rows,empty){if(!rows.length||rows.every(r=>!r.v))return `<div class="empty">${empty||'Sem dados neste período.'}</div>`;const mx=Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="bar-row"><span title="${esc(r.l)}">${esc(r.l)}</span><div class="bar-track"><div class="bar-fill" style="width:${r.v/mx*100}%;background:${r.c}"></div></div><strong>${fmtH(r.v)}</strong></div>`).join('')}
+
+/* ---------- cartões de plantão ---------- */
+function shiftCard(s,showDate){
+ const x=shiftInterval(s),t=s.type,ceded=isCededShift(s),swapped=isSwapShift(s),dim=(s.status==='Cancelado'||s.status==='Não realizado'||ceded)?' dim':'';
+ const statusCls=s.status==='Não realizado'?'s-NR':'s-'+s.status;
+ return `<div class="shift t-${t}${dim}${swapped?' swap-shift':''}${ceded?' swap-ceded':''}"><div class="s-main"><div class="s-time"><b>${s.start}</b><span>${s.end}</span></div><div class="s-body"><div class="s-title">${esc(s.description||TYPES[t].label)}<span class="badge t-${t}">${TYPES[t].icon} ${TYPES[t].label}</span>${s.transito&&t!=='normal'?'<span class="badge b-transito">🚦 Trânsito</span>':''}${swapped?`<span class="badge b-swap">🔁 ${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:''}<span class="badge ${statusCls}">${esc(s.status)}</span></div><div class="s-meta">${showDate?fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})+' · ':''}${fmtH(x.minutes)}${x.end-x.start>0&&new Date(x.end).getDate()!==new Date(x.start).getDate()?' · termina no dia seguinte':''} · ${esc(s.location||'Local não informado')}</div>${rasLine(s)}${gcmChips(s.team,s.owner)}${noteBlock(s)}</div></div><div class="s-actions">${swapped&&!s.swapReturned?`<button class="btn small ok" data-act="swapreturn" data-id="${esc(s.id)}">✓ Marcar devolvida</button>`:''}${s.status==='Previsto'&&!ceded?`<button class="btn small ok" data-act="done" data-id="${esc(s.id)}">✓ Realizado</button>`:''}${s.status==='Previsto'&&!ceded&&x.end>Date.now()?`<button class="btn small" data-act="ics" data-id="${esc(s.id)}">⏰ Calendário</button>`:''}<button class="btn small" data-act="edit" data-id="${esc(s.id)}">Editar</button><button class="btn small" data-act="dup" data-id="${esc(s.id)}">Duplicar</button><button class="btn small danger" data-act="del" data-id="${esc(s.id)}">Excluir</button></div></div>`}
+

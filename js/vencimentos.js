@@ -8,7 +8,7 @@ function curPay(){if(!state.settings.pay||!Array.isArray(state.settings.pay.prof
 function rasLine(s){
  if(s.type==='normal'||(s.status!=='Realizado'&&s.status!=='Previsto'))return '';
  const v=rasValue(s,curPay());if(!v)return '';
- return s.status==='Realizado'?`<div class="s-meta pay-line">💰 <b>${fmtBRL(v)}</b> · recebe em ${ymShort(addMonths(ymOf(s.date),1))}</div>`:`<div class="s-meta pay-line muted">💰 ${fmtBRL(v)} previsto</div>`}
+ return s.status==='Realizado'?`<div class="s-meta pay-line">${IC('coin')}<b>${fmtBRL(v)}</b> · recebe em ${ymShort(addMonths(ymOf(s.date),1))}</div>`:`<div class="s-meta pay-line muted">${IC('coin')}${fmtBRL(v)} previsto</div>`}
 
 /* ---------- página ---------- */
 const prow=(l,note,v,cls='')=>`<div class="pay-row ${cls}"><div class="pr-l"><span>${l}</span>${note?`<small>${note}</small>`:''}</div><b class="pr-v">${v}</b></div>`;
@@ -17,15 +17,17 @@ function renderPay(){
  const st=statement(state.shifts,pay,payYM,now),pr=st.profile;
  $('payLabel').textContent=ymLabel(payYM);
  const isFuture=payYM>now,isNow=payYM===now;
- $('payHero').innerHTML=`<div class="label">Líquido estimado · ${ymLabel(payYM)}</div><div class="pay-big">${fmtBRL(st.net)}</div><div class="pay-sub"><span>Bruto <b>${fmtBRL(st.gross)}</b></span><span>Descontos <b>${fmtBRL(st.disc)}</b></span></div>${isFuture?'<span class="pill">Projeção</span>':isNow?'<span class="pill">Mês atual</span>':''}`;
+ $('payHero').innerHTML=`<div class="label">Líquido estimado · ${ymLabel(payYM)}</div><div class="pay-big">${fmtBRL(st.net)}</div><div class="pay-sub"><span>Bruto <b>${fmtBRL(st.gross)}</b></span><span>Descontos <b>${fmtBRL(st.disc)}</b></span></div>${isFuture?'<span class="pill">Projeção</span>':isNow?'<span class="pill">Mês atual</span>':''}`+
+  `<div class="pay-plan"><div class="pp-l">Com RAS previstos <small>(realizados + previstos)</small></div><div class="pp-v">${fmtBRL(st.netPlan)}</div><div class="pp-n">${st.rasPlanned.count?`Soma <b>${fmtBRL(st.rasPlanned.cents)}</b> de ${st.rasPlanned.count} RAS ainda previsto(s) de ${ymLabel(st.rasPaidFrom)}. Vale se você realizar todos.`:`Nenhum RAS previsto de ${ymLabel(st.rasPaidFrom)}: igual ao líquido acima.`}</div></div>`;
  const rp=st.rasPaid;
- const rasNote=rp.count?`${rp.count} RAS · ${fmtH(rp.minutes)}${rp.transitCount?` · ${rp.transitCount} no trânsito 🚦`:''}`:'nenhum RAS realizado';
+ const rasNote=rp.count?`${rp.count} RAS · ${fmtH(rp.minutes)}${rp.transitCount?` · ${rp.transitCount} no trânsito`:''}`:'nenhum RAS realizado';
  $('payBreak').innerHTML=
   `<div class="pay-group">Proventos</div>`+
   prow('Vencimento base',st.beforeStart?'ainda não estava em exercício':st.partial?`proporcional: ${st.days}/${st.denom} dias · início em ${fmtDate(st.start)}`:'valor integral',fmtBRL(st.base))+
   prow(`Risco de vida (${fmtPct(pr.riskPct)})`,'sobre o vencimento base',fmtBRL(st.risk))+
   prow('Vale alimentação','pago junto com o vencimento',fmtBRL(st.food))+
   prow(`RAS de ${ymLabel(st.rasPaidFrom)}`,rasNote,fmtBRL(rp.cents))+
+  (st.rasPlanned.count?prow(`RAS previstos de ${ymLabel(st.rasPaidFrom)}`,`${st.rasPlanned.count} RAS · ${fmtH(st.rasPlanned.minutes)} · ainda não realizados (fora do total)`,'+ '+fmtBRL(st.rasPlanned.cents),'plan'):'')+
   prow('Total bruto','',fmtBRL(st.gross),'total')+
   `<div class="pay-group">Descontos</div>`+
   prow(`Previdência (${fmtPct(pr.prevPct)})`,'sobre base + risco de vida','− '+fmtBRL(st.prev),'neg')+
@@ -33,10 +35,11 @@ function renderPay(){
   (st.consig>0?prow('Empréstimo consignado','parcela fixa mensal','− '+fmtBRL(st.consig),'neg'):'')+
   (st.other>0?prow('Outros descontos','','− '+fmtBRL(st.other),'neg'):'')+
   prow('Total de descontos','','− '+fmtBRL(st.disc),'total neg')+
-  prow('Líquido estimado','',fmtBRL(st.net),'total net');
+  prow('Líquido estimado','só com RAS realizados',fmtBRL(st.net),'total net')+
+  (st.rasPlanned.count?prow('Líquido com RAS previstos','se todos os RAS marcados forem realizados',fmtBRL(st.netPlan),'total net plan'):'');
  const nx=st.rasNext,d=nx.done,p=nx.planned;
  $('payRas').innerHTML=`<div class="label">RAS feito em ${ymLabel(payYM)}</div><div class="pay-mid">${fmtBRL(d.cents)}</div><div class="sub">Será pago no contracheque de <b>${ymLabel(st.rasNextMonth)}</b>.</div>`+
-  `<div class="pay-chips"><span class="badge">🚓 ${d.normalCount} normal · ${fmtBRL(d.normalCents)}</span><span class="badge">🚦 ${d.transitCount} trânsito · ${fmtBRL(d.transitCents)}</span><span class="badge">⏱ ${fmtH(d.minutes)}</span></div>`+
+  `<div class="pay-chips"><span class="badge">${IC('car')}${d.normalCount} normal · ${fmtBRL(d.normalCents)}</span><span class="badge">${IC('light')}${d.transitCount} trânsito · ${fmtBRL(d.transitCents)}</span><span class="badge">${IC('timer')}${fmtH(d.minutes)}</span></div>`+
   (p.count?`<div class="hint" style="margin-top:10px">Mais ${p.count} RAS previsto(s) neste mês: <b>${fmtBRL(p.cents)}</b>. Total se todos forem realizados: <b>${fmtBRL(d.cents+p.cents)}</b>.</div>`:'')}
 function openPayConfig(sel){
  const pay=curPay(),ps=pay.profiles,isNew=sel==='';
@@ -56,7 +59,7 @@ function openPayConfig(sel){
  ${money('pyFood','Vale alimentação (R$)',r.food,'mensal, pago junto com o vencimento')}
  <div class="form-group full"><span class="lbl">RAS (valor por hora)</span></div>
  ${money('pyRas','RAS padrão (R$/h)',r.rasRate,'vale para RAS e RAS Especial')}
- ${money('pyTr','RAS trânsito 🚦 (R$/h)',r.rasTransit,'quando marcado “atividade no trânsito”')}
+ ${money('pyTr','RAS trânsito '+IC('light')+' (R$/h)',r.rasTransit,'quando marcado “atividade no trânsito”')}
  <div class="form-group full"><span class="lbl">Descontos</span></div>
  ${pct('pyPrev','Previdência (%)',r.prevPct,'sobre base + risco de vida')}
  ${pct('pyVt','Vale transporte (%)',r.vtPct,'opcional, de 7% a 14% da base; 0 se não tem')}
@@ -99,12 +102,12 @@ function renderEarnStats(aa,bb){
  for(const s of state.shifts){if(s.type==='normal')continue;const st=shiftInterval(s).start;if(st<aa||st>=bb)continue;
   const b=s.status==='Realizado'?D:s.status==='Previsto'?P:null;if(!b)continue;const v=rasValue(s,pay);b.c+=v;b.n++;b.m+=shiftInterval(s).minutes;if(s.transito){b.tc+=v;b.tn++}}
  const met=(l,v,s)=>`<div class="metric"><div class="label">${l}</div><div class="value">${v}</div>${s?`<div class="sub">${s}</div>`:''}</div>`;
- $('earnMetrics').innerHTML=met('RAS ganho',fmtBRL(D.c),`${D.n} realizado(s)`)+met('RAS previsto',fmtBRL(P.c),`${P.n} previsto(s)`)+met('Média por RAS',D.n?fmtBRL(D.c/D.n):'—','realizados')+met('Ganho por hora',D.m?fmtBRL(D.c/(D.m/60)):'—','média dos realizados')+met('RAS no trânsito 🚦',fmtBRL(D.tc),`${D.tn} realizado(s)`);
+ $('earnMetrics').innerHTML=met('RAS ganho',fmtBRL(D.c),`${D.n} realizado(s)`)+met('RAS previsto',fmtBRL(P.c),`${P.n} previsto(s)`)+met('Média por RAS',D.n?fmtBRL(D.c/D.n):'—','realizados')+met('Ganho por hora',D.m?fmtBRL(D.c/(D.m/60)):'—','média dos realizados')+met('RAS no trânsito '+IC('light'),fmtBRL(D.tc),`${D.tn} realizado(s)`);
  // últimos 6 meses (mês do serviço)
  const now=nowYM(),bk=[];for(let i=5;i>=0;i--){const ym=addMonths(now,-i),r=rasMonth(state.shifts,pay,ym);bk.push({label:ymShort(ym),r:r.done.cents,p:r.planned.cents,hi:ym===now,tip:ymLabel(ym)})}
  $('earnChart').innerHTML=bk.some(b=>b.r+b.p>0)?moneyBars(bk,'Ganhos de RAS por mês'):'<div class="empty">Nenhum RAS nos últimos 6 meses.</div>';
  // normal × trânsito (período)
- const rows=[{l:'🚓 Padrão',v:D.c-D.tc,c:'var(--ras)'},{l:'🚦 Trânsito',v:D.tc,c:'var(--ok)'}];
+ const rows=[{l:IC('car')+'Padrão',v:D.c-D.tc,c:'var(--ras)'},{l:IC('light')+'Trânsito',v:D.tc,c:'var(--ok)'}];
  $('earnSplit').innerHTML=rows.every(r=>!r.v)?'<div class="empty">Sem RAS realizado neste período.</div>':(()=>{const mx=Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="bar-row money"><span>${r.l}</span><div class="bar-track"><div class="bar-fill" style="width:${r.v/mx*100}%;background:${r.c}"></div></div><strong>${fmtBRL(r.v)}</strong></div>`).join('')})();
  // mês atual × anterior (contracheques)
  const a=statement(state.shifts,pay,now,now),b=statement(state.shifts,pay,addMonths(now,-1),now);

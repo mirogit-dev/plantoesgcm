@@ -1,24 +1,14 @@
 'use strict';
-/* ---------- semana ---------- */
-function weekBounds(){const a=startOfWeek(new Date());a.setDate(a.getDate()+weekOffset*7);const b=new Date(a);b.setDate(b.getDate()+7);return{a:a.getTime(),b:b.getTime(),ad:a,bd:b}}
-function weekData(){const w=weekBounds(),dm=dayMap(state.shifts,w.a,w.b);let r=0,p=0;dm.forEach(e=>{r+=e.r;p+=e.p});
- const inWeek=state.shifts.filter(s=>overlaps(s,w.a,w.b)),ras=state.shifts.filter(s=>isBlocking(s)&&countsRas(s)&&shiftInterval(s).start>=w.a&&shiftInterval(s).start<w.b);
- return{...w,dm,r,p,nR:inWeek.filter(s=>!isCededShift(s)&&s.status==='Realizado').length,nP:inWeek.filter(s=>!isCededShift(s)&&s.status==='Previsto').length,rasR:ras.filter(s=>s.status==='Realizado').length,rasP:ras.filter(s=>s.status==='Previsto').length,rasDone:ras.length}}
-
 /* ---------- renderização: início ---------- */
 function countdown(x){const n=Date.now();if(n>=x.start&&n<x.end)return `Em andamento · termina às ${fmtTime(x.end)}`;const d=x.start-n;if(d<H)return `Começa em ${Math.max(1,Math.round(d/MIN))} min`;if(d<DAY)return `Começa em ${Math.floor(d/H)}h${pad(Math.floor(d%H/MIN))}`;const days=Math.floor(d/DAY);return `Em ${days} dia${days>1?'s':''}`}
 function renderKpis(){
- const now=Date.now(),up=sortedShifts(state.shifts.filter(s=>isBlocking(s)&&s.status==='Previsto'&&shiftInterval(s).end>now))[0],w=weekData();
+ const now=Date.now(),up=sortedShifts(state.shifts.filter(s=>isBlocking(s)&&s.status==='Previsto'&&shiftInterval(s).end>now))[0];
  let next;
- if(up){const x=shiftInterval(up);next=`<div class="kpi card wide next t-${up.type}"><div class="label">Próximo plantão</div><div class="next-title">${esc(up.description||TYPES[up.type].label)} <span class="badge t-${up.type}">${TYPES[up.type].icon} ${TYPES[up.type].label}</span></div><div class="sub">${cap(fmtDate(up.date,{weekday:'long',day:'2-digit',month:'long'}))} · ${up.start}–${up.end} · ${fmtH(x.minutes)}<br>${esc(up.location||'Local não informado')}</div>${gcmChips(up.team)}<span class="pill">${countdown(x)}</span></div>`}
- else next=`<div class="kpi card wide next"><div class="label">Próximo plantão</div><div class="next-title">Nenhum plantão previsto</div><div class="sub">Cadastre seus próximos serviços para acompanhá-los aqui.</div><button class="btn small" style="margin-top:10px" data-act="add">＋ Cadastrar plantão</button></div>`;
- const tot=w.r+w.p,wk=`<div class="kpi card"><div class="label">Horas na semana</div><div class="value">${fmtH(w.r+w.p)}</div><div class="sub">${fmtH(w.r)} realizadas · ${fmtH(w.p)} previstas</div><div class="track" aria-hidden="true"><i style="width:${tot?w.r/tot*100:0}%;background:var(--ok)"></i><i style="width:${tot?w.p/tot*100:0}%;background:var(--accent);opacity:.5"></i></div></div>`;
- const rs=goalCard();
- $('kpis').innerHTML=next+wk+rs}
-function renderWeekChart(){const w=weekData(),today=isoDate(new Date());
- const bk=[];for(let i=0;i<7;i++){const d=new Date(w.ad);d.setDate(d.getDate()+i);const k=isoDate(d),e=w.dm.get(k)||{r:0,p:0};bk.push({label:`${WD[i]} ${d.getDate()}`,r:e.r,p:e.p,hi:k===today,tip:fmtDate(k,{weekday:'long',day:'2-digit',month:'2-digit'})})}
- $('weekLabel').textContent=weekOffset===0?'Esta semana':`${fmtDate(isoDate(w.ad),{day:'2-digit',month:'2-digit'})} – ${fmtDate(isoDate(new Date(w.b-1)),{day:'2-digit',month:'2-digit'})}`;
- $('weekChart').innerHTML=barsSvg(bk,{aria:'Horas por dia da semana'});$('weekSum').innerHTML=`<span>Realizadas <b>${fmtH(w.r)}</b></span><span>Previstas <b>${fmtH(w.p)}</b></span><span>Total <b>${fmtH(w.r+w.p)}</b></span>`}
+ if(up){const x=shiftInterval(up);next=`<div class="kpi card next t-${up.type}"><div class="label">Próximo plantão</div><div class="next-title">${esc(up.description||TYPES[up.type].label)} <span class="badge t-${up.type}">${TYPES[up.type].svg}${TYPES[up.type].label}</span></div><div class="sub">${cap(fmtDate(up.date,{weekday:'long',day:'2-digit',month:'long'}))} · ${up.start}–${up.end} · ${fmtH(x.minutes)}<br>${esc(up.location||'Local não informado')}</div>${gcmChips(up.team)}<span class="pill">${countdown(x)}</span></div>`}
+ else next=`<div class="kpi card next"><div class="label">Próximo plantão</div><div class="next-title">Nenhum plantão previsto</div><div class="sub">Cadastre seus próximos serviços para acompanhá-los aqui.</div><button class="btn small" style="margin-top:10px" data-act="add">${IC('plus')}Cadastrar plantão</button></div>`;
+ $('nextCard').innerHTML=next;
+ /* Meta de RAS: só aparece se o usuário configurou uma meta para o mês */
+ const g=goalCard(),box=$('goalCard');box.innerHTML=g;box.classList.toggle('hidden',!g)}
 function renderCalendar(){
  const y=viewDate.getFullYear(),m=viewDate.getMonth();
  $('monthLabel').textContent=cap(viewDate.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
@@ -30,7 +20,7 @@ function renderCalendar(){
  const planSet=planDays(gridDates);ctx.planSet=planSet;
  let h=WD.map(n=>`<div class="weekday">${n}</div>`).join('');
  for(let i=0;i<cells;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=isoDate(d),hol=feriadoDe(ds),sh=by.get(ds)||[],sw=sh.filter(isSwapShift),blk=sh.filter(isBlocking),types=[...new Set(blk.map(s=>s.type))],mins=blk.reduce((n,s)=>n+shiftInterval(s).minutes,0);
-  h+=`<button class="day${d.getMonth()!==m?' outside':''}${ds===today?' today':''}${ds===selectedDate?' selected':''}${planSet.has(ds)?' plan':''}${sw.length?' has-swap':''}${hol?' hol hol-'+hol.kind:''}" data-day="${ds}"${hol?` title="${esc(hol.name)}"`:''} aria-label="${fmtDate(ds)}${hol?', '+FERIADO_TIPO[hol.kind]+': '+hol.name:''}${blk.length?', '+blk.length+' plantão(ões)':''}"><span class="dn">${d.getDate()}</span>${hol?`<span class="hn">${esc(hol.name)}</span>`:''}${alertDates.has(ds)?'<span class="da">⚠</span>':''}<span class="dots">${sortedShifts([...blk,...sw.filter(isCededShift)]).slice(0,3).map(s=>`<span class="ico${isCededShift(s)?' swap-day-ceded':''}" title="${isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):TYPES[s.type].label}">${isSwapShift(s)?'🔁':TYPES[s.type].icon}</span>`).join('')}${blk.length>3?`<span class="more">+${blk.length-3}</span>`:''}</span>${mins?`<span class="dh">${shortH(mins)}</span>`:''}</button>`}
+  h+=`<button class="day${d.getMonth()!==m?' outside':''}${ds===today?' today':''}${ds===selectedDate?' selected':''}${planSet.has(ds)?' plan':''}${sw.length?' has-swap':''}${hol?' hol hol-'+hol.kind:''}" data-day="${ds}"${hol?` title="${esc(hol.name)}"`:''} aria-label="${fmtDate(ds)}${hol?', '+FERIADO_TIPO[hol.kind]+': '+hol.name:''}${blk.length?', '+blk.length+' plantão(ões)':''}"><span class="dn">${d.getDate()}</span>${hol?`<span class="hn">${esc(hol.name)}</span>`:''}${alertDates.has(ds)?'<span class="da">'+IC('warn')+'</span>':''}<span class="dots">${sortedShifts([...blk,...sw.filter(isCededShift)]).slice(0,3).map(s=>`<span class="ico${isCededShift(s)?' swap-day-ceded':''}" title="${isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):TYPES[s.type].label}">${isSwapShift(s)?IC('swap'):TYPES[s.type].svg}</span>`).join('')}${blk.length>3?`<span class="more">+${blk.length-3}</span>`:''}</span>${mins?`<span class="dh">${shortH(mins)}</span>`:''}</button>`}
  $('calendar').innerHTML=h;
  const a=first.getTime(),b=new Date(y,m+1,1).getTime();let r=0,p=0;for(const s of state.shifts){if(!isBlocking(s))continue;const v=minutesIn(s,a,b);if(s.status==='Realizado')r+=v;else p+=v}
  $('monthSum').innerHTML=`<span>Realizadas <b>${fmtH(r)}</b></span><span>Previstas <b>${fmtH(p)}</b></span>`;

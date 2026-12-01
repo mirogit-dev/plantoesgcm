@@ -5,7 +5,7 @@
    - Sem rasGoal (app antigo), usa a meta semanal anterior × 4 como ponto de partida. */
 function sanitizeGoalCfg(g){g=g||{};return{mode:g.mode==='money'?'money':'qty',qty:Math.min(60,Math.max(0,Math.round(Number(g.qty))||0)),cents:Math.min(1e9,Math.max(0,Math.round(Number(g.cents))||0))}}
 function sanitizeGoal(g){const months={};if(g&&g.months&&typeof g.months==='object')for(const k of Object.keys(g.months))if(isYM(k))months[k]=sanitizeGoalCfg(g.months[k]);return{def:sanitizeGoalCfg(g&&g.def),months}}
-function goalFor(ym){const g=state.settings.rasGoal;if(g&&g.def)return(g.months&&g.months[ym])||g.def;return{mode:'qty',qty:Math.min(60,(Number(state.settings.weeklyGoal)||0)*4),cents:0}}
+function goalFor(ym){const g=state.settings.rasGoal;if(g&&g.def)return(g.months&&g.months[ym])||g.def;const w=Number(state.settings.weeklyGoal)||0;/* 2 era o padrão antigo (nunca configurado): não conta como meta */return{mode:'qty',qty:w===2?0:Math.min(60,w*4),cents:0}}
 function goalData(ym){
  const cfg=goalFor(ym),pay=curPay();let dq=0,pq=0;
  for(const s of state.shifts){if(!isBlocking(s)||!countsRas(s)||ymOf(s.date)!==ym)continue;if(s.status==='Realizado')dq++;else pq++}
@@ -16,10 +16,10 @@ function goalData(ym){
  const daysLeft=ym===nowYM()?daysInMonth(ym)-new Date().getDate()+1:null;
  return{cfg,money,goal,have,missing,need,dq,pq,dc,pc,avg,daysLeft,met:goal>0&&missing===0,pct:goal?Math.min(1,have/goal):0}}
 const mvGoal=c=>state.settings.hideValues?'R$ •••••':fmtBRL(c);
-function goalCard(){
- const ym=nowYM(),d=goalData(ym),mes=ymLabel(ym).split(' ')[0].toLowerCase();
+function goalCard(ym){
+ ym=ym||nowYM();const d=goalData(ym),mes=ymLabel(ym).split(' ')[0].toLowerCase();
  const head=`<div class="label goal-head">Meta · ${mes}<button type="button" class="goal-edit" data-act="goal" aria-label="Ajustar meta de RAS">Ajustar</button></div>`;
- if(!d.goal)return `<div class="kpi card">${head}<div class="sub" style="margin:8px 0 10px">Defina quanto quer fazer de RAS neste mês, em quantidade ou em R$.</div><button class="btn small" data-act="goal">🎯 Definir meta</button></div>`;
+ if(!d.goal)return '';
  const pace=d.daysLeft&&d.need&&!d.met?`<br>${d.daysLeft} dia${d.daysLeft>1?'s':''} restante${d.daysLeft>1?'s':''} · ~1 RAS a cada ${Math.max(1,Math.floor(d.daysLeft/d.need))} dia(s)`:(d.daysLeft&&d.met?'':'');
  let big,txt;
  if(d.money){big=Math.round(d.pct*100)+'%';
@@ -36,7 +36,7 @@ function openGoalDialog(){
  <div class="form-group full" id="gMoneyBox"><label for="gMoney">Quanto quer receber de RAS neste mês?</label><input id="gMoney" type="text" inputmode="decimal" placeholder="1.500,00" autocomplete="off"></div>
  <div class="form-group full"><div class="hint" id="gInfo" aria-live="polite"></div></div>
  <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="gOnly" type="checkbox" style="width:auto"> Valer só para este mês</label><span class="hint">Desmarcado, a meta continua nos meses seguintes até você mudar. Marcado, só ${esc(ymShort(ym))} usa esta meta.</span></div>
- </div><div class="notice" style="margin-top:0">Conta pelo mês em que o RAS é feito (realizados + previstos); o pagamento cai no mês seguinte. A quantidade respeita a opção “Contar RAS Especial” das Configurações; o valor usa as regras de Vencimentos.</div>
+ </div><div class="notice" style="margin-top:0">Conta pelo mês em que o RAS é feito (realizados + previstos); o pagamento cai no mês seguinte. A quantidade respeita a opção “Contar RAS Especial” das Configurações; o valor usa as regras de Vencimentos. Deixe em branco (ou 0) para ficar sem meta: o card some da tela inicial.</div>
  <div class="form-actions"><button class="btn primary" id="gSave">Salvar meta</button><button class="btn" id="gCancel">Cancelar</button></div>`);
  let mode=cur.mode;$('gQty').value=cur.qty||'';$('gMoney').value=cur.cents?moneyInput(cur.cents):'';$('gOnly').checked=onlyMonth;
  const avg=goalData(ym).avg;

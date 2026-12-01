@@ -9,6 +9,8 @@
   "orientation": "portrait",
   "background_color": "#0B1626",
   "theme_color": "#0B1626",
+  "id": "./",
+  "categories": ["productivity","utilities"],
   "icons": [
     {
       "src": "icons/icon-192.png",

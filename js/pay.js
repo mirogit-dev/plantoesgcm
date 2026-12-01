@@ -44,10 +44,10 @@ function statement(shifts,pay,ym,nowYM){
  const pr=profileFor(pay,ym),sf=startFactor(pay,ym),factor=sf.f;
  const base=Math.round(pr.base*factor),risk=Math.round(base*pr.riskPct/100),food=factor===0?0:pr.food;
  const prevMonth=addMonths(ym,-1),paid=rasMonth(shifts,pay,prevMonth).done,next=rasMonth(shifts,pay,ym);
- const gross=base+risk+food+paid.cents;
+ const plan=rasMonth(shifts,pay,prevMonth).planned,gross=base+risk+food+paid.cents;
  const prev=Math.round((base+risk)*pr.prevPct/100),vt=Math.round(base*pr.vtPct/100),consig=pr.consig,other=pr.other;
  const disc=prev+vt+consig+other;
- return{ym,profile:pr,days:sf.days,denom:sf.denom,partial:factor<1&&factor>0,beforeStart:factor===0,start:pay.start,factor,base,risk,food,rasPaid:paid,rasPaidFrom:prevMonth,gross,prev,vt,consig,other,disc,net:gross-disc,rasNext:next,rasNextMonth:addMonths(ym,1)}}
+ return{ym,profile:pr,days:sf.days,denom:sf.denom,partial:factor<1&&factor>0,beforeStart:factor===0,start:pay.start,factor,base,risk,food,rasPaid:paid,rasPaidFrom:prevMonth,gross,prev,vt,consig,other,disc,net:gross-disc,rasPlanned:plan,grossPlan:gross+plan.cents,netPlan:gross-disc+plan.cents,rasNext:next,rasNextMonth:addMonths(ym,1)}}
 /* ---------- moeda ---------- */
 const BRL=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 function fmtBRL(c){return BRL.format((Math.round(c)||0)/100).replace(/ /g,' ')}

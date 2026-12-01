@@ -33,3 +33,39 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 .bar-row.money{grid-template-columns:118px 1fr 92px}
 .bar-row.money strong{text-align:right;white-space:nowrap}
 @media(max-width:560px){.bar-row.money{grid-template-columns:96px 1fr 84px}input,select,textarea{font-size:16px}}
+
+/* v4.4 · Vencimentos: líquido com RAS previstos */
+.pay-plan{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px dashed var(--ok)}
+.pay-plan .pp-l{font-size:13px;font-weight:650}.pay-plan .pp-l small{color:var(--muted);font-weight:500}
+.pay-plan .pp-v{font-family:var(--font-display);font-size:26px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.pay-plan .pp-n{font-size:12.5px;color:var(--muted);margin-top:2px}
+.pay-row.plan .pr-v{color:var(--muted)}.pay-row.plan{opacity:.9}
+.pay-row.net.plan{background:transparent;border:1px dashed var(--ok)}
+/* v4.4 · RAS a Receber */
+.rr-pill{margin:0}
+.rr-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.rr-tile{padding:11px 12px;border-radius:13px;border:1px solid var(--line);background:var(--panel2)}
+.rr-tile .label{font-size:12px;color:var(--muted);font-weight:650}
+.rr-tile .rr-v{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:2px}
+.rr-tile .sub{font-size:12px;color:var(--muted)}
+.rr-tile.done{border-left:4px solid var(--ok)}.rr-tile.done .rr-v{color:var(--ok)}
+.rr-tile.plan{border-left:4px dashed var(--ras,var(--accent))}
+.rr-hours{border-left:4px solid var(--ras,var(--accent))}.rr-hours .label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+.rr-row{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 0;color:inherit;font:inherit;cursor:pointer}
+.rr-row:last-child{border-bottom:0}.rr-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rr-d{display:flex;flex-direction:column;font-variant-numeric:tabular-nums}.rr-d small,.rr-m small{color:var(--muted);font-size:12px}
+.rr-m{display:flex;flex-direction:column;min-width:0;font-size:14px}.rr-m small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rr-r{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-variant-numeric:tabular-nums}
+.rr-row.plan .rr-r b{color:var(--muted)}.rr-row.done .rr-r b{color:var(--ok)}
+.rr-c-row{display:grid;grid-template-columns:76px repeat(3,1fr);gap:4px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums;text-align:right;align-items:center}
+.rr-c-row .rr-c-l{text-align:left;color:var(--muted);font-weight:650}.rr-c-row .cur{font-weight:750;color:var(--text)}
+.rr-c-h{font-weight:700;color:var(--muted)}.rr-c-h small{display:block;font-size:10px;font-weight:500}
+.rr-var{margin-top:14px}.rr-bt{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:14px 0 6px}
+.rr-var .rr-bt{margin-top:0}
+.rr-v-row{display:grid;grid-template-columns:84px 1fr auto;gap:8px;padding:5px 0;font-size:13px;align-items:center}
+.rr-b{display:grid;grid-template-columns:48px 1fr 92px;gap:8px;align-items:center;padding:4px 0;font-size:13px}
+.rr-b strong{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rr-b.cur .rr-bl{font-weight:750}
+.rr-b .bar-track{display:flex;height:12px;border-radius:7px;overflow:hidden}
+.rr-fill-d{background:var(--ok);height:100%}.rr-fill-p{background:var(--ok);opacity:.4;height:100%}
+.rr-leg{font-size:11.5px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:2px}.rr-leg i{width:10px;height:10px;border-radius:3px;background:var(--ok);display:inline-block}.rr-leg i.p{opacity:.4}
+@media(max-width:380px){.rr-c-row{grid-template-columns:62px repeat(3,1fr);font-size:12px}.rr-b{grid-template-columns:42px 1fr 80px}}

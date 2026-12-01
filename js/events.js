@@ -5,9 +5,6 @@ $('eyeBtn').onclick=()=>{state.settings.hideValues=!state.settings.hideValues;sa
 $('greetMsg').addEventListener('click',e=>{if(e.target.closest('[data-go="pay"]'))navigate('pay')});$('newShiftBtn').onclick=()=>openShiftForm(null,selectedDate);$('addOnDay').onclick=()=>openShiftForm(null,selectedDate);
 $('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};
 $('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};
-$('prevWeek').onclick=()=>{weekOffset--;renderKpis();renderWeekChart()};
-$('nextWeek').onclick=()=>{weekOffset++;renderKpis();renderWeekChart()};
-$('weekLabel').onclick=()=>{weekOffset=0;renderKpis();renderWeekChart()};
 $('calendar').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;selectedDate=b.dataset.day;const d=parseDate(selectedDate);if(d.getMonth()!==viewDate.getMonth()){viewDate=new Date(d.getFullYear(),d.getMonth(),1,12)}renderCalendar()});
 document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act;
  if(act==='edit')openShiftForm(id);

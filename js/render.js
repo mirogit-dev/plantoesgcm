@@ -9,6 +9,7 @@ function renderAll(){
  else if(page==='register')renderList();
  else if(page==='pay')renderPay();
  else if(page==='fines')renderFines();
+ else if(page==='book')renderBook();
  else if(page==='rasr')renderRasr();
  else if(page==='backup')renderBackup();
  else renderStats();

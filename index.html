@@ -18,9 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=30">
-<link rel="stylesheet" href="css/pay.css?v=30">
-<link rel="stylesheet" href="css/brand.css?v=30">
+<link rel="stylesheet" href="css/app.css?v=33">
+<link rel="stylesheet" href="css/pay.css?v=33">
+<link rel="stylesheet" href="css/book.css?v=33">
+<link rel="stylesheet" href="css/brand.css?v=33">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -108,6 +109,14 @@
   <div class="notice">Os dados ficam só neste aparelho e não são enviados a nenhum servidor. Guarde os backups fora do celular (Drive, e-mail) para não perder tudo se o aparelho for perdido ou formatado.</div>
 </section>
 
+<section id="page-book" class="page">
+  <div class="section-head"><div><h2>Livro</h2><div class="muted">Monte a parte diária do posto com o vocabulário do livro e passe a limpo.</div></div></div>
+  <div class="card bk-next" id="bkNext"></div>
+  <div class="card"><div class="filters"><input id="bkSearch" type="text" placeholder="Buscar nos registros…" aria-label="Buscar" autocomplete="off"></div></div>
+  <div id="bkList"></div>
+  <div class="notice">Registro de apoio: não substitui o livro oficial. O texto segue o vocabulário do livro, mas confira antes de passar a limpo e respeite a margem. Os registros ficam só neste aparelho (entram no backup).</div>
+</section>
+
 <section id="page-fines" class="page">
   <div class="section-head"><div><h2>Pré Autuações</h2><div class="muted">Pré-cadastre as autuações do dia e confirme quando forem lançadas no sistema oficial.</div></div><div class="s-actions"><button class="btn" id="fnPrint"><svg class="i i-print" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M6 9h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2z"/><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>Imprimir</button><button class="btn primary" id="fnNew"><svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Autuar</button></div></div>
   <div class="card nav-card fn-nav"><div class="seg" id="fnMode" role="radiogroup" aria-label="Período"><button type="button" class="seg-btn" data-m="day">Dia</button><button type="button" class="seg-btn" data-m="week">Semana</button><button type="button" class="seg-btn" data-m="month">Mês</button></div><div class="nav-mini"><button class="icon-btn" id="fnPrev" aria-label="Período anterior">‹</button><button class="month-label" id="fnLabel" title="Voltar para hoje"></button><button class="icon-btn" id="fnNext" aria-label="Próximo período">›</button></div></div>
@@ -144,14 +153,15 @@
 
 <div class="menu-scrim" id="menuScrim"></div>
 <ul class="bubbles" id="bubbles" aria-label="Funções do app">
-  <li><button type="button" class="bubble" data-menu="settings" style="--i:7;--out:0"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span>Configurações</span></button></li>
-  <li><button type="button" class="bubble" data-page="backup" style="--i:6;--out:1"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5"/><path d="M12 11v8M9 16l3 3 3-3"/></svg></span><span>Backup</span></button></li>
-  <li><button type="button" class="bubble" data-page="stats" style="--i:5;--out:2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><span>Estatísticas</span></button></li>
-  <li><button type="button" class="bubble" data-page="fines" style="--i:4;--out:3"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span class="bd hidden" id="fineBd"></span></span><span>Pré Autuações</span></button></li>
-    <li><button type="button" class="bubble" data-page="pay" style="--i:3;--out:4"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg></span><span>Vencimentos</span></button></li>
-  <li><button type="button" class="bubble" data-page="rasr" style="--i:2;--out:5"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M14.5 9.5c-.6-.8-1.5-1.1-2.5-1.1-1.4 0-2.5.7-2.5 1.8 0 2.5 5 1.2 5 3.7 0 1.1-1.1 1.9-2.5 1.9-1.1 0-2-.4-2.7-1.2"/></svg></span><span>RAS a Receber</span></button></li>
-  <li><button type="button" class="bubble" data-page="register" style="--i:1;--out:6"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span>Plantões</span></button></li>
-  <li><button type="button" class="bubble" data-page="home" aria-current="page" style="--i:0;--out:7"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span>Início</span></button></li>
+  <li><button type="button" class="bubble" data-menu="settings" style="--i:8;--out:0"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span>Configurações</span></button></li>
+  <li><button type="button" class="bubble" data-page="backup" style="--i:7;--out:1"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5"/><path d="M12 11v8M9 16l3 3 3-3"/></svg></span><span>Backup</span></button></li>
+  <li><button type="button" class="bubble" data-page="stats" style="--i:6;--out:2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><span>Estatísticas</span></button></li>
+  <li><button type="button" class="bubble" data-page="fines" style="--i:5;--out:3"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span class="bd hidden" id="fineBd"></span></span><span>Pré Autuações</span></button></li>
+  <li><button type="button" class="bubble" data-page="book" style="--i:4;--out:4"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7.5h6M9 11h6"/></svg></span><span>Livro</span></button></li>
+    <li><button type="button" class="bubble" data-page="pay" style="--i:3;--out:5"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg></span><span>Vencimentos</span></button></li>
+  <li><button type="button" class="bubble" data-page="rasr" style="--i:2;--out:6"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M14.5 9.5c-.6-.8-1.5-1.1-2.5-1.1-1.4 0-2.5.7-2.5 1.8 0 2.5 5 1.2 5 3.7 0 1.1-1.1 1.9-2.5 1.9-1.1 0-2-.4-2.7-1.2"/></svg></span><span>RAS a Receber</span></button></li>
+  <li><button type="button" class="bubble" data-page="register" style="--i:1;--out:7"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span>Plantões</span></button></li>
+  <li><button type="button" class="bubble" data-page="home" aria-current="page" style="--i:0;--out:8"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span>Início</span></button></li>
 </ul>
 <div class="fab-wrap" id="fabWrap">
   <button type="button" class="fab" id="fab" aria-expanded="false" aria-controls="bubbles" aria-label="Abrir menu">
@@ -163,36 +173,37 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=30"></script>
-<script src="js/icons.js?v=30"></script>
-<script src="js/copy.js?v=30"></script>
-<script src="js/pay.js?v=30"></script>
-<script src="js/storage.js?v=30"></script>
-<script src="js/theme.js?v=30"></script>
-<script src="js/rich.js?v=30"></script>
-<script src="js/components.js?v=30"></script>
-<script src="js/feriados.js?v=30"></script>
-<script src="js/meta.js?v=30"></script>
-<script src="js/home.js?v=30"></script>
-<script src="js/marks.js?v=30"></script>
-<script src="js/share.js?v=30"></script>
-<script src="js/list-stats.js?v=30"></script>
-<script src="js/vencimentos.js?v=30"></script>
-<script src="js/rasr.js?v=30"></script>
-<script src="js/render.js?v=30"></script>
-<script src="js/forms.js?v=30"></script>
-<script src="js/settings.js?v=30"></script>
-<script src="js/backup.js?v=30"></script>
-<script src="js/backuppage.js?v=30"></script>
-<script src="js/native.js?v=30"></script>
-<script src="js/ics.js?v=30"></script>
-<script src="js/ctb.js?v=30"></script>
-<script src="js/pdf.js?v=30"></script>
-<script src="js/finepdf.js?v=30"></script>
-<script src="js/fines.js?v=30"></script>
-<script src="js/events.js?v=30"></script>
-<script src="js/menu.js?v=30"></script>
-<script src="js/fx.js?v=30"></script>
+<script src="js/core.js?v=33"></script>
+<script src="js/icons.js?v=33"></script>
+<script src="js/copy.js?v=33"></script>
+<script src="js/pay.js?v=33"></script>
+<script src="js/storage.js?v=33"></script>
+<script src="js/theme.js?v=33"></script>
+<script src="js/rich.js?v=33"></script>
+<script src="js/components.js?v=33"></script>
+<script src="js/feriados.js?v=33"></script>
+<script src="js/meta.js?v=33"></script>
+<script src="js/home.js?v=33"></script>
+<script src="js/marks.js?v=33"></script>
+<script src="js/book.js?v=33"></script>
+<script src="js/share.js?v=33"></script>
+<script src="js/list-stats.js?v=33"></script>
+<script src="js/vencimentos.js?v=33"></script>
+<script src="js/rasr.js?v=33"></script>
+<script src="js/render.js?v=33"></script>
+<script src="js/forms.js?v=33"></script>
+<script src="js/settings.js?v=33"></script>
+<script src="js/backup.js?v=33"></script>
+<script src="js/backuppage.js?v=33"></script>
+<script src="js/native.js?v=33"></script>
+<script src="js/ics.js?v=33"></script>
+<script src="js/ctb.js?v=33"></script>
+<script src="js/pdf.js?v=33"></script>
+<script src="js/finepdf.js?v=33"></script>
+<script src="js/fines.js?v=33"></script>
+<script src="js/events.js?v=33"></script>
+<script src="js/menu.js?v=33"></script>
+<script src="js/fx.js?v=33"></script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

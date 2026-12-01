@@ -27,22 +27,22 @@ async function exportFinesCsv(p){
  for(const f of list){const its=f.items||[],d=new Date(f.ts);rows.push([fmtDate(isoDate(d)),fTime(f.ts),fmtPlate(f.plate),f.vtype&&VT[f.vtype]?VT[f.vtype].l:'',f.color,[f.make,f.model].filter(Boolean).join(' '),f.place,f.lat==null?'':f.lat,f.lon==null?'':f.lon,FST[f.st]||f.st,its.map(itCode).join(' | '),its.map(i=>i.desc).join(' | '),csvMoney(its.reduce((t,i)=>t+(i.v||0),0)),its.reduce((t,i)=>t+(i.p||0),0),f.note||''])}
  if(await saveFile(csvFile(rows),`plantoes-gcm-autuacoes-${tag}.csv`,'Pré Autuações'))toast(`Planilha com ${list.length} pré-autuação(ões) pronta.`)}
 /* ---------- tela ---------- */
-function bkState(){const s=state.settings,last=s.lastBackup||0,n=state.shifts.length,f=(state.fines||[]).length;
+function bkState(){const s=state.settings,last=s.lastBackup||0,n=state.shifts.length,f=(state.fines||[]).length+(state.book||[]).length;
  if(!last)return n+f?{k:'none',t:'Nenhum backup feito ainda',d:`${n+f} registro(s) existem só neste aparelho.`}:{k:'empty',t:'Sem dados para guardar',d:'Cadastre plantões e volte aqui para fazer o primeiro backup.'};
  const days=Math.floor((Date.now()-last)/DAY),when=days===0?'hoje':days===1?'ontem':`há ${days} dias`;
  return dataHash()===s.lastBackupHash?{k:'ok',t:'Backup em dia',d:`Último backup ${when}, sem alterações desde então.`}:{k:'warn',t:'Há alterações sem backup',d:`Último backup ${when}. Faça um novo para não perder o que mudou.`}}
 function renderBackup(){
- if(!$('bkStatus'))return;const st=bkState(),s=state.settings,n=state.shifts.length,f=(state.fines||[]).length;
+ if(!$('bkStatus'))return;const st=bkState(),s=state.settings,n=state.shifts.length,f=(state.fines||[]).length,bl=(state.book||[]).length;
  const ico={ok:'check',warn:'warn',none:'warn',empty:'shield'}[st.k];
  $('bkStatus').innerHTML=`<div class="bk-badge ${st.k}">${IC(ico)}</div><div class="bk-txt"><b>${esc(st.t)}</b><span>${esc(st.d)}</span></div>`;
- $('bkMeta').innerHTML=`<div class="bk-stat"><b>${n}</b><span>${plural(n,'plantão','plantões')}</span></div><div class="bk-stat"><b>${f}</b><span>${plural(f,'pré-autuação','pré-autuações')}</span></div><div class="bk-stat"><b>${s.lastBackup?new Date(s.lastBackup).toLocaleDateString('pt-BR'):'—'}</b><span>último backup</span></div>`;
+ $('bkMeta').innerHTML=`<div class="bk-stat"><b>${n}</b><span>${plural(n,'plantão','plantões')}</span></div><div class="bk-stat"><b>${f}</b><span>${plural(f,'pré-autuação','pré-autuações')}</span></div><div class="bk-stat"><b>${bl}</b><span>${plural(bl,'registro do livro','registros do livro')}</span></div><div class="bk-stat"><b>${s.lastBackup?new Date(s.lastBackup).toLocaleDateString('pt-BR'):'—'}</b><span>último backup</span></div>`;
  $('bkEvery').value=String(s.backupEvery==null?14:s.backupEvery);
- $('bkNow').disabled=!(n+f);fillStorageInfo()}
+ $('bkNow').disabled=!(n+f+bl);fillStorageInfo()}
 function bkConfirmUndo(){if(!confirm('Voltar à versão anterior à última alteração?\n\nO estado atual fica guardado nas cópias internas.'))return;undoLastChange()}
 async function bkClear(){
  if(!confirm('ATENÇÃO: isso apagará todos os plantões, pré-autuações, configurações e também as cópias internas deste aparelho. Faça um backup antes, se quiser preservá-los. Continuar?'))return;
  if(!confirm('Confirmação final: apagar permanentemente os dados?'))return;
- try{localStorage.removeItem(STORE)}catch(e){}await wipeAllData();state={shifts:[],settings:{...DEFAULTS},fines:[]};unlockSave();save();applyTheme();renderAll();toast('Dados locais limpos.')}
+ try{localStorage.removeItem(STORE)}catch(e){}await wipeAllData();state={shifts:[],settings:{...DEFAULTS},fines:[],book:[]};unlockSave();save();applyTheme();renderAll();toast('Dados locais limpos.')}
 (function(){
  const pg=$('page-backup');if(!pg)return;
  pg.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const a=b.dataset.bk;

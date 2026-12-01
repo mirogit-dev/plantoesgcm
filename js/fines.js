@@ -247,16 +247,20 @@ function printFines(sc,onlyPend,showVal){
  const back=()=>{document.title=old;root.classList.remove('pf');const s=$('printPage');if(s)s.remove();window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);setTimeout(back,60000);
  try{window.print()}catch(e){back();toast('Este navegador não conseguiu abrir a impressão.')}}
 function openFinePrint(){
- const close=openModal(`<div class="modal-head"><h2>${IC('print')}Imprimir pré-autuações</h2><button class="icon-btn" id="fpClose" aria-label="Fechar">×</button></div>
- <div class="hint" style="margin-bottom:10px">Gera um único arquivo com todas as autuações do período, sem as ignoradas ou excluídas. Em “Imprimir”, escolha “Salvar como PDF” se quiser o arquivo.</div>
+ const close=openModal(`<div class="modal-head"><h2>${IC('print')}Relatório das pré-autuações</h2><button class="icon-btn" id="fpClose" aria-label="Fechar">×</button></div>
+ <div class="hint" style="margin-bottom:10px">Gera um único arquivo com todas as autuações do período, sem as ignoradas ou excluídas.</div>
+ <div class="form-layout"><div class="form-group full"><span class="lbl">Formato</span><div class="seg" id="fpFmt"><button type="button" class="seg-btn" data-f="phone">📱 PDF para celular</button><button type="button" class="seg-btn" data-f="table">🖥 Tabela A4 (imprimir)</button></div><div class="hint" id="fpFmtHint"></div></div></div>
  <div class="form-layout"><div class="form-group full"><span class="lbl">Período (a partir de ${esc(fmtDate(fv.d))})</span><div class="seg" id="fpSc"><button type="button" class="seg-btn" data-s="day">Dia</button><button type="button" class="seg-btn" data-s="week">Semana</button><button type="button" class="seg-btn" data-s="month">Mês</button></div></div>
  <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="fpPend" type="checkbox" style="width:auto"> Só as ainda não efetivadas (pendentes)</label></div>
- <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="fpVal" type="checkbox" style="width:auto"> Mostrar valor e pontos de cada infração</label></div>
+ <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="fpVal" type="checkbox" style="width:auto" checked> Mostrar valor e pontos de cada infração</label></div>
  <div class="form-group full"><div class="hint" id="fpInfo" aria-live="polite"></div></div></div>
- <div class="form-actions"><button class="btn primary" id="fpGo">${IC('print')}Imprimir</button><button class="btn" id="fpCancel">Cancelar</button></div>`);
- let sc=fv.m;const paint=()=>{document.querySelectorAll('#fpSc .seg-btn').forEach(b=>b.classList.toggle('on',b.dataset.s===sc));const P=fineScope(sc),n=finesIn(P.s,P.e).filter(f=>fActive(f)&&(!$('fpPend').checked||f.st==='pendente')).length;$('fpInfo').textContent=`${P.title}: ${n} autuaç${n===1?'ão':'ões'} para imprimir.`;$('fpGo').disabled=!n};
+ <div class="form-actions"><button class="btn primary" id="fpGo"></button><button class="btn" id="fpCancel">Cancelar</button></div>`);
+ let sc=fv.m,fmt='phone';try{fmt=localStorage.getItem('gcm_fine_fmt')||(typeof IS_PHONE!=='undefined'&&IS_PHONE?'phone':'table')}catch(e){}if(fmt!=='table')fmt='phone';
+ const paintFmt=()=>{document.querySelectorAll('#fpFmt .seg-btn').forEach(b=>b.classList.toggle('on',b.dataset.f===fmt));$('fpGo').innerHTML=fmt==='phone'?'📄 Gerar PDF':IC('print')+'Imprimir';$('fpFmtHint').textContent=fmt==='phone'?'Página estreita, letra grande e um cartão por autuação (placa, data e hora, veículo, local, infrações, medida e observações). Feito para ler no celular.':'Tabela em A4 paisagem, para imprimir em papel ou ler no computador.'};
+ $('fpFmt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;fmt=b.dataset.f;try{localStorage.setItem('gcm_fine_fmt',fmt)}catch(x){}paintFmt()});paintFmt();
+ const paint=()=>{document.querySelectorAll('#fpSc .seg-btn').forEach(b=>b.classList.toggle('on',b.dataset.s===sc));const P=fineScope(sc),n=finesIn(P.s,P.e).filter(f=>fActive(f)&&(!$('fpPend').checked||f.st==='pendente')).length;$('fpInfo').textContent=`${P.title}: ${n} autuaç${n===1?'ão':'ões'} para imprimir.`;$('fpGo').disabled=!n};
  $('fpSc').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){sc=b.dataset.s;paint()}});$('fpPend').onchange=paint;paint();
- $('fpClose').onclick=close;$('fpCancel').onclick=close;$('fpGo').onclick=()=>{const a=sc,p=$('fpPend').checked,v=$('fpVal').checked;close();setTimeout(()=>printFines(a,p,v),80)}}
+ $('fpClose').onclick=close;$('fpCancel').onclick=close;$('fpGo').onclick=()=>{const a=sc,p=$('fpPend').checked,v=$('fpVal').checked,fm=fmt;close();setTimeout(()=>fm==='phone'?shareFinesPdf(a,p,v):printFines(a,p,v),80)}}
 
 /* ---------- eventos da página ---------- */
 (function(){

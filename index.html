@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=42">
-<link rel="stylesheet" href="css/pay.css?v=42">
-<link rel="stylesheet" href="css/book.css?v=42">
-<link rel="stylesheet" href="css/brand.css?v=42">
+<link rel="stylesheet" href="css/app.css?v=43">
+<link rel="stylesheet" href="css/pay.css?v=43">
+<link rel="stylesheet" href="css/book.css?v=43">
+<link rel="stylesheet" href="css/brand.css?v=43">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -95,8 +95,8 @@
   <div class="card bk-hero"><div class="bk-top" id="bkStatus"></div><div class="bk-meta" id="bkMeta"></div><div class="form-actions" style="margin-top:14px"><button class="btn primary" type="button" id="bkNow" data-bk="now">⬇ Fazer backup agora</button></div><div class="hint" style="margin-top:8px">Abre o menu de compartilhar do celular: envie o arquivo para o Drive, e-mail ou WhatsApp. O mesmo arquivo serve para levar a agenda a outro aparelho.</div></div>
   <div class="card"><div class="card-head"><h3>Importar e conferir</h3></div>
    <div class="bk-actions"><button class="btn" type="button" data-bk="import">⬆ Importar backup</button><button class="btn" type="button" data-bk="verify">🔍 Validar arquivo</button><button class="btn" type="button" data-bk="undo">↩ Desfazer última alteração</button></div>
-   <input id="bkFile" type="file" accept=".json,application/json" class="hidden"><input id="bkVerifyFile" type="file" accept=".json,application/json" class="hidden">
-   <div class="hint" style="margin-top:8px">Ao importar, você escolhe entre <b>mesclar</b> (mantém o que existe e adiciona o novo) ou <b>substituir</b>. “Validar” confere um arquivo sem alterar nada. “Desfazer” volta à versão anterior à última alteração.</div></div>
+   <input id="bkFile" type="file" accept=".json,.txt,application/json,text/plain" class="hidden"><input id="bkVerifyFile" type="file" accept=".json,.txt,application/json,text/plain" class="hidden">
+   <div class="hint" style="margin-top:8px">Para importar do <b>Google Drive</b>, toque em Importar backup e, no seletor de arquivos do celular, escolha <b>Drive</b> no menu lateral. O backup pode ser .json ou .txt. Ao importar, você escolhe entre <b>mesclar</b> (mantém o que existe e adiciona o novo) ou <b>substituir</b>. “Validar” confere um arquivo sem alterar nada. “Desfazer” volta à versão anterior à última alteração.</div></div>
   <div class="card"><div class="card-head"><h3>Planilhas (Excel / Google Planilhas)</h3></div>
    <div class="form-group"><label for="bkPeriod">Período</label><select id="bkPeriod"><option value="month">Este mês</option><option value="prev">Mês anterior</option><option value="year">Este ano</option><option value="all">Todo o período</option></select></div>
    <div class="bk-actions" style="margin-top:10px"><button class="btn" type="button" data-bk="csvShift">📄 Plantões (CSV)</button><button class="btn" type="button" data-bk="csvFine">📄 Pré Autuações (CSV)</button></div>
@@ -175,41 +175,41 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=42"></script>
-<script src="js/icons.js?v=42"></script>
-<script src="js/copy.js?v=42"></script>
-<script src="js/pay.js?v=42"></script>
-<script src="js/storage.js?v=42"></script>
-<script src="js/theme.js?v=42"></script>
-<script src="js/rich.js?v=42"></script>
-<script src="js/components.js?v=42"></script>
-<script src="js/feriados.js?v=42"></script>
-<script src="js/meta.js?v=42"></script>
-<script src="js/home.js?v=42"></script>
-<script src="js/marks.js?v=42"></script>
-<script src="js/rasag.js?v=42"></script>
-<script src="js/crew.js?v=42"></script>
-<script src="js/swapcard.js?v=42"></script>
-<script src="js/cursostats.js?v=42"></script>
-<script src="js/book.js?v=42"></script>
-<script src="js/share.js?v=42"></script>
-<script src="js/list-stats.js?v=42"></script>
-<script src="js/vencimentos.js?v=42"></script>
-<script src="js/rasr.js?v=42"></script>
-<script src="js/render.js?v=42"></script>
-<script src="js/forms.js?v=42"></script>
-<script src="js/settings.js?v=42"></script>
-<script src="js/backup.js?v=42"></script>
-<script src="js/backuppage.js?v=42"></script>
-<script src="js/native.js?v=42"></script>
-<script src="js/ics.js?v=42"></script>
-<script src="js/ctb.js?v=42"></script>
-<script src="js/pdf.js?v=42"></script>
-<script src="js/finepdf.js?v=42"></script>
-<script src="js/fines.js?v=42"></script>
-<script src="js/events.js?v=42"></script>
-<script src="js/menu.js?v=42"></script>
-<script src="js/fx.js?v=42"></script>
+<script src="js/core.js?v=43"></script>
+<script src="js/icons.js?v=43"></script>
+<script src="js/copy.js?v=43"></script>
+<script src="js/pay.js?v=43"></script>
+<script src="js/storage.js?v=43"></script>
+<script src="js/theme.js?v=43"></script>
+<script src="js/rich.js?v=43"></script>
+<script src="js/components.js?v=43"></script>
+<script src="js/feriados.js?v=43"></script>
+<script src="js/meta.js?v=43"></script>
+<script src="js/home.js?v=43"></script>
+<script src="js/marks.js?v=43"></script>
+<script src="js/rasag.js?v=43"></script>
+<script src="js/crew.js?v=43"></script>
+<script src="js/swapcard.js?v=43"></script>
+<script src="js/cursostats.js?v=43"></script>
+<script src="js/book.js?v=43"></script>
+<script src="js/share.js?v=43"></script>
+<script src="js/list-stats.js?v=43"></script>
+<script src="js/vencimentos.js?v=43"></script>
+<script src="js/rasr.js?v=43"></script>
+<script src="js/render.js?v=43"></script>
+<script src="js/forms.js?v=43"></script>
+<script src="js/settings.js?v=43"></script>
+<script src="js/backup.js?v=43"></script>
+<script src="js/backuppage.js?v=43"></script>
+<script src="js/native.js?v=43"></script>
+<script src="js/ics.js?v=43"></script>
+<script src="js/ctb.js?v=43"></script>
+<script src="js/pdf.js?v=43"></script>
+<script src="js/finepdf.js?v=43"></script>
+<script src="js/fines.js?v=43"></script>
+<script src="js/events.js?v=43"></script>
+<script src="js/menu.js?v=43"></script>
+<script src="js/fx.js?v=43"></script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

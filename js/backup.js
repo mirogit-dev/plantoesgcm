@@ -14,13 +14,15 @@ async function exportBackup(){
  const now=Date.now(),data=buildBackup(now),json=JSON.stringify(data,null,2),name=`plantoes-gcm-${isoDate(new Date(now))}.json`;
  let done=false,shared=false;
  try{
-  const file=new File([json],name,{type:'application/json'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Backup Plantões GCM'});done=true;shared=true}
+  /* O Chrome do Android só deixa compartilhar arquivos de tipos conhecidos (não aceita .json), por isso o plano B é um .txt com o mesmo conteúdo. */
+  const cand=[new File([json],name,{type:'application/json'}),new File([json],name.replace(/\.json$/,'.txt'),{type:'text/plain'})];
+  const file=navigator.canShare?cand.find(f=>{try{return navigator.canShare({files:[f]})}catch(e){return false}}):null;
+  if(file){await navigator.share({files:[file],title:'Backup Plantões GCM'});done=true;shared=true}
  }catch(e){if(e&&e.name==='AbortError'){toast('Backup cancelado.');return}}
  if(!done){downloadText(json,name);done=true}
  state.settings.lastBackup=now;state.settings.lastBackupHash=data.settings.lastBackupHash;state.settings.lastBackupCount=data.settings.lastBackupCount;state.settings.backupSnoozeUntil=0;save();
  renderFooter();renderBackupBanner();
- toast(shared?'Backup enviado. Confirme que o arquivo foi salvo no destino escolhido (Drive, e-mail…).':'Backup baixado. Guarde o arquivo em um local seguro (Drive, e-mail…).')}
+ toast(shared?'Backup enviado. Confirme que o arquivo foi salvo no destino escolhido (Drive, e-mail…).':'Backup baixado (este navegador não abre o menu de compartilhar). Guarde o arquivo em um local seguro, como o Drive.')}
 
 /* ---------- validar / importar ---------- */
 function validateBackup(x){

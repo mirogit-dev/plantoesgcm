@@ -41,3 +41,14 @@
  .bk-print .bk-sig{margin:0;border:0;padding:0;text-align:left;font:inherit}
 }
 .bk-paper .bk-foot,.bk-print .bk-foot{margin:0!important;text-indent:0!important}.bk-blk{padding:0;border:0}
+
+/* v6.6 · armamentos não letais e cadastro do posto */
+.bk-nbtn{display:flex;gap:8px;flex-wrap:wrap}
+.bk-mat{width:92px!important;flex:none}.bk-hh{width:112px!important;flex:none}
+.bk-no{font-size:13px;color:var(--muted);flex:none}
+.bk-spr{margin-top:10px}.bk-spr .label{margin-bottom:6px}
+.bk-ev{border:1px dashed var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--panel)}
+.bk-evq{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 8px}.bk-evq label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600}.bk-evq input{width:84px}
+.bk-evs{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}.bk-sp{display:inline-flex;gap:6px;align-items:center}
+.bk-diff{border-color:var(--warn,#b45309);background:#fff7e6}.bk-diff[hidden]{display:none}.bk-diff ul{margin:6px 0 8px;padding-left:18px;font-size:13px}
+:root[data-theme="dark"] .bk-diff{background:#2b2210}

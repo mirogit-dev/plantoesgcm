@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- backup v3.5: exportar/compartilhar, validar, importar, lembrete e cópias internas ---------- */
-const BACKUP_FORMAT=3;
+const BACKUP_FORMAT=4;
 const plural=(n,s,p)=>n===1?s:p;
 const fmtBytes=b=>b==null?'—':b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1).replace('.',',')+' MB';
 
@@ -8,7 +8,7 @@ const fmtBytes=b=>b==null?'—':b<1048576?Math.max(1,Math.round(b/1024))+' KB':(
 function buildBackup(now){
  const shifts=JSON.parse(JSON.stringify(state.shifts)),settings=JSON.parse(JSON.stringify(state.settings)),fines=JSON.parse(JSON.stringify(state.fines||[])),book=JSON.parse(JSON.stringify(state.book||[]));
  settings.lastBackup=now;settings.lastBackupHash=dataHash();settings.lastBackupCount=shifts.length;settings.backupSnoozeUntil=0;
- return{app:'Plantões GCM — Campos dos Goytacazes',formatVersion:(fines.length||book.length)?BACKUP_FORMAT:2,schemaVersion:SCHEMA_VERSION,appVersion:APP_VERSION,exportedAt:new Date(now).toISOString(),shiftCount:shifts.length,fineCount:fines.length,bookCount:book.length,checksum:sumOf(shifts,settings,fines,book),shifts,settings,...(fines.length?{fines}:{}),...(book.length?{book}:{})}}
+ return{app:'Plantões GCM — Campos dos Goytacazes',formatVersion:(settings.postos||book.some(e=>(e.topics||[]).some(t=>/^(armamentos|saida|entrada)$/.test(t.k))))?4:((fines.length||book.length)?3:2),schemaVersion:SCHEMA_VERSION,appVersion:APP_VERSION,exportedAt:new Date(now).toISOString(),shiftCount:shifts.length,fineCount:fines.length,bookCount:book.length,checksum:sumOf(shifts,settings,fines,book),shifts,settings,...(fines.length?{fines}:{}),...(book.length?{book}:{})}}
 function downloadText(json,name){const blob=new Blob([json],{type:'application/json'});if(NATIVE){nativeSave(blob,name);return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function exportBackup(){
  const now=Date.now(),data=buildBackup(now),json=JSON.stringify(data,null,2),name=`plantoes-gcm-${isoDate(new Date(now))}.json`;

@@ -63,3 +63,5 @@
 .bk-sp{flex:1 1 100%;flex-wrap:wrap}
 @media(min-width:560px){.bk-sp{flex:0 1 auto}}
 .bk-sh h3{min-width:140px}
+
+.bk-dd{width:150px!important;flex:none!important}

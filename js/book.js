@@ -29,7 +29,7 @@ function sanitizeBook(arr){
  for(const e of arr){if(!e||typeof e!=='object'||!dt.test(e.d1)||!dt.test(e.d2))continue;
   let id=typeof e.id==='string'&&e.id?e.id:uid();if(seen.has(id))id=uid();seen.add(id);
   const topics=(Array.isArray(e.topics)?e.topics:[]).slice(0,60).map(t=>{if(!t||!BK_KINDS[t.k])return null;
-   const bkSanEv=ev=>({role:bkRole(ev&&ev.role),name:bkStr(ev&&ev.name,60),mat:bkStr(ev&&ev.mat,12),hh:ev&&BK_TM.test(ev.hh)?ev.hh:'',items:(Array.isArray(ev&&ev.items)?ev.items:[]).slice(0,20).map(i=>({q:bkQ(i&&i.q),n:bkStr(i&&i.n,60)})).filter(i=>i.n&&i.q>0),sprays:(Array.isArray(ev&&ev.sprays)?ev.sprays:[]).slice(0,30).map(z=>({num:bkNum(z&&z.num),w:bkW(z&&z.w)})).filter(z=>z.num),ok:!!(ev&&ev.ok)});
+   const bkSanEv=ev=>({role:bkRole(ev&&ev.role),name:bkStr(ev&&ev.name,60),mat:bkStr(ev&&ev.mat,12),hh:ev&&BK_TM.test(ev.hh)?ev.hh:'',dd:ev&&/^\d{4}-\d{2}-\d{2}$/.test(ev.dd)?ev.dd:'',items:(Array.isArray(ev&&ev.items)?ev.items:[]).slice(0,20).map(i=>({q:bkQ(i&&i.q),n:bkStr(i&&i.n,60)})).filter(i=>i.n&&i.q>0),sprays:(Array.isArray(ev&&ev.sprays)?ev.sprays:[]).slice(0,30).map(z=>({num:bkNum(z&&z.num),w:bkW(z&&z.w)})).filter(z=>z.num),ok:!!(ev&&ev.ok)});
    const o={k:t.k,n:Math.max(0,Math.min(99999,Math.round(Number(t.n))||0)),done:!!t.done};
    if(t.k==='assuncao'||t.k==='passagem'){o.role=bkRole(t.role);o.name=bkStr(t.name,60)}
    else if(t.k==='materiais')o.items=(Array.isArray(t.items)?t.items:[]).slice(0,40).map(i=>({q:Math.max(0,Math.min(999,Math.round(Number(i&&i.q))||0)),n:bkStr(i&&i.n,60)})).filter(i=>i.n);
@@ -59,7 +59,7 @@ const bkWho=ev=>`${ev.role} ${ev.name}${ev.mat?` (mat. ${ev.mat})`:''}`;
 function bkEvThings(ev){const parts=ev.items.filter(i=>i.q>0).map(i=>`${i.q} ${i.q===1?bkSing(i.n):i.n}`);
  const sp=ev.sprays||[];if(sp.length===1)parts.push(`o Spray de Pimenta nº ${sp[0].num}${sp[0].w?` (${sp[0].w} g)`:''}`);else if(sp.length>1)parts.push(`os Sprays de Pimenta ${bkJoin(sp.map(z=>`nº ${z.num}${z.w?` (${z.w} g)`:''}`))}`);
  return bkJoin(parts)}
-const bkEvText=t=>(t.evs||[]).map((ev,i)=>`${i?'Participo-vos, ainda, que':BK_PRE} o ${bkWho(ev)} ${t.k==='saida'?'recebeu em cautela':'restituiu'}${ev.hh?`, às ${bkHH(ev.hh)}`:''}, ${bkEvThings(ev)}${t.k==='entrada'&&ev.ok?', conferido e sem alteração':''}.`).join(' ');
+const bkEvText=t=>(t.evs||[]).map((ev,i)=>`${i?'Participo-vos, ainda, que':BK_PRE} o ${bkWho(ev)} ${t.k==='saida'?'recebeu em cautela':'restituiu'}${ev.hh?`, às ${bkHH(ev.hh)}${ev.dd?` do dia ${bkDate(ev.dd)}`:''}`:ev.dd?`, no dia ${bkDate(ev.dd)}`:''}, ${bkEvThings(ev)}${t.k==='entrada'&&ev.ok?', conferido e sem alteração':''}.`).join(' ');
 function bkBody(s){s=String(s||'').replace(/\s+/g,' ').trim().replace(new RegExp('^'+BK_PRE+'\\s*','i'),'');if(!s)return'';if(/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]/.test(s))s=s.charAt(0).toLowerCase()+s.slice(1);return/[.!?]$/.test(s)?s:s+'.'}
 function bkPara(t){
  if(t.k==='assuncao')return `${BK_PRE} assumimos o plantão do ${t.role} ${t.name} no horário regulamentar e com todas as ordens em vigor.`;
@@ -116,7 +116,7 @@ function bkFromEntry(e){const f=bkBlank(),g=k=>e.topics.find(t=>t.k===k);
  const m=g('materiais');f.materiais=m?{on:true,items:m.items.map(i=>({...i}))}:{on:false,items:[{q:1,n:''}]};
  const u=g('guarnicao');f.guarnicao=u?{on:true,people:u.people.map(p=>({mat:'',...p}))}:{on:false,people:[{role:'GCM',name:'',mat:''}]};
  const ar=g('armamentos');if(ar)f.arm={on:true,items:ar.items.map(i=>({...i})),sprays:(ar.sprays||[]).map(z=>({...z}))};else f.arm.on=false;
- const toEv=ev=>{const q=[];bkArmPlain(f).forEach(x=>{const m=ev.items.find(i=>i.n===x.i.n);q[x.idx]=m?m.q:0});const sp={};ev.sprays.forEach(z=>sp[z.num]={on:true,w:z.w});return{role:ev.role,name:ev.name,mat:ev.mat||'',hh:ev.hh||'',q,sp}};
+ const toEv=ev=>{const q=[];bkArmPlain(f).forEach(x=>{const m=ev.items.find(i=>i.n===x.i.n);q[x.idx]=m?m.q:0});const sp={};ev.sprays.forEach(z=>sp[z.num]={on:true,w:z.w});return{role:ev.role,name:ev.name,mat:ev.mat||'',hh:ev.hh||'',dd:ev.dd||'',q,sp}};
  const sa=g('saida'),en=g('entrada');f.saida=sa?{on:true,evs:sa.evs.map(toEv)}:{on:false,evs:[]};f.entrada=en?{on:true,evs:en.evs.map(toEv)}:{on:false,evs:[]};
  f.alt=e.topics.filter(t=>t.k==='alteracao').flatMap(t=>String(t.body||'').split(/\s*Participo-vos, ainda, que\s*/i).filter(Boolean).map(b=>({sub:'outra',f:{},body:b,edited:true})));
  const p=g('passagem');f.passagem=p?{on:true,role:p.role,name:p.name}:{on:false,role:'GCM',name:''};return f}
@@ -129,7 +129,7 @@ const bkArmSprays=f=>f.arm.sprays.map(z=>({num:bkNum(z.num),w:bkW(z.w)})).filter
 const bkArmItems=f=>f.arm.items.map(i=>i.sp?{sp:1}:{q:bkQ(i.q),n:bkStr(i.n,60)}).filter(i=>i.sp||i.n);
 const bkArmPlain=f=>f.arm.items.map((i,idx)=>({i,idx})).filter(x=>!x.i.sp&&bkStr(x.i.n,60));
 function bkEvOf(f,ev){const spr=bkArmSprays(f);
- return{role:ev.role,name:bkStr(ev.name,60),mat:bkStr(ev.mat,12),hh:BK_TM.test(ev.hh||'')?ev.hh:'',items:bkArmPlain(f).map(x=>({n:bkStr(x.i.n,60),q:bkQ((ev.q||[])[x.idx])})).filter(i=>i.q>0),
+ return{role:ev.role,name:bkStr(ev.name,60),mat:bkStr(ev.mat,12),hh:BK_TM.test(ev.hh||'')?ev.hh:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(ev.dd||'')?ev.dd:'',items:bkArmPlain(f).map(x=>({n:bkStr(x.i.n,60),q:bkQ((ev.q||[])[x.idx])})).filter(i=>i.q>0),
   sprays:spr.filter(z=>ev.sp&&ev.sp[z.num]&&ev.sp[z.num].on).map(z=>{const st=ev.sp[z.num];return{num:z.num,w:bkW(st.w!==undefined?st.w:z.w)}}),ok:false}}
 function bkSaidaW(f){const m={};const spr=bkArmSprays(f);spr.forEach(z=>m[z.num]=z.w);if(f.saida.on)f.saida.evs.forEach(ev=>bkEvOf(f,ev).sprays.forEach(z=>{m[z.num]=z.w}));return m}
 function bkTopicsOf(f){ /* lista ordenada de tópicos a partir do formulário */
@@ -182,7 +182,7 @@ const armRows=f.arm.items.map((it,i)=>it.sp?'':`<div class="bk-row"><input class
  const sprRows=f.arm.items.some(i=>i.sp)?`<div class="bk-spr"><div class="label">Sprays de Pimenta Numerados (nº e peso)</div>${f.arm.sprays.map((z,i)=>`<div class="bk-row"><span class="bk-no">nº</span><input class="bk-q" data-f="arm.sprays.${i}.num" type="text" maxlength="8" placeholder="01" value="${esc(z.num)}" aria-label="Número do spray" autocomplete="off"><input class="bk-q" data-f="arm.sprays.${i}.w" type="number" min="0" step="any" inputmode="decimal" placeholder="peso" value="${z.w===''?'':z.w}" aria-label="Peso em gramas"><span class="bk-no">g</span><button type="button" class="icon-btn" data-bf="rm" data-g="arm.sprays" data-i="${i}" aria-label="Remover spray">×</button></div>`).join('')}<button type="button" class="btn small" data-bf="addspray">＋ Spray</button></div>`:'';
  const arm=`<div class="bk-sec"><div class="bk-sh">${f.arm.on?num():''}<h3>Armamentos Não Letais</h3>${tsw('arm','incluir')}</div>${f.arm.on?`<div class="bk-list">${armRows}</div><button type="button" class="btn small" data-bf="add" data-g="arm.items">＋ Armamento</button>${sprRows}<div class="hint">Vem do cadastro do posto. Se algo mudar (quantidade ou peso), o app sugere lançar na Alteração de Serviço.</div>`:''}</div>`;
  const plain=bkArmPlain(f),spr=bkArmSprays(f);
- const evBlock=(k,txt)=>{const sec=f[k];return `<div class="bk-sec"><div class="bk-sh">${sec.on?num():''}<h3>${bkTitle({k,evs:sec.evs})}</h3>${tsw(k,'incluir')}</div>${sec.on?`${sec.evs.map((ev,i)=>`<div class="bk-ev"><div class="bk-row">${bkRoleSel(`${k}.evs.${i}.role`,ev.role)}<input data-f="${k}.evs.${i}.name" type="text" maxlength="60" list="bkNames" placeholder="Nome de guerra" value="${esc(ev.name)}" autocomplete="off"></div><div class="bk-row"><input class="bk-mat" data-f="${k}.evs.${i}.mat" type="text" maxlength="12" inputmode="numeric" placeholder="Mat." aria-label="Matrícula" value="${esc(ev.mat||'')}" autocomplete="off"><input class="bk-hh" data-f="${k}.evs.${i}.hh" type="time" value="${esc(ev.hh||'')}" aria-label="Horário"><button type="button" class="icon-btn" data-bf="rm" data-g="${k}.evs" data-i="${i}" aria-label="Remover">×</button></div>
+ const evBlock=(k,txt)=>{const sec=f[k];return `<div class="bk-sec"><div class="bk-sh">${sec.on?num():''}<h3>${bkTitle({k,evs:sec.evs})}</h3>${tsw(k,'incluir')}</div>${sec.on?`${sec.evs.map((ev,i)=>`<div class="bk-ev"><div class="bk-row">${bkRoleSel(`${k}.evs.${i}.role`,ev.role)}<input data-f="${k}.evs.${i}.name" type="text" maxlength="60" list="bkNames" placeholder="Nome de guerra" value="${esc(ev.name)}" autocomplete="off"></div><div class="bk-row"><input class="bk-mat" data-f="${k}.evs.${i}.mat" type="text" maxlength="12" inputmode="numeric" placeholder="Mat." aria-label="Matrícula" value="${esc(ev.mat||'')}" autocomplete="off"><input class="bk-dd" data-f="${k}.evs.${i}.dd" type="date" value="${esc(ev.dd||'')}" aria-label="Dia"><input class="bk-hh" data-f="${k}.evs.${i}.hh" type="time" value="${esc(ev.hh||'')}" aria-label="Horário"><button type="button" class="icon-btn" data-bf="rm" data-g="${k}.evs" data-i="${i}" aria-label="Remover">×</button></div>
    <div class="bk-evq">${plain.map(x=>`<label>${esc(x.i.n)}<input data-f="${k}.evs.${i}.q.${x.idx}" type="number" min="0" max="${bkQ(x.i.q)}" inputmode="numeric" value="${(ev.q||[])[x.idx]||''}" placeholder="0"></label>`).join('')}</div>
    ${spr.length?`<div class="bk-evs">${spr.map(z=>{const st=(ev.sp||{})[z.num],on=st&&st.on;return `<span class="bk-sp"><label class="bk-tog"><input type="checkbox" data-f="${k}.evs.${i}.sp.${z.num}.on" ${on?'checked':''}> Spray nº ${esc(z.num)}</label>${on?`<input class="bk-q" data-f="${k}.evs.${i}.sp.${z.num}.w" type="number" min="0" step="any" inputmode="decimal" placeholder="g" aria-label="Peso em gramas" value="${st.w!==undefined?(st.w===''?'':st.w):(z.w===''?'':z.w)}">`:''}</span>`}).join('')}</div>`:''}</div>`).join('')}<button type="button" class="btn small" data-bf="addev" data-g="${k}.evs">＋ ${k==='saida'?'Saída':'Entrada'}</button><div class="hint">${txt}</div>`:''}</div>`};
  const sai=evBlock('saida','Um tópico só, com todos os agentes que acautelaram. Mais de um agente vira “Participo-vos, ainda, que…”.');
@@ -221,7 +221,7 @@ function openBookForm(id,preset){
  form.addEventListener('change',e=>{const t=e.target;
   if(t.id==='bkShift'){const s=state.shifts.find(x=>x.id===t.value);if(s){bkApplyShift(BF,s);if(!ex)BF.first=bkNext(Number(BF.sd.slice(0,4)));bkDraw()}return}
   const p=t.dataset.f;if(!p)return;
-  if(t.type==='checkbox'){bkSet(p,t.checked);const mm=p.match(/^(saida|entrada)\.on$/);if(mm&&t.checked&&!BF[mm[1]].evs.length)BF[mm[1]].evs.push({role:'GCM',name:'',mat:'',hh:'',q:[],sp:{}});
+  if(t.type==='checkbox'){bkSet(p,t.checked);const mm=p.match(/^(saida|entrada)\.on$/);if(mm&&t.checked&&!BF[mm[1]].evs.length)BF[mm[1]].evs.push({role:'GCM',name:'',mat:'',hh:'',dd:mm[1]==='saida'?BF.d1:BF.d2,q:[],sp:{}});
    const ms=p.match(/^(saida|entrada)\.evs\.(\d+)\.sp\.([^.]+)\.on$/);if(ms&&t.checked){const z=BF.arm.sprays.find(x=>bkNum(x.num)===ms[3]),st=BF[ms[1]].evs[Number(ms[2])].sp[ms[3]];if(z&&st.w===undefined)st.w=z.w}
    bkDraw();return}
   const mn=p.match(/^(.*)\.name$/);if(mn&&!/^(assuncao|passagem)$/.test(mn[1])){const a=bkAgent(t.value),mp=mn[1]+'.mat',cur=mp.split('.').reduce((o,k)=>o&&o[k],BF);if(a&&!cur){bkSet(mp,a.mat);const mi=t.closest('.bk-row').querySelector('[data-f="'+mp+'"]');if(mi)mi.value=a.mat}}
@@ -232,7 +232,7 @@ function openBookForm(id,preset){
   const arr=g?g.split('.').reduce((o,k)=>o[k],BF):null;
   if(a==='add'){arr.push(g==='materiais.items'||g==='arm.items'?{q:1,n:''}:{role:'GCM',name:'',mat:''});bkDraw()}
   else if(a==='addspray'){BF.arm.sprays.push({num:'',w:''});bkDraw()}
-  else if(a==='addev'){arr.push({role:'GCM',name:'',mat:'',hh:'',q:[],sp:{}});bkDraw()}
+  else if(a==='addev'){arr.push({role:'GCM',name:'',mat:'',hh:'',dd:g==='saida.evs'?BF.d1:BF.d2,q:[],sp:{}});bkDraw()}
   else if(a==='adddiff'){const have=BF.alt.map(x=>bkBody(x.body));bkMissingDiffs(BF).forEach(d=>BF.alt.push({sub:'outra',f:{},body:d,edited:true}));bkDraw()}
   else if(a==='rm'){if(g==='alt'||g==='arm.sprays'||g==='arm.items'||/\.evs$/.test(g)||arr.length>1){arr.splice(i,1);bkDraw()}else toast('Mantenha ao menos um item ou desmarque “incluir”.')}
   else if(a==='addalt'){BF.alt.push({sub:'outra',f:{},body:'',edited:false});bkDraw()}
@@ -251,7 +251,7 @@ function bkSave(close,after){
  if(f.guarnicao.on&&!f.guarnicao.people.some(p=>bkStr(p.name,60)))return err('Guarnição: informe ao menos um servidor.');
 
  if(f.arm.on){const ns=bkArmSprays(f).map(z=>z.num);if(new Set(ns).size!==ns.length)return err('Armamentos: há dois sprays com o mesmo número.');if(f.arm.sprays.some(z=>!bkNum(z.num)))return err('Armamentos: informe o número de cada spray.')}
- for(const [k,tt] of [['saida','Saída'],['entrada','Entrada']])if(f[k].on)for(const ev of f[k].evs){if(!bkStr(ev.name,60))return err(`${tt} de armamento: informe o nome do agente.`);const o=bkEvOf(f,ev);if(!o.items.length&&!o.sprays.length)return err(`${tt} de armamento: informe o que ${k==='saida'?'foi acautelado':'foi restituído'} por ${o.name}.`)}
+ for(const [k,tt] of [['saida','Saída'],['entrada','Entrada']])if(f[k].on)for(const ev of f[k].evs){if(!bkStr(ev.name,60))return err(`${tt} de armamento: informe o nome do agente.`);const o=bkEvOf(f,ev);if(!o.dd)return err(`${tt} de armamento: informe o dia (${k==='saida'?'em que foi acautelado':'da devolução'}).`);if(!o.items.length&&!o.sprays.length)return err(`${tt} de armamento: informe o que ${k==='saida'?'foi acautelado':'foi restituído'} por ${o.name}.`)}
  if(f.passagem.on&&!bkStr(f.passagem.name,60))return err('Passagem: informe o nome de quem assume.');
  for(const a of f.alt)if(!bkBody(a.body))return err('Há uma Alteração de Serviço sem texto. Preencha ou remova.');
  if(f.alt.some(a=>/…|\[/.test(a.body))&&!confirm('Há “…” no texto de uma Alteração de Serviço (campo não preenchido). Salvar assim mesmo?'))return false;

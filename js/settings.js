@@ -7,13 +7,14 @@ function openSettings(){const s=state.settings;
  <div class="form-group"><span class="lbl">Meta de RAS (mensal)</span><button class="btn small" type="button" id="goalOpen" style="align-self:flex-start">🎯 Definir meta do mês</button></div>
  <div class="form-group"><label for="setRest">Descanso mínimo (horas)</label><input id="setRest" type="number" min="0" max="48" step=".5"></div>
  <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="setSpecial" type="checkbox" style="width:auto"> Contar RAS Especial na meta de RAS</label></div>
+ <div class="form-group full"><span class="lbl">Notificações e Lembretes</span><button class="btn small" type="button" id="notifyOpen" style="align-self:flex-start">🔔 Configurar avisos</button></div>
  <div class="form-group full" style="margin-top:6px"><span class="lbl">🎉 Feriados na agenda</span></div>
  <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="setHol" type="checkbox" style="width:auto"> Mostrar feriados no calendário</label></div>
  <div class="form-group full"><label for="setHolX">Meus feriados (opcional)</label><textarea id="setHolX" rows="3" placeholder="28/03 Aniversário de Campos&#10;10/05/2027 Folga especial" spellcheck="false"></textarea><span class="hint">Um por linha: dia/mês e o nome (com o ano no fim da data, vale só naquele ano). Já estão incluídos os feriados nacionais, São Jorge (RJ), Santo Amaro e Santíssimo Salvador (Campos) e os pontos facultativos. Confira as datas municipais no decreto da prefeitura.</span></div>
  </div><div class="form-actions"><button class="btn primary" id="saveSettings">Salvar</button><button class="btn" id="settingsCancel">Fechar</button></div>`);
  $('setHol').checked=s.showHolidays!==false;$('setHolX').value=s.holidaysExtra||'';$('setTheme').value=s.theme;$('setName').value=s.userName||'';$('setRest').value=s.restHours;$('setSpecial').checked=s.includeSpecial;
  $('setTheme').onchange=()=>{state.settings.theme=$('setTheme').value;state.settings.themeUser=true;applyTheme();save()};
- $('settingsClose').onclick=close;$('goalOpen').onclick=()=>openGoalFromSettings(close);$('settingsCancel').onclick=close;
+ $('settingsClose').onclick=close;$('goalOpen').onclick=()=>openGoalFromSettings(close);$('settingsCancel').onclick=close;$('notifyOpen').onclick=()=>{close();openNotifications()};
  $('saveSettings').onclick=()=>{const nm=cleanName($('setName').value);if(!nm){toast('Informe o nome de guerra.');return}const rest=Number($('setRest').value);if(!Number.isFinite(rest)||rest<0||rest>48){toast('Confira o descanso (0–48 horas).');return}
   state.settings={...state.settings,userName:nm,showHolidays:$('setHol').checked,holidaysExtra:$('setHolX').value.slice(0,2000),theme:$('setTheme').value,themeUser:state.settings.themeUser||$('setTheme').value!==state.settings.theme,restHours:rest,includeSpecial:$('setSpecial').checked,};save();applyTheme();renderAll();close();toast('Configurações salvas.')};
 }

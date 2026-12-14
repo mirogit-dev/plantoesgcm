@@ -56,6 +56,7 @@ function save(){
  const snap=buildSnap();
  if(!dbOK)return lsSave(snap);
  writeChain=writeChain.then(()=>idbCommit(snap)).then(()=>{lastSaveOK=snap.savedAt}).catch(()=>{dbOK=false;if(!dbWarned){dbWarned=true;toast('Armazenamento principal indisponível; usando o modo simples deste navegador. Exporte um backup.')}lsSave(snap)});
+ if(typeof pushSchedule==='function')pushSchedule();
  return true}
 
 /* ---------- leitura com recuperação automática ---------- */

@@ -42,4 +42,4 @@ $('statsStart').onchange=renderStats;$('statsEnd').onchange=renderStats;
 $('basisSeg').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;basis=b.dataset.b;document.querySelectorAll('#basisSeg .seg-btn').forEach(x=>x.classList.toggle('on',x===b));renderStats()});
 setInterval(()=>{renderHeader();if(page==='home'&&!closeModalFn){renderKpis()}},60000);
 
-loadState().then(renderAll,renderAll);
+loadState().then(renderAll,renderAll).then(pushStart);

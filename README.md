@@ -1,11 +1,12 @@
 # Plantões GCM
 
 App web (PWA) para a Guarda Civil Municipal organizar **plantões, RAS e vencimentos a receber**.
-Feito em HTML, CSS e JavaScript puros, sem servidor: tudo roda no aparelho e os dados ficam guardados nele.
+Feito em HTML, CSS e JavaScript puros, tudo roda no aparelho e os dados ficam guardados nele (o único servidor é o dos lembretes, que não recebe os dados dos plantões).
 
 Publicado em: https://plantoesgcm.pages.dev/
 
 ## O que o app faz
+- **Notificações** 24 h, 12 h e 1 h antes, mesmo com o app fechado (requer o servidor em `push-server/`).
 - **Agenda** de plantões (normal, RAS, RAS Especial e Curso), com feriados, trocas, plantões de 24h e regra de descanso de 11 h.
 - **Vencimentos**: contracheque estimado do mês (base, risco, RAS, adicional noturno, descontos), com RAS e adicional noturno pagos no mês seguinte, corte do RAS e lançamentos manuais (13º e outros).
 - **RAS**: meta mensal, RAS Planejado e Agendamento de RAS.

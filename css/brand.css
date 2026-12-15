@@ -117,3 +117,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .set-check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
 .set-check input{width:20px;height:20px;flex:none}
 #setGoalForm{display:flex;flex-direction:column;gap:12px}
+
+/* funções opcionais + suporte (v6.9, musegcm) */
+.mod-desc{font-size:13px;opacity:.75;font-weight:400}
+.ig-btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.ig-btn svg{width:19px;height:19px;flex:none}
+.ig-link{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:underline;text-underline-offset:2px}
+.ig-link svg{width:13px;height:13px;flex:none}

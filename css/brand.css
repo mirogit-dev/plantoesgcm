@@ -9,6 +9,7 @@
 [data-theme="azul"]{--fundo-tema:url('../img/temas/fundo-azul.webp')}
 [data-theme="branco"]{--fundo-tema:none;--grad-brand:linear-gradient(135deg,#2F6BC4 0%,#12365F 100%);--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%)}
 [data-theme="pmu"]{--fundo-tema:url('../img/temas/fundo-pmu.webp');--grad-brand:linear-gradient(135deg,#3574D6 0%,#1B3A6B 100%);--gold-soft:#E5E9EF;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 7%,transparent),transparent 70%)}
+[data-theme="romu"]{--fundo-tema:none;--grad-brand:linear-gradient(135deg,#3FA9F5 0%,#123B5C 55%,#0A0B0D 100%);--gold-soft:#E8EBEF;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 8%,transparent),transparent 70%)} /* ROMU sem fundo ainda (v7.5); quando a arte chegar, trocar none pela url do fundo-romu (ver MUSEGCM.md) */
 [data-theme="verde"]{--fundo-tema:url('../img/temas/fundo-verde.webp');--grad-brand:linear-gradient(135deg,#5A6E42 0%,#33402A 100%);--gold-soft:#E3D3A8;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 9%,transparent),transparent 70%)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -57,7 +58,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* cartões */
 .card{background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 50%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--line) 80%,var(--accent));box-shadow:var(--shadow),inset 0 1px 0 #ffffff0f}
 [data-theme="branco"] .card{box-shadow:var(--shadow),inset 0 1px 0 #fff}
-[data-theme="pmu"] .card,[data-theme="verde"] .card{box-shadow:var(--shadow),inset 0 1px 0 #ffffff08}
+[data-theme="pmu"] .card,[data-theme="verde"] .card,[data-theme="romu"] .card{box-shadow:var(--shadow),inset 0 1px 0 #ffffff08}
 .pay-big{background:linear-gradient(90deg,var(--ok),color-mix(in srgb,var(--ok) 55%,var(--gold)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 .kpi.next{border-left-width:5px}
 
@@ -96,10 +97,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;color:#fff;background:radial-gradient(120% 90% at 28% 8%,#1f5299 0%,#0B1626 62%);animation:splashOut .5s ease 1.7s forwards}
 [data-theme="pmu"] #splash{background:radial-gradient(120% 90% at 28% 8%,#232833 0%,#101216 62%)}
 [data-theme="verde"] #splash{background:radial-gradient(120% 90% at 28% 8%,#3A4630 0%,#141A12 62%)}
+[data-theme="romu"] #splash{background:radial-gradient(120% 90% at 28% 8%,#1B1E24 0%,#0A0B0D 62%)}
 [data-theme="pmu"] .sp-mark{filter:drop-shadow(0 14px 34px #3b82f655)}
 [data-theme="verde"] .sp-mark{filter:drop-shadow(0 14px 34px #a8bc7e44)}
+[data-theme="romu"] .sp-mark{filter:drop-shadow(0 14px 34px #3fa9f566)}
 [data-theme="pmu"] .sp-sub{color:#9AA3B2}
 [data-theme="verde"] .sp-sub{color:#A3AE97}
+[data-theme="romu"] .sp-sub{color:#9BA1AB}
 #splash.out{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility 0s .4s}
 .no-splash #splash{display:none}
 @keyframes splashOut{to{opacity:0;visibility:hidden;pointer-events:none}}
@@ -155,6 +159,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .tp-azul{background:linear-gradient(135deg,#0B1626 0 52%,#2F6BC4 52% 78%,#F0B93A 78% 100%)}
 .tp-pmu{background:linear-gradient(135deg,#101216 0 52%,#3B82F6 52% 78%,#C7CDD6 78% 100%)}
 .tp-verde{background:linear-gradient(135deg,#141A12 0 52%,#5A6E42 52% 78%,#C9B37E 78% 100%)}
+.tp-romu{background:linear-gradient(135deg,#0A0B0D 0 52%,#3FA9F5 52% 78%,#C9CED6 78% 100%)}
+/* grade com nº ímpar de temas (5 na v7.5): o último ocupa a linha toda, sem buraco */
+.theme-grid .theme-opt:last-child:nth-child(odd){grid-column:1/-1}
 .theme-name{font-weight:700;line-height:1.2}
 .theme-opt small{color:var(--muted);line-height:1.25}
 

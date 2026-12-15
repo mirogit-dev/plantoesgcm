@@ -371,8 +371,20 @@ console.log('\n--- regra dura: nenhuma rejeição nova, checksum/schema intactos
   const v2 = JSON.parse(ev(`JSON.stringify(validateBackup(${JSON.stringify(semEscolha)}))`));
   check('themeUser falso -> branco (dark ignorado, como hoje)', v2.settings.theme === 'branco', v2.settings.theme);
 
-  check('themeId: light->branco, dark->azul, pmu/verde mantêm, inválido->branco',
-    ev(`[themeId('light'),themeId('dark'),themeId('pmu'),themeId('verde'),themeId('x')].join(',')`) === 'branco,azul,pmu,verde,branco');
+  /* backup com tema romu importa como romu; tema desconhecido importa caindo p/ branco
+     (nunca rejeitar o arquivo por causa do tema) — mesmo check, contagem preservada */
+  const comRomu = JSON.parse(JSON.stringify(raw72));
+  comRomu.settings.theme = 'romu'; comRomu.settings.themeUser = true;
+  comRomu.checksum = ev(`sumOf(${JSON.stringify(comRomu.shifts)},${JSON.stringify(comRomu.settings)},${JSON.stringify(comRomu.fines)},${JSON.stringify(comRomu.book)})`);
+  const vRomu = JSON.parse(ev(`JSON.stringify(validateBackup(${JSON.stringify(comRomu)}))`));
+  const comX = JSON.parse(JSON.stringify(comRomu));
+  comX.settings.theme = 'tema-do-futuro';
+  comX.checksum = ev(`sumOf(${JSON.stringify(comX.shifts)},${JSON.stringify(comX.settings)},${JSON.stringify(comX.fines)},${JSON.stringify(comX.book)})`);
+  const vX = JSON.parse(ev(`JSON.stringify(validateBackup(${JSON.stringify(comX)}))`));
+  check('themeId: light->branco, dark->azul, pmu/verde/romu mantêm, inválido->branco; backup romu importa, desconhecido não rejeita',
+    ev(`[themeId('light'),themeId('dark'),themeId('pmu'),themeId('verde'),themeId('romu'),themeId('x')].join(',')`) === 'branco,azul,pmu,verde,romu,branco'
+    && vRomu.settings.theme === 'romu' && vX.settings.theme === 'branco',
+    `romu=${vRomu.settings.theme} desconhecido=${vX.settings.theme}`);
 }
 
 /* ================= Desfazer (restoreCopy com IDB mockado) ================= */

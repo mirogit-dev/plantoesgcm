@@ -15,6 +15,7 @@ const SUBJECT = 'https://plantoesgcm.pages.dev';
 const LEADS = [1440, 720, 60];
 const MAX_TRIES = 8, RETENTION = 180 * 86400000, PER_MINUTE = 60;
 const MAX_REMINDERS = 400, MAX_AHEAD = 130 * 86400000, BATCH = 15, TEST_EVERY = 30000;
+const MAX_BODY = 100000, LEGACY_GRACE = 90 * 86400000; // teto do corpo (bytes) e graça das inscrições legadas sem segredo
 
 /* ---------- utilidades ---------- */
 const enc = new TextEncoder();
@@ -37,9 +38,13 @@ async function setup(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS reminders_at ON reminders (at)'),
   ]);
   // colunas criadas depois da primeira versão; "duplicate column" significa que já existem
-  for (const sql of ['ALTER TABLE subs ADD COLUMN secret TEXT', 'ALTER TABLE reminders ADD COLUMN tries INTEGER NOT NULL DEFAULT 0']) {
+  for (const sql of ['ALTER TABLE subs ADD COLUMN secret TEXT', 'ALTER TABLE reminders ADD COLUMN tries INTEGER NOT NULL DEFAULT 0', 'ALTER TABLE subs ADD COLUMN legacy_since INTEGER']) {
     try { await env.DB.prepare(sql).run(); } catch (e) { if (!/duplicate column/i.test(e.message)) throw e; }
   }
+  // inscrições anteriores ao segredo por aparelho (secret NULL): marca uma única vez quando são vistas
+  // pela primeira vez após esta atualização; passados 90 dias sem o app atual adotá-las, são apagadas
+  // no expurgo horário do dispatch. O WHERE legacy_since IS NULL garante que a marca nunca é renovada.
+  await env.DB.prepare('UPDATE subs SET legacy_since = ?1 WHERE secret IS NULL AND legacy_since IS NULL').bind(Date.now()).run();
   ready = true;
 }
 
@@ -95,6 +100,7 @@ async function sendPush(env, sub, message, ttlSeconds) {
       Urgency: 'high',
     },
     body: await encrypt(JSON.stringify(message), sub.p256dh, sub.auth),
+    signal: AbortSignal.timeout(10000), // serviço push travado não segura o lote nem o /test
   });
   return res.status;
 }
@@ -108,16 +114,39 @@ const forget = (env, endpoint) => env.DB.batch([
 function validSub(s) {
   try {
     const u = new URL(s.endpoint);
-    return u.protocol === 'https:' && PUSH_HOSTS.test(u.hostname) && s.endpoint.length <= 1000 &&
+    // sem credenciais embutidas nem porta fora do padrão (a URL normaliza :443 para vazio)
+    return u.protocol === 'https:' && !u.username && !u.password && !u.port && PUSH_HOSTS.test(u.hostname) && s.endpoint.length <= 1000 &&
       unb64u(s.keys.p256dh).length === 65 && unb64u(s.keys.auth).length === 16;
   } catch { return false; }
 }
 function cleanReminders(list, now) {
   if (!Array.isArray(list)) return null;
+  const seen = new Set();
   return list.filter(r => r && typeof r.k === 'string' && r.k.length >= 1 && r.k.length <= 80 && LEADS.includes(r.lead) &&
     Number.isInteger(r.at) && Number.isInteger(r.exp) && r.at > now && r.at < now + MAX_AHEAD && r.exp - r.at === r.lead * 60000)
-    .sort((a, b) => a.at - b.at).slice(0, MAX_REMINDERS)
+    .sort((a, b) => a.at - b.at)
+    .filter(r => { const id = JSON.stringify([r.k, r.lead, r.at]); if (seen.has(id)) return false; seen.add(id); return true; }) // duplicado não ocupa vaga nem infla o count
+    .slice(0, MAX_REMINDERS)
     .map(r => ({ k: r.k, lead: r.lead, at: r.at, exp: r.exp }));
+}
+/* lê o corpo com teto: recusa pelo Content-Length e, sem ele, para de ler ao passar do limite
+   (não baixa o pedido inteiro para só depois medir). Retorna null se passar de MAX_BODY bytes. */
+async function readLimited(request) {
+  const declared = Number(request.headers.get('Content-Length'));
+  if (Number.isFinite(declared) && declared > MAX_BODY) return null;
+  if (!request.body) return '';
+  const reader = request.body.getReader(), chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > MAX_BODY) { try { await reader.cancel(); } catch {} return null; }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let i = 0; for (const c of chunks) { bytes.set(c, i); i += c.length; }
+  return new TextDecoder().decode(bytes);
 }
 
 /* a chave do aparelho precisa ser um ponto válido da curva, senão o envio falharia para sempre */
@@ -155,8 +184,8 @@ async function handle(request, env) {
   if (request.method === 'GET' && path === '/key') return reply({ key: (await vapid(env)).pub });
   if (request.method !== 'POST') return reply({ error: 'não encontrado' }, 404);
 
-  const text = await request.text();
-  if (text.length > 100000) return reply({ error: 'pedido grande demais' }, 413);
+  const text = await readLimited(request);
+  if (text === null) return reply({ error: 'pedido grande demais' }, 413);
   let body;
   try { body = JSON.parse(text); } catch { return reply({ error: 'JSON inválido' }, 400); }
   if (!body || typeof body !== 'object') return reply({ error: 'JSON inválido' }, 400);
@@ -174,13 +203,16 @@ async function handle(request, env) {
     if (!validSub(sub) || !list || !(await validKey(sub.keys.p256dh))) return reply({ error: 'dados inválidos' }, 400);
     // apaga só os futuros: um lembrete que já venceu e ainda vai sair no próximo minuto é preservado
     await env.DB.batch([
-      env.DB.prepare('INSERT INTO subs (endpoint, p256dh, auth, updated, secret) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (endpoint) DO UPDATE SET p256dh = ?2, auth = ?3, updated = ?4, secret = ?5')
+      env.DB.prepare('INSERT INTO subs (endpoint, p256dh, auth, updated, secret) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (endpoint) DO UPDATE SET p256dh = ?2, auth = ?3, updated = ?4, secret = ?5, legacy_since = NULL')
         .bind(sub.endpoint, sub.keys.p256dh, sub.keys.auth, now, secret),
       env.DB.prepare('DELETE FROM reminders WHERE endpoint = ?1 AND at > ?2').bind(sub.endpoint, now),
       env.DB.prepare("INSERT OR IGNORE INTO reminders (endpoint, k, lead, at, exp) SELECT ?1, json_extract(value, '$.k'), json_extract(value, '$.lead'), json_extract(value, '$.at'), json_extract(value, '$.exp') FROM json_each(?2)")
         .bind(sub.endpoint, JSON.stringify(list)),
     ]);
-    return reply({ ok: true, count: list.length });
+    // count real: lembretes futuros efetivamente gravados para este aparelho depois do lote
+    // (duplicado, inválido ou cortado pelo teto não conta como confirmado)
+    const saved = await env.DB.prepare('SELECT COUNT(*) AS n FROM reminders WHERE endpoint = ?1 AND at > ?2').bind(sub.endpoint, now).first();
+    return reply({ ok: true, count: saved ? saved.n : 0 });
   }
 
   if (path === '/unsubscribe') { await forget(env, body.endpoint); return reply({ ok: true }); }
@@ -201,10 +233,15 @@ async function handle(request, env) {
 export async function dispatch(env, now = Date.now()) {
   await setup(env);
   await env.DB.prepare('DELETE FROM reminders WHERE exp <= ?1').bind(now).run(); // evento já começou: não avisa mais
-  if (now % 3600000 < 60000) { // uma vez por hora: apaga aparelhos sem sincronizar há 180 dias
+  if (now % 3600000 < 60000) { // uma vez por hora: expurgos de retenção e de inscrições legadas
     await env.DB.batch([
+      // sem sincronizar há 180 dias
       env.DB.prepare('DELETE FROM reminders WHERE endpoint IN (SELECT endpoint FROM subs WHERE updated < ?1)').bind(now - RETENTION),
       env.DB.prepare('DELETE FROM subs WHERE updated < ?1').bind(now - RETENTION),
+      // legada sem segredo há mais de 90 dias desde a marca do primeiro deploy com legacy_since:
+      // quem não atualizou o app nesse prazo perde a inscrição (basta atualizar e reativar)
+      env.DB.prepare('DELETE FROM reminders WHERE endpoint IN (SELECT endpoint FROM subs WHERE secret IS NULL AND legacy_since IS NOT NULL AND legacy_since < ?1)').bind(now - LEGACY_GRACE),
+      env.DB.prepare('DELETE FROM subs WHERE secret IS NULL AND legacy_since IS NOT NULL AND legacy_since < ?1').bind(now - LEGACY_GRACE),
     ]);
   }
   const { results } = await env.DB.prepare(

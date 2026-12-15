@@ -27,6 +27,26 @@ Não apague o banco, senão todos precisarão desativar e ativar as notificaçõ
 
 Quando o `worker.js` mudar, repita só o passo 4 (colar e *Deploy*). O banco é ajustado sozinho.
 
+### Inscrições antigas sem segredo (prazo de 90 dias)
+
+As primeiras versões do servidor guardavam inscrições sem o segredo por aparelho que o app atual cria.
+Na primeira vez que esta versão do Worker roda, essas inscrições antigas ganham uma marca de data
+(coluna `legacy_since`, preenchida uma única vez). A partir daí:
+
+- Se a pessoa abrir o app atualizado e sincronizar, a inscrição é adotada, ganha o segredo e a marca some — nada muda para ela.
+- Se passarem **90 dias** da marca sem isso acontecer, o expurgo de hora em hora apaga a inscrição antiga
+  e os lembretes dela. É de propósito: sem segredo, quem conhecesse o endereço da inscrição poderia
+  alterá-la ou apagá-la, então ela não pode ficar para sempre.
+- Quem for apagado assim não perde dados do app: basta atualizar o app e ativar as notificações de novo.
+
+Ou seja: depois de colar esta versão do `worker.js`, o relógio de 90 dias começa a contar para as
+inscrições antigas. Não precisa fazer nada no banco — a coluna e a marca são criadas sozinhas.
+
+Outras proteções desta versão, também automáticas: o servidor recusa pedidos com corpo acima de
+100 KB sem baixar tudo antes, espera no máximo 10 segundos por cada envio ao serviço push, recusa
+endereços de inscrição com credenciais embutidas ou porta fora do padrão e responde ao app quantos
+lembretes futuros ficaram realmente gravados (sem contar duplicados).
+
 ## Testar
 
 1. No Android, abra o endereço de teste do branch (`https://notificacoes.plantoesgcm.pages.dev`).

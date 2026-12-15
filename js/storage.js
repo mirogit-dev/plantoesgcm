@@ -123,5 +123,12 @@ async function storageInfo(){
  return r}
 async function askPersist(){try{if(navigator.storage&&navigator.storage.persist)return await navigator.storage.persist()}catch(e){}return false}
 
-function applyTheme(){const t=themeInfo(currentTheme());state.settings.theme=t.id;document.documentElement.dataset.theme=t.id;try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bar}catch(e){}}
+function applyTheme(){const t=themeInfo(currentTheme());state.settings.theme=t.id;document.documentElement.dataset.theme=t.id;try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bar}catch(e){}paintEmblem(t.id)}
+/* emblema do tema no logo do topo e no splash (v7.1); branco volta ao SVG original.
+   Se a imagem falhar, o onerror esconde o <img> e o SVG reaparece. */
+function paintEmblem(id){document.querySelectorAll('.logo,.sp-mark').forEach(el=>{const svg=el.querySelector('svg');let img=el.querySelector('img.emblem-img');
+ if(!img){img=document.createElement('img');img.className='emblem-img';img.alt='';img.setAttribute('aria-hidden','true');
+  img.onerror=()=>{img.style.display='none';if(svg)svg.style.display=''};el.appendChild(img)}
+ if(id==='branco'){img.style.display='none';if(svg)svg.style.display=''}
+ else{img.src='img/temas/emblema-'+id+'.webp';img.style.display='block';if(svg)svg.style.display='none'}})}
 function toast(msg,label,fn){const t=$('toast');t.innerHTML=`<span>${esc(msg)}</span>${label?`<button type="button" id="toastAct">${esc(label)}</button>`:''}`;t.classList.remove('hidden');if(label)$('toastAct').onclick=()=>{clearTimeout(toastTimer);t.classList.add('hidden');fn()};clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),label?9000:3500)}

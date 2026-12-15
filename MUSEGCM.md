@@ -1,0 +1,216 @@
+# Branch `musegcm` — o que foi feito (para o Claude conferir)
+
+**Base:** branch `notificacoes` @ `cb7f3e1` (v6.8.1). Esta branch (`musegcm`) foi criada a partir dela a pedido do Pablo, **empilhada sobre a `notificacoes`** (ainda fora da `main`), porque a personalização mexe na tela de Configurações em cards que só existe lá. Versão do app após as mudanças: **v6.9** (`?v=52`, cache `plantoes-gcm-v52`).
+
+> **Estado atual (2026-12-15): v7.3** (`?v=57`, cache `plantoes-gcm-v57`) — entregas nesta branch: 6.9 funções opcionais, 7 temas, 7.1 imagens dos temas, 7.2 botão Tema com popup, 7.3 lotes A+B de estabilidade/segurança/fluidez (seção no fim). Testes: `node tools/check.mjs`, `node tools/test-pure.mjs`, `node tools/test-backup.mjs`.
+
+> **Numeração de versão (regra do Pablo, 2026-12-15):** só X.X — 6.8, 6.9, 7, 7.1 … 7.9, 8. Sem terceiro dígito e sem `.0` no final. As entregas desta branch seguem a regra: funções = **6.9**, temas = **7**, imagens = **7.1**, botão Tema = **7.2**, otimizações = **7.3**.
+
+**Pedido do Pablo:** (1) o usuário escolhe quais funções do aplicativo quer usar — função desmarcada some do menu; (2) Instagram do app (@plantoesgcm) como link/suporte; (3) este documento. **Fora do escopo, por decisão dele:** outras guardas/instituições (nome/sigla/cidade editáveis) fica para uma atualização futura — nada disso foi implementado, só não fechamos portas.
+
+## Decisões
+
+- **Core × opcionais.** Core sempre ativas, sem checkbox: Início/agenda (`home`), Plantões (`register`), Backup (`backup`), Configurações (`settings`). Opcionais marcáveis: Vencimentos (`pay`), RAS a Receber (`rasr`), Livro (`book`), Pré Autuações (`fines`), Estatísticas (`stats`). Guarnição e Curso continuam recursos dentro dos plantões, não viraram módulo.
+- **Modelo de dados:** `state.settings.modules = {pay,rasr,book,fines,stats}` (booleanos). **Ausência do campo = tudo ativo** — quem já usa o app não vê mudança nenhuma e não passa por onboarding. `SCHEMA_VERSION` continua 2 (campo opcional, sem migração).
+- **Desmarcar nunca apaga dados.** Só esconde do menu e bloqueia a navegação para a tela. Pré-autuações, livro, valores de vencimentos etc. permanecem no estado/backup; remarcar restaura o acesso exatamente como estava.
+- **Onboarding só para usuário realmente novo** (sem nome de guerra **e** sem plantões/pré-autuações/livro). Usuário existente sem nome mas com dados não é interrompido. Quem toca "Agora não" não é travado: nada é gravado (tudo continua ativo), o modal não reabre na mesma sessão e reaparece na próxima abertura enquanto não houver nome/dados.
+- **Backup preserva o aparelho de destino.** `modules` vai no arquivo exportado (settings inteiras já iam), mas ao importar — mesclar ou substituir — valem os `modules` **locais**, igual ao que já se fazia com `notify`. Assim, importar um backup nunca esconde funções de surpresa num aparelho novo. Consequência consciente: trocar de aparelho exige remarcar as funções uma vez (dá para revisitar se o Pablo preferir adotar as antecedências do arquivo).
+- **Dependências tratadas:**
+  - Lançar plantão do tipo RAS/RAS Especial na agenda continua funcionando com `rasr` oculto (a função oculta é só a tela RAS a Receber/meta).
+  - Com `rasr` oculto, o card de meta some da home e o card "Meta de RAS" some das Configurações (a meta gravada não é apagada).
+  - Com `pay` oculto, a saudação da home não mostra valores nem link para Vencimentos.
+  - `navigate()` para página inativa redireciona para `home` (cobre menu, atalhos internos e o pós-salvar de pré-autuação); se a página atual ficar inativa (ex.: restauração de cópia), `renderAll()` volta para `home`.
+- **Instagram como suporte:** card próprio nas Configurações + link discreto no rodapé. Texto avisa que é canal público (não enviar dados pessoais/escala/matrícula/valores), coerente com o posicionamento do app.
+
+## Arquivos alterados
+
+| Arquivo | O que mudou |
+|---|---|
+| `js/core.js` | `APP_VERSION='6.9'`; novo bloco de módulos: `MODULES` (chave, rótulo, descrição), `OPTIONAL_PAGES`, `sanitizeModules()` (só chaves conhecidas/booleanos; inválido → `undefined` = tudo ativo; valor não-booleano numa chave → ativa), `modulesCfg()`, `moduleOn(pagina)` (core sempre `true`). |
+| `js/storage.js` | `migrateState()` sanitiza `settings.modules` — cobre carga inicial e restauração de cópia interna. |
+| `js/render.js` | `applyModules()` esconde as bolhas inativas e reindexa `--i`/`--out` da animação; `renderAll()` chama `applyModules()`, volta para `home` se a página atual estiver inativa e só dispara onboarding para usuário novo sem dados; `navigate()` redireciona página inativa para `home`; rodapé ganha link do Instagram (`IG_URL`/`IG_SVG`, SVG inline). |
+| `js/settings.js` | Card de funções: `fillModules()`, resumo no `summary` ("5 de 5 ativas" ou lista as ocultas), checkboxes salvam ao alternar (como notificações) com toast explicando que dados ficam guardados; card Meta oculto quando `rasr` inativo; saudação sem valores/link quando `pay` inativo; `askName()` virou boas-vindas (nome + 5 checkboxes marcados + "Começar"/"Agora não", salva nome+módulos juntos). |
+| `js/home.js` | Card de meta de RAS só renderiza com `rasr` ativo. |
+| `js/backup.js` | `validateBackup()` sanitiza `modules` do arquivo; importação (mesclar e substituir) preserva os `modules` locais, como `notify`. |
+| `index.html` | Dois cards novos nas Configurações: "🧩 Funções do aplicativo" (`cardModules`, checkboxes `setMod_pay/rasr/book/fines/stats`, resumo `sumModules`) e "💬 Suporte e novidades" (`cardSupport`, link `https://www.instagram.com/plantoesgcm/` com `target="_blank" rel="noopener"` e SVG inline). Bump `?v=51` → `?v=52` em todos os CSS/JS. |
+| `sw.js` | Cache `plantoes-gcm-v52` e precache em `?v=52`, batendo 40/40 com o HTML (conferido por script). |
+| `css/brand.css` | `.mod-desc` (descrição sob cada função), `.ig-btn` (botão do card de suporte), `.ig-link` (link do rodapé). |
+
+Nenhum arquivo novo de JS; nenhum dado existente é apagado ou convertido.
+
+## Como testar
+
+1. **Usuário novo do zero** (janela anônima / limpar dados): boas-vindas pede nome + funções (todas marcadas). Desmarcar, por exemplo, Vencimentos e Livro → menu sem essas bolhas; saudação sem valores. "Agora não" → app abre com tudo ativo e não trava.
+2. **Usuário atual atualizando** (dados da v6.8.1): nenhuma tela nova, menu completo, nada muda até mexer no card.
+3. **Desmarcar/remarcar com dados:** cadastrar pré-autuações e registros do livro, desmarcar as duas funções em Configurações → somem do menu; remarcar → dados intactos. Conferir o resumo do card ("3 de 5 ativas · ocultas: …").
+4. **Dependências:** com RAS a Receber oculto, lançar plantão tipo RAS na agenda (funciona) e confirmar que meta some da home/Configurações; com Vencimentos oculto, saudação sem R$ nem link.
+5. **Backup:** exportar com funções ocultas e importar (mesclar e substituir) num aparelho/perfil com tudo ativo → funções do destino **não** somem; dados importados aparecem ao remarcar.
+6. **Instagram:** card Suporte e link do rodapé abrem @plantoesgcm em nova aba.
+7. **Offline/atualização:** instalar, abrir offline; precache `?v=52` completo.
+
+Testes já executados nesta branch: `node --check` limpo em todos os `js/*.js` e `sw.js`; teste lógico em Node de `sanitizeModules`/`modulesCfg`/`moduleOn` (ausente/inválido → tudo ativo; chave desconhecida descartada; não-booleano vira ativo; core sempre ativo); precache × HTML 40/40 sem faltar/sobrar; ids do `index.html` únicos (160, sem duplicados) e handlers novos referenciando ids existentes.
+
+## Limitações e pendências conhecidas
+
+- **Sem teste em aparelho real** nesta entrega: validar no celular do Pablo (menu com poucas bolhas, onboarding, temas claro/escuro).
+- A tela da função inativa continua no HTML/JS do app (só não é acessível pelo menu/navegação) — "não carregada" aqui significa não exibida/não navegável, não remoção de código; separar em módulos de verdade seria outra arquitetura.
+- Exportar CSV de Pré Autuações pela tela de Backup continua possível mesmo com `fines` oculto (é acesso aos próprios dados, não à tela) — manter ou esconder é decisão de produto.
+- Botão de esconder valores (olho) continua visível mesmo com `pay` oculto; inofensivo, pode sair depois.
+- Onboarding reaparece a cada abertura enquanto não houver nome nem dados (quem só quer espiar). Se incomodar, gravar uma flag de "já viu".
+- Próxima frente combinada com o Pablo: outras guardas/instituições (nome/sigla/cidade, padrão Guarda Civil Municipal de Campos dos Goytacazes/GCM), reaproveitando o card de Configurações e a tela de boas-vindas criados aqui.
+
+---
+
+# v7 — Temas (segunda entrega na `musegcm`)
+
+**Pedido do Pablo (2026-12-15):** 4 temas iniciais — **Branco** (padrão, o claro que já existia), **Azul Marinho** (o escuro que já existia), **Polícia Municipal (PMU)** (grafite/preto tático, prata no lugar do dourado) e **Verde Militar** (verde-oliva, areia/khaki no lugar do dourado). Versão do app: **v7** (`?v=54`, cache `plantoes-gcm-v54`). Continua empilhado sobre a `notificacoes`, sem merge.
+
+## IDs, migração e regra do padrão
+
+- IDs internos em `settings.theme`: `'branco'`, `'azul'`, `'pmu'`, `'verde'`.
+- Migração automática: `'light'` → `'branco'`, `'dark'` → `'azul'`, valor inválido/ausente → `'branco'`. Quem tinha escolhido claro continua no Branco; quem tinha escolhido escuro cai no Azul Marinho (visual idêntico ao de antes). Ninguém perde a preferência.
+- Quem **nunca escolheu** (`settings.themeUser` falso) continua no Branco em qualquer aparelho, como já era — mesmo que um dado antigo/backup traga outro valor sem `themeUser`.
+- Fonte única da verdade em `js/core.js`: `THEMES` (id, `label`, `bar` = cor da barra/`theme-color`, `dark`), `themeId(v)` (normaliza/migra), `themeInfo(v)`, `currentTheme()` (respeita o `themeUser`) e `nextTheme(v)` (ciclo do botão do topo). Todo o resto (applyTheme, botão, Configurações, backup) passa por essas funções — não comparar `settings.theme` na mão em código novo.
+- `applyTheme()` (`js/storage.js`) grava o id normalizado de volta em `settings.theme`, define `data-theme=<id>` no `<html>` e o `<meta name="theme-color">` por tema: branco `#EEF2F7`, azul `#0B1626`, pmu `#101216`, verde `#141A12`. `SCHEMA_VERSION` continua 2 (só mudou o vocabulário de um campo existente).
+
+## Onde mexer (arquivos alterados)
+
+| Arquivo | O que mudou |
+|---|---|
+| `js/core.js` | `APP_VERSION='7'`; `DEFAULTS.theme='branco'`; bloco de temas (`THEMES`, `themeId`, `themeInfo`, `currentTheme`, `nextTheme`). |
+| `js/storage.js` | `migrateState()` normaliza o tema (cobre carga inicial e restauração de cópia interna); carga força Branco sem `themeUser`; `applyTheme()` usa `THEMES` (id + `theme-color`). |
+| `js/theme.js` | Botão `#themeBtn` do topo **cicla** branco → azul → pmu → verde → branco; ícone sol no Branco, lua nos escuros; `aria-label`/`title` dizem o tema atual e o próximo ("Tema Azul Marinho ativo. Tocar para Polícia Municipal (PMU)"). |
+| `js/settings.js` | Card Aparência: `renderSettings()` marca `aria-pressed` nos botões `[data-theme-opt]` e o resumo vira "Tema: <label>"; clique aplica na hora, marca `themeUser=true`, salva (com a mesma trava `ready()` dos outros cards). |
+| `index.html` | `<select id="setTheme">` removido; seletor visual com 4 botões `setTheme_branco/azul/pmu/verde` (`data-theme-opt`, prévia em gradiente + nome + descrição, alvo ≥ 44px). Bump `?v=52` → `?v=54`. |
+| `css/app.css` | `[data-theme="light"]` → `[data-theme="branco"]` (mesmas cores); `:root` virou `:root,[data-theme="azul"]` (base Azul Marinho explícita, mesmas cores); blocos novos `[data-theme="pmu"]` e `[data-theme="verde"]` com **todas** as variáveis que o Branco redefine (fundo, painéis, texto, muted, linha, accent, brand, `--gold` = prata/areia, cores dos tipos de plantão, swap/danger/ok/warn, sombra, scrim) + `color-scheme` por tema; botão do toast nos 3 escuros e contraste do toast no Branco. |
+| `css/brand.css` | `--grad-brand` e `--gold-soft` por tema; fundo discreto por tema via `--bg-glow` (gradientes) + `--fundo-tema` (imagem opcional, hoje `none` — ver abaixo); sombra de card do Branco renomeada e versão sutil pmu/verde; splash pmu/verde (fundo, brilho do escudo e subtítulo nas cores do tema; Branco/Azul mantêm o splash azul-marinho de marca); estilos do seletor (`.theme-grid`, `.theme-opt`, `.theme-prev`, `.tp-*`). |
+| `css/book.css` | Regras `[data-theme="dark"]` (papel do livro e `.bk-diff`) agora valem para azul/pmu/verde. |
+| `css/pay.css` | Cor da lua do `#themeBtn`: azul mantém `#9db8ff`; pmu prata, verde oliva claro. |
+| `js/backup.js` | Importação aceita os 4 ids novos **e** os antigos `light`/`dark` (convertendo via `themeId`; id desconhecido continua rejeitando o arquivo, como antes). Exportação grava sempre o id novo (checksum calculado já com o id novo). Importar backup antigo com `themeUser` falso resulta em Branco, igual à regra do app. |
+| `sw.js` | Cache `plantoes-gcm-v54`, precache em `?v=54` batendo com o HTML. |
+
+Paletas novas: **PMU** — fundo `#101216`, painéis `#1A1D24`/`#22262F`, texto `#E8EAEE`, muted `#9AA3B2`, linha `#2C313B`, accent azul `#3B82F6`, brand `#232833`, `--gold` prata `#C7CDD6`. **Verde Militar** — fundo `#141A12`, painéis `#1E261B`/`#26301F`, texto `#E9EDE0`, muted `#A3AE97`, linha `#33402A`, accent oliva claro `#A8BC7E`, brand `#3A4630`, `--gold` areia `#C9B37E`. As cores dos tipos (normal/RAS/especial/curso/outros/swap) foram clareadas para contraste nesses fundos.
+
+## Imagens futuras dos temas (ainda não existem — não referenciar)
+
+O Pablo vai gerar as imagens com o ChatGPT a partir de uma especificação já entregue a ele. Quando chegarem, o combinado é:
+
+- `img/temas/fundo-<tema>.webp` — fundo discreto do tema (branco/azul/pmu/verde). O CSS já está pronto: em `css/brand.css`, `body::before` usa `background-image:var(--fundo-tema),var(--bg-glow)` com `cover`/centro; basta definir no bloco do tema algo como `--fundo-tema:linear-gradient(<véu na cor do fundo, ~88–94% de opacidade>),url('../img/temas/fundo-pmu.webp')` (caminho relativo a `css/`). O véu é obrigatório para o texto continuar legível; testar contraste nos 4 temas.
+- `img/temas/emblema-<tema>.webp` — emblema/escudo variante por tema (logo do topo e/ou splash). Hoje logo e splash são SVG inline azul/dourado em todos os temas (só o fundo do splash muda em pmu/verde); trocar por imagem é decisão à parte quando as artes chegarem.
+- Ao adicionar qualquer imagem: incluir no precache do `sw.js` e subir `?v=`/cache, senão o tema quebra offline.
+
+## Como testar
+
+1. **Migração:** com dados da v6.9 em tema escuro, atualizar → abre em Azul Marinho, resumo "Tema: Azul Marinho". Em tema claro → Branco. Aparelho que nunca escolheu → Branco.
+2. **Seletor:** Configurações → Aparência: tocar nos 4 temas; aplica na hora (fundo, cards, menu, barra do navegador/`theme-color`), botão ativo com anel + `aria-pressed`, resumo acompanha; fechar e reabrir o app mantém a escolha.
+3. **Botão do topo:** tocar repetidamente cicla branco → azul → pmu → verde → branco, com sol no Branco e lua nos demais.
+4. **Telas sensíveis por tema:** calendário/legendas (cores dos tipos), Vencimentos, Livro (papel continua claro; caixa de divergência escura nos 3 temas escuros), toast com botão, splash ao abrir, menu de bolhas, impressão (continua preto no branco).
+5. **Backup:** exportar em cada tema (arquivo traz o id novo); importar backup antigo (`"theme":"dark"`/`"light"`) → converte para azul/branco; backup com tema inventado continua sendo recusado.
+6. **Offline/atualização:** instalar, abrir offline; precache `?v=54` completo.
+
+Testes já executados nesta entrega: `node --check` limpo em todos os `js/*.js` e `sw.js`; teste puro em Node da normalização/migração/ciclo (`light`/`dark`/inválido/novos/`themeUser`); precache × HTML conferido por script; ids do `index.html` sem duplicar; grep sem `light`/`dark` como tema fora da migração/backup/`color-scheme`.
+
+## Limitações e pendências conhecidas (temas)
+
+- **Sem teste em aparelho real**: validar no celular do Pablo os 4 temas (contraste em luz do dia, barra de status, splash, menu de bolhas — as bolhas continuam brancas em todos os temas, como já eram no escuro).
+- Logo do topo e escudo do splash continuam azul/dourado nos 4 temas até as imagens `emblema-<tema>.webp` chegarem.
+- Fundo por tema é só gradiente discreto por enquanto (`--fundo-tema:none`); nenhuma imagem é referenciada.
+- O primeiro paint antes de os dados carregarem usa as variáveis da base (`:root` = Azul Marinho) até o `applyTheme()` rodar — comportamento que já existia (o splash cobre a abertura); se incomodar, dá para guardar o último tema em `localStorage` e aplicar num script inline no `<head>`.
+
+# v7.1 — Imagens dos temas (terceira entrega na `musegcm`)
+
+**Pedido do Pablo (2026-12-15):** ele gerou no ChatGPT as 6 artes pedidas na especificação (fundo + emblema de Azul Marinho, PMU e Verde Militar; Branco não tem arte) e mandou os PNGs. Versão: **v7.1** (`?v=55`, cache `plantoes-gcm-v55`), seguindo a regra X.X.
+
+## Arquivos (em `img/temas/`, precache no `sw.js`)
+
+| Arquivo | Origem | Padronização | Peso |
+|---|---|---|---|
+| `fundo-azul.webp` / `fundo-pmu.webp` / `fundo-verde.webp` | PNG 941×1672 | crop central p/ 9:16, resize 720×1280, WebP q80 | 12 / 25 / 19 KB |
+| `emblema-azul.webp` / `emblema-pmu.webp` / `emblema-verde.webp` | PNG 1254×1254 **com fundo branco** | branco removido p/ transparência real (componentes quase-brancos ligados à borda ou grandes, limiar min(R,G,B)>242, erosão de 1px + feather + descontaminação do halo), trim, 512×512, WebP q80 com alfa | 52 / 45 / 62 KB |
+
+Conferência visual feita compondo os emblemas sobre fundo escuro e branco: sem halo branco, brilhos internos prateados/dourados intactos.
+
+## Onde aparecem
+
+- **Fundo:** `--fundo-tema:url('../img/temas/fundo-<tema>.webp')` nos blocos azul/pmu/verde do `css/brand.css` (branco: `none` explícito, porque `:root` carrega o azul). O `body::before` empilha véu leve da cor do tema (`linear-gradient` com `color-mix(var(--bg) 42%→58%)`) + `--bg-glow` + imagem em `cover` ancorada em `center top`. Em tela larga o vertical corta nas laterais — aceito: o centro das artes é vazio/escuro, a leitura se mantém.
+- **Emblema no seletor:** botões azul/pmu/verde de Configurações → Aparência mostram o emblema (32px) sobre a prévia em gradiente (`index.html` + `.theme-prev img`); branco mantém só o gradiente.
+- **Emblema no logo/splash:** `paintEmblem(id)` em `js/storage.js`, chamada pelo `applyTheme()` — troca o SVG do `.logo` (topo, 52px) e do `.sp-mark` (splash) pelo emblema do tema; branco volta ao SVG. `onerror` esconde o `<img>` e o SVG reaparece (fallback). Como o `applyTheme` roda após carregar os dados, o splash pode trocar no meio da animação — aceito nesta entrega.
+
+## Para trocar uma arte no futuro
+
+Substituir o `.webp` em `img/temas/` mantendo nome/tamanho (fundo 720×1280, emblema 512×512 com alfa) e bumpar `?v=`/cache, senão o precache serve a arte velha. Emblema novo vindo com fundo branco precisa passar pela remoção de branco descrita acima.
+
+## Como testar
+
+1. Trocar p/ Azul Marinho/PMU/Verde: fundo aparece atrás das telas com véu, logo do topo vira o emblema, seletor mostra os emblemas.
+2. Voltar p/ Branco: sem imagem de fundo, logo volta ao SVG azul-dourado.
+3. Fechar e reabrir (splash com emblema do tema) e abrir offline (precache das 6 imagens).
+4. Rodapé mostra **Versão 7.1**.
+
+# v7.2 — Botão "Tema" com popup (quarta entrega na `musegcm`)
+
+**Pedido do Pablo (2026-12-15, com screenshot do topo):** onde era o botão de claro/escuro (sol/lua que cicla os 4 temas), um botão chamado **"Tema"** com ícone sugestivo; ao clicar, popup com os temas disponíveis para selecionar e salvar. Versão: **v7.2** (`?v=56`, cache `plantoes-gcm-v56`).
+
+## Como ficou
+
+- **Botão no topo** (`#themeBtn`, `index.html` + `.theme-btn` em `css/brand.css`): pill com ícone de paleta (`ICONS.palette` em `js/theme.js`, padrão `IC()`) + texto visível "Tema", altura 44px, ao lado do botão olho (que também subiu p/ 44px). `aria-haspopup="dialog"`; `aria-label`/`title` = "Tema: <atual>. Tocar para trocar", atualizado por `renderThemeBtn()`.
+- **Popup** (`openThemePicker()` em `js/theme.js`, via `openModal` existente): título "🎨 Tema", grade 2×2 reaproveitando `.theme-grid`/`.theme-opt`/`.theme-prev` das Configurações, emblema em azul/pmu/verde, nome + descrição (campo `desc` novo em `THEMES`, `js/core.js`), `aria-pressed` no ativo. Tocar aplica na hora (prévia ao vivo atrás do popup) **e salva**, mantendo o popup aberto p/ comparar; "Pronto", ×, Esc e toque fora fecham. Fechar sem tocar não muda nada.
+- **Fonte única:** `setTheme(id)` em `js/theme.js` — guard `stateLoaded` (toast "Aguarde o app carregar."), grava `settings.theme` + `themeUser=true`, `applyTheme()`, `save()` (falha → toast avisando que aplicou mas não guardou) e sincroniza `aria-pressed` do popup e do seletor das Configurações + resumo `#sumTheme`. O seletor de Configurações → Aparência continua e agora chama `setTheme()` (`js/settings.js`).
+- **Removido o ciclo:** `toggleTheme`, ícones sol/lua, `nextTheme` (core) e o CSS `.is-moon`/`.spin` (pay.css) saíram.
+
+## Como testar
+
+1. Topo mostra pill "🎨 Tema" (ícone paleta) + olho, sem espremer a saudação; tocar abre o popup com os 4 temas e o ativo marcado.
+2. Tocar em outro tema: app muda atrás do popup, marcação troca, popup continua aberto; "Pronto" fecha. Fechar e reabrir o app: tema escolhido permanece.
+3. Abrir o popup e fechar (×/Esc/fora) sem tocar: nada muda.
+4. Configurações → Aparência reflete a escolha feita no popup (e vice-versa).
+5. Rodapé mostra **Versão 7.2**.
+
+# v7.3 — Lotes A+B: estabilidade, segurança e fluidez (quinta entrega na `musegcm`)
+
+**Pedido do Pablo (2026-12-15):** "faça todas as correções necessárias, otimize o código sempre para fluidez, estabilidade e segurança", a partir da análise somente-leitura da v7.2 (`plantoes-gcm-analise-musegcm-v7.2.md`, fora do repo). **Condição inegociável dele: backup antigo funciona na versão nova** (backup novo não abrir em versão antiga não é problema). Versão: **v7.3** (`?v=57`, cache `plantoes-gcm-v57`).
+
+## Protocolo de backup (obrigatório nesta e nas próximas entregas)
+
+1. Antes de editar, fixtures de referência em `tools/fixtures/` (6.6.2 formato 3 tema `light`, 6.8 formato 4 tema `dark` + `notify`, 7.2 tema `pmu` + `modules`, e um malicioso com payload XSS + id com `\r\n`), dados fictícios, checksum pelo algoritmo de sempre.
+2. Regras duras: **não** mudar formato do arquivo, `schemaVersion` nem algoritmo de checksum; **nenhuma rejeição nova** na importação (tudo que a 7.2 aceita, a 7.3 aceita); campo antigo ausente ganha padrão seguro.
+3. `node tools/test-backup.mjs` dirige os módulos reais: por fixture, validar → substituir → mesclar → exportar → reimportar, conferindo contagens, pay/extras/cortes, settings, preservação local de `modules`/`notify` e migração de tema; Desfazer após importar; payload malicioso aceito como dado e escapado na exibição/ICS. Baseline na 7.2: 62/65 (3 bugs conhecidos). Na 7.3: **65/65**.
+
+## Lote A — correções
+
+1. **XSS fechado (A1):** `esc()` no `title` da troca e no `aria-label` do feriado (`js/home.js`) + defesa em profundidade nos atributos vizinhos.
+2. **Extras/cortes preservados (A2):** salvar/excluir vigência em "Meus valores" parte de `{...pay, ...}` (`js/vencimentos.js`).
+3. **Listeners do Livro (A3/A6):** "Passar a limpo" registra click/change uma vez no `#modalRoot` e lê o registro corrente (`bkViewId`); não acumula mais.
+4. **Desfazer certo (E2):** `restoreCopy` aguarda `writeChain` antes de ler a cópia (`js/storage.js`).
+5. **Trava de abertura (E1):** `saveBlocked` nasce ligado e só destrava após `loadState` ler/migrar bem ou confirmar usuário novo; dado ilegível mantém a trava até importar/restaurar/limpar; `renderAll` isolado por bloco; `stateLoaded` em `finally` (`js/storage.js`, `js/render.js`, `js/events.js`).
+6. **GPS só manual:** removido o `locate(true)` automático (`js/fines.js`); aviso das Pré Autuações corrigido (`index.html`).
+7. **ICS seguro:** UID escapado e `icsEsc` corrigido (`js/ics.js`); escape só na saída, importação intacta.
+8. **Textos honestos:** privacidade completa (retenção 180d, intermediários push, horário derivável, logs) em Notificações e Backup; confirm de importação com data/contagens/integridade; aviso "arquivo legível por quem o tiver" antes de exportar (`index.html`, `js/backup.js`). Backup cancelado/falho no nativo não é marcado como feito (`js/native.js`, `js/backup.js`).
+9. **Onboarding/wipe (E6):** `askName` confere `save()` com rollback; skip reseta e não reabre na sessão; não abre sobre outro modal; wipe aguarda a fila, desinscreve push e apaga `gcm_push_*` + segredo em memória (`js/settings.js`, `js/backuppage.js`, `js/push.js`).
+10. **Push cliente:** chave VAPID conferida antes do atalho do mark; mark recalculado com a inscrição final; Desativar visível também com permissão revogada (`js/push.js`).
+11. **Worker pequeno (A11):** legado `secret NULL` com graça de 90 dias a partir do deploy (`legacy_since`, adoção limpa a marca); dedup + `count` real no `/sync`; teto de corpo em bytes antes de ler tudo; `sendPush` com timeout de 10s; endpoint com credenciais/porta rejeitado (`push-server/worker.js`, `push-server/LEIAME.md`). **Exige colar o worker no Cloudflare** — o relógio dos 90 dias começa no deploy do Worker.
+12. **Headers + CSP Report-Only:** `_headers` novo (nosniff, referrer, frame DENY, permissions com GPS só do próprio site, CSP Report-Only espelhando as origens reais; dívida `unsafe-inline` comentada no arquivo); `rel="noopener noreferrer"` nos links externos e proteção de opener no WhatsApp sem perder o fallback.
+
+## Lote B — fluidez e rede de segurança
+
+13. **SW cache-first (F1):** assets `?v=` e imagens cache-first; navegação network-first com teto de 2,8s e fallback do cache (rede atualiza em segundo plano); precache tolerante (`allSettled`); `caches.put` com catch; fluxo anti-versão-mista comentado em `sw.js`.
+14. **Boot mais leve (F3/F6):** emblemas do seletor `loading="lazy"`; `--fundo-tema:none` no `:root` (Branco não baixa fundo); ícones de instalação fora do precache (−196 KB por update; arquivos continuam no repo/manifest); emblemas 512→384px (−47 KB no total).
+15. **Tick/animação/busca (F7):** tick de 60s pula com aba oculta; `pbGlow` sem `box-shadow` animado infinito; debounce de 120ms na busca do Livro.
+16. **Ferramentas (M1/M2):** `tools/check.mjs` (versão X.X, `?v=` uniforme, cache coerente, precache × HTML, arquivos, ids duplicados, sintaxe), `tools/test-pure.mjs` (dinheiro, datas/descanso, temas/módulos, meta — módulos reais via `node:vm`), `tools/test-backup.mjs` + fixtures. Nada disso entra no app publicado.
+17. **Limpeza e contratos (M4–M6/M8):** código morto removido (`icons/logo.svg`, `lastType`, `idbSet`, `bkPeriodLabel`, ícones `cal`/`sliders`/`bell` — `check` ficou, é usado); comentários de contrato (escape, trava de abertura, override do `brand.css`, fluxo do SW); README com mapa de arquivos, chaves de `settings` e checklist de release; cabeçalho de estado atual neste arquivo.
+
+## Fora de propósito (decisão do Pablo/Claude, não mexer sem pedir)
+
+Splash de 1,9s; GPS automático com aviso; conteúdo da notificação na tela bloqueada; anti-flood completo do worker e VAPID em secret; limites/allowlist de importação que rejeitem arquivo hoje aceito; CSP enforce e fontes self-hosted; redesenho de mescla/substituição/recuperação/duas abas e `save()` com rollback; senha no backup; compatibilidade de tema para downgrade; paginação de listas; trap de foco do modal.
+
+## Como testar
+
+```sh
+node tools/check.mjs && node tools/test-pure.mjs && node tools/test-backup.mjs
+```
+
+Manual no celular: abrir com sinal fraco e offline; salvar "Meus valores" com 13º/corte; "Passar a limpo" 3× e imprimir uma vez; importar backup antigo e Desfazer; nova pré-autuação sem GPS automático; desativar notificações offline/com permissão revogada; trocar os 4 temas. Rodapé: **Versão 7.3**. Worker novo precisa ser colado no Cloudflare e `_headers` entra no deploy do Pages.
+
+# v7.4 — Crédito da Lume no rodapé
+
+**Pedido do Pablo (2026-12-15):** reconhecer também o trabalho da Lume ao lado do Claude. Rodapé (`js/render.js`) passa a dizer "Programado por IA · **Claude** e **Lume**". Só texto + bump de versão (`?v=58`, cache `plantoes-gcm-v58`); nenhum comportamento muda.

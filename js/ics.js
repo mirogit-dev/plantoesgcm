@@ -2,7 +2,8 @@
 /* ---------- exportação .ics para o app Plantões GCM Alarmes ----------
    O app de alarmes lê só: UID, DTSTART (UTC), STATUS, LOCATION e a linha "Tipo:" da DESCRIPTION.
    Por isso o arquivo é enxuto: sem VALARM (o alarme é do app) e sem anotações do plantão. */
-const icsEsc=s=>String(s==null?'':s).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+/* Contrato: escapar só na SAÍDA do .ics (UID inclusive) — id/campo com \r\n, ';' ou ',' vindo de backup antigo não injeta linha nem quebra o arquivo; a importação continua aceitando o dado como está. */
+const icsEsc=s=>String(s==null?'':s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
 const icsDT=ms=>{const d=new Date(ms);return `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`};
 function icsFold(line){const enc=new TextEncoder();let out='',cur='',len=0;for(const ch of line){const b=enc.encode(ch).length;if(len+b>73){out+=cur+'\r\n ';cur='';len=1}cur+=ch;len+=b}return out+cur}
 /* partial=true: arquivo com só alguns plantões; o app de alarmes não apaga os demais */
@@ -10,10 +11,10 @@ function buildIcs(list,partial){
  const stamp=icsDT(Date.now()),seq=Math.floor(Date.now()/1000);
  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Plantoes GCM//PT-BR//','CALSCALE:GREGORIAN','X-WR-CALNAME:Plantões GCM',`X-PLANTOES-VERSAO:${APP_VERSION}`];
  for(const s of list){
-  if(s._ag){L.push('BEGIN:VEVENT',`UID:${s.id}@plantoes-gcm`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,`DTSTART:${icsDT(s.ms)}`,`DTEND:${icsDT(s.ms+15*MIN)}`,`SUMMARY:${icsEsc('⏰ '+AG_TIPO)}`,`DESCRIPTION:${icsEsc('Tipo: '+AG_TIPO+'\nEntrar no sistema e agendar os dias de RAS.')}`,'STATUS:CONFIRMED','TRANSP:TRANSPARENT',`X-PLANTOES-ANTECEDENCIA:${AG_LEAD}`);if(partial)L.push('X-PLANTOES-PARCIAL:1');L.push('END:VEVENT');continue}
+  if(s._ag){L.push('BEGIN:VEVENT',`UID:${icsEsc(s.id)}@plantoes-gcm`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,`DTSTART:${icsDT(s.ms)}`,`DTEND:${icsDT(s.ms+15*MIN)}`,`SUMMARY:${icsEsc('⏰ '+AG_TIPO)}`,`DESCRIPTION:${icsEsc('Tipo: '+AG_TIPO+'\nEntrar no sistema e agendar os dias de RAS.')}`,'STATUS:CONFIRMED','TRANSP:TRANSPARENT',`X-PLANTOES-ANTECEDENCIA:${AG_LEAD}`);if(partial)L.push('X-PLANTOES-PARCIAL:1');L.push('END:VEVENT');continue}
   const x=shiftInterval(s),t=TYPES[s.type],team=cleanTeam(s.team);
   const desc=[`Tipo: ${t.label}`,s.description?(s.type==='curso'?'Curso: ':s.type==='outros'?'Descrição: ':'Ordem de Serviço: ')+s.description:'',isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):'',team.length?'Grupamento: '+team.map(n=>'GCM '+n).join(', '):''].filter(Boolean).join('\n');
-  L.push('BEGIN:VEVENT',`UID:${s.id}@plantoes-gcm`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,`DTSTART:${icsDT(x.start)}`,`DTEND:${icsDT(x.end)}`,`SUMMARY:${icsEsc(`${t.icon} ${t.label}${s.description?' · '+s.description:''}`)}`);
+  L.push('BEGIN:VEVENT',`UID:${icsEsc(s.id)}@plantoes-gcm`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,`DTSTART:${icsDT(x.start)}`,`DTEND:${icsDT(x.end)}`,`SUMMARY:${icsEsc(`${t.icon} ${t.label}${s.description?' · '+s.description:''}`)}`);
   if(s.location)L.push(`LOCATION:${icsEsc(s.location)}`);
   L.push(`DESCRIPTION:${icsEsc(desc)}`,'STATUS:CONFIRMED','TRANSP:OPAQUE');
   if(isAvulso(s))L.push(`X-PLANTOES-ANTECEDENCIA:${AG_LEAD}`);

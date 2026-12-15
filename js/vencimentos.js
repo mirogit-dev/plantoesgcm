@@ -105,9 +105,10 @@ function openPayConfig(sel){
   if(!isYM(rec.from)){toast('Informe o mês em que estes valores começam a valer.');return}
   if(PAY_FIELDS.some(k=>rec[k]===null)){toast('Confira os valores: use apenas números (ex.: 2.282,00) e percentuais de 0 a 100.');return}
   if(ps.some(x=>x.from===rec.from&&x.from!==orig)){toast('Já existe uma vigência neste mês. Escolha-a na lista para editar.');return}
-  state.settings.pay=sanitizePay({start:$('pyStart').value,comm:$('pyComm').value==='30',weekly:$('pyWeekly').value,profiles:[...ps.filter(x=>x.from!==orig),rec]});
+  /* {...pay} primeiro: extras (lançamentos manuais), cortes do RAS e demais campos de pay sobrevivem a salvar 'Meus valores'; sanitizePay continua saneando tudo. */
+  state.settings.pay=sanitizePay({...pay,start:$('pyStart').value,comm:$('pyComm').value==='30',weekly:$('pyWeekly').value,profiles:[...ps.filter(x=>x.from!==orig),rec]});
   if(!save())return;close();renderAll();toast('Valores salvos.')};
- if($('pyDel'))$('pyDel').onclick=()=>{if(!confirm('Excluir esta vigência? Os meses dela passam a usar a vigência anterior.'))return;state.settings.pay=sanitizePay({start:pay.start,comm:pay.comm,weekly:pay.weekly,profiles:ps.filter(x=>x.from!==orig)});save();close();renderAll();toast('Vigência excluída.')}}
+ if($('pyDel'))$('pyDel').onclick=()=>{if(!confirm('Excluir esta vigência? Os meses dela passam a usar a vigência anterior.'))return;state.settings.pay=sanitizePay({...pay,profiles:ps.filter(x=>x.from!==orig)});/* idem: excluir vigência não apaga extras/cortes */save();close();renderAll();toast('Vigência excluída.')}}
 $('payPrev').onclick=()=>{payYM=addMonths(payYM||nowYM(),-1);renderPay()};
 $('payNext').onclick=()=>{payYM=addMonths(payYM||nowYM(),1);renderPay()};
 $('payLabel').onclick=()=>{payYM=nowYM();renderPay()};

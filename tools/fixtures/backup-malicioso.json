@@ -1,0 +1,76 @@
+{
+  "app": "Plantões GCM — Campos dos Goytacazes",
+  "formatVersion": 2,
+  "schemaVersion": 2,
+  "appVersion": "7.2",
+  "exportedAt": "2026-12-15T16:00:00.000Z",
+  "shiftCount": 2,
+  "fineCount": 0,
+  "bookCount": 0,
+  "checksum": "2fjybdjv4fn",
+  "shifts": [
+    {
+      "location": "Posto Fictício",
+      "description": "",
+      "status": "Previsto",
+      "notes": "",
+      "notesRich": "",
+      "team": [
+        "Teste"
+      ],
+      "transito": false,
+      "swap": true,
+      "swapDirection": "assumed",
+      "swapWith": "\"><svg onload=alert(1)>",
+      "swapReturnDate": "2026-03-17",
+      "swapReturned": false,
+      "owner": "Teste",
+      "id": "s_mal_troca",
+      "type": "normal",
+      "date": "2026-03-10",
+      "start": "07:00",
+      "end": "19:00"
+    },
+    {
+      "location": "Posto Fictício",
+      "description": "",
+      "status": "Previsto",
+      "notes": "",
+      "notesRich": "",
+      "team": [
+        "Teste"
+      ],
+      "transito": false,
+      "swap": false,
+      "swapDirection": "",
+      "swapWith": "",
+      "swapReturnDate": "",
+      "swapReturned": false,
+      "owner": "Teste",
+      "id": "s_mal\r\nUID:injetado@exemplo",
+      "type": "ras",
+      "date": "2026-03-12",
+      "start": "07:00",
+      "end": "15:00"
+    }
+  ],
+  "settings": {
+    "rasMarks": [],
+    "rasAgenda": [],
+    "theme": "branco",
+    "themeUser": true,
+    "weeklyGoal": 0,
+    "defaultDuration": 480,
+    "includeSpecial": false,
+    "restHours": 11,
+    "backupEvery": 14,
+    "userName": "Teste",
+    "hideValues": false,
+    "showHolidays": true,
+    "holidaysExtra": "10/03 \"><svg onload=alert(2)>",
+    "lastBackup": 1797350400000,
+    "backupSnoozeUntil": 0,
+    "lastBackupCount": 2,
+    "lastBackupHash": "27pq9b61crm"
+  }
+}

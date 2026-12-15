@@ -19,7 +19,6 @@
   if(!b)return;
   setOpen(false);
   if(b.dataset.page)navigate(b.dataset.page);
-  else if(b.dataset.menu==='settings')openSettings();
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){setOpen(false);fab.focus()}});
 })();

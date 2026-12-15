@@ -19,7 +19,7 @@
 .bv-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .bk-paper{background:#fff;color:#111;border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px 22px;font-family:Georgia,"Times New Roman",serif;line-height:1.6;position:relative;border-left:3px dashed #c0392b}
 .bk-paper::before{content:"margem";position:absolute;left:3px;top:6px;font:700 9px/1 system-ui,sans-serif;color:#c0392b;letter-spacing:.08em}
-:root[data-theme="dark"] .bk-paper{background:#f7f5ef}
+:root[data-theme="azul"] .bk-paper,:root[data-theme="pmu"] .bk-paper,:root[data-theme="verde"] .bk-paper{background:#f7f5ef}
 .bk-margin-tip{font:600 12px/1.4 system-ui,sans-serif;color:#8a4b00;background:#fff3d6;border:1px solid #f0d28a;border-radius:8px;padding:6px 8px;margin-bottom:12px}
 .bk-blk{padding:10px 0;border-bottom:1px dashed #d9d4c5}.bk-blk:last-child{border-bottom:0}
 .bk-blk p{margin:6px 0 0;text-indent:1.6em;text-align:justify}
@@ -51,7 +51,7 @@
 .bk-evq{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 8px}.bk-evq label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600}.bk-evq input{width:84px}
 .bk-evs{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}.bk-sp{display:inline-flex;gap:6px;align-items:center}
 .bk-diff{border-color:var(--warn,#b45309);background:#fff7e6}.bk-diff[hidden]{display:none}.bk-diff ul{margin:6px 0 8px;padding-left:18px;font-size:13px}
-:root[data-theme="dark"] .bk-diff{background:#2b2210}
+:root[data-theme="azul"] .bk-diff,:root[data-theme="pmu"] .bk-diff,:root[data-theme="verde"] .bk-diff{background:#2b2210}
 
 /* v6.6.1 · telas estreitas: linhas quebram em vez de espremer os campos */
 .bk-row{flex-wrap:wrap}

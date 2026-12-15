@@ -1,9 +1,99 @@
-const CACHE='plantoes-gcm-v46';
-const SHELL=['./','index.html','css/app.css?v=43','css/pay.css?v=43','css/book.css?v=43','css/brand.css?v=43','js/core.js?v=43','js/icons.js?v=43','js/copy.js?v=43','js/pay.js?v=43','js/storage.js?v=43','js/theme.js?v=43','js/rich.js?v=43','js/components.js?v=43','js/feriados.js?v=43','js/meta.js?v=43','js/home.js?v=43','js/marks.js?v=43','js/rasag.js?v=43','js/crew.js?v=43','js/swapcard.js?v=43','js/cursostats.js?v=43','js/book.js?v=43','js/share.js?v=43','js/list-stats.js?v=43','js/vencimentos.js?v=43','js/rasr.js?v=43','js/render.js?v=43','js/forms.js?v=43','js/settings.js?v=43','js/backup.js?v=43','js/backuppage.js?v=43','js/native.js?v=43','js/ics.js?v=43','js/ctb.js?v=43','js/pdf.js?v=43','js/finepdf.js?v=43','js/fines.js?v=43','js/events.js?v=43','js/menu.js?v=43','js/fx.js?v=43','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/app-icon.svg','icons/favicon-32.png','icons/maskable-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
+const CACHE='plantoes-gcm-v58';
+const SHELL=['./','index.html','css/app.css?v=58','css/pay.css?v=58','css/book.css?v=58','css/brand.css?v=58','js/core.js?v=58','js/icons.js?v=58','js/copy.js?v=58','js/pay.js?v=58','js/storage.js?v=58','js/theme.js?v=58','js/rich.js?v=58','js/components.js?v=58','js/feriados.js?v=58','js/meta.js?v=58','js/home.js?v=58','js/marks.js?v=58','js/rasag.js?v=58','js/crew.js?v=58','js/swapcard.js?v=58','js/cursostats.js?v=58','js/book.js?v=58','js/share.js?v=58','js/list-stats.js?v=58','js/vencimentos.js?v=58','js/rasr.js?v=58','js/render.js?v=58','js/forms.js?v=58','js/settings.js?v=58','js/backup.js?v=58','js/backuppage.js?v=58','js/native.js?v=58','js/ics.js?v=58','js/ctb.js?v=58','js/pdf.js?v=58','js/finepdf.js?v=58','js/fines.js?v=58','js/push.js?v=58','js/events.js?v=58','js/menu.js?v=58','js/fx.js?v=58','manifest.webmanifest','icons/icon-192.png','icons/app-icon.svg','icons/favicon-32.png','img/temas/fundo-azul.webp','img/temas/fundo-pmu.webp','img/temas/fundo-verde.webp','img/temas/emblema-azul.webp','img/temas/emblema-pmu.webp','img/temas/emblema-verde.webp'];
+/* ---------- cache (v7.3): abertura rápida sem prender o usuário em versão velha ----------
+   Fluxo de atualização: o navegador busca sw.js novo; no install, o precache tolerante
+   baixa HTML + assets ?v= novos para o cache novo (um asset falhando não derruba os demais);
+   skipWaiting + activate apagam os caches antigos e assumem as páginas abertas.
+   Na navegação, rede primeiro com teto de espera: se a rede demorar >2,8s e houver HTML
+   em cache, abre do cache e a rede atualiza o cache em segundo plano para a próxima abertura.
+   Assets versionados (?v=) e imagens são cache-first: a URL muda a cada versão, então o
+   conteúdo daquela URL nunca muda — esperar a rede por eles só atrasava a abertura na rua.
+   Sem versão mista: HTML e assets ?v= entram juntos no precache do SW novo; se um asset
+   faltar no precache, o cache-first cai para a rede na primeira vez que ele for pedido. */
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE)
+    .then(c=>Promise.allSettled(SHELL.map(u=>c.add(u).catch(err=>console.warn('precache falhou:',u,err)))))
+    .then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const NAV_TIMEOUT=2800;
+function putCache(req,res){
+  if(!res||!res.ok)return;
+  const c=res.clone();
+  caches.open(CACHE).then(x=>x.put(req,c)).catch(()=>{})}
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
-  // Rede primeiro (pega atualizações); se estiver offline, usa o cache.
-  e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('index.html'))));
+  const req=e.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  if(url.origin!==location.origin)return;
+  if(req.mode==='navigate'){
+    const network=fetch(req).then(r=>{putCache('index.html',r);return r});
+    e.waitUntil(network.catch(()=>{}));
+    e.respondWith(Promise.race([
+      network.catch(()=>null),
+      new Promise(res=>setTimeout(()=>res(null),NAV_TIMEOUT))
+    ]).then(r=>r||caches.match('index.html').then(m=>m||network)));
+    return}
+  const versioned=url.searchParams.has('v')||/\.(?:webp|png|svg|ico|webmanifest)$/.test(url.pathname);
+  if(versioned){
+    e.respondWith(caches.match(req).then(m=>m||fetch(req).then(r=>{putCache(req,r);return r})));
+    return}
+  /* demais GETs da mesma origem: cache primeiro, rede atualiza em segundo plano */
+  const network=fetch(req).then(r=>{putCache(req,r);return r});
+  e.waitUntil(network.catch(()=>{}));
+  e.respondWith(caches.match(req).then(m=>m||network));
 });
+
+/* ---------- lembretes por push (v6.7): o texto é montado aqui, com os dados do aparelho ---------- */
+const KIND={
+  normal:['Plantão GCM','Seu plantão'],ras:['RAS','Seu RAS'],especial:['RAS Especial','Seu RAS Especial'],
+  curso:['Curso','Seu curso'],outros:['Compromisso','Seu compromisso'],agenda:['Agendamento de RAS','Seu agendamento de RAS']};
+const readState=()=>new Promise(res=>{
+  try{const o=indexedDB.open('plantoes_gcm');
+    o.onupgradeneeded=()=>{try{o.result.createObjectStore('kv')}catch(e){}};
+    o.onerror=()=>res(null);
+    o.onsuccess=()=>{const db=o.result;
+      try{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>{db.close();res(q.result||null)};q.onerror=()=>{db.close();res(null)}}
+      catch(e){db.close();res(null)}}}
+  catch(e){res(null)}});
+const localMs=(date,time)=>{const [y,m,d]=date.split('-').map(Number),[h,mi]=time.split(':').map(Number);return new Date(y,m-1,d,h,mi).getTime()};
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const two=n=>String(n).padStart(2,'0'),hhmm=t=>t.replace(':','h');
+function dayWord(ms){
+  const a=new Date(),b=new Date(ms);a.setHours(12,0,0,0);b.setHours(12,0,0,0);
+  const n=Math.round((b-a)/86400000),d=new Date(ms);
+  return n===0?'hoje':n===1?'amanhã':`em ${two(d.getDate())}/${two(d.getMonth()+1)}`}
+function findEvent(st,k){
+  const s=((st&&st.shifts)||[]).find(x=>x.id===k);
+  if(s){
+    if(s.status!=='Previsto'||(s.type==='normal'&&s.swap&&s.swapDirection==='ceded'))return null;
+    return{kind:s.type,date:s.date,start:s.start,end:s.end,location:s.location,notes:s.notes}}
+  const m=((st&&st.settings&&st.settings.rasAgenda)||[]).find(x=>x.id===k);
+  return m?{kind:'agenda',date:m.date,start:m.time}:null}
+function reminderText(st,msg){
+  if(msg.test)return['Plantões GCM','Notificações funcionando neste aparelho.'];
+  const e=findEvent(st,msg.k),ms=e&&localMs(e.date,e.start);
+  /* excluído, cancelado ou alterado sem o servidor saber */
+  if(!e||ms-msg.lead*60000!==msg.at)return['Plantões GCM','Sua agenda mudou. Abra o app para conferir.'];
+  const [name,mine]=KIND[e.kind]||KIND.outros,time=hhmm(e.start);
+  const title=msg.lead===1440?`Lembrete de ${name}`:`${name} em ${msg.lead===720?'12 horas':'1 hora'}`;
+  let first=msg.lead===60&&e.kind!=='agenda'?`${mine} começará às ${time}.`:`${mine} começa ${dayWord(ms)}, às ${time}.`;
+  if(msg.lead===60&&e.kind!=='agenda')first+=' Prepare-se para o serviço.';
+  if(e.kind==='agenda')first=`${cap1(dayWord(ms))}, às ${time}, entre no sistema para agendar seus RAS.`;
+  const lines=[first];
+  if(e.location)lines.push(`Local: ${e.location}`);
+  if(e.end)lines.push(`Horário: ${time} às ${hhmm(e.end)}.`);
+  const notes=String(e.notes||'').trim();
+  if(notes)lines.push(`Obs.: ${notes.length>140?notes.slice(0,139)+'…':notes}`);
+  return[title,lines.join('\n')]}
+self.addEventListener('push',e=>{
+  let msg={};try{msg=e.data.json()}catch(x){}
+  e.waitUntil(readState().then(st=>{
+    const [title,body]=reminderText(st,msg),ev=msg.test?null:findEvent(st,msg.k);
+    return self.registration.showNotification(title,{body,icon:'icons/icon-192.png',lang:'pt-BR',tag:msg.test?'teste':`${msg.k}-${msg.lead}`,data:{date:ev?ev.date:''}})}))});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  const date=(e.notification.data||{}).date||'';
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
+    if(!list.length)return self.clients.openWindow(date?`./?dia=${date}`:'./');
+    if(date)list[0].postMessage({type:'abrir-dia',date});
+    return list[0].focus()}))});

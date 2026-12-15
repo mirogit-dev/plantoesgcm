@@ -1,6 +1,15 @@
-/* ===== v4.5 — Identidade visual: escudo + anel de plantão (azul-marinho e dourado) ===== */
-:root{--grad-brand:linear-gradient(135deg,#3B82E6 0%,#1F4FA3 100%);--ease:cubic-bezier(.2,.8,.2,1);--gold-soft:#FFE08A}
-[data-theme="light"]{--grad-brand:linear-gradient(135deg,#2F6BC4 0%,#12365F 100%)}
+/* ===== v4.5 — Identidade visual: escudo + anel de plantão (azul-marinho e dourado) =====
+   CONTRATO DE OVERRIDE: este arquivo carrega por ÚLTIMO no index.html (app.css → pay.css → book.css →
+   brand.css) e sobrescreve os anteriores de propósito — é a camada de marca/temas. Regra estrutural
+   ou de uma tela mora no arquivo dela; aqui só o que é identidade ou ajuste de tema. Ao mexer numa
+   regra que existe nos dois lados, confira os dois: a daqui vence em igualdade de especificidade. */
+/* --fundo-tema:none no :root: antes de o tema ser aplicado (e no tema Branco) nenhuma imagem de fundo
+   é baixada; a imagem só entra nos blocos de tema escuro abaixo. */
+:root,[data-theme="azul"]{--grad-brand:linear-gradient(135deg,#3B82E6 0%,#1F4FA3 100%);--ease:cubic-bezier(.2,.8,.2,1);--gold-soft:#FFE08A;--fundo-tema:none;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--brand) 42%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 10%,transparent),transparent 70%)}
+[data-theme="azul"]{--fundo-tema:url('../img/temas/fundo-azul.webp')}
+[data-theme="branco"]{--fundo-tema:none;--grad-brand:linear-gradient(135deg,#2F6BC4 0%,#12365F 100%);--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%)}
+[data-theme="pmu"]{--fundo-tema:url('../img/temas/fundo-pmu.webp');--grad-brand:linear-gradient(135deg,#3574D6 0%,#1B3A6B 100%);--gold-soft:#E5E9EF;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 7%,transparent),transparent 70%)}
+[data-theme="verde"]{--fundo-tema:url('../img/temas/fundo-verde.webp');--grad-brand:linear-gradient(135deg,#5A6E42 0%,#33402A 100%);--gold-soft:#E3D3A8;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 9%,transparent),transparent 70%)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes ringPop{from{opacity:0;transform:scale(.82) rotate(-25deg)}to{opacity:1;transform:none}}
@@ -11,8 +20,10 @@
 @keyframes badgePop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 
 /* fundo: brilho suave de marca (fixo, sem repintura) */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--brand) 42%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 10%,transparent),transparent 70%)}
-[data-theme="light"] body::before{background:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%)}
+/* --fundo-tema: imagem de fundo do tema (v7.1, img/temas/fundo-<tema>.webp; branco e :root = none).
+   Véu leve da cor do fundo por cima da arte p/ o texto seguir legível; cover ancorado no topo
+   (em tela larga corta as laterais do vertical, centro vazio preserva a leitura). */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(color-mix(in srgb,var(--bg) 42%,transparent),color-mix(in srgb,var(--bg) 58%,transparent)),var(--bg-glow),var(--fundo-tema);background-size:auto,auto,cover;background-position:center,center,center top;background-repeat:no-repeat}
 
 /* ícones SVG */
 .i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;margin-right:.4em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -33,6 +44,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* topo e logo */
 .logo{width:52px;height:52px;border-radius:16px;background:none;overflow:hidden;position:relative;font-size:0;box-shadow:0 8px 20px -6px color-mix(in srgb,var(--brand) 75%,#000),0 0 0 1px #ffffff1f}
 .logo svg{width:100%;height:100%;display:block}
+.logo .emblem-img{width:100%;height:100%;object-fit:contain;padding:2px;box-sizing:border-box;filter:drop-shadow(0 4px 10px #0006)}
 .logo::after{content:"";position:absolute;top:0;bottom:0;left:0;width:36%;background:linear-gradient(90deg,transparent,#ffffff4d,transparent);animation:shine 7s ease-in-out 2.4s infinite;pointer-events:none}
 .greet h1{background:linear-gradient(90deg,var(--text) 40%,color-mix(in srgb,var(--accent) 65%,var(--text)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;padding-bottom:2px}
 .icon-btn{transition:transform .15s var(--ease),border-color .2s,background .2s}.icon-btn:active{transform:scale(.92)}
@@ -44,7 +56,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 /* cartões */
 .card{background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 50%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--line) 80%,var(--accent));box-shadow:var(--shadow),inset 0 1px 0 #ffffff0f}
-[data-theme="light"] .card{box-shadow:var(--shadow),inset 0 1px 0 #fff}
+[data-theme="branco"] .card{box-shadow:var(--shadow),inset 0 1px 0 #fff}
+[data-theme="pmu"] .card,[data-theme="verde"] .card{box-shadow:var(--shadow),inset 0 1px 0 #ffffff08}
 .pay-big{background:linear-gradient(90deg,var(--ok),color-mix(in srgb,var(--ok) 55%,var(--gold)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 .kpi.next{border-left-width:5px}
 
@@ -69,7 +82,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .bubble .ico{background:color-mix(in srgb,var(--c,#12365F) 13%,#fff);color:var(--c,#12365F)}
 .bubble[aria-current="page"] .ico{background:var(--c,#12365F);color:#fff;box-shadow:0 4px 10px -3px var(--c,#12365F)}
 .bubble[data-page="home"]{--c:#2F6BC4}.bubble[data-page="register"]{--c:#3F6FD6}.bubble[data-page="rasr"]{--c:#C98A0B}
-.bubble[data-page="pay"]{--c:#14996A}.bubble[data-page="fines"]{--c:#D9770F}.bubble[data-page="stats"]{--c:#8A52D6}.bubble[data-menu="settings"]{--c:#5A6B80}
+.bubble[data-page="pay"]{--c:#14996A}.bubble[data-page="fines"]{--c:#D9770F}.bubble[data-page="stats"]{--c:#8A52D6}.bubble[data-page="settings"]{--c:#5A6B80}
 .bubble .bd{animation:badgePop .35s var(--ease)}
 
 /* entrada das páginas e das barras (só ao trocar de página — não repete nas atualizações) */
@@ -81,12 +94,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 /* splash de abertura */
 #splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;color:#fff;background:radial-gradient(120% 90% at 28% 8%,#1f5299 0%,#0B1626 62%);animation:splashOut .5s ease 1.7s forwards}
+[data-theme="pmu"] #splash{background:radial-gradient(120% 90% at 28% 8%,#232833 0%,#101216 62%)}
+[data-theme="verde"] #splash{background:radial-gradient(120% 90% at 28% 8%,#3A4630 0%,#141A12 62%)}
+[data-theme="pmu"] .sp-mark{filter:drop-shadow(0 14px 34px #3b82f655)}
+[data-theme="verde"] .sp-mark{filter:drop-shadow(0 14px 34px #a8bc7e44)}
+[data-theme="pmu"] .sp-sub{color:#9AA3B2}
+[data-theme="verde"] .sp-sub{color:#A3AE97}
 #splash.out{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility 0s .4s}
 .no-splash #splash{display:none}
 @keyframes splashOut{to{opacity:0;visibility:hidden;pointer-events:none}}
 .sp-in{display:grid;justify-items:center;gap:8px;padding-bottom:6vh}
 .sp-mark{width:132px;height:132px;filter:drop-shadow(0 14px 34px #4c8dff70)}
 .sp-mark svg{width:100%;height:100%;display:block}
+.sp-mark .emblem-img{width:100%;height:100%;object-fit:contain;animation:fadeIn .5s ease both}
 .sp-mark .lg-ring{stroke-dasharray:100;stroke-dashoffset:100;animation:ringDraw .95s cubic-bezier(.3,.7,.2,1) .15s forwards}
 .sp-mark .lg-shield{animation:fadeIn .5s ease .4s both}
 .sp-mark .lg-star{transform-box:fill-box;transform-origin:center;animation:starPop .6s cubic-bezier(.2,1.3,.3,1) .75s both}
@@ -99,3 +119,50 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @keyframes starPop{from{opacity:0;transform:scale(.2) rotate(-90deg)}to{opacity:1;transform:none}}
 
 @media(prefers-reduced-motion:reduce){#splash{display:none!important}.logo::after,.fab::after{display:none}}
+
+/* ---------- configurações em cards (v6.8) ---------- */
+.set-head{justify-content:flex-start;align-items:center;gap:12px}
+.set-head .btn{min-height:44px}
+.set-card{padding:0;margin-bottom:12px}
+.set-card summary{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;cursor:pointer;list-style:none}
+.set-card summary::-webkit-details-marker{display:none}
+.set-card summary::marker{content:''}
+.set-card summary::after{content:'›';margin-left:auto;font-size:24px;line-height:1;transition:transform .2s}
+.set-card[open] summary::after{transform:rotate(90deg)}
+.set-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.set-t small{font-size:13px;opacity:.75;overflow-wrap:anywhere}
+.set-body{display:flex;flex-direction:column;gap:12px;padding:0 16px 16px}
+.set-body input:not([type=checkbox]),.set-body select,.set-body textarea,.set-body .btn,.set-body .seg-btn{min-height:44px}
+.set-body .notice,.set-body .form-actions{margin:0}
+.set-check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
+.set-check input{width:20px;height:20px;flex:none}
+#setGoalForm{display:flex;flex-direction:column;gap:12px}
+
+/* funções opcionais + suporte (v6.9, musegcm) */
+.mod-desc{font-size:13px;opacity:.75;font-weight:400}
+.ig-btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.ig-btn svg{width:19px;height:19px;flex:none}
+.ig-link{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:underline;text-underline-offset:2px}
+.ig-link svg{width:13px;height:13px;flex:none}
+
+/* seletor visual de temas (v7, musegcm) */
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.theme-opt{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);color:var(--text);text-align:left}
+.theme-opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
+.theme-prev{display:block;height:36px;border-radius:9px;border:1px solid var(--line);position:relative;overflow:hidden}
+.theme-prev img{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 2px 5px #0008)}
+.tp-branco{background:linear-gradient(135deg,#FFFFFF 0 52%,#2F6BC4 52% 78%,#E8A821 78% 100%)}
+.tp-azul{background:linear-gradient(135deg,#0B1626 0 52%,#2F6BC4 52% 78%,#F0B93A 78% 100%)}
+.tp-pmu{background:linear-gradient(135deg,#101216 0 52%,#3B82F6 52% 78%,#C7CDD6 78% 100%)}
+.tp-verde{background:linear-gradient(135deg,#141A12 0 52%,#5A6E42 52% 78%,#C9B37E 78% 100%)}
+.theme-name{font-weight:700;line-height:1.2}
+.theme-opt small{color:var(--muted);line-height:1.25}
+
+/* botão "Tema" no topo + popup de temas (v7.2, musegcm) */
+.top-actions{align-items:center}
+.top-actions .icon-btn{width:44px;height:44px}
+.theme-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--panel2);color:var(--text);font-weight:700;font-size:14.5px;line-height:1;box-shadow:var(--shadow);transition:transform .15s var(--ease),border-color .2s,background .2s}
+.theme-btn:active{transform:scale(.96)}
+@media(hover:hover){.theme-btn:hover{border-color:var(--accent)}}
+.theme-btn .i{width:19px;height:19px;margin:0;color:var(--gold)}
+[data-theme="branco"] .theme-btn .i{color:#B57E0A} /* dourado escurecido p/ contraste no claro */

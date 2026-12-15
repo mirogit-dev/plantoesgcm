@@ -6,13 +6,16 @@
      snap:AAAA-MM-DD  último estado de cada dia (mantém os 7 mais recentes)
    localStorage fica só como reserva se o IndexedDB estiver indisponível. */
 const DB_NAME='plantoes_gcm',DB_STORE='kv',DB_KEY='state',DB_PREV='state_prev',SNAP_PREFIX='snap:',SNAP_KEEP=7;
-let dbp=null,dbOK=true,dbWarned=false,writeChain=Promise.resolve(),integrity='novo',lastSaveOK=null,saveBlocked=false,blockWarned=false;
-/* se os dados existentes não puderam ser lidos, não grava por cima até o usuário restaurar um backup */
-function unlockSave(){saveBlocked=false}
+let dbp=null,dbOK=true,dbWarned=false,writeChain=Promise.resolve(),integrity='novo',lastSaveOK=null,saveBlocked=true,blockWarned=false;
+/* Contrato da trava de abertura (E1): saveBlocked nasce LIGADO — interagir antes de loadState()
+   concluir não grava o estado padrão vazio por cima dos dados reais. loadState() destrava só quando
+   leu/migrou bem ou quando não havia dado nenhum (usuário novo/onboarding); se os dados existentes
+   não puderam ser lidos (ou são de versão mais nova), continua travado até restaurar um backup/cópia
+   (unlockSave nos fluxos de importação, restauração e limpeza). */
+function unlockSave(){saveBlocked=false;blockWarned=false}
 
 function openDB(){if(dbp)return dbp;dbp=new Promise((res,rej)=>{if(typeof indexedDB==='undefined'||!indexedDB)return rej(Error('IndexedDB indisponível'));let r;try{r=indexedDB.open(DB_NAME,1)}catch(e){return rej(e)}r.onupgradeneeded=()=>{try{r.result.createObjectStore(DB_STORE)}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(Error('IndexedDB bloqueado'))});return dbp}
 const idbGet=k=>openDB().then(db=>new Promise((res,rej)=>{const q=db.transaction(DB_STORE).objectStore(DB_STORE).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
-const idbSet=(k,v)=>openDB().then(db=>new Promise((res,rej)=>{const t=db.transaction(DB_STORE,'readwrite');t.objectStore(DB_STORE).put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
 const idbKeys=()=>openDB().then(db=>new Promise((res,rej)=>{const q=db.transaction(DB_STORE).objectStore(DB_STORE).getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)}));
 const idbDel=keys=>openDB().then(db=>new Promise((res,rej)=>{const t=db.transaction(DB_STORE,'readwrite'),st=t.objectStore(DB_STORE);keys.forEach(k=>st.delete(k));t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
 
@@ -36,6 +39,8 @@ function migrateState(src){
  const from=Number(src.schemaVersion)||1;
  if(from>SCHEMA_VERSION)throw Error('Dados criados por uma versão mais nova do app.');
  let s={shifts:src.shifts.slice(),settings:{...src.settings},fines:sanitizeFines(src.fines),book:sanitizeBook(src.book)};
+ if(s.settings.modules!==undefined)s.settings.modules=sanitizeModules(s.settings.modules);
+ s.settings.theme=s.settings.themeUser?themeId(s.settings.theme):'branco';/* migração de tema: light->branco, dark->azul; sem escolha, Branco */
  for(let v=from+1;v<=SCHEMA_VERSION;v++)if(MIGRATIONS[v])s=MIGRATIONS[v](s);
  return s}
 
@@ -52,19 +57,21 @@ function idbCommit(snap){return openDB().then(db=>new Promise((res,rej)=>{
  g.onerror=()=>rej(g.error);
  t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}))}
 function save(){
- if(saveBlocked){if(!blockWarned){blockWarned=true;toast('Gravação pausada para proteger seus dados. Restaure um backup em Configurações.')}return false}
+ if(saveBlocked){if(!blockWarned){blockWarned=true;toast(typeof stateLoaded!=='undefined'&&!stateLoaded?'Aguarde o app carregar.':'Gravação pausada para proteger seus dados. Restaure um backup em Menu → Backup.')}return false}
  const snap=buildSnap();
  if(!dbOK)return lsSave(snap);
  writeChain=writeChain.then(()=>idbCommit(snap)).then(()=>{lastSaveOK=snap.savedAt}).catch(()=>{dbOK=false;if(!dbWarned){dbWarned=true;toast('Armazenamento principal indisponível; usando o modo simples deste navegador. Exporte um backup.')}lsSave(snap)});
+ if(typeof pushSchedule==='function')pushSchedule();
  return true}
 
 /* ---------- leitura com recuperação automática ---------- */
 const newest=a=>a.filter(Boolean).sort((x,y)=>(y.savedAt||0)-(x.savedAt||0))[0]||null;
 async function loadState(){
- let idbRec,lsRec,prevRec,hadData=false;
+ let idbRec,lsRec,prevRec,hadData=false,loadOK=false;
  try{idbRec=await idbGet(DB_KEY)}catch(e){dbOK=false}
- try{const raw=localStorage.getItem(STORE);if(raw)lsRec=JSON.parse(raw)}catch(e){toast('Os dados locais não puderam ser lidos. Não foram substituídos.')}
- hadData=!!(idbRec||lsRec);
+ let lsRaw=false;
+ try{const raw=localStorage.getItem(STORE);if(raw){lsRaw=true;lsRec=JSON.parse(raw)}}catch(e){toast('Os dados locais não puderam ser lidos. Não foram substituídos.')}
+ hadData=!!(idbRec||lsRec||lsRaw);/* LS presente mas ilegível também é dado existente: não destrava p/ gravar vazio por cima */
  const okI=intactRec(idbRec),okL=intactRec(lsRec);
  let src=newest([okI&&idbRec,okL&&lsRec]),recovered='';
  if(!src&&hadData&&dbOK){
@@ -79,16 +86,20 @@ async function loadState(){
   integrity=recovered?'recuperado':(src.checksum?'ok':'legado');
   /* grava de volta se veio do localStorage, de recuperação ou de esquema antigo (gera checksum e versão) */
   if(dbOK&&(src===lsRec||recovered||!src.checksum||(Number(src.schemaVersion)||1)<SCHEMA_VERSION)){try{await idbCommit(buildSnap())}catch(e){dbOK=false}}
+  loadOK=true;
   if(recovered)setTimeout(()=>toast(`Os dados principais estavam danificados. Restauramos ${recovered}.`),600);
   else if(src===lsRec&&dbOK&&!okI)setTimeout(()=>toast('Dados migrados para o novo armazenamento (IndexedDB).'),600);
  }else if(hadData){
-  integrity='falha';saveBlocked=true;
-  setTimeout(()=>alert('Não foi possível ler os dados salvos e não há cópia interna íntegra. Nada foi apagado: use Configurações → Importar backup para restaurar o seu arquivo.'),600);
+  integrity='falha';saveBlocked=true;blockWarned=false;
+  setTimeout(()=>alert('Não foi possível ler os dados salvos e não há cópia interna íntegra. Nada foi apagado: use Menu → Backup → Importar backup para restaurar o seu arquivo.'),600);
  }
- if(!state.settings.themeUser)state.settings.theme='light';delete state.settings.alarmLead;delete state.settings.alarmOn;/* padrão: claro em todos os aparelhos; só muda se a pessoa escolher */
- if(state.settings.pay)state.settings.pay=sanitizePay(state.settings.pay);
- applyTheme();
- try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
+ if(!hadData)loadOK=true;/* usuário novo: destrava p/ onboarding gravar nome/funções */
+ try{
+  state.settings.theme=currentTheme();delete state.settings.alarmLead;delete state.settings.alarmOn;/* padrão: Branco em todos os aparelhos; só muda se a pessoa escolher */
+  if(state.settings.pay)state.settings.pay=sanitizePay(state.settings.pay);
+  applyTheme();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ }finally{if(loadOK)unlockSave()}}/* finally: erro de tema/saneamento não deixa a gravação travada com os dados já lidos */
 
 /* ---------- cópias internas: listar e restaurar ---------- */
 async function listCopies(){
@@ -101,10 +112,12 @@ async function listCopies(){
  }catch(e){}
  return out}
 async function restoreCopy(key){
+ /* Contrato (E2): aguardar a fila de escrita ANTES de ler a cópia — a gravação pendente é quem
+    promove o estado atual a state_prev; ler antes podia restaurar a versão errada (pular duas). */
+ await writeChain;
  const rec=await idbGet(key);
  if(!intactRec(rec))throw Error('Esta cópia não está íntegra.');
  const m=migrateState(rec);
- await writeChain;
  state={shifts:m.shifts,settings:{...DEFAULTS,...m.settings},fines:m.fines,book:m.book};
  unlockSave();save();await writeChain;applyTheme()}
 /* apaga o estado e todas as cópias internas (usado por "Limpar todos os dados") */
@@ -120,5 +133,12 @@ async function storageInfo(){
  return r}
 async function askPersist(){try{if(navigator.storage&&navigator.storage.persist)return await navigator.storage.persist()}catch(e){}return false}
 
-function applyTheme(){const l=state.settings.theme==='light';document.documentElement.dataset.theme=l?'light':'dark';try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#EEF2F7':'#0B1626'}catch(e){}}
+function applyTheme(){const t=themeInfo(currentTheme());state.settings.theme=t.id;document.documentElement.dataset.theme=t.id;try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bar}catch(e){}paintEmblem(t.id)}
+/* emblema do tema no logo do topo e no splash (v7.1); branco volta ao SVG original.
+   Se a imagem falhar, o onerror esconde o <img> e o SVG reaparece. */
+function paintEmblem(id){document.querySelectorAll('.logo,.sp-mark').forEach(el=>{const svg=el.querySelector('svg');let img=el.querySelector('img.emblem-img');
+ if(!img){img=document.createElement('img');img.className='emblem-img';img.alt='';img.setAttribute('aria-hidden','true');
+  img.onerror=()=>{img.style.display='none';if(svg)svg.style.display=''};el.appendChild(img)}
+ if(id==='branco'){img.style.display='none';if(svg)svg.style.display=''}
+ else{img.src='img/temas/emblema-'+id+'.webp';img.style.display='block';if(svg)svg.style.display='none'}})}
 function toast(msg,label,fn){const t=$('toast');t.innerHTML=`<span>${esc(msg)}</span>${label?`<button type="button" id="toastAct">${esc(label)}</button>`:''}`;t.classList.remove('hidden');if(label)$('toastAct').onclick=()=>{clearTimeout(toastTimer);t.classList.add('hidden');fn()};clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),label?9000:3500)}

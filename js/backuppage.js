@@ -13,7 +13,6 @@ function bkRange(p){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=x=>iso
  if(p==='prev')return[d(new Date(y,m-1,1)),d(new Date(y,m,1)),'mes-anterior'];
  if(p==='year')return[d(new Date(y,0,1)),d(new Date(y+1,0,1)),String(y)];
  return['0000-00-00','9999-99-99','tudo']}
-function bkPeriodLabel(p){return{all:'todo o período',month:'este mês',prev:'mês anterior',year:'este ano'}[p]||''}
 async function exportShiftsCsv(p){
  const [a,b,tag]=bkRange(p),pay=curPay(),list=sortedShifts(state.shifts.filter(s=>s.date>=a&&s.date<b));
  if(!list.length){toast('Nenhum plantão neste período.');return}
@@ -42,7 +41,12 @@ function bkConfirmUndo(){if(!confirm('Voltar à versão anterior à última alte
 async function bkClear(){
  if(!confirm('ATENÇÃO: isso apagará todos os plantões, pré-autuações, configurações e também as cópias internas deste aparelho. Faça um backup antes, se quiser preservá-los. Continuar?'))return;
  if(!confirm('Confirmação final: apagar permanentemente os dados?'))return;
- try{localStorage.removeItem(STORE)}catch(e){}await wipeAllData();state={shifts:[],settings:{...DEFAULTS},fines:[],book:[]};unlockSave();save();applyTheme();renderAll();toast('Dados locais limpos.')}
+ if(typeof pushWipe==='function')await pushWipe();/* desinscreve, avisa o servidor e apaga as chaves gcm_push_* */
+ try{localStorage.removeItem(STORE)}catch(e){}
+ await wipeAllData();/* aguarda a fila de escrita e apaga estado + cópias internas */
+ state={shifts:[],settings:{...DEFAULTS},fines:[],book:[]};unlockSave();save();await writeChain;/* estado novo gravado antes de anunciar a limpeza */
+ nameOpen=false;nameSkipped=false;/* aparelho como novo: as boas-vindas podem aparecer de novo */
+ applyTheme();renderAll();toast('Dados locais limpos.')}
 (function(){
  const pg=$('page-backup');if(!pg)return;
  pg.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const a=b.dataset.bk;

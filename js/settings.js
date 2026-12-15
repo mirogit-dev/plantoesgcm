@@ -37,7 +37,7 @@ function renderSettings(){
 (function(){
  $('setBack').onclick=()=>navigate(settingsFrom);
  $('cardGoal').addEventListener('toggle',()=>{if($('cardGoal').open){if(!$('gSave'))mountGoalCard()}else{$('setGoalForm').innerHTML='';fillGoal()}});
- document.querySelectorAll('[data-theme-opt]').forEach(b=>b.onclick=()=>{if(!ready())return;state.settings.theme=b.dataset.themeOpt;state.settings.themeUser=true;applyTheme();save();renderSettings()});
+ document.querySelectorAll('[data-theme-opt]').forEach(b=>b.onclick=()=>{if(setTheme(b.dataset.themeOpt))renderSettings()}); /* setTheme (js/theme.js) já guarda ready, salva e sincroniza */
  $('setSpecial').onchange=()=>{if(!ready())return;state.settings.includeSpecial=$('setSpecial').checked;if(save()){renderAll();toast('Configurações salvas.')}};
  const saved=(fill)=>{if(save()){fill();renderAll();toast('Configurações salvas.')}};
  $('saveProfile').onclick=()=>{if(!ready())return;const nm=cleanName($('setName').value);if(!nm){toast('Informe o nome de guerra.');return}state.settings.userName=nm;saved(fillProfile)};

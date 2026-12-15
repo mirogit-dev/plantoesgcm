@@ -1,15 +1,35 @@
 'use strict';
-/* ---------- botão de tema: cicla branco -> azul -> pmu -> verde (v7) ---------- */
-ICONS.sun='<circle class="d" cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>';
-ICONS.moon='<path class="d" d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>';
+/* ---------- botão "Tema" no topo + popup de escolha (v7.2) ----------
+   Antes era um botão sol/lua que cicla os 4 temas; o Pablo pediu um botão
+   chamado "Tema" que abre um popup com os temas para selecionar e salvar.
+   O seletor de Configurações → Aparência continua existindo: os dois usam
+   setTheme() e ficam sincronizados. */
+ICONS.palette='<path class="d" d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.2-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2H17a4.5 4.5 0 0 0 4.5-4.5C21.3 6 17.1 3 12 3z"/><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.2-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2H17a4.5 4.5 0 0 0 4.5-4.5C21.3 6 17.1 3 12 3z"/><path d="M7.5 10.5h.01M12 7.5h.01M16.5 10.5h.01" stroke-width="2.8"/>';
 function renderThemeBtn(){
- const b=$('themeBtn');if(!b)return;const cur=themeInfo(currentTheme()),nx=nextTheme(cur.id);
- b.innerHTML=IC(cur.dark?'moon':'sun');b.classList.toggle('is-moon',cur.dark);
- const l=`Tema ${cur.label} ativo. Tocar para ${nx.label}`;b.setAttribute('aria-label',l);b.title=l}
-function toggleTheme(){
- state.settings.theme=nextTheme(currentTheme()).id;state.settings.themeUser=true;
- const b=$('themeBtn');if(b){b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin')}
- applyTheme();save();renderThemeBtn()}
+ const b=$('themeBtn');if(!b)return;const cur=themeInfo(currentTheme());
+ b.innerHTML=IC('palette')+'<span>Tema</span>';
+ const l=`Tema: ${cur.label}. Tocar para trocar`;b.setAttribute('aria-label',l);b.title=l}
+/* fonte única da troca de tema (popup do topo e Configurações) */
+function setTheme(id){
+ if(!stateLoaded){toast('Aguarde o app carregar.');return false}
+ state.settings.theme=themeId(id);state.settings.themeUser=true;
+ applyTheme(); /* prévia ao vivo + renderThemeBtn (applyTheme é envolvido abaixo) */
+ const ok=save();
+ if(!ok)toast('Tema aplicado, mas não foi possível guardar a escolha neste aparelho.');
+ /* sincroniza popup, seletor das Configurações e o resumo do card Aparência */
+ const tid=currentTheme();
+ document.querySelectorAll('[data-theme-opt],[data-theme-pop]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.themeOpt||x.dataset.themePop)===tid)));
+ const sum=$('sumTheme');if(sum)sum.textContent=`Tema: ${themeInfo(tid).label}`;
+ return ok}
+function openThemePicker(){
+ if(!stateLoaded){toast('Aguarde o app carregar.');return}
+ const cur=currentTheme();
+ const opts=THEMES.map(t=>`<button type="button" class="theme-opt" data-theme-pop="${t.id}" aria-pressed="${String(t.id===cur)}"><span class="theme-prev tp-${t.id}" aria-hidden="true">${t.id==='branco'?'':`<img src="img/temas/emblema-${t.id}.webp" alt="">`}</span><span class="theme-name">${t.label}</span><small>${t.desc}</small></button>`).join('');
+ const close=openModal(`<div class="modal-head"><h2>🎨 Tema</h2><button type="button" class="icon-btn" id="thClose" aria-label="Fechar">×</button></div><div class="hint" style="margin-bottom:12px">Toque num tema para aplicar e salvar na hora. A escolha fica guardada neste aparelho.</div><div class="theme-grid" role="group" aria-label="Tema do aplicativo">${opts}</div><div class="form-actions"><button type="button" class="btn primary" id="thDone">Pronto</button></div>`);
+ /* tocar aplica+salva e mantém o popup aberto p/ comparar; fechar sem tocar não muda nada */
+ document.querySelectorAll('[data-theme-pop]').forEach(b=>b.onclick=()=>setTheme(b.dataset.themePop));
+ $('thClose').onclick=close;$('thDone').onclick=close;
+ const on=document.querySelector('[data-theme-pop][aria-pressed="true"]');if(on)on.focus()}
 (function(){
  const a=applyTheme;applyTheme=function(){a();renderThemeBtn()};
- const b=$('themeBtn');if(b)b.onclick=toggleTheme;renderThemeBtn()})();
+ const b=$('themeBtn');if(b)b.onclick=openThemePicker;renderThemeBtn()})();

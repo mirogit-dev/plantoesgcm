@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='7.1';
+const SCHEMA_VERSION=2,APP_VERSION='7.2';
 const MIN=60000,H=3600000,DAY=86400000;
 const TYPES={normal:{label:'Plantão Normal',icon:'🛡️',color:'var(--normal)'},ras:{label:'RAS',icon:'🚓',color:'var(--ras)'},especial:{label:'RAS Especial',icon:'⭐',color:'var(--especial)'},curso:{label:'Curso',icon:'🎓',color:'var(--curso)'},outros:{label:'Outros',icon:'📌',color:'var(--outros)'}};
 const isCurso=s=>!!s&&s.type==='curso';
@@ -51,14 +51,13 @@ function countsRas(s){return s.type==='ras'||(state.settings.includeSpecial&&s.t
    Migração: 'light'->'branco', 'dark'->'azul', inválido->'branco'.
    Quem nunca escolheu (themeUser falso) fica no Branco, como antes. */
 const THEMES=[
- {id:'branco',label:'Branco',bar:'#EEF2F7',dark:false},
- {id:'azul',label:'Azul Marinho',bar:'#0B1626',dark:true},
- {id:'pmu',label:'Polícia Municipal (PMU)',bar:'#101216',dark:true},
- {id:'verde',label:'Verde Militar',bar:'#141A12',dark:true}];
+ {id:'branco',label:'Branco',desc:'Claro, o padrão de sempre',bar:'#EEF2F7',dark:false},
+ {id:'azul',label:'Azul Marinho',desc:'Escuro azul e dourado',bar:'#0B1626',dark:true},
+ {id:'pmu',label:'Polícia Municipal (PMU)',desc:'Grafite tático e prata',bar:'#101216',dark:true},
+ {id:'verde',label:'Verde Militar',desc:'Verde-oliva e areia',bar:'#141A12',dark:true}];
 const themeId=v=>v==='light'?'branco':v==='dark'?'azul':(THEMES.some(t=>t.id===v)?v:'branco');
 const themeInfo=v=>THEMES.find(t=>t.id===themeId(v));
 const currentTheme=()=>state.settings.themeUser?themeId(state.settings.theme):'branco';
-const nextTheme=v=>THEMES[(THEMES.findIndex(t=>t.id===themeId(v))+1)%THEMES.length];
 
 /* ---------- funções opcionais (v6.9, branch musegcm) ----------
    Core (sempre ativas, sem checkbox): home, register, backup, settings.

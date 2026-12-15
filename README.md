@@ -1,7 +1,7 @@
 # Plantões GCM
 
 App web (PWA) para a Guarda Civil Municipal organizar **plantões, RAS e vencimentos a receber**.
-Feito em HTML, CSS e JavaScript puros, tudo roda no aparelho e os dados ficam guardados nele (o único servidor é o dos lembretes, que não recebe os dados dos plantões).
+Feito em HTML, CSS e JavaScript puros, tudo roda no aparelho e os dados ficam guardados nele (o único servidor é o dos lembretes, que guarda só os horários dos avisos e a inscrição do aparelho).
 
 Publicado em: https://plantoesgcm.pages.dev/
 

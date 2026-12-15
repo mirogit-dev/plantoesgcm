@@ -7,7 +7,7 @@
 /* endereço do Worker (push-server/LEIAME.md). Vazio = recurso ainda não configurado. */
 const PUSH_SERVER=(window.GCM_PUSH_SERVER||'https://plantoes-push.escreva-pablo.workers.dev').replace(/\/+$/,'');
 const PUSH_LEADS=[['h24',1440,'24 horas antes'],['h12',720,'12 horas antes'],['h1',60,'1 hora antes']];
-const PUSH_MARK='gcm_push_sync';
+const PUSH_MARK='gcm_push_sync',PUSH_OK='gcm_push_ok',PUSH_SECRET='gcm_push_secret',PUSH_PENDING='gcm_push_pending';
 let pushTimer=null,pushChain=Promise.resolve(),pushError='';
 
 const notifyCfg=()=>({on:false,h24:true,h12:true,h1:true,...(state.settings.notify||{})});
@@ -21,30 +21,57 @@ function pushList(){
  for(const e of events)for(const [key,lead] of PUSH_LEADS){const at=e.start-lead*MIN;if(cfg[key]&&at>now&&at<now+125*DAY)out.push({k:e.k,lead,at,exp:e.start})}
  return out.sort((a,b)=>a.at-b.at).slice(0,400)}
 
+const pushStore=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}return null};
+/* segredo deste aparelho: o servidor só aceita alterações da inscrição com ele */
+let secretMem='';
+function pushSecret(){
+ let s=pushStore(PUSH_SECRET)||secretMem;
+ if(!s){s=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');pushStore(PUSH_SECRET,s)}
+ return secretMem=s}
 async function pushApi(path,body){
- const r=await fetch(PUSH_SERVER+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true}:undefined);
+ const opt=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,secret:body.secret||pushSecret()}),keepalive:true}:{};
+ if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opt.signal=AbortSignal.timeout(10000);
+ const r=await fetch(PUSH_SERVER+path,opt);
  const data=await r.json().catch(()=>({}));
- if(!r.ok)throw Error(data.error||'O servidor de lembretes não respondeu.');
+ if(!r.ok){const e=Error(data.error||'O servidor de lembretes não respondeu.');e.status=r.status;throw e}
  return data}
 const keyBytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 async function pushSubscription(create){
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
  if(!sub&&create){const {key}=await pushApi('/key');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(key)})}
  return sub}
-const pushMark=v=>{try{if(v===undefined)return localStorage.getItem(PUSH_MARK);v?localStorage.setItem(PUSH_MARK,v):localStorage.removeItem(PUSH_MARK)}catch(e){}return null};
+/* se a chave do servidor mudou (banco recriado), faz a inscrição de novo */
+async function pushCheckKey(sub){
+ const used=sub.options&&sub.options.applicationServerKey;if(!used)return sub;
+ const {key}=await pushApi('/key'),now=keyBytes(key),old=new Uint8Array(used);
+ if(now.length===old.length&&now.every((b,i)=>b===old[i]))return sub;
+ await sub.unsubscribe();return pushSubscription(true)}
 
+/* avisa o servidor sobre inscrições desativadas sem internet */
+async function pushFlushPending(){
+ const raw=pushStore(PUSH_PENDING);if(!raw||!PUSH_SERVER)return;
+ try{await pushApi('/unsubscribe',JSON.parse(raw))}catch(e){if(e.status!==403)return}
+ pushStore(PUSH_PENDING,'')}
+/* primeiro no aparelho (para de receber na hora), depois no servidor */
 async function pushUnsubscribe(){
- const sub=await pushSubscription(false);if(!sub)return;
- await pushApi('/unsubscribe',{endpoint:sub.endpoint});await sub.unsubscribe();pushMark('')}
+ const sub=await pushSubscription(false);
+ if(sub){pushStore(PUSH_PENDING,JSON.stringify({endpoint:sub.endpoint,secret:pushSecret()}));await sub.unsubscribe();pushStore(PUSH_MARK,'');pushStore(PUSH_OK,'')}
+ await pushFlushPending()}
 
 /* envia a agenda de lembretes; só repete quando algo mudou (ou uma vez por dia) */
 async function pushSyncNow(force){
  if(!PUSH_SERVER||!pushSupported()||saveBlocked)return;
  if(!notifyCfg().on)return pushUnsubscribe();
  if(Notification.permission!=='granted')return;
- const sub=await pushSubscription(true),list=pushList(),mark=hash53(sub.endpoint+stable(list)+isoDate(new Date()));
- if(!force&&mark===pushMark())return;
- await pushApi('/sync',{subscription:sub.toJSON(),reminders:list});pushMark(mark)}
+ await pushFlushPending();
+ let sub=await pushSubscription(true);const list=pushList(),sig=()=>hash53(sub.endpoint+stable(list)+isoDate(new Date()));
+ if(!force&&sig()===pushStore(PUSH_MARK))return;
+ sub=await pushCheckKey(sub);
+ const send=()=>pushApi('/sync',{subscription:sub.toJSON(),reminders:list});
+ let res;
+ try{res=await send()}
+ catch(e){if(e.status!==403)throw e;await sub.unsubscribe();sub=await pushSubscription(true);res=await send()} /* segredo perdido: nova inscrição */
+ pushStore(PUSH_MARK,sig());pushStore(PUSH_OK,JSON.stringify({at:Date.now(),count:Number.isInteger(res.count)?res.count:list.length}))}
 function pushSync(force){
  pushChain=pushChain.then(()=>pushSyncNow(force)).then(()=>{pushError=''}).catch(e=>{pushError=e.message||'Sem conexão.'});
  return pushChain}
@@ -65,7 +92,8 @@ async function pushEnable(){
 /* ---------- card nas Configurações ---------- */
 function pushSummary(){
  const l=pushList();
- if(l.length)return `Ativadas neste aparelho. ${l.length} lembrete(s) programado(s). Próximo aviso: ${fmtDT(l[0].at)}.`;
+ let ok=null;try{ok=JSON.parse(pushStore(PUSH_OK))}catch(e){}
+ if(l.length)return `Ativadas neste aparelho. ${ok?`O servidor confirmou ${ok.count} lembrete(s) em ${fmtDT(ok.at)}`:`${l.length} lembrete(s) aguardando confirmação do servidor`}. Próximo aviso: ${fmtDT(l[0].at)}.`;
  return 'Ativadas neste aparelho. Nenhum aviso a programar: não há evento previsto cujo horário de aviso ainda vá chegar (um evento que começa em menos de 1 hora, por exemplo, já não recebe aviso).'}
 function paintNotify(msg){
  const supported=pushSupported(),denied=supported&&Notification.permission==='denied';

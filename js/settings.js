@@ -3,6 +3,8 @@
    O HTML é fixo no index.html (cada campo existe uma única vez). Os campos são preenchidos ao entrar
    na página; renderSettings só atualiza os resumos, para não apagar o que está sendo digitado. */
 let settingsFrom='home';
+/* antes de os dados carregarem, salvar poderia sobrescrevê-los com os padrões */
+const ready=()=>{if(!stateLoaded)toast('Aguarde o app carregar.');return stateLoaded};
 const setCards=()=>[...document.querySelectorAll('#page-settings details')];
 const fillProfile=()=>{$('setName').value=state.settings.userName||''};
 const fillRest=()=>{$('setRest').value=state.settings.restHours};
@@ -11,7 +13,7 @@ const fillHolidays=()=>{$('setHol').checked=state.settings.showHolidays!==false;
 function mountGoalCard(){
  const box=$('setGoalForm'),ym=nowYM(),card=$('cardGoal');
  box.innerHTML=goalFormHtml(ym);
- bindGoalForm(ym,{before:()=>{state.settings.includeSpecial=$('setSpecial').checked},
+ bindGoalForm(ym,{
   done:()=>{card.open=false;toast('Meta de RAS salva.')},
   cancel:()=>{fillGoal();card.open=false}})}
 function enterSettings(){
@@ -32,10 +34,11 @@ function renderSettings(){
  $('setBack').onclick=()=>navigate(settingsFrom);
  $('cardGoal').addEventListener('toggle',()=>{if($('cardGoal').open){if(!$('gSave'))mountGoalCard()}else{$('setGoalForm').innerHTML='';fillGoal()}});
  $('setTheme').onchange=()=>{state.settings.theme=$('setTheme').value;state.settings.themeUser=true;applyTheme();save();renderSettings()};
- const saved=(fill)=>{save();fill();renderAll();toast('Configurações salvas.')};
- $('saveProfile').onclick=()=>{const nm=cleanName($('setName').value);if(!nm){toast('Informe o nome de guerra.');return}state.settings.userName=nm;saved(fillProfile)};
- $('saveRest').onclick=()=>{const v=$('setRest').value,rest=Number(v);if(!Number.isFinite(rest)||rest<0||rest>48){toast('Confira o descanso (0–48 horas).');return}state.settings.restHours=rest;saved(fillRest)};
- $('saveHolidays').onclick=()=>{state.settings.showHolidays=$('setHol').checked;state.settings.holidaysExtra=$('setHolX').value.slice(0,2000);saved(fillHolidays)};
+ $('setSpecial').onchange=()=>{if(!ready())return;state.settings.includeSpecial=$('setSpecial').checked;if(save()){renderAll();toast('Configurações salvas.')}};
+ const saved=(fill)=>{if(save()){fill();renderAll();toast('Configurações salvas.')}};
+ $('saveProfile').onclick=()=>{if(!ready())return;const nm=cleanName($('setName').value);if(!nm){toast('Informe o nome de guerra.');return}state.settings.userName=nm;saved(fillProfile)};
+ $('saveRest').onclick=()=>{if(!ready())return;const v=$('setRest').value,rest=Number(v);if(v.trim()===''||!Number.isFinite(rest)||rest<0||rest>48){toast('Confira o descanso (0–48 horas).');return}state.settings.restHours=rest;saved(fillRest)};
+ $('saveHolidays').onclick=()=>{if(!ready())return;state.settings.showHolidays=$('setHol').checked;state.settings.holidaysExtra=$('setHolX').value.slice(0,2000);saved(fillHolidays)};
 })();
 /* ---------- identificação do usuário e grupamento ---------- */
 function cleanName(s){return String(s==null?'':s).replace(/\s+/g,' ').trim().replace(/^gcm\s+/i,'').trim().slice(0,30)}

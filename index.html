@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=50">
-<link rel="stylesheet" href="css/pay.css?v=50">
-<link rel="stylesheet" href="css/book.css?v=50">
-<link rel="stylesheet" href="css/brand.css?v=50">
+<link rel="stylesheet" href="css/app.css?v=51">
+<link rel="stylesheet" href="css/pay.css?v=51">
+<link rel="stylesheet" href="css/book.css?v=51">
+<link rel="stylesheet" href="css/brand.css?v=51">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -101,7 +101,7 @@
   <details class="card set-card" id="cardRest"><summary><span class="set-t"><b>😴 Descanso e regras</b><small id="sumRest"></small></span></summary>
    <div class="set-body"><div class="form-group"><label for="setRest">Descanso mínimo (horas)</label><input id="setRest" type="number" min="0" max="48" step=".5" inputmode="decimal"><span class="hint">Usado nos alertas de intervalo entre plantões.</span></div><div class="form-actions"><button class="btn primary" type="button" id="saveRest">Salvar</button></div></div></details>
   <details class="card set-card" id="cardNotify"><summary><span class="set-t"><b>🔔 Notificações e Lembretes</b><small id="sumNotify"></small></span></summary>
-   <div class="set-body"><div class="notice" id="ntStatus" aria-live="polite"></div><label class="set-check"><input id="nt_h24" type="checkbox"> Avisar 24 horas antes</label><label class="set-check"><input id="nt_h12" type="checkbox"> Avisar 12 horas antes</label><label class="set-check"><input id="nt_h1" type="checkbox"> Avisar 1 hora antes</label><span class="hint">Precisa de internet. A economia de bateria do celular pode atrasar o aviso.</span><div class="form-actions"><button class="btn primary hidden" type="button" id="ntOn">Ativar notificações</button><button class="btn hidden" type="button" id="ntTest">Testar notificação</button><button class="btn danger hidden" type="button" id="ntOff">Desativar</button></div></div></details>
+   <div class="set-body"><div class="notice" id="ntStatus" aria-live="polite"></div><span class="hint">Para avisar com o app fechado, o servidor de lembretes guarda só os horários dos avisos, um código de cada evento e a inscrição deste aparelho, sem local, nome ou observações. Desativar apaga do servidor.</span><label class="set-check"><input id="nt_h24" type="checkbox"> Avisar 24 horas antes</label><label class="set-check"><input id="nt_h12" type="checkbox"> Avisar 12 horas antes</label><label class="set-check"><input id="nt_h1" type="checkbox"> Avisar 1 hora antes</label><span class="hint">Precisa de internet. A economia de bateria do celular pode atrasar o aviso.</span><div class="form-actions"><button class="btn primary hidden" type="button" id="ntOn">Ativar notificações</button><button class="btn hidden" type="button" id="ntTest">Testar notificação</button><button class="btn danger hidden" type="button" id="ntOff">Desativar</button></div></div></details>
   <details class="card set-card" id="cardHolidays"><summary><span class="set-t"><b>🎉 Feriados na agenda</b><small id="sumHolidays"></small></span></summary>
    <div class="set-body"><label class="set-check"><input id="setHol" type="checkbox"> Mostrar feriados no calendário</label><div class="form-group"><label for="setHolX">Meus feriados (opcional)</label><textarea id="setHolX" rows="4" placeholder="28/03 Aniversário de Campos&#10;10/05/2027 Folga especial" spellcheck="false"></textarea><span class="hint">Um por linha: dia/mês e nome. Com o ano, vale só naquele ano. Nacionais, do RJ, de Campos e pontos facultativos já estão incluídos; confira as datas municipais no decreto.</span></div><div class="form-actions"><button class="btn primary" type="button" id="saveHolidays">Salvar</button></div></div></details>
 </section>
@@ -123,7 +123,7 @@
    <div id="stInfo" class="st-info"><div class="hint">Verificando…</div></div>
    <div class="bk-actions" style="margin-top:12px"><button class="btn" type="button" data-bk="copies">🗂 Cópias internas</button><button class="btn" type="button" data-bk="persist">🛡 Pedir proteção</button></div></div>
   <div class="card bk-danger"><div class="card-head"><h3>Zona de perigo</h3></div><div class="hint" style="margin-bottom:10px">Apaga tudo deste aparelho: plantões, pré-autuações, configurações e cópias internas. Faça um backup antes.</div><button class="btn danger" type="button" data-bk="clear">Limpar todos os dados</button></div>
-  <div class="notice">Os dados ficam só neste aparelho e não são enviados a nenhum servidor. Guarde os backups fora do celular (Drive, e-mail) para não perder tudo se o aparelho for perdido ou formatado.</div>
+  <div class="notice">Os dados ficam só neste aparelho. Se você ativar as notificações, apenas os horários dos avisos e a inscrição do aparelho vão ao servidor de lembretes. Guarde os backups fora do celular (Drive, e-mail) para não perder tudo se o aparelho for perdido ou formatado.</div>
 </section>
 
 <section id="page-book" class="page">
@@ -191,42 +191,42 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=50"></script>
-<script src="js/icons.js?v=50"></script>
-<script src="js/copy.js?v=50"></script>
-<script src="js/pay.js?v=50"></script>
-<script src="js/storage.js?v=50"></script>
-<script src="js/theme.js?v=50"></script>
-<script src="js/rich.js?v=50"></script>
-<script src="js/components.js?v=50"></script>
-<script src="js/feriados.js?v=50"></script>
-<script src="js/meta.js?v=50"></script>
-<script src="js/home.js?v=50"></script>
-<script src="js/marks.js?v=50"></script>
-<script src="js/rasag.js?v=50"></script>
-<script src="js/crew.js?v=50"></script>
-<script src="js/swapcard.js?v=50"></script>
-<script src="js/cursostats.js?v=50"></script>
-<script src="js/book.js?v=50"></script>
-<script src="js/share.js?v=50"></script>
-<script src="js/list-stats.js?v=50"></script>
-<script src="js/vencimentos.js?v=50"></script>
-<script src="js/rasr.js?v=50"></script>
-<script src="js/render.js?v=50"></script>
-<script src="js/forms.js?v=50"></script>
-<script src="js/settings.js?v=50"></script>
-<script src="js/backup.js?v=50"></script>
-<script src="js/backuppage.js?v=50"></script>
-<script src="js/native.js?v=50"></script>
-<script src="js/ics.js?v=50"></script>
-<script src="js/ctb.js?v=50"></script>
-<script src="js/pdf.js?v=50"></script>
-<script src="js/finepdf.js?v=50"></script>
-<script src="js/fines.js?v=50"></script>
-<script src="js/push.js?v=50"></script>
-<script src="js/events.js?v=50"></script>
-<script src="js/menu.js?v=50"></script>
-<script src="js/fx.js?v=50"></script>
+<script src="js/core.js?v=51"></script>
+<script src="js/icons.js?v=51"></script>
+<script src="js/copy.js?v=51"></script>
+<script src="js/pay.js?v=51"></script>
+<script src="js/storage.js?v=51"></script>
+<script src="js/theme.js?v=51"></script>
+<script src="js/rich.js?v=51"></script>
+<script src="js/components.js?v=51"></script>
+<script src="js/feriados.js?v=51"></script>
+<script src="js/meta.js?v=51"></script>
+<script src="js/home.js?v=51"></script>
+<script src="js/marks.js?v=51"></script>
+<script src="js/rasag.js?v=51"></script>
+<script src="js/crew.js?v=51"></script>
+<script src="js/swapcard.js?v=51"></script>
+<script src="js/cursostats.js?v=51"></script>
+<script src="js/book.js?v=51"></script>
+<script src="js/share.js?v=51"></script>
+<script src="js/list-stats.js?v=51"></script>
+<script src="js/vencimentos.js?v=51"></script>
+<script src="js/rasr.js?v=51"></script>
+<script src="js/render.js?v=51"></script>
+<script src="js/forms.js?v=51"></script>
+<script src="js/settings.js?v=51"></script>
+<script src="js/backup.js?v=51"></script>
+<script src="js/backuppage.js?v=51"></script>
+<script src="js/native.js?v=51"></script>
+<script src="js/ics.js?v=51"></script>
+<script src="js/ctb.js?v=51"></script>
+<script src="js/pdf.js?v=51"></script>
+<script src="js/finepdf.js?v=51"></script>
+<script src="js/fines.js?v=51"></script>
+<script src="js/push.js?v=51"></script>
+<script src="js/events.js?v=51"></script>
+<script src="js/menu.js?v=51"></script>
+<script src="js/fx.js?v=51"></script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

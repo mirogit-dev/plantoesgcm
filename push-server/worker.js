@@ -13,6 +13,7 @@ const PREVIEW_ORIGIN = /^https:\/\/[a-z0-9-]+\.plantoesgcm\.pages\.dev$/;
 const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
 const SUBJECT = 'https://plantoesgcm.pages.dev';
 const LEADS = [1440, 720, 60];
+const MAX_TRIES = 8, RETENTION = 180 * 86400000, PER_MINUTE = 60;
 const MAX_REMINDERS = 400, MAX_AHEAD = 130 * 86400000, BATCH = 15, TEST_EVERY = 30000;
 
 /* ---------- utilidades ---------- */
@@ -35,6 +36,10 @@ async function setup(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS reminders (endpoint TEXT NOT NULL, k TEXT NOT NULL, lead INTEGER NOT NULL, at INTEGER NOT NULL, exp INTEGER NOT NULL, PRIMARY KEY (endpoint, k, lead, at))'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS reminders_at ON reminders (at)'),
   ]);
+  // colunas criadas depois da primeira versão; "duplicate column" significa que já existem
+  for (const sql of ['ALTER TABLE subs ADD COLUMN secret TEXT', 'ALTER TABLE reminders ADD COLUMN tries INTEGER NOT NULL DEFAULT 0']) {
+    try { await env.DB.prepare(sql).run(); } catch (e) { if (!/duplicate column/i.test(e.message)) throw e; }
+  }
   ready = true;
 }
 
@@ -109,10 +114,27 @@ function validSub(s) {
 }
 function cleanReminders(list, now) {
   if (!Array.isArray(list)) return null;
-  return list.filter(r => r && typeof r.k === 'string' && r.k.length <= 80 && LEADS.includes(r.lead) &&
-    Number.isInteger(r.at) && Number.isInteger(r.exp) && r.at > now && r.at < now + MAX_AHEAD && r.exp > r.at)
+  return list.filter(r => r && typeof r.k === 'string' && r.k.length >= 1 && r.k.length <= 80 && LEADS.includes(r.lead) &&
+    Number.isInteger(r.at) && Number.isInteger(r.exp) && r.at > now && r.at < now + MAX_AHEAD && r.exp - r.at === r.lead * 60000)
     .sort((a, b) => a.at - b.at).slice(0, MAX_REMINDERS)
     .map(r => ({ k: r.k, lead: r.lead, at: r.at, exp: r.exp }));
+}
+
+/* a chave do aparelho precisa ser um ponto válido da curva, senão o envio falharia para sempre */
+async function validKey(p256dh) {
+  try { await crypto.subtle.importKey('raw', unb64u(p256dh), { name: 'ECDH', namedCurve: 'P-256' }, false, []); return true; }
+  catch { return false; }
+}
+/* segredo criado pelo app em cada aparelho: só quem o tem altera, testa ou apaga a inscrição */
+const validSecret = s => typeof s === 'string' && s.length >= 20 && s.length <= 100;
+const digest = async s => b64u(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+/* freio simples por endereço de rede (vale por instância do Worker) */
+const hits = new Map();
+function tooMany(ip, now) {
+  if (hits.size > 5000) hits.clear();
+  const h = hits.get(ip);
+  if (!h || now - h.since > 60000) { hits.set(ip, { since: now, n: 1 }); return false; }
+  return ++h.n > PER_MINUTE;
 }
 
 /* ---------- API usada pelo app ---------- */
@@ -139,14 +161,21 @@ async function handle(request, env) {
   try { body = JSON.parse(text); } catch { return reply({ error: 'JSON inválido' }, 400); }
   if (!body || typeof body !== 'object') return reply({ error: 'JSON inválido' }, 400);
   const now = Date.now();
+  if (tooMany(request.headers.get('CF-Connecting-IP') || '?', now)) return reply({ error: 'muitos pedidos; aguarde um minuto' }, 429);
+  if (!validSecret(body.secret)) return reply({ error: 'atualize o app e tente de novo' }, 400);
+  const secret = await digest(body.secret);
+  const endpoint = path === '/sync' ? body.subscription && body.subscription.endpoint : body.endpoint;
+  if (typeof endpoint !== 'string') return reply({ error: 'dados inválidos' }, 400);
+  const owner = await env.DB.prepare('SELECT secret FROM subs WHERE endpoint = ?1').bind(endpoint).first();
+  if (owner && owner.secret && owner.secret !== secret) return reply({ error: 'aparelho não autorizado' }, 403);
 
   if (path === '/sync') {
     const sub = body.subscription, list = cleanReminders(body.reminders, now);
-    if (!validSub(sub) || !list) return reply({ error: 'dados inválidos' }, 400);
+    if (!validSub(sub) || !list || !(await validKey(sub.keys.p256dh))) return reply({ error: 'dados inválidos' }, 400);
     // apaga só os futuros: um lembrete que já venceu e ainda vai sair no próximo minuto é preservado
     await env.DB.batch([
-      env.DB.prepare('INSERT INTO subs (endpoint, p256dh, auth, updated) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (endpoint) DO UPDATE SET p256dh = ?2, auth = ?3, updated = ?4')
-        .bind(sub.endpoint, sub.keys.p256dh, sub.keys.auth, now),
+      env.DB.prepare('INSERT INTO subs (endpoint, p256dh, auth, updated, secret) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (endpoint) DO UPDATE SET p256dh = ?2, auth = ?3, updated = ?4, secret = ?5')
+        .bind(sub.endpoint, sub.keys.p256dh, sub.keys.auth, now, secret),
       env.DB.prepare('DELETE FROM reminders WHERE endpoint = ?1 AND at > ?2').bind(sub.endpoint, now),
       env.DB.prepare("INSERT OR IGNORE INTO reminders (endpoint, k, lead, at, exp) SELECT ?1, json_extract(value, '$.k'), json_extract(value, '$.lead'), json_extract(value, '$.at'), json_extract(value, '$.exp') FROM json_each(?2)")
         .bind(sub.endpoint, JSON.stringify(list)),
@@ -154,7 +183,6 @@ async function handle(request, env) {
     return reply({ ok: true, count: list.length });
   }
 
-  if (typeof body.endpoint !== 'string') return reply({ error: 'dados inválidos' }, 400);
   if (path === '/unsubscribe') { await forget(env, body.endpoint); return reply({ ok: true }); }
 
   if (path === '/test') {
@@ -173,18 +201,30 @@ async function handle(request, env) {
 export async function dispatch(env, now = Date.now()) {
   await setup(env);
   await env.DB.prepare('DELETE FROM reminders WHERE exp <= ?1').bind(now).run(); // evento já começou: não avisa mais
+  if (now % 3600000 < 60000) { // uma vez por hora: apaga aparelhos sem sincronizar há 180 dias
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM reminders WHERE endpoint IN (SELECT endpoint FROM subs WHERE updated < ?1)').bind(now - RETENTION),
+      env.DB.prepare('DELETE FROM subs WHERE updated < ?1').bind(now - RETENTION),
+    ]);
+  }
   const { results } = await env.DB.prepare(
-    'SELECT r.endpoint, r.k, r.lead, r.at, r.exp, s.p256dh, s.auth FROM reminders r JOIN subs s ON s.endpoint = r.endpoint WHERE r.at <= ?1 ORDER BY r.at LIMIT ?2',
+    'SELECT r.endpoint, r.k, r.lead, r.at, r.exp, s.p256dh, s.auth FROM reminders r JOIN subs s ON s.endpoint = r.endpoint WHERE r.at <= ?1 ORDER BY r.tries, r.at LIMIT ?2',
   ).bind(now, BATCH).all();
-  const done = [], gone = new Set();
+  const done = [], failed = [], gone = new Set();
   await Promise.all(results.map(async r => {
     try {
       const status = await sendPush(env, r, { k: r.k, lead: r.lead, at: r.at }, (r.exp - now) / 1000);
       if (status === 404 || status === 410) gone.add(r.endpoint);
-      else if (status !== 429 && status < 500) done.push(r); // 429/5xx: tenta de novo no próximo minuto
+      else if (status < 300) done.push(r);
+      else failed.push(r); // tenta de novo, depois dos que nunca falharam
       if (status >= 300) console.log('push', status);
-    } catch (e) { console.log('falha no envio', e.message); }
+    } catch (e) { failed.push(r); console.log('falha no envio', e.message); }
   }));
+  if (failed.length) {
+    const where = 'endpoint = ?1 AND k = ?2 AND lead = ?3 AND at = ?4';
+    await env.DB.batch(failed.map(r => env.DB.prepare('UPDATE reminders SET tries = tries + 1 WHERE ' + where).bind(r.endpoint, r.k, r.lead, r.at)));
+    await env.DB.prepare('DELETE FROM reminders WHERE tries >= ?1').bind(MAX_TRIES).run();
+  }
   if (done.length) await env.DB.batch(done.map(r => env.DB.prepare('DELETE FROM reminders WHERE endpoint = ?1 AND k = ?2 AND lead = ?3 AND at = ?4').bind(r.endpoint, r.k, r.lead, r.at)));
   for (const endpoint of gone) await forget(env, endpoint);
   return done.length;
@@ -193,7 +233,11 @@ export async function dispatch(env, now = Date.now()) {
 export default {
   async fetch(request, env) {
     try { return await handle(request, env); }
-    catch (e) { console.log(e.stack || e.message); return new Response('erro no servidor', { status: 500 }); }
+    catch (e) {
+      console.log(e.stack || e.message);
+      const origin = request.headers.get('Origin');
+      return new Response('erro no servidor', { status: 500, headers: allowedOrigin(env, origin) ? { 'Access-Control-Allow-Origin': origin } : {} });
+    }
   },
   async scheduled(event, env, ctx) { ctx.waitUntil(dispatch(env)); },
 };

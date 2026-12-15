@@ -1,11 +1,12 @@
-const CACHE='plantoes-gcm-v50';
-const SHELL=['./','index.html','css/app.css?v=50','css/pay.css?v=50','css/book.css?v=50','css/brand.css?v=50','js/core.js?v=50','js/icons.js?v=50','js/copy.js?v=50','js/pay.js?v=50','js/storage.js?v=50','js/theme.js?v=50','js/rich.js?v=50','js/components.js?v=50','js/feriados.js?v=50','js/meta.js?v=50','js/home.js?v=50','js/marks.js?v=50','js/rasag.js?v=50','js/crew.js?v=50','js/swapcard.js?v=50','js/cursostats.js?v=50','js/book.js?v=50','js/share.js?v=50','js/list-stats.js?v=50','js/vencimentos.js?v=50','js/rasr.js?v=50','js/render.js?v=50','js/forms.js?v=50','js/settings.js?v=50','js/backup.js?v=50','js/backuppage.js?v=50','js/native.js?v=50','js/ics.js?v=50','js/ctb.js?v=50','js/pdf.js?v=50','js/finepdf.js?v=50','js/fines.js?v=50','js/push.js?v=50','js/events.js?v=50','js/menu.js?v=50','js/fx.js?v=50','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/app-icon.svg','icons/favicon-32.png','icons/maskable-512.png'];
+const CACHE='plantoes-gcm-v51';
+const SHELL=['./','index.html','css/app.css?v=51','css/pay.css?v=51','css/book.css?v=51','css/brand.css?v=51','js/core.js?v=51','js/icons.js?v=51','js/copy.js?v=51','js/pay.js?v=51','js/storage.js?v=51','js/theme.js?v=51','js/rich.js?v=51','js/components.js?v=51','js/feriados.js?v=51','js/meta.js?v=51','js/home.js?v=51','js/marks.js?v=51','js/rasag.js?v=51','js/crew.js?v=51','js/swapcard.js?v=51','js/cursostats.js?v=51','js/book.js?v=51','js/share.js?v=51','js/list-stats.js?v=51','js/vencimentos.js?v=51','js/rasr.js?v=51','js/render.js?v=51','js/forms.js?v=51','js/settings.js?v=51','js/backup.js?v=51','js/backuppage.js?v=51','js/native.js?v=51','js/ics.js?v=51','js/ctb.js?v=51','js/pdf.js?v=51','js/finepdf.js?v=51','js/fines.js?v=51','js/push.js?v=51','js/events.js?v=51','js/menu.js?v=51','js/fx.js?v=51','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/app-icon.svg','icons/favicon-32.png','icons/maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
   // Rede primeiro (pega atualizações); se estiver offline, usa o cache.
-  e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('index.html'))));
+  e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}return r})
+    .catch(()=>caches.match(e.request).then(m=>m||(e.request.mode==='navigate'?caches.match('index.html'):Response.error()))));
 });
 
 /* ---------- lembretes por push (v6.7): o texto é montado aqui, com os dados do aparelho ---------- */
@@ -53,8 +54,12 @@ function reminderText(st,msg){
 self.addEventListener('push',e=>{
   let msg={};try{msg=e.data.json()}catch(x){}
   e.waitUntil(readState().then(st=>{
-    const [title,body]=reminderText(st,msg);
-    return self.registration.showNotification(title,{body,icon:'icons/icon-192.png',lang:'pt-BR',tag:msg.test?'teste':`${msg.k}-${msg.lead}`})}))});
+    const [title,body]=reminderText(st,msg),ev=msg.test?null:findEvent(st,msg.k);
+    return self.registration.showNotification(title,{body,icon:'icons/icon-192.png',lang:'pt-BR',tag:msg.test?'teste':`${msg.k}-${msg.lead}`,data:{date:ev?ev.date:''}})}))});
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>list.length?list[0].focus():self.clients.openWindow('./')))});
+  const date=(e.notification.data||{}).date||'';
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
+    if(!list.length)return self.clients.openWindow(date?`./?dia=${date}`:'./');
+    if(date)list[0].postMessage({type:'abrir-dia',date});
+    return list[0].focus()}))});

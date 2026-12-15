@@ -19,7 +19,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='backupnow')exportBackup();
  else if(act==='backuplater')snoozeBackup();
  else if(act==='plan')openPlanDialog();
- else if(act==='goal')openGoalDialog();
+ else if(act==='goal')openGoalDialog(b.dataset.ym);
  else if(act==='share')openShareDialog();
  else if(act==='planclear'){plan.on=false;plan.from='';plan.to='';planSave();renderCalendar()}
  else if(act==='swappend')showSwapsPending();
@@ -42,4 +42,7 @@ $('statsStart').onchange=renderStats;$('statsEnd').onchange=renderStats;
 $('basisSeg').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;basis=b.dataset.b;document.querySelectorAll('#basisSeg .seg-btn').forEach(x=>x.classList.toggle('on',x===b));renderStats()});
 setInterval(()=>{renderHeader();if(page==='home'&&!closeModalFn){renderKpis()}},60000);
 
-loadState().then(renderAll,renderAll).then(pushStart);
+/* toque na notificação: abre a agenda no dia do evento */
+function openDay(ds){if(!/^\d{4}-\d{2}-\d{2}$/.test(ds||''))return;selectedDate=ds;viewDate=parseDate(ds);viewDate.setDate(1);viewDate.setHours(12);navigate('home')}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='abrir-dia')openDay(e.data.date)});
+loadState().then(renderAll,renderAll).then(()=>{stateLoaded=true;if(page==='settings')enterSettings();openDay(new URLSearchParams(location.search).get('dia'));pushStart()});

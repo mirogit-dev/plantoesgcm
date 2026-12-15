@@ -18,7 +18,7 @@ function goalData(ym){
 const mvGoal=c=>state.settings.hideValues?'R$ •••••':fmtBRL(c);
 function goalCard(ym){
  ym=ym||nowYM();const d=goalData(ym),mes=ymLabel(ym).split(' ')[0].toLowerCase();
- const head=`<div class="label goal-head">Meta · ${mes}<button type="button" class="goal-edit" data-act="goal" aria-label="Ajustar meta de RAS">Ajustar</button></div>`;
+ const head=`<div class="label goal-head">Meta · ${mes}<button type="button" class="goal-edit" data-act="goal" data-ym="${ym}" aria-label="Ajustar meta de RAS">Ajustar</button></div>`;
  if(!d.goal)return '';
  const pace=d.daysLeft&&d.need&&!d.met?`<br>${d.daysLeft} dia${d.daysLeft>1?'s':''} restante${d.daysLeft>1?'s':''} · ~1 RAS a cada ${Math.max(1,Math.floor(d.daysLeft/d.need))} dia(s)`:(d.daysLeft&&d.met?'':'');
  let big,txt;
@@ -36,7 +36,7 @@ function goalFormHtml(ym){return `<div class="form-layout">
  <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="gOnly" type="checkbox" style="width:auto"> Valer só para este mês</label><span class="hint">Desmarcado, a meta continua nos meses seguintes até você mudar. Marcado, só ${esc(ymShort(ym))} usa esta meta.</span></div>
  </div><div class="notice" style="margin-top:0">Conta pelo mês em que o RAS é feito (realizados + previstos); o pagamento cai no mês seguinte. A quantidade respeita a opção “Contar RAS Especial” das Configurações; o valor usa as regras de Vencimentos. Deixe em branco (ou 0) para ficar sem meta: o card some da tela inicial.</div>
  <div class="form-actions"><button class="btn primary" id="gSave">Salvar meta</button><button class="btn" id="gCancel">Cancelar</button></div>`}
-function bindGoalForm(ym,{done,cancel,before}){
+function bindGoalForm(ym,{done,cancel}){
  const cur=goalFor(ym),g=state.settings.rasGoal,onlyMonth=!!(g&&g.months&&g.months[ym]);
  let mode=cur.mode;$('gQty').value=cur.qty||'';$('gMoney').value=cur.cents?moneyInput(cur.cents):'';$('gOnly').checked=onlyMonth;
  const avg=goalData(ym).avg;
@@ -50,10 +50,9 @@ function bindGoalForm(ym,{done,cancel,before}){
   else{const c=$('gMoney').value.trim()===''?0:parseMoney($('gMoney').value);if(c===null||c>1e8){toast('Valor inválido. Exemplo: 1.500,00');return}cfg={mode,qty:cur.qty||0,cents:c}}
   const base=sanitizeGoal(state.settings.rasGoal||{def:goalFor(ym)});
   if($('gOnly').checked)base.months[ym]=sanitizeGoalCfg(cfg);else{base.def=sanitizeGoalCfg(cfg);delete base.months[ym]}
-  if(before)before();
-  state.settings.rasGoal=base;save();renderAll();done()}}
-function openGoalDialog(){
- const ym=nowYM();
+  state.settings.rasGoal=base;if(!save())return;renderAll();done()}}
+function openGoalDialog(month){
+ const ym=month||nowYM();
  const close=openModal(`<div class="modal-head"><h2>🎯 Meta de RAS · ${esc(ymLabel(ym))}</h2><button class="icon-btn" id="gClose" aria-label="Fechar">×</button></div>${goalFormHtml(ym)}`);
  $('gClose').onclick=close;
  bindGoalForm(ym,{cancel:close,done:()=>{close();toast('Meta de RAS salva.')}})}

@@ -52,7 +52,7 @@ function idbCommit(snap){return openDB().then(db=>new Promise((res,rej)=>{
  g.onerror=()=>rej(g.error);
  t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}))}
 function save(){
- if(saveBlocked){if(!blockWarned){blockWarned=true;toast('Gravação pausada para proteger seus dados. Restaure um backup em Configurações.')}return false}
+ if(saveBlocked){if(!blockWarned){blockWarned=true;toast('Gravação pausada para proteger seus dados. Restaure um backup em Menu → Backup.')}return false}
  const snap=buildSnap();
  if(!dbOK)return lsSave(snap);
  writeChain=writeChain.then(()=>idbCommit(snap)).then(()=>{lastSaveOK=snap.savedAt}).catch(()=>{dbOK=false;if(!dbWarned){dbWarned=true;toast('Armazenamento principal indisponível; usando o modo simples deste navegador. Exporte um backup.')}lsSave(snap)});
@@ -84,7 +84,7 @@ async function loadState(){
   else if(src===lsRec&&dbOK&&!okI)setTimeout(()=>toast('Dados migrados para o novo armazenamento (IndexedDB).'),600);
  }else if(hadData){
   integrity='falha';saveBlocked=true;
-  setTimeout(()=>alert('Não foi possível ler os dados salvos e não há cópia interna íntegra. Nada foi apagado: use Configurações → Importar backup para restaurar o seu arquivo.'),600);
+  setTimeout(()=>alert('Não foi possível ler os dados salvos e não há cópia interna íntegra. Nada foi apagado: use Menu → Backup → Importar backup para restaurar o seu arquivo.'),600);
  }
  if(!state.settings.themeUser)state.settings.theme='light';delete state.settings.alarmLead;delete state.settings.alarmOn;/* padrão: claro em todos os aparelhos; só muda se a pessoa escolher */
  if(state.settings.pay)state.settings.pay=sanitizePay(state.settings.pay);

@@ -42,7 +42,7 @@ function bkConfirmUndo(){if(!confirm('Voltar à versão anterior à última alte
 async function bkClear(){
  if(!confirm('ATENÇÃO: isso apagará todos os plantões, pré-autuações, configurações e também as cópias internas deste aparelho. Faça um backup antes, se quiser preservá-los. Continuar?'))return;
  if(!confirm('Confirmação final: apagar permanentemente os dados?'))return;
- try{localStorage.removeItem(STORE)}catch(e){}await wipeAllData();state={shifts:[],settings:{...DEFAULTS},fines:[],book:[]};unlockSave();save();applyTheme();renderAll();toast('Dados locais limpos.')}
+ try{localStorage.removeItem(STORE)}catch(e){}await wipeAllData();state={shifts:[],settings:{...DEFAULTS},fines:[],book:[]};unlockSave();save();if(typeof pushSync==='function')pushSync();applyTheme();renderAll();toast('Dados locais limpos.')}
 (function(){
  const pg=$('page-backup');if(!pg)return;
  pg.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const a=b.dataset.bk;

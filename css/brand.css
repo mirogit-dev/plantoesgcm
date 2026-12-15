@@ -69,7 +69,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .bubble .ico{background:color-mix(in srgb,var(--c,#12365F) 13%,#fff);color:var(--c,#12365F)}
 .bubble[aria-current="page"] .ico{background:var(--c,#12365F);color:#fff;box-shadow:0 4px 10px -3px var(--c,#12365F)}
 .bubble[data-page="home"]{--c:#2F6BC4}.bubble[data-page="register"]{--c:#3F6FD6}.bubble[data-page="rasr"]{--c:#C98A0B}
-.bubble[data-page="pay"]{--c:#14996A}.bubble[data-page="fines"]{--c:#D9770F}.bubble[data-page="stats"]{--c:#8A52D6}.bubble[data-menu="settings"]{--c:#5A6B80}
+.bubble[data-page="pay"]{--c:#14996A}.bubble[data-page="fines"]{--c:#D9770F}.bubble[data-page="stats"]{--c:#8A52D6}.bubble[data-page="settings"]{--c:#5A6B80}
 .bubble .bd{animation:badgePop .35s var(--ease)}
 
 /* entrada das páginas e das barras (só ao trocar de página — não repete nas atualizações) */
@@ -106,6 +106,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .set-card{padding:0;margin-bottom:12px}
 .set-card summary{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;cursor:pointer;list-style:none}
 .set-card summary::-webkit-details-marker{display:none}
+.set-card summary::marker{content:''}
 .set-card summary::after{content:'›';margin-left:auto;font-size:24px;line-height:1;transition:transform .2s}
 .set-card[open] summary::after{transform:rotate(90deg)}
 .set-t{display:flex;flex-direction:column;gap:2px;min-width:0}

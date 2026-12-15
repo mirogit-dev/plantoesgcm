@@ -23,6 +23,10 @@ Abrindo o endereço do Worker no navegador deve aparecer: *Servidor de lembretes
 Não há senha nem chave para copiar: o Worker gera as chaves do push sozinho e guarda no seu banco.
 Não apague o banco, senão todos precisarão desativar e ativar as notificações de novo.
 
+## Atualizar o servidor
+
+Quando o `worker.js` mudar, repita só o passo 4 (colar e *Deploy*). O banco é ajustado sozinho.
+
 ## Testar
 
 1. No Android, abra o endereço de teste do branch (`https://notificacoes.plantoesgcm.pages.dev`).

@@ -1,8 +1,8 @@
 /* ===== v4.5 — Identidade visual: escudo + anel de plantão (azul-marinho e dourado) ===== */
-:root,[data-theme="azul"]{--grad-brand:linear-gradient(135deg,#3B82E6 0%,#1F4FA3 100%);--ease:cubic-bezier(.2,.8,.2,1);--gold-soft:#FFE08A;--fundo-tema:none;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--brand) 42%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 10%,transparent),transparent 70%)}
-[data-theme="branco"]{--grad-brand:linear-gradient(135deg,#2F6BC4 0%,#12365F 100%);--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%)}
-[data-theme="pmu"]{--grad-brand:linear-gradient(135deg,#3574D6 0%,#1B3A6B 100%);--gold-soft:#E5E9EF;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 7%,transparent),transparent 70%)}
-[data-theme="verde"]{--grad-brand:linear-gradient(135deg,#5A6E42 0%,#33402A 100%);--gold-soft:#E3D3A8;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 9%,transparent),transparent 70%)}
+:root,[data-theme="azul"]{--grad-brand:linear-gradient(135deg,#3B82E6 0%,#1F4FA3 100%);--ease:cubic-bezier(.2,.8,.2,1);--gold-soft:#FFE08A;--fundo-tema:url('../img/temas/fundo-azul.webp');--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--brand) 42%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 10%,transparent),transparent 70%)}
+[data-theme="branco"]{--fundo-tema:none;--grad-brand:linear-gradient(135deg,#2F6BC4 0%,#12365F 100%);--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%)}
+[data-theme="pmu"]{--fundo-tema:url('../img/temas/fundo-pmu.webp');--grad-brand:linear-gradient(135deg,#3574D6 0%,#1B3A6B 100%);--gold-soft:#E5E9EF;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 7%,transparent),transparent 70%)}
+[data-theme="verde"]{--fundo-tema:url('../img/temas/fundo-verde.webp');--grad-brand:linear-gradient(135deg,#5A6E42 0%,#33402A 100%);--gold-soft:#E3D3A8;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 9%,transparent),transparent 70%)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes ringPop{from{opacity:0;transform:scale(.82) rotate(-25deg)}to{opacity:1;transform:none}}
@@ -13,8 +13,10 @@
 @keyframes badgePop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 
 /* fundo: brilho suave de marca (fixo, sem repintura) */
-/* --fundo-tema: imagem de fundo opcional do tema (futuro: url('../img/temas/fundo-<tema>.webp') no bloco do tema, com véu de cor por cima para não brigar com o texto). Hoje é none em todos: só os brilhos em gradiente (--bg-glow). */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--fundo-tema),var(--bg-glow);background-size:cover,auto;background-position:center;background-repeat:no-repeat}
+/* --fundo-tema: imagem de fundo do tema (v7.1, img/temas/fundo-<tema>.webp; branco = none).
+   Véu leve da cor do fundo por cima da arte p/ o texto seguir legível; cover ancorado no topo
+   (em tela larga corta as laterais do vertical, centro vazio preserva a leitura). */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(color-mix(in srgb,var(--bg) 42%,transparent),color-mix(in srgb,var(--bg) 58%,transparent)),var(--bg-glow),var(--fundo-tema);background-size:auto,auto,cover;background-position:center,center,center top;background-repeat:no-repeat}
 
 /* ícones SVG */
 .i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;margin-right:.4em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -35,6 +37,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* topo e logo */
 .logo{width:52px;height:52px;border-radius:16px;background:none;overflow:hidden;position:relative;font-size:0;box-shadow:0 8px 20px -6px color-mix(in srgb,var(--brand) 75%,#000),0 0 0 1px #ffffff1f}
 .logo svg{width:100%;height:100%;display:block}
+.logo .emblem-img{width:100%;height:100%;object-fit:contain;padding:2px;box-sizing:border-box;filter:drop-shadow(0 4px 10px #0006)}
 .logo::after{content:"";position:absolute;top:0;bottom:0;left:0;width:36%;background:linear-gradient(90deg,transparent,#ffffff4d,transparent);animation:shine 7s ease-in-out 2.4s infinite;pointer-events:none}
 .greet h1{background:linear-gradient(90deg,var(--text) 40%,color-mix(in srgb,var(--accent) 65%,var(--text)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;padding-bottom:2px}
 .icon-btn{transition:transform .15s var(--ease),border-color .2s,background .2s}.icon-btn:active{transform:scale(.92)}
@@ -96,6 +99,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .sp-in{display:grid;justify-items:center;gap:8px;padding-bottom:6vh}
 .sp-mark{width:132px;height:132px;filter:drop-shadow(0 14px 34px #4c8dff70)}
 .sp-mark svg{width:100%;height:100%;display:block}
+.sp-mark .emblem-img{width:100%;height:100%;object-fit:contain;animation:fadeIn .5s ease both}
 .sp-mark .lg-ring{stroke-dasharray:100;stroke-dashoffset:100;animation:ringDraw .95s cubic-bezier(.3,.7,.2,1) .15s forwards}
 .sp-mark .lg-shield{animation:fadeIn .5s ease .4s both}
 .sp-mark .lg-star{transform-box:fill-box;transform-origin:center;animation:starPop .6s cubic-bezier(.2,1.3,.3,1) .75s both}
@@ -138,7 +142,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .theme-opt{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);color:var(--text);text-align:left}
 .theme-opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
-.theme-prev{display:block;height:36px;border-radius:9px;border:1px solid var(--line)}
+.theme-prev{display:block;height:36px;border-radius:9px;border:1px solid var(--line);position:relative;overflow:hidden}
+.theme-prev img{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 2px 5px #0008)}
 .tp-branco{background:linear-gradient(135deg,#FFFFFF 0 52%,#2F6BC4 52% 78%,#E8A821 78% 100%)}
 .tp-azul{background:linear-gradient(135deg,#0B1626 0 52%,#2F6BC4 52% 78%,#F0B93A 78% 100%)}
 .tp-pmu{background:linear-gradient(135deg,#101216 0 52%,#3B82F6 52% 78%,#C7CDD6 78% 100%)}

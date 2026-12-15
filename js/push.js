@@ -63,6 +63,10 @@ async function pushEnable(){
  await pushSync(true);if(pushError)throw Error(pushError)}
 
 /* ---------- tela ---------- */
+function pushSummary(){
+ const l=pushList();
+ if(l.length)return `Ativadas neste aparelho. ${l.length} lembrete(s) programado(s). Próximo aviso: ${fmtDT(l[0].at)}.`;
+ return 'Ativadas neste aparelho. Nenhum aviso a programar: não há evento previsto cujo horário de aviso ainda vá chegar (um evento que começa em menos de 1 hora, por exemplo, já não recebe aviso).'}
 function openNotifications(){
  const close=openModal(`<div class="modal-head"><h2>🔔 Notificações e Lembretes</h2><button class="icon-btn" id="ntClose" aria-label="Fechar">×</button></div>
  <div class="notice" style="margin-top:0" id="ntStatus" aria-live="polite">Verificando…</div>
@@ -79,7 +83,7 @@ function openNotifications(){
   else if(Notification.permission==='denied')text='As notificações estão bloqueadas. Libere nas permissões do site, no navegador, e volte aqui.';
   else{
    on=notifyCfg().on&&Notification.permission==='granted';
-   if(!text)text=!on?'Notificações desativadas neste aparelho.':pushError?`Ativadas, mas a agenda ainda não foi enviada: ${pushError}`:`Ativadas neste aparelho. ${pushList().length} lembrete(s) programado(s).`}
+   if(!text)text=!on?'Notificações desativadas neste aparelho.':pushError?`Ativadas, mas a agenda ainda não foi enviada: ${pushError}`:pushSummary()}
   if(!$('ntStatus'))return;
   box.textContent=text;
   const usable=pushSupported()&&!!PUSH_SERVER&&Notification.permission!=='denied';

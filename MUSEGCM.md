@@ -114,3 +114,33 @@ Testes já executados nesta entrega: `node --check` limpo em todos os `js/*.js` 
 - Logo do topo e escudo do splash continuam azul/dourado nos 4 temas até as imagens `emblema-<tema>.webp` chegarem.
 - Fundo por tema é só gradiente discreto por enquanto (`--fundo-tema:none`); nenhuma imagem é referenciada.
 - O primeiro paint antes de os dados carregarem usa as variáveis da base (`:root` = Azul Marinho) até o `applyTheme()` rodar — comportamento que já existia (o splash cobre a abertura); se incomodar, dá para guardar o último tema em `localStorage` e aplicar num script inline no `<head>`.
+
+# v7.1 — Imagens dos temas (terceira entrega na `musegcm`)
+
+**Pedido do Pablo (2026-12-15):** ele gerou no ChatGPT as 6 artes pedidas na especificação (fundo + emblema de Azul Marinho, PMU e Verde Militar; Branco não tem arte) e mandou os PNGs. Versão: **v7.1** (`?v=55`, cache `plantoes-gcm-v55`), seguindo a regra X.X.
+
+## Arquivos (em `img/temas/`, precache no `sw.js`)
+
+| Arquivo | Origem | Padronização | Peso |
+|---|---|---|---|
+| `fundo-azul.webp` / `fundo-pmu.webp` / `fundo-verde.webp` | PNG 941×1672 | crop central p/ 9:16, resize 720×1280, WebP q80 | 12 / 25 / 19 KB |
+| `emblema-azul.webp` / `emblema-pmu.webp` / `emblema-verde.webp` | PNG 1254×1254 **com fundo branco** | branco removido p/ transparência real (componentes quase-brancos ligados à borda ou grandes, limiar min(R,G,B)>242, erosão de 1px + feather + descontaminação do halo), trim, 512×512, WebP q80 com alfa | 52 / 45 / 62 KB |
+
+Conferência visual feita compondo os emblemas sobre fundo escuro e branco: sem halo branco, brilhos internos prateados/dourados intactos.
+
+## Onde aparecem
+
+- **Fundo:** `--fundo-tema:url('../img/temas/fundo-<tema>.webp')` nos blocos azul/pmu/verde do `css/brand.css` (branco: `none` explícito, porque `:root` carrega o azul). O `body::before` empilha véu leve da cor do tema (`linear-gradient` com `color-mix(var(--bg) 42%→58%)`) + `--bg-glow` + imagem em `cover` ancorada em `center top`. Em tela larga o vertical corta nas laterais — aceito: o centro das artes é vazio/escuro, a leitura se mantém.
+- **Emblema no seletor:** botões azul/pmu/verde de Configurações → Aparência mostram o emblema (32px) sobre a prévia em gradiente (`index.html` + `.theme-prev img`); branco mantém só o gradiente.
+- **Emblema no logo/splash:** `paintEmblem(id)` em `js/storage.js`, chamada pelo `applyTheme()` — troca o SVG do `.logo` (topo, 52px) e do `.sp-mark` (splash) pelo emblema do tema; branco volta ao SVG. `onerror` esconde o `<img>` e o SVG reaparece (fallback). Como o `applyTheme` roda após carregar os dados, o splash pode trocar no meio da animação — aceito nesta entrega.
+
+## Para trocar uma arte no futuro
+
+Substituir o `.webp` em `img/temas/` mantendo nome/tamanho (fundo 720×1280, emblema 512×512 com alfa) e bumpar `?v=`/cache, senão o precache serve a arte velha. Emblema novo vindo com fundo branco precisa passar pela remoção de branco descrita acima.
+
+## Como testar
+
+1. Trocar p/ Azul Marinho/PMU/Verde: fundo aparece atrás das telas com véu, logo do topo vira o emblema, seletor mostra os emblemas.
+2. Voltar p/ Branco: sem imagem de fundo, logo volta ao SVG azul-dourado.
+3. Fechar e reabrir (splash com emblema do tema) e abrir offline (precache das 6 imagens).
+4. Rodapé mostra **Versão 7.1**.

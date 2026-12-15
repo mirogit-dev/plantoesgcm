@@ -1,5 +1,7 @@
-:root{--bg:#0B1626;--panel:#12233A;--panel2:#182C48;--text:#E8EEF6;--muted:#93A5BC;--line:#223653;--accent:#5b9bff;--brand:#2F6BC4;--gold:#F0B93A;--normal:#4c8dff;--ras:#a678e8;--especial:#f0993a;--curso:#e0679a;--outros:#8d9bb8;--swap:#2fc4b2;--danger:#ff6b75;--ok:#3fcf9b;--warn:#f0b429;--shadow:0 8px 28px #0003;--r:14px;--scrim:#050d1a85;--font-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--font-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-[data-theme="light"]{--bg:#EEF2F7;--panel:#fff;--panel2:#F4F7FB;--text:#0E1B2C;--muted:#5A6B80;--line:#D6DEE9;--accent:#1A4A86;--brand:#12365F;--gold:#E8A821;--normal:#2f6fe0;--ras:#8a52d6;--especial:#d9770f;--curso:#c2417a;--outros:#5f6f8f;--swap:#12867f;--danger:#d93a49;--ok:#14996a;--warn:#b7791f;--shadow:0 8px 24px #20304a14;--scrim:#0e1b2c6b}
+:root,[data-theme="azul"]{color-scheme:dark;--bg:#0B1626;--panel:#12233A;--panel2:#182C48;--text:#E8EEF6;--muted:#93A5BC;--line:#223653;--accent:#5b9bff;--brand:#2F6BC4;--gold:#F0B93A;--normal:#4c8dff;--ras:#a678e8;--especial:#f0993a;--curso:#e0679a;--outros:#8d9bb8;--swap:#2fc4b2;--danger:#ff6b75;--ok:#3fcf9b;--warn:#f0b429;--shadow:0 8px 28px #0003;--r:14px;--scrim:#050d1a85;--font-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--font-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[data-theme="branco"]{color-scheme:light;--bg:#EEF2F7;--panel:#fff;--panel2:#F4F7FB;--text:#0E1B2C;--muted:#5A6B80;--line:#D6DEE9;--accent:#1A4A86;--brand:#12365F;--gold:#E8A821;--normal:#2f6fe0;--ras:#8a52d6;--especial:#d9770f;--curso:#c2417a;--outros:#5f6f8f;--swap:#12867f;--danger:#d93a49;--ok:#14996a;--warn:#b7791f;--shadow:0 8px 24px #20304a14;--scrim:#0e1b2c6b}
+[data-theme="pmu"]{color-scheme:dark;--bg:#101216;--panel:#1A1D24;--panel2:#22262F;--text:#E8EAEE;--muted:#9AA3B2;--line:#2C313B;--accent:#3B82F6;--brand:#232833;--gold:#C7CDD6;--normal:#6EA8FE;--ras:#C4A1F5;--especial:#FFB454;--curso:#F78FB3;--outros:#A8B3C2;--swap:#2DD4BF;--danger:#FF7A85;--ok:#3ECF8E;--warn:#F5C542;--shadow:0 8px 28px #0006;--scrim:#05070ab3}
+[data-theme="verde"]{color-scheme:dark;--bg:#141A12;--panel:#1E261B;--panel2:#26301F;--text:#E9EDE0;--muted:#A3AE97;--line:#33402A;--accent:#A8BC7E;--brand:#3A4630;--gold:#C9B37E;--normal:#7FB3E8;--ras:#C4A1E8;--especial:#F0A24A;--curso:#E88BB0;--outros:#A9B39B;--swap:#4FC9B0;--danger:#FF7A7A;--ok:#7BD88F;--warn:#E5C15C;--shadow:0 8px 28px #0006;--scrim:#060a05b3}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 var(--font-body);overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:text;user-select:text}
@@ -176,7 +178,8 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .bubble:focus-visible,.fab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .toast{position:fixed;z-index:60;bottom:calc(104px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);max-width:min(92vw,520px);font-weight:600;display:flex;gap:12px;align-items:center}
 .toast button{border:0;background:transparent;color:var(--accent);font-weight:800;padding:0}
-[data-theme="dark"] .toast button{color:#2563eb}
+[data-theme="azul"] .toast button,[data-theme="pmu"] .toast button,[data-theme="verde"] .toast button{color:#2563eb}
+[data-theme="branco"] .toast button{color:#8CC2FF}
 .hidden{display:none!important}
 .modal-backdrop{position:fixed;z-index:40;inset:0;background:#030711b8;display:grid;place-items:center;padding:14px;overflow:auto}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:min(640px,100%);max-height:94vh;overflow:auto;padding:20px;box-shadow:var(--shadow)}

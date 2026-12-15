@@ -1,6 +1,8 @@
 /* ===== v4.5 — Identidade visual: escudo + anel de plantão (azul-marinho e dourado) ===== */
-:root{--grad-brand:linear-gradient(135deg,#3B82E6 0%,#1F4FA3 100%);--ease:cubic-bezier(.2,.8,.2,1);--gold-soft:#FFE08A}
-[data-theme="light"]{--grad-brand:linear-gradient(135deg,#2F6BC4 0%,#12365F 100%)}
+:root,[data-theme="azul"]{--grad-brand:linear-gradient(135deg,#3B82E6 0%,#1F4FA3 100%);--ease:cubic-bezier(.2,.8,.2,1);--gold-soft:#FFE08A;--fundo-tema:none;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--brand) 42%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 10%,transparent),transparent 70%)}
+[data-theme="branco"]{--grad-brand:linear-gradient(135deg,#2F6BC4 0%,#12365F 100%);--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%)}
+[data-theme="pmu"]{--grad-brand:linear-gradient(135deg,#3574D6 0%,#1B3A6B 100%);--gold-soft:#E5E9EF;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 7%,transparent),transparent 70%)}
+[data-theme="verde"]{--grad-brand:linear-gradient(135deg,#5A6E42 0%,#33402A 100%);--gold-soft:#E3D3A8;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 9%,transparent),transparent 70%)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes ringPop{from{opacity:0;transform:scale(.82) rotate(-25deg)}to{opacity:1;transform:none}}
@@ -11,8 +13,8 @@
 @keyframes badgePop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 
 /* fundo: brilho suave de marca (fixo, sem repintura) */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--brand) 42%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 10%,transparent),transparent 70%)}
-[data-theme="light"] body::before{background:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%)}
+/* --fundo-tema: imagem de fundo opcional do tema (futuro: url('../img/temas/fundo-<tema>.webp') no bloco do tema, com véu de cor por cima para não brigar com o texto). Hoje é none em todos: só os brilhos em gradiente (--bg-glow). */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--fundo-tema),var(--bg-glow);background-size:cover,auto;background-position:center;background-repeat:no-repeat}
 
 /* ícones SVG */
 .i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;margin-right:.4em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -44,7 +46,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 /* cartões */
 .card{background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 50%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--line) 80%,var(--accent));box-shadow:var(--shadow),inset 0 1px 0 #ffffff0f}
-[data-theme="light"] .card{box-shadow:var(--shadow),inset 0 1px 0 #fff}
+[data-theme="branco"] .card{box-shadow:var(--shadow),inset 0 1px 0 #fff}
+[data-theme="pmu"] .card,[data-theme="verde"] .card{box-shadow:var(--shadow),inset 0 1px 0 #ffffff08}
 .pay-big{background:linear-gradient(90deg,var(--ok),color-mix(in srgb,var(--ok) 55%,var(--gold)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 .kpi.next{border-left-width:5px}
 
@@ -81,6 +84,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 /* splash de abertura */
 #splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;color:#fff;background:radial-gradient(120% 90% at 28% 8%,#1f5299 0%,#0B1626 62%);animation:splashOut .5s ease 1.7s forwards}
+[data-theme="pmu"] #splash{background:radial-gradient(120% 90% at 28% 8%,#232833 0%,#101216 62%)}
+[data-theme="verde"] #splash{background:radial-gradient(120% 90% at 28% 8%,#3A4630 0%,#141A12 62%)}
+[data-theme="pmu"] .sp-mark{filter:drop-shadow(0 14px 34px #3b82f655)}
+[data-theme="verde"] .sp-mark{filter:drop-shadow(0 14px 34px #a8bc7e44)}
+[data-theme="pmu"] .sp-sub{color:#9AA3B2}
+[data-theme="verde"] .sp-sub{color:#A3AE97}
 #splash.out{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility 0s .4s}
 .no-splash #splash{display:none}
 @keyframes splashOut{to{opacity:0;visibility:hidden;pointer-events:none}}
@@ -124,3 +133,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .ig-btn svg{width:19px;height:19px;flex:none}
 .ig-link{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:underline;text-underline-offset:2px}
 .ig-link svg{width:13px;height:13px;flex:none}
+
+/* seletor visual de temas (v6.10, musegcm) */
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.theme-opt{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);color:var(--text);text-align:left}
+.theme-opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
+.theme-prev{display:block;height:36px;border-radius:9px;border:1px solid var(--line)}
+.tp-branco{background:linear-gradient(135deg,#FFFFFF 0 52%,#2F6BC4 52% 78%,#E8A821 78% 100%)}
+.tp-azul{background:linear-gradient(135deg,#0B1626 0 52%,#2F6BC4 52% 78%,#F0B93A 78% 100%)}
+.tp-pmu{background:linear-gradient(135deg,#101216 0 52%,#3B82F6 52% 78%,#C7CDD6 78% 100%)}
+.tp-verde{background:linear-gradient(135deg,#141A12 0 52%,#5A6E42 52% 78%,#C9B37E 78% 100%)}
+.theme-name{font-weight:700;line-height:1.2}
+.theme-opt small{color:var(--muted);line-height:1.25}

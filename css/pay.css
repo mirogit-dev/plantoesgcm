@@ -97,7 +97,7 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 
 /* v4.9 · cabeçalho, tema e créditos */
 .top-actions{display:flex;gap:8px;flex:none}
-.theme-btn{color:var(--gold)}.theme-btn.is-moon{color:#9db8ff}.theme-btn .i{width:20px;height:20px;margin:0}
+.theme-btn{color:var(--gold)}.theme-btn.is-moon{color:#9db8ff}[data-theme="pmu"] .theme-btn.is-moon{color:#C7CDD6}[data-theme="verde"] .theme-btn.is-moon{color:#A8BC7E}.theme-btn .i{width:20px;height:20px;margin:0}
 .theme-btn.spin .i{animation:themeSpin .5s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes themeSpin{from{transform:rotate(-120deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
 .footer-note{margin-top:26px}

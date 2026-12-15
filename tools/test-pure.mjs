@@ -31,6 +31,7 @@ const eq = (got, want, msg) => {
 eq(run(`themeId('light')`), 'branco', "tema antigo 'light' vira branco");
 eq(run(`themeId('dark')`), 'azul', "tema antigo 'dark' vira azul");
 eq(run(`themeId('pmu')`), 'pmu', 'tema novo se mantém');
+eq(run(`themeId('romu')`), 'romu', 'tema ROMU se mantém');
 eq(run(`themeId('inventado')`), 'branco', 'tema inválido cai no branco');
 eq(run(`sanitizeModules(undefined)`), undefined, 'modules ausente = tudo ativo');
 eq(run(`sanitizeModules({pay:false,lixo:true,book:'sim'})`),

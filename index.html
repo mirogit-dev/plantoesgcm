@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=52">
-<link rel="stylesheet" href="css/pay.css?v=52">
-<link rel="stylesheet" href="css/book.css?v=52">
-<link rel="stylesheet" href="css/brand.css?v=52">
+<link rel="stylesheet" href="css/app.css?v=53">
+<link rel="stylesheet" href="css/pay.css?v=53">
+<link rel="stylesheet" href="css/book.css?v=53">
+<link rel="stylesheet" href="css/brand.css?v=53">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -95,7 +95,13 @@
   <details class="card set-card" id="cardProfile"><summary><span class="set-t"><b>👤 Perfil</b><small id="sumProfile"></small></span></summary>
    <div class="set-body"><div class="form-group"><label for="setName">Nome de guerra</label><input id="setName" type="text" maxlength="30" autocomplete="off"><span class="hint">Aparece na saudação. Não altera os plantões já cadastrados.</span></div><div class="form-actions"><button class="btn primary" type="button" id="saveProfile">Salvar</button></div></div></details>
   <details class="card set-card" id="cardTheme"><summary><span class="set-t"><b>🎨 Aparência</b><small id="sumTheme"></small></span></summary>
-   <div class="set-body"><div class="form-group"><label for="setTheme">Tema</label><select id="setTheme"><option value="dark">Escuro</option><option value="light">Claro</option></select><span class="hint">A mudança vale na hora.</span></div></div></details>
+   <div class="set-body"><span class="hint">Escolha o tema do aplicativo. A mudança vale na hora e fica guardada neste aparelho.</span>
+   <div class="theme-grid" role="group" aria-label="Tema do aplicativo">
+   <button type="button" class="theme-opt" id="setTheme_branco" data-theme-opt="branco" aria-pressed="true"><span class="theme-prev tp-branco" aria-hidden="true"></span><span class="theme-name">Branco</span><small>Claro, o padrão de sempre</small></button>
+   <button type="button" class="theme-opt" id="setTheme_azul" data-theme-opt="azul" aria-pressed="false"><span class="theme-prev tp-azul" aria-hidden="true"></span><span class="theme-name">Azul Marinho</span><small>Escuro azul e dourado</small></button>
+   <button type="button" class="theme-opt" id="setTheme_pmu" data-theme-opt="pmu" aria-pressed="false"><span class="theme-prev tp-pmu" aria-hidden="true"></span><span class="theme-name">Polícia Municipal (PMU)</span><small>Grafite tático e prata</small></button>
+   <button type="button" class="theme-opt" id="setTheme_verde" data-theme-opt="verde" aria-pressed="false"><span class="theme-prev tp-verde" aria-hidden="true"></span><span class="theme-name">Verde Militar</span><small>Verde-oliva e areia</small></button>
+   </div></div></details>
   <details class="card set-card" id="cardGoal"><summary><span class="set-t"><b>🎯 Meta de RAS</b><small id="sumGoal"></small></span></summary>
    <div class="set-body"><label class="set-check"><input id="setSpecial" type="checkbox"> Contar RAS Especial na meta</label><div id="setGoalForm"></div></div></details>
   <details class="card set-card" id="cardRest"><summary><span class="set-t"><b>😴 Descanso e regras</b><small id="sumRest"></small></span></summary>
@@ -202,42 +208,42 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=52"></script>
-<script src="js/icons.js?v=52"></script>
-<script src="js/copy.js?v=52"></script>
-<script src="js/pay.js?v=52"></script>
-<script src="js/storage.js?v=52"></script>
-<script src="js/theme.js?v=52"></script>
-<script src="js/rich.js?v=52"></script>
-<script src="js/components.js?v=52"></script>
-<script src="js/feriados.js?v=52"></script>
-<script src="js/meta.js?v=52"></script>
-<script src="js/home.js?v=52"></script>
-<script src="js/marks.js?v=52"></script>
-<script src="js/rasag.js?v=52"></script>
-<script src="js/crew.js?v=52"></script>
-<script src="js/swapcard.js?v=52"></script>
-<script src="js/cursostats.js?v=52"></script>
-<script src="js/book.js?v=52"></script>
-<script src="js/share.js?v=52"></script>
-<script src="js/list-stats.js?v=52"></script>
-<script src="js/vencimentos.js?v=52"></script>
-<script src="js/rasr.js?v=52"></script>
-<script src="js/render.js?v=52"></script>
-<script src="js/forms.js?v=52"></script>
-<script src="js/settings.js?v=52"></script>
-<script src="js/backup.js?v=52"></script>
-<script src="js/backuppage.js?v=52"></script>
-<script src="js/native.js?v=52"></script>
-<script src="js/ics.js?v=52"></script>
-<script src="js/ctb.js?v=52"></script>
-<script src="js/pdf.js?v=52"></script>
-<script src="js/finepdf.js?v=52"></script>
-<script src="js/fines.js?v=52"></script>
-<script src="js/push.js?v=52"></script>
-<script src="js/events.js?v=52"></script>
-<script src="js/menu.js?v=52"></script>
-<script src="js/fx.js?v=52"></script>
+<script src="js/core.js?v=53"></script>
+<script src="js/icons.js?v=53"></script>
+<script src="js/copy.js?v=53"></script>
+<script src="js/pay.js?v=53"></script>
+<script src="js/storage.js?v=53"></script>
+<script src="js/theme.js?v=53"></script>
+<script src="js/rich.js?v=53"></script>
+<script src="js/components.js?v=53"></script>
+<script src="js/feriados.js?v=53"></script>
+<script src="js/meta.js?v=53"></script>
+<script src="js/home.js?v=53"></script>
+<script src="js/marks.js?v=53"></script>
+<script src="js/rasag.js?v=53"></script>
+<script src="js/crew.js?v=53"></script>
+<script src="js/swapcard.js?v=53"></script>
+<script src="js/cursostats.js?v=53"></script>
+<script src="js/book.js?v=53"></script>
+<script src="js/share.js?v=53"></script>
+<script src="js/list-stats.js?v=53"></script>
+<script src="js/vencimentos.js?v=53"></script>
+<script src="js/rasr.js?v=53"></script>
+<script src="js/render.js?v=53"></script>
+<script src="js/forms.js?v=53"></script>
+<script src="js/settings.js?v=53"></script>
+<script src="js/backup.js?v=53"></script>
+<script src="js/backuppage.js?v=53"></script>
+<script src="js/native.js?v=53"></script>
+<script src="js/ics.js?v=53"></script>
+<script src="js/ctb.js?v=53"></script>
+<script src="js/pdf.js?v=53"></script>
+<script src="js/finepdf.js?v=53"></script>
+<script src="js/fines.js?v=53"></script>
+<script src="js/push.js?v=53"></script>
+<script src="js/events.js?v=53"></script>
+<script src="js/menu.js?v=53"></script>
+<script src="js/fx.js?v=53"></script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

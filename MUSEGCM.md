@@ -54,3 +54,61 @@ Testes já executados nesta branch: `node --check` limpo em todos os `js/*.js` e
 - Botão de esconder valores (olho) continua visível mesmo com `pay` oculto; inofensivo, pode sair depois.
 - Onboarding reaparece a cada abertura enquanto não houver nome nem dados (quem só quer espiar). Se incomodar, gravar uma flag de "já viu".
 - Próxima frente combinada com o Pablo: outras guardas/instituições (nome/sigla/cidade, padrão Guarda Civil Municipal de Campos dos Goytacazes/GCM), reaproveitando o card de Configurações e a tela de boas-vindas criados aqui.
+
+---
+
+# v6.10.0 — Temas (segunda entrega na `musegcm`)
+
+**Pedido do Pablo (2026-12-15):** 4 temas iniciais — **Branco** (padrão, o claro que já existia), **Azul Marinho** (o escuro que já existia), **Polícia Municipal (PMU)** (grafite/preto tático, prata no lugar do dourado) e **Verde Militar** (verde-oliva, areia/khaki no lugar do dourado). Versão do app: **v6.10.0** (`?v=53`, cache `plantoes-gcm-v53`). Continua empilhado sobre a `notificacoes`, sem merge.
+
+## IDs, migração e regra do padrão
+
+- IDs internos em `settings.theme`: `'branco'`, `'azul'`, `'pmu'`, `'verde'`.
+- Migração automática: `'light'` → `'branco'`, `'dark'` → `'azul'`, valor inválido/ausente → `'branco'`. Quem tinha escolhido claro continua no Branco; quem tinha escolhido escuro cai no Azul Marinho (visual idêntico ao de antes). Ninguém perde a preferência.
+- Quem **nunca escolheu** (`settings.themeUser` falso) continua no Branco em qualquer aparelho, como já era — mesmo que um dado antigo/backup traga outro valor sem `themeUser`.
+- Fonte única da verdade em `js/core.js`: `THEMES` (id, `label`, `bar` = cor da barra/`theme-color`, `dark`), `themeId(v)` (normaliza/migra), `themeInfo(v)`, `currentTheme()` (respeita o `themeUser`) e `nextTheme(v)` (ciclo do botão do topo). Todo o resto (applyTheme, botão, Configurações, backup) passa por essas funções — não comparar `settings.theme` na mão em código novo.
+- `applyTheme()` (`js/storage.js`) grava o id normalizado de volta em `settings.theme`, define `data-theme=<id>` no `<html>` e o `<meta name="theme-color">` por tema: branco `#EEF2F7`, azul `#0B1626`, pmu `#101216`, verde `#141A12`. `SCHEMA_VERSION` continua 2 (só mudou o vocabulário de um campo existente).
+
+## Onde mexer (arquivos alterados)
+
+| Arquivo | O que mudou |
+|---|---|
+| `js/core.js` | `APP_VERSION='6.10.0'`; `DEFAULTS.theme='branco'`; bloco de temas (`THEMES`, `themeId`, `themeInfo`, `currentTheme`, `nextTheme`). |
+| `js/storage.js` | `migrateState()` normaliza o tema (cobre carga inicial e restauração de cópia interna); carga força Branco sem `themeUser`; `applyTheme()` usa `THEMES` (id + `theme-color`). |
+| `js/theme.js` | Botão `#themeBtn` do topo **cicla** branco → azul → pmu → verde → branco; ícone sol no Branco, lua nos escuros; `aria-label`/`title` dizem o tema atual e o próximo ("Tema Azul Marinho ativo. Tocar para Polícia Municipal (PMU)"). |
+| `js/settings.js` | Card Aparência: `renderSettings()` marca `aria-pressed` nos botões `[data-theme-opt]` e o resumo vira "Tema: <label>"; clique aplica na hora, marca `themeUser=true`, salva (com a mesma trava `ready()` dos outros cards). |
+| `index.html` | `<select id="setTheme">` removido; seletor visual com 4 botões `setTheme_branco/azul/pmu/verde` (`data-theme-opt`, prévia em gradiente + nome + descrição, alvo ≥ 44px). Bump `?v=52` → `?v=53`. |
+| `css/app.css` | `[data-theme="light"]` → `[data-theme="branco"]` (mesmas cores); `:root` virou `:root,[data-theme="azul"]` (base Azul Marinho explícita, mesmas cores); blocos novos `[data-theme="pmu"]` e `[data-theme="verde"]` com **todas** as variáveis que o Branco redefine (fundo, painéis, texto, muted, linha, accent, brand, `--gold` = prata/areia, cores dos tipos de plantão, swap/danger/ok/warn, sombra, scrim) + `color-scheme` por tema; botão do toast nos 3 escuros e contraste do toast no Branco. |
+| `css/brand.css` | `--grad-brand` e `--gold-soft` por tema; fundo discreto por tema via `--bg-glow` (gradientes) + `--fundo-tema` (imagem opcional, hoje `none` — ver abaixo); sombra de card do Branco renomeada e versão sutil pmu/verde; splash pmu/verde (fundo, brilho do escudo e subtítulo nas cores do tema; Branco/Azul mantêm o splash azul-marinho de marca); estilos do seletor (`.theme-grid`, `.theme-opt`, `.theme-prev`, `.tp-*`). |
+| `css/book.css` | Regras `[data-theme="dark"]` (papel do livro e `.bk-diff`) agora valem para azul/pmu/verde. |
+| `css/pay.css` | Cor da lua do `#themeBtn`: azul mantém `#9db8ff`; pmu prata, verde oliva claro. |
+| `js/backup.js` | Importação aceita os 4 ids novos **e** os antigos `light`/`dark` (convertendo via `themeId`; id desconhecido continua rejeitando o arquivo, como antes). Exportação grava sempre o id novo (checksum calculado já com o id novo). Importar backup antigo com `themeUser` falso resulta em Branco, igual à regra do app. |
+| `sw.js` | Cache `plantoes-gcm-v53`, precache em `?v=53` batendo com o HTML. |
+
+Paletas novas: **PMU** — fundo `#101216`, painéis `#1A1D24`/`#22262F`, texto `#E8EAEE`, muted `#9AA3B2`, linha `#2C313B`, accent azul `#3B82F6`, brand `#232833`, `--gold` prata `#C7CDD6`. **Verde Militar** — fundo `#141A12`, painéis `#1E261B`/`#26301F`, texto `#E9EDE0`, muted `#A3AE97`, linha `#33402A`, accent oliva claro `#A8BC7E`, brand `#3A4630`, `--gold` areia `#C9B37E`. As cores dos tipos (normal/RAS/especial/curso/outros/swap) foram clareadas para contraste nesses fundos.
+
+## Imagens futuras dos temas (ainda não existem — não referenciar)
+
+O Pablo vai gerar as imagens com o ChatGPT a partir de uma especificação já entregue a ele. Quando chegarem, o combinado é:
+
+- `img/temas/fundo-<tema>.webp` — fundo discreto do tema (branco/azul/pmu/verde). O CSS já está pronto: em `css/brand.css`, `body::before` usa `background-image:var(--fundo-tema),var(--bg-glow)` com `cover`/centro; basta definir no bloco do tema algo como `--fundo-tema:linear-gradient(<véu na cor do fundo, ~88–94% de opacidade>),url('../img/temas/fundo-pmu.webp')` (caminho relativo a `css/`). O véu é obrigatório para o texto continuar legível; testar contraste nos 4 temas.
+- `img/temas/emblema-<tema>.webp` — emblema/escudo variante por tema (logo do topo e/ou splash). Hoje logo e splash são SVG inline azul/dourado em todos os temas (só o fundo do splash muda em pmu/verde); trocar por imagem é decisão à parte quando as artes chegarem.
+- Ao adicionar qualquer imagem: incluir no precache do `sw.js` e subir `?v=`/cache, senão o tema quebra offline.
+
+## Como testar
+
+1. **Migração:** com dados da v6.9.0 em tema escuro, atualizar → abre em Azul Marinho, resumo "Tema: Azul Marinho". Em tema claro → Branco. Aparelho que nunca escolheu → Branco.
+2. **Seletor:** Configurações → Aparência: tocar nos 4 temas; aplica na hora (fundo, cards, menu, barra do navegador/`theme-color`), botão ativo com anel + `aria-pressed`, resumo acompanha; fechar e reabrir o app mantém a escolha.
+3. **Botão do topo:** tocar repetidamente cicla branco → azul → pmu → verde → branco, com sol no Branco e lua nos demais.
+4. **Telas sensíveis por tema:** calendário/legendas (cores dos tipos), Vencimentos, Livro (papel continua claro; caixa de divergência escura nos 3 temas escuros), toast com botão, splash ao abrir, menu de bolhas, impressão (continua preto no branco).
+5. **Backup:** exportar em cada tema (arquivo traz o id novo); importar backup antigo (`"theme":"dark"`/`"light"`) → converte para azul/branco; backup com tema inventado continua sendo recusado.
+6. **Offline/atualização:** instalar, abrir offline; precache `?v=53` completo.
+
+Testes já executados nesta entrega: `node --check` limpo em todos os `js/*.js` e `sw.js`; teste puro em Node da normalização/migração/ciclo (`light`/`dark`/inválido/novos/`themeUser`); precache × HTML conferido por script; ids do `index.html` sem duplicar; grep sem `light`/`dark` como tema fora da migração/backup/`color-scheme`.
+
+## Limitações e pendências conhecidas (temas)
+
+- **Sem teste em aparelho real**: validar no celular do Pablo os 4 temas (contraste em luz do dia, barra de status, splash, menu de bolhas — as bolhas continuam brancas em todos os temas, como já eram no escuro).
+- Logo do topo e escudo do splash continuam azul/dourado nos 4 temas até as imagens `emblema-<tema>.webp` chegarem.
+- Fundo por tema é só gradiente discreto por enquanto (`--fundo-tema:none`); nenhuma imagem é referenciada.
+- O primeiro paint antes de os dados carregarem usa as variáveis da base (`:root` = Azul Marinho) até o `applyTheme()` rodar — comportamento que já existia (o splash cobre a abertura); se incomodar, dá para guardar o último tema em `localStorage` e aplicar num script inline no `<head>`.

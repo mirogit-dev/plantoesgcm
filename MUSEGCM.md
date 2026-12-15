@@ -2,7 +2,9 @@
 
 **Base:** branch `notificacoes` @ `cb7f3e1` (v6.8.1). Esta branch (`musegcm`) foi criada a partir dela a pedido do Pablo, **empilhada sobre a `notificacoes`** (ainda fora da `main`), porque a personalização mexe na tela de Configurações em cards que só existe lá. Versão do app após as mudanças: **v6.9** (`?v=52`, cache `plantoes-gcm-v52`).
 
-> **Numeração de versão (regra do Pablo, 2026-12-15):** só X.X — 6.8, 6.9, 7, 7.1 … 7.9, 8. Sem terceiro dígito e sem `.0` no final. As entregas desta branch seguem a regra: funções = **6.9**, temas = **7**.
+> **Estado atual (2026-12-15): v7.3** (`?v=57`, cache `plantoes-gcm-v57`) — entregas nesta branch: 6.9 funções opcionais, 7 temas, 7.1 imagens dos temas, 7.2 botão Tema com popup, 7.3 lotes A+B de estabilidade/segurança/fluidez (seção no fim). Testes: `node tools/check.mjs`, `node tools/test-pure.mjs`, `node tools/test-backup.mjs`.
+
+> **Numeração de versão (regra do Pablo, 2026-12-15):** só X.X — 6.8, 6.9, 7, 7.1 … 7.9, 8. Sem terceiro dígito e sem `.0` no final. As entregas desta branch seguem a regra: funções = **6.9**, temas = **7**, imagens = **7.1**, botão Tema = **7.2**, otimizações = **7.3**.
 
 **Pedido do Pablo:** (1) o usuário escolhe quais funções do aplicativo quer usar — função desmarcada some do menu; (2) Instagram do app (@plantoesgcm) como link/suporte; (3) este documento. **Fora do escopo, por decisão dele:** outras guardas/instituições (nome/sigla/cidade editáveis) fica para uma atualização futura — nada disso foi implementado, só não fechamos portas.
 
@@ -163,3 +165,48 @@ Substituir o `.webp` em `img/temas/` mantendo nome/tamanho (fundo 720×1280, emb
 3. Abrir o popup e fechar (×/Esc/fora) sem tocar: nada muda.
 4. Configurações → Aparência reflete a escolha feita no popup (e vice-versa).
 5. Rodapé mostra **Versão 7.2**.
+
+# v7.3 — Lotes A+B: estabilidade, segurança e fluidez (quinta entrega na `musegcm`)
+
+**Pedido do Pablo (2026-12-15):** "faça todas as correções necessárias, otimize o código sempre para fluidez, estabilidade e segurança", a partir da análise somente-leitura da v7.2 (`plantoes-gcm-analise-musegcm-v7.2.md`, fora do repo). **Condição inegociável dele: backup antigo funciona na versão nova** (backup novo não abrir em versão antiga não é problema). Versão: **v7.3** (`?v=57`, cache `plantoes-gcm-v57`).
+
+## Protocolo de backup (obrigatório nesta e nas próximas entregas)
+
+1. Antes de editar, fixtures de referência em `tools/fixtures/` (6.6.2 formato 3 tema `light`, 6.8 formato 4 tema `dark` + `notify`, 7.2 tema `pmu` + `modules`, e um malicioso com payload XSS + id com `\r\n`), dados fictícios, checksum pelo algoritmo de sempre.
+2. Regras duras: **não** mudar formato do arquivo, `schemaVersion` nem algoritmo de checksum; **nenhuma rejeição nova** na importação (tudo que a 7.2 aceita, a 7.3 aceita); campo antigo ausente ganha padrão seguro.
+3. `node tools/test-backup.mjs` dirige os módulos reais: por fixture, validar → substituir → mesclar → exportar → reimportar, conferindo contagens, pay/extras/cortes, settings, preservação local de `modules`/`notify` e migração de tema; Desfazer após importar; payload malicioso aceito como dado e escapado na exibição/ICS. Baseline na 7.2: 62/65 (3 bugs conhecidos). Na 7.3: **65/65**.
+
+## Lote A — correções
+
+1. **XSS fechado (A1):** `esc()` no `title` da troca e no `aria-label` do feriado (`js/home.js`) + defesa em profundidade nos atributos vizinhos.
+2. **Extras/cortes preservados (A2):** salvar/excluir vigência em "Meus valores" parte de `{...pay, ...}` (`js/vencimentos.js`).
+3. **Listeners do Livro (A3/A6):** "Passar a limpo" registra click/change uma vez no `#modalRoot` e lê o registro corrente (`bkViewId`); não acumula mais.
+4. **Desfazer certo (E2):** `restoreCopy` aguarda `writeChain` antes de ler a cópia (`js/storage.js`).
+5. **Trava de abertura (E1):** `saveBlocked` nasce ligado e só destrava após `loadState` ler/migrar bem ou confirmar usuário novo; dado ilegível mantém a trava até importar/restaurar/limpar; `renderAll` isolado por bloco; `stateLoaded` em `finally` (`js/storage.js`, `js/render.js`, `js/events.js`).
+6. **GPS só manual:** removido o `locate(true)` automático (`js/fines.js`); aviso das Pré Autuações corrigido (`index.html`).
+7. **ICS seguro:** UID escapado e `icsEsc` corrigido (`js/ics.js`); escape só na saída, importação intacta.
+8. **Textos honestos:** privacidade completa (retenção 180d, intermediários push, horário derivável, logs) em Notificações e Backup; confirm de importação com data/contagens/integridade; aviso "arquivo legível por quem o tiver" antes de exportar (`index.html`, `js/backup.js`). Backup cancelado/falho no nativo não é marcado como feito (`js/native.js`, `js/backup.js`).
+9. **Onboarding/wipe (E6):** `askName` confere `save()` com rollback; skip reseta e não reabre na sessão; não abre sobre outro modal; wipe aguarda a fila, desinscreve push e apaga `gcm_push_*` + segredo em memória (`js/settings.js`, `js/backuppage.js`, `js/push.js`).
+10. **Push cliente:** chave VAPID conferida antes do atalho do mark; mark recalculado com a inscrição final; Desativar visível também com permissão revogada (`js/push.js`).
+11. **Worker pequeno (A11):** legado `secret NULL` com graça de 90 dias a partir do deploy (`legacy_since`, adoção limpa a marca); dedup + `count` real no `/sync`; teto de corpo em bytes antes de ler tudo; `sendPush` com timeout de 10s; endpoint com credenciais/porta rejeitado (`push-server/worker.js`, `push-server/LEIAME.md`). **Exige colar o worker no Cloudflare** — o relógio dos 90 dias começa no deploy do Worker.
+12. **Headers + CSP Report-Only:** `_headers` novo (nosniff, referrer, frame DENY, permissions com GPS só do próprio site, CSP Report-Only espelhando as origens reais; dívida `unsafe-inline` comentada no arquivo); `rel="noopener noreferrer"` nos links externos e proteção de opener no WhatsApp sem perder o fallback.
+
+## Lote B — fluidez e rede de segurança
+
+13. **SW cache-first (F1):** assets `?v=` e imagens cache-first; navegação network-first com teto de 2,8s e fallback do cache (rede atualiza em segundo plano); precache tolerante (`allSettled`); `caches.put` com catch; fluxo anti-versão-mista comentado em `sw.js`.
+14. **Boot mais leve (F3/F6):** emblemas do seletor `loading="lazy"`; `--fundo-tema:none` no `:root` (Branco não baixa fundo); ícones de instalação fora do precache (−196 KB por update; arquivos continuam no repo/manifest); emblemas 512→384px (−47 KB no total).
+15. **Tick/animação/busca (F7):** tick de 60s pula com aba oculta; `pbGlow` sem `box-shadow` animado infinito; debounce de 120ms na busca do Livro.
+16. **Ferramentas (M1/M2):** `tools/check.mjs` (versão X.X, `?v=` uniforme, cache coerente, precache × HTML, arquivos, ids duplicados, sintaxe), `tools/test-pure.mjs` (dinheiro, datas/descanso, temas/módulos, meta — módulos reais via `node:vm`), `tools/test-backup.mjs` + fixtures. Nada disso entra no app publicado.
+17. **Limpeza e contratos (M4–M6/M8):** código morto removido (`icons/logo.svg`, `lastType`, `idbSet`, `bkPeriodLabel`, ícones `cal`/`sliders`/`bell` — `check` ficou, é usado); comentários de contrato (escape, trava de abertura, override do `brand.css`, fluxo do SW); README com mapa de arquivos, chaves de `settings` e checklist de release; cabeçalho de estado atual neste arquivo.
+
+## Fora de propósito (decisão do Pablo/Claude, não mexer sem pedir)
+
+Splash de 1,9s; GPS automático com aviso; conteúdo da notificação na tela bloqueada; anti-flood completo do worker e VAPID em secret; limites/allowlist de importação que rejeitem arquivo hoje aceito; CSP enforce e fontes self-hosted; redesenho de mescla/substituição/recuperação/duas abas e `save()` com rollback; senha no backup; compatibilidade de tema para downgrade; paginação de listas; trap de foco do modal.
+
+## Como testar
+
+```sh
+node tools/check.mjs && node tools/test-pure.mjs && node tools/test-backup.mjs
+```
+
+Manual no celular: abrir com sinal fraco e offline; salvar "Meus valores" com 13º/corte; "Passar a limpo" 3× e imprimir uma vez; importar backup antigo e Desfazer; nova pré-autuação sem GPS automático; desativar notificações offline/com permissão revogada; trocar os 4 temas. Rodapé: **Versão 7.3**. Worker novo precisa ser colado no Cloudflare e `_headers` entra no deploy do Pages.

@@ -1,0 +1,29 @@
+# Cabeçalhos de segurança (Cloudflare Pages). Valem para tudo que o Pages serve deste projeto.
+#
+# A CSP está em Report-Only de propósito: ela NÃO bloqueia nada ainda, só registra violações no
+# console do navegador (não há coletor de relatórios — sem report-uri/report-to). É a etapa de
+# observação antes de virar Content-Security-Policy (enforce), que só deve acontecer depois de
+# usar o app de verdade (temas, GPS, push, impressão, backup) sem violações no console.
+#
+# Origens inventariadas no código (grep em index.html, css/, js/, manifest, sw.js):
+#   - Google Fonts: CSS em fonts.googleapis.com, arquivos em fonts.gstatic.com (index.html)
+#   - Nominatim/OpenStreetMap: fetch do endereço a partir do GPS (js/fines.js)
+#   - Servidor de lembretes: fetch do push (js/push.js, PUSH_SERVER) — se esse endereço mudar,
+#     mude aqui também, senão o enforce futuro quebra as notificações
+#   - Instagram/WhatsApp/Google Maps só aparecem como links de navegação, não como recurso
+#     carregado pela página, então não entram na CSP.
+#
+# DÍVIDA conhecida (o que impede o enforce hoje): 'unsafe-inline' em script-src e style-src.
+#   - script: 2 scripts inline no index.html (marca do splash no <head> e registro do service
+#     worker no fim do <body>). Saída: mover para arquivos .js próprios ou usar hash 'sha256-…'.
+#   - style: atributos style="" no index.html e nos templates de js/ (barras, margens, cores).
+#     Saída: mover para classes no CSS. Enquanto houver 'unsafe-inline', a CSP contém pouco um
+#     eventual XSS — ela entra agora para mapear origens e violações, não como proteção pronta.
+# frame-src 'none': o app não usa iframe nenhum. img-src data:/blob: cobre ícones e imagens
+# geradas na hora; connect-src 'self' cobre o service worker buscando os arquivos do próprio app.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://nominatim.openstreetmap.org https://plantoes-push.escreva-pablo.workers.dev; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

@@ -1,12 +1,46 @@
-const CACHE='plantoes-gcm-v56';
-const SHELL=['./','index.html','css/app.css?v=56','css/pay.css?v=56','css/book.css?v=56','css/brand.css?v=56','js/core.js?v=56','js/icons.js?v=56','js/copy.js?v=56','js/pay.js?v=56','js/storage.js?v=56','js/theme.js?v=56','js/rich.js?v=56','js/components.js?v=56','js/feriados.js?v=56','js/meta.js?v=56','js/home.js?v=56','js/marks.js?v=56','js/rasag.js?v=56','js/crew.js?v=56','js/swapcard.js?v=56','js/cursostats.js?v=56','js/book.js?v=56','js/share.js?v=56','js/list-stats.js?v=56','js/vencimentos.js?v=56','js/rasr.js?v=56','js/render.js?v=56','js/forms.js?v=56','js/settings.js?v=56','js/backup.js?v=56','js/backuppage.js?v=56','js/native.js?v=56','js/ics.js?v=56','js/ctb.js?v=56','js/pdf.js?v=56','js/finepdf.js?v=56','js/fines.js?v=56','js/push.js?v=56','js/events.js?v=56','js/menu.js?v=56','js/fx.js?v=56','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/app-icon.svg','icons/favicon-32.png','icons/maskable-512.png','img/temas/fundo-azul.webp','img/temas/fundo-pmu.webp','img/temas/fundo-verde.webp','img/temas/emblema-azul.webp','img/temas/emblema-pmu.webp','img/temas/emblema-verde.webp'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
+const CACHE='plantoes-gcm-v57';
+const SHELL=['./','index.html','css/app.css?v=57','css/pay.css?v=57','css/book.css?v=57','css/brand.css?v=57','js/core.js?v=57','js/icons.js?v=57','js/copy.js?v=57','js/pay.js?v=57','js/storage.js?v=57','js/theme.js?v=57','js/rich.js?v=57','js/components.js?v=57','js/feriados.js?v=57','js/meta.js?v=57','js/home.js?v=57','js/marks.js?v=57','js/rasag.js?v=57','js/crew.js?v=57','js/swapcard.js?v=57','js/cursostats.js?v=57','js/book.js?v=57','js/share.js?v=57','js/list-stats.js?v=57','js/vencimentos.js?v=57','js/rasr.js?v=57','js/render.js?v=57','js/forms.js?v=57','js/settings.js?v=57','js/backup.js?v=57','js/backuppage.js?v=57','js/native.js?v=57','js/ics.js?v=57','js/ctb.js?v=57','js/pdf.js?v=57','js/finepdf.js?v=57','js/fines.js?v=57','js/push.js?v=57','js/events.js?v=57','js/menu.js?v=57','js/fx.js?v=57','manifest.webmanifest','icons/icon-192.png','icons/app-icon.svg','icons/favicon-32.png','img/temas/fundo-azul.webp','img/temas/fundo-pmu.webp','img/temas/fundo-verde.webp','img/temas/emblema-azul.webp','img/temas/emblema-pmu.webp','img/temas/emblema-verde.webp'];
+/* ---------- cache (v7.3): abertura rápida sem prender o usuário em versão velha ----------
+   Fluxo de atualização: o navegador busca sw.js novo; no install, o precache tolerante
+   baixa HTML + assets ?v= novos para o cache novo (um asset falhando não derruba os demais);
+   skipWaiting + activate apagam os caches antigos e assumem as páginas abertas.
+   Na navegação, rede primeiro com teto de espera: se a rede demorar >2,8s e houver HTML
+   em cache, abre do cache e a rede atualiza o cache em segundo plano para a próxima abertura.
+   Assets versionados (?v=) e imagens são cache-first: a URL muda a cada versão, então o
+   conteúdo daquela URL nunca muda — esperar a rede por eles só atrasava a abertura na rua.
+   Sem versão mista: HTML e assets ?v= entram juntos no precache do SW novo; se um asset
+   faltar no precache, o cache-first cai para a rede na primeira vez que ele for pedido. */
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE)
+    .then(c=>Promise.allSettled(SHELL.map(u=>c.add(u).catch(err=>console.warn('precache falhou:',u,err)))))
+    .then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const NAV_TIMEOUT=2800;
+function putCache(req,res){
+  if(!res||!res.ok)return;
+  const c=res.clone();
+  caches.open(CACHE).then(x=>x.put(req,c)).catch(()=>{})}
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
-  // Rede primeiro (pega atualizações); se estiver offline, usa o cache.
-  e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}return r})
-    .catch(()=>caches.match(e.request).then(m=>m||(e.request.mode==='navigate'?caches.match('index.html'):Response.error()))));
+  const req=e.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  if(url.origin!==location.origin)return;
+  if(req.mode==='navigate'){
+    const network=fetch(req).then(r=>{putCache('index.html',r);return r});
+    e.waitUntil(network.catch(()=>{}));
+    e.respondWith(Promise.race([
+      network.catch(()=>null),
+      new Promise(res=>setTimeout(()=>res(null),NAV_TIMEOUT))
+    ]).then(r=>r||caches.match('index.html').then(m=>m||network)));
+    return}
+  const versioned=url.searchParams.has('v')||/\.(?:webp|png|svg|ico|webmanifest)$/.test(url.pathname);
+  if(versioned){
+    e.respondWith(caches.match(req).then(m=>m||fetch(req).then(r=>{putCache(req,r);return r})));
+    return}
+  /* demais GETs da mesma origem: cache primeiro, rede atualiza em segundo plano */
+  const network=fetch(req).then(r=>{putCache(req,r);return r});
+  e.waitUntil(network.catch(()=>{}));
+  e.respondWith(caches.match(req).then(m=>m||network));
 });
 
 /* ---------- lembretes por push (v6.7): o texto é montado aqui, com os dados do aparelho ---------- */

@@ -150,3 +150,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .tp-verde{background:linear-gradient(135deg,#141A12 0 52%,#5A6E42 52% 78%,#C9B37E 78% 100%)}
 .theme-name{font-weight:700;line-height:1.2}
 .theme-opt small{color:var(--muted);line-height:1.25}
+
+/* botão "Tema" no topo + popup de temas (v7.2, musegcm) */
+.top-actions{align-items:center}
+.top-actions .icon-btn{width:44px;height:44px}
+.theme-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--panel2);color:var(--text);font-weight:700;font-size:14.5px;line-height:1;box-shadow:var(--shadow);transition:transform .15s var(--ease),border-color .2s,background .2s}
+.theme-btn:active{transform:scale(.96)}
+@media(hover:hover){.theme-btn:hover{border-color:var(--accent)}}
+.theme-btn .i{width:19px;height:19px;margin:0;color:var(--gold)}
+[data-theme="branco"] .theme-btn .i{color:#B57E0A} /* dourado escurecido p/ contraste no claro */

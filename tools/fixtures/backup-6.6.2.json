@@ -1,0 +1,403 @@
+{
+  "app": "Plantões GCM — Campos dos Goytacazes",
+  "formatVersion": 3,
+  "schemaVersion": 2,
+  "appVersion": "6.6.2",
+  "exportedAt": "2026-12-10T22:00:00.000Z",
+  "shiftCount": 6,
+  "fineCount": 2,
+  "bookCount": 1,
+  "checksum": "1u7mifdsldc",
+  "shifts": [
+    {
+      "location": "Posto Fictício",
+      "description": "",
+      "status": "Realizado",
+      "notes": "Anotação fictícia de teste.",
+      "notesRich": "<p>Anotação <strong>fictícia</strong> de teste.</p>",
+      "team": [
+        "Exemplo",
+        "Parceiro Fictício"
+      ],
+      "transito": false,
+      "swap": false,
+      "swapDirection": "",
+      "swapWith": "",
+      "swapReturnDate": "",
+      "swapReturned": false,
+      "owner": "Exemplo",
+      "id": "s_662_normal",
+      "type": "normal",
+      "date": "2026-11-02",
+      "start": "07:00",
+      "end": "19:00"
+    },
+    {
+      "location": "Posto Fictício",
+      "description": "",
+      "status": "Previsto",
+      "notes": "",
+      "notesRich": "",
+      "team": [
+        "Exemplo",
+        "Parceiro Fictício"
+      ],
+      "transito": false,
+      "swap": false,
+      "swapDirection": "",
+      "swapWith": "",
+      "swapReturnDate": "",
+      "swapReturned": false,
+      "owner": "Exemplo",
+      "id": "s_662_24h",
+      "type": "normal",
+      "date": "2026-11-06",
+      "start": "07:00",
+      "end": "07:00"
+    },
+    {
+      "location": "Posto Fictício",
+      "description": "OS fictícia 001",
+      "status": "Realizado",
+      "notes": "",
+      "notesRich": "",
+      "team": [
+        "Exemplo",
+        "Parceiro Fictício"
+      ],
+      "transito": true,
+      "swap": false,
+      "swapDirection": "",
+      "swapWith": "",
+      "swapReturnDate": "",
+      "swapReturned": false,
+      "owner": "Exemplo",
+      "id": "s_662_ras",
+      "type": "ras",
+      "date": "2026-11-10",
+      "start": "07:00",
+      "end": "15:00"
+    },
+    {
+      "location": "Posto Fictício",
+      "description": "",
+      "status": "Previsto",
+      "notes": "",
+      "notesRich": "",
+      "team": [
+        "Exemplo",
+        "Parceiro Fictício"
+      ],
+      "transito": false,
+      "swap": false,
+      "swapDirection": "",
+      "swapWith": "",
+      "swapReturnDate": "",
+      "swapReturned": false,
+      "owner": "Exemplo",
+      "id": "s_662_especial",
+      "type": "especial",
+      "date": "2026-11-14",
+      "start": "18:00",
+      "end": "00:00"
+    },
+    {
+      "location": "Centro de Treinamento Fictício",
+      "description": "Curso fictício",
+      "status": "Realizado",
+      "notes": "",
+      "notesRich": "",
+      "team": [],
+      "transito": false,
+      "swap": false,
+      "swapDirection": "",
+      "swapWith": "",
+      "swapReturnDate": "",
+      "swapReturned": false,
+      "owner": "Exemplo",
+      "id": "s_662_curso",
+      "type": "curso",
+      "date": "2026-11-18",
+      "start": "08:00",
+      "end": "12:00"
+    },
+    {
+      "location": "Posto Fictício",
+      "description": "",
+      "status": "Previsto",
+      "notes": "",
+      "notesRich": "",
+      "team": [
+        "Exemplo",
+        "Parceiro Fictício"
+      ],
+      "transito": false,
+      "swap": true,
+      "swapDirection": "assumed",
+      "swapWith": "Colega Fictício",
+      "swapReturnDate": "2026-11-28",
+      "swapReturned": false,
+      "owner": "Exemplo",
+      "id": "s_662_troca",
+      "type": "normal",
+      "date": "2026-11-21",
+      "start": "07:00",
+      "end": "19:00"
+    }
+  ],
+  "settings": {
+    "rasMarks": [
+      {
+        "id": "mk_fict_1",
+        "date": "2026-12-05",
+        "start": "07:00",
+        "end": "15:00",
+        "transito": false,
+        "location": "Posto Fictício"
+      }
+    ],
+    "rasAgenda": [
+      {
+        "id": "ag_fict_1",
+        "date": "2026-11-25",
+        "time": "08:00"
+      }
+    ],
+    "themeUser": true,
+    "weeklyGoal": 3,
+    "defaultDuration": 720,
+    "includeSpecial": true,
+    "restHours": 12,
+    "backupEvery": 14,
+    "userName": "Exemplo",
+    "hideValues": false,
+    "showHolidays": true,
+    "holidaysExtra": "03/10 Aniversário fictício",
+    "rasGoal": {
+      "def": {
+        "mode": "qty",
+        "qty": 8,
+        "cents": 0
+      },
+      "months": {
+        "2026-12": {
+          "mode": "money",
+          "qty": 0,
+          "cents": 250000
+        }
+      }
+    },
+    "livro": {
+      "post": "Posto Fictício",
+      "materiais": [
+        {
+          "q": 1,
+          "n": "Rádio fictício"
+        }
+      ],
+      "assumeName": "Exemplo"
+    },
+    "theme": "light",
+    "pay": {
+      "start": "2024-02-01",
+      "comm": true,
+      "weekly": 40,
+      "profiles": [
+        {
+          "from": "2000-01",
+          "base": 260000,
+          "riskPct": 20,
+          "food": 42000,
+          "rasRate": 4000,
+          "rasTransit": 4200,
+          "prevPct": 14,
+          "vtPct": 0,
+          "consig": 15000,
+          "other": 0,
+          "nightPct": 25,
+          "nightFrom": 22,
+          "nightTo": 5,
+          "nightPrev": 1
+        },
+        {
+          "from": "2026-01",
+          "base": 275000,
+          "riskPct": 20,
+          "food": 44000,
+          "rasRate": 4100,
+          "rasTransit": 4300,
+          "prevPct": 14,
+          "vtPct": 2,
+          "consig": 15000,
+          "other": 5000,
+          "nightPct": 25,
+          "nightFrom": 22,
+          "nightTo": 5,
+          "nightPrev": 1
+        }
+      ],
+      "cortes": {
+        "2026-12": "2026-11-25"
+      },
+      "extras": [
+        {
+          "id": "ex_662_1",
+          "ym": "2026-11",
+          "kind": "prov",
+          "label": "Décimo terceiro fictício",
+          "cents": 137500
+        },
+        {
+          "id": "ex_662_2",
+          "ym": "2026-11",
+          "kind": "desc",
+          "label": "Desconto fictício",
+          "cents": 12345
+        }
+      ]
+    },
+    "lastBackup": 1796940000000,
+    "backupSnoozeUntil": 0,
+    "lastBackupCount": 6,
+    "lastBackupHash": "2cxr6yzf1h1"
+  },
+  "fines": [
+    {
+      "plate": "ABC1D23",
+      "vtype": "carro",
+      "color": "Prata",
+      "make": "Marca Fictícia",
+      "model": "Modelo Fictício",
+      "place": "Rua Fictícia, 100",
+      "lat": null,
+      "lon": null,
+      "ts": 1794331800000,
+      "items": [
+        {
+          "c": "7455",
+          "d": 0,
+          "a": "Art. fictício",
+          "desc": "Infração fictícia de teste",
+          "g": "M",
+          "x": 1,
+          "v": 13016,
+          "p": 4,
+          "m": "",
+          "s": "",
+          "cp": "",
+          "inf": "",
+          "cr": "",
+          "ct": "",
+          "q": 0,
+          "custom": false
+        }
+      ],
+      "note": "Observação fictícia",
+      "st": "pendente",
+      "stAt": 0,
+      "id": "f_662_1"
+    },
+    {
+      "plate": "XYZ9A87",
+      "vtype": "moto",
+      "color": "Prata",
+      "make": "Marca Fictícia",
+      "model": "Modelo Fictício",
+      "place": "Rua Fictícia, 100",
+      "lat": null,
+      "lon": null,
+      "ts": 1794331800000,
+      "items": [
+        {
+          "c": "7455",
+          "d": 0,
+          "a": "Art. fictício",
+          "desc": "Infração fictícia de teste",
+          "g": "M",
+          "x": 1,
+          "v": 13016,
+          "p": 4,
+          "m": "",
+          "s": "",
+          "cp": "",
+          "inf": "",
+          "cr": "",
+          "ct": "",
+          "q": 0,
+          "custom": false
+        }
+      ],
+      "note": "Observação fictícia",
+      "st": "efetivada",
+      "stAt": 1794398400000,
+      "id": "f_662_2"
+    }
+  ],
+  "book": [
+    {
+      "id": "b_662_1",
+      "ts": 1793700300000,
+      "post": "Posto Fictício",
+      "d1": "2026-11-02",
+      "t1": "07:00",
+      "d2": "2026-11-03",
+      "t2": "07:00",
+      "sd": "2026-11-03",
+      "signer": "Exemplo",
+      "topics": [
+        {
+          "k": "assuncao",
+          "n": 101,
+          "done": true,
+          "role": "GCM",
+          "name": "Exemplo"
+        },
+        {
+          "k": "materiais",
+          "n": 102,
+          "done": true,
+          "items": [
+            {
+              "q": 1,
+              "n": "Rádio fictício"
+            },
+            {
+              "q": 2,
+              "n": "Capas de chuva fictícias"
+            }
+          ]
+        },
+        {
+          "k": "guarnicao",
+          "n": 103,
+          "done": true,
+          "people": [
+            {
+              "role": "GCM",
+              "name": "Exemplo",
+              "mat": "000001"
+            },
+            {
+              "role": "GCM",
+              "name": "Parceiro Fictício",
+              "mat": "000002"
+            }
+          ]
+        },
+        {
+          "k": "alteracao",
+          "n": 104,
+          "done": false,
+          "body": "Alteração fictícia registrada para teste de backup."
+        },
+        {
+          "k": "passagem",
+          "n": 109,
+          "done": false,
+          "role": "GCM",
+          "name": "Colega Fictício"
+        }
+      ]
+    }
+  ]
+}

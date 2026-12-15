@@ -210,3 +210,7 @@ node tools/check.mjs && node tools/test-pure.mjs && node tools/test-backup.mjs
 ```
 
 Manual no celular: abrir com sinal fraco e offline; salvar "Meus valores" com 13º/corte; "Passar a limpo" 3× e imprimir uma vez; importar backup antigo e Desfazer; nova pré-autuação sem GPS automático; desativar notificações offline/com permissão revogada; trocar os 4 temas. Rodapé: **Versão 7.3**. Worker novo precisa ser colado no Cloudflare e `_headers` entra no deploy do Pages.
+
+# v7.4 — Crédito da Lume no rodapé
+
+**Pedido do Pablo (2026-12-15):** reconhecer também o trabalho da Lume ao lado do Claude. Rodapé (`js/render.js`) passa a dizer "Programado por IA · **Claude** e **Lume**". Só texto + bump de versão (`?v=58`, cache `plantoes-gcm-v58`); nenhum comportamento muda.

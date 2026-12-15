@@ -1,6 +1,8 @@
 # Branch `musegcm` — o que foi feito (para o Claude conferir)
 
-**Base:** branch `notificacoes` @ `cb7f3e1` (v6.8.1). Esta branch (`musegcm`) foi criada a partir dela a pedido do Pablo, **empilhada sobre a `notificacoes`** (ainda fora da `main`), porque a personalização mexe na tela de Configurações em cards que só existe lá. Versão do app após as mudanças: **v6.9.0** (`?v=52`, cache `plantoes-gcm-v52`).
+**Base:** branch `notificacoes` @ `cb7f3e1` (v6.8.1). Esta branch (`musegcm`) foi criada a partir dela a pedido do Pablo, **empilhada sobre a `notificacoes`** (ainda fora da `main`), porque a personalização mexe na tela de Configurações em cards que só existe lá. Versão do app após as mudanças: **v6.9** (`?v=52`, cache `plantoes-gcm-v52`).
+
+> **Numeração de versão (regra do Pablo, 2026-12-15):** só X.X — 6.8, 6.9, 7, 7.1 … 7.9, 8. Sem terceiro dígito e sem `.0` no final. As entregas desta branch seguem a regra: funções = **6.9**, temas = **7**.
 
 **Pedido do Pablo:** (1) o usuário escolhe quais funções do aplicativo quer usar — função desmarcada some do menu; (2) Instagram do app (@plantoesgcm) como link/suporte; (3) este documento. **Fora do escopo, por decisão dele:** outras guardas/instituições (nome/sigla/cidade editáveis) fica para uma atualização futura — nada disso foi implementado, só não fechamos portas.
 
@@ -22,7 +24,7 @@
 
 | Arquivo | O que mudou |
 |---|---|
-| `js/core.js` | `APP_VERSION='6.9.0'`; novo bloco de módulos: `MODULES` (chave, rótulo, descrição), `OPTIONAL_PAGES`, `sanitizeModules()` (só chaves conhecidas/booleanos; inválido → `undefined` = tudo ativo; valor não-booleano numa chave → ativa), `modulesCfg()`, `moduleOn(pagina)` (core sempre `true`). |
+| `js/core.js` | `APP_VERSION='6.9'`; novo bloco de módulos: `MODULES` (chave, rótulo, descrição), `OPTIONAL_PAGES`, `sanitizeModules()` (só chaves conhecidas/booleanos; inválido → `undefined` = tudo ativo; valor não-booleano numa chave → ativa), `modulesCfg()`, `moduleOn(pagina)` (core sempre `true`). |
 | `js/storage.js` | `migrateState()` sanitiza `settings.modules` — cobre carga inicial e restauração de cópia interna. |
 | `js/render.js` | `applyModules()` esconde as bolhas inativas e reindexa `--i`/`--out` da animação; `renderAll()` chama `applyModules()`, volta para `home` se a página atual estiver inativa e só dispara onboarding para usuário novo sem dados; `navigate()` redireciona página inativa para `home`; rodapé ganha link do Instagram (`IG_URL`/`IG_SVG`, SVG inline). |
 | `js/settings.js` | Card de funções: `fillModules()`, resumo no `summary` ("5 de 5 ativas" ou lista as ocultas), checkboxes salvam ao alternar (como notificações) com toast explicando que dados ficam guardados; card Meta oculto quando `rasr` inativo; saudação sem valores/link quando `pay` inativo; `askName()` virou boas-vindas (nome + 5 checkboxes marcados + "Começar"/"Agora não", salva nome+módulos juntos). |
@@ -57,9 +59,9 @@ Testes já executados nesta branch: `node --check` limpo em todos os `js/*.js` e
 
 ---
 
-# v6.10.0 — Temas (segunda entrega na `musegcm`)
+# v7 — Temas (segunda entrega na `musegcm`)
 
-**Pedido do Pablo (2026-12-15):** 4 temas iniciais — **Branco** (padrão, o claro que já existia), **Azul Marinho** (o escuro que já existia), **Polícia Municipal (PMU)** (grafite/preto tático, prata no lugar do dourado) e **Verde Militar** (verde-oliva, areia/khaki no lugar do dourado). Versão do app: **v6.10.0** (`?v=53`, cache `plantoes-gcm-v53`). Continua empilhado sobre a `notificacoes`, sem merge.
+**Pedido do Pablo (2026-12-15):** 4 temas iniciais — **Branco** (padrão, o claro que já existia), **Azul Marinho** (o escuro que já existia), **Polícia Municipal (PMU)** (grafite/preto tático, prata no lugar do dourado) e **Verde Militar** (verde-oliva, areia/khaki no lugar do dourado). Versão do app: **v7** (`?v=54`, cache `plantoes-gcm-v54`). Continua empilhado sobre a `notificacoes`, sem merge.
 
 ## IDs, migração e regra do padrão
 
@@ -73,17 +75,17 @@ Testes já executados nesta branch: `node --check` limpo em todos os `js/*.js` e
 
 | Arquivo | O que mudou |
 |---|---|
-| `js/core.js` | `APP_VERSION='6.10.0'`; `DEFAULTS.theme='branco'`; bloco de temas (`THEMES`, `themeId`, `themeInfo`, `currentTheme`, `nextTheme`). |
+| `js/core.js` | `APP_VERSION='7'`; `DEFAULTS.theme='branco'`; bloco de temas (`THEMES`, `themeId`, `themeInfo`, `currentTheme`, `nextTheme`). |
 | `js/storage.js` | `migrateState()` normaliza o tema (cobre carga inicial e restauração de cópia interna); carga força Branco sem `themeUser`; `applyTheme()` usa `THEMES` (id + `theme-color`). |
 | `js/theme.js` | Botão `#themeBtn` do topo **cicla** branco → azul → pmu → verde → branco; ícone sol no Branco, lua nos escuros; `aria-label`/`title` dizem o tema atual e o próximo ("Tema Azul Marinho ativo. Tocar para Polícia Municipal (PMU)"). |
 | `js/settings.js` | Card Aparência: `renderSettings()` marca `aria-pressed` nos botões `[data-theme-opt]` e o resumo vira "Tema: <label>"; clique aplica na hora, marca `themeUser=true`, salva (com a mesma trava `ready()` dos outros cards). |
-| `index.html` | `<select id="setTheme">` removido; seletor visual com 4 botões `setTheme_branco/azul/pmu/verde` (`data-theme-opt`, prévia em gradiente + nome + descrição, alvo ≥ 44px). Bump `?v=52` → `?v=53`. |
+| `index.html` | `<select id="setTheme">` removido; seletor visual com 4 botões `setTheme_branco/azul/pmu/verde` (`data-theme-opt`, prévia em gradiente + nome + descrição, alvo ≥ 44px). Bump `?v=52` → `?v=54`. |
 | `css/app.css` | `[data-theme="light"]` → `[data-theme="branco"]` (mesmas cores); `:root` virou `:root,[data-theme="azul"]` (base Azul Marinho explícita, mesmas cores); blocos novos `[data-theme="pmu"]` e `[data-theme="verde"]` com **todas** as variáveis que o Branco redefine (fundo, painéis, texto, muted, linha, accent, brand, `--gold` = prata/areia, cores dos tipos de plantão, swap/danger/ok/warn, sombra, scrim) + `color-scheme` por tema; botão do toast nos 3 escuros e contraste do toast no Branco. |
 | `css/brand.css` | `--grad-brand` e `--gold-soft` por tema; fundo discreto por tema via `--bg-glow` (gradientes) + `--fundo-tema` (imagem opcional, hoje `none` — ver abaixo); sombra de card do Branco renomeada e versão sutil pmu/verde; splash pmu/verde (fundo, brilho do escudo e subtítulo nas cores do tema; Branco/Azul mantêm o splash azul-marinho de marca); estilos do seletor (`.theme-grid`, `.theme-opt`, `.theme-prev`, `.tp-*`). |
 | `css/book.css` | Regras `[data-theme="dark"]` (papel do livro e `.bk-diff`) agora valem para azul/pmu/verde. |
 | `css/pay.css` | Cor da lua do `#themeBtn`: azul mantém `#9db8ff`; pmu prata, verde oliva claro. |
 | `js/backup.js` | Importação aceita os 4 ids novos **e** os antigos `light`/`dark` (convertendo via `themeId`; id desconhecido continua rejeitando o arquivo, como antes). Exportação grava sempre o id novo (checksum calculado já com o id novo). Importar backup antigo com `themeUser` falso resulta em Branco, igual à regra do app. |
-| `sw.js` | Cache `plantoes-gcm-v53`, precache em `?v=53` batendo com o HTML. |
+| `sw.js` | Cache `plantoes-gcm-v54`, precache em `?v=54` batendo com o HTML. |
 
 Paletas novas: **PMU** — fundo `#101216`, painéis `#1A1D24`/`#22262F`, texto `#E8EAEE`, muted `#9AA3B2`, linha `#2C313B`, accent azul `#3B82F6`, brand `#232833`, `--gold` prata `#C7CDD6`. **Verde Militar** — fundo `#141A12`, painéis `#1E261B`/`#26301F`, texto `#E9EDE0`, muted `#A3AE97`, linha `#33402A`, accent oliva claro `#A8BC7E`, brand `#3A4630`, `--gold` areia `#C9B37E`. As cores dos tipos (normal/RAS/especial/curso/outros/swap) foram clareadas para contraste nesses fundos.
 
@@ -97,12 +99,12 @@ O Pablo vai gerar as imagens com o ChatGPT a partir de uma especificação já e
 
 ## Como testar
 
-1. **Migração:** com dados da v6.9.0 em tema escuro, atualizar → abre em Azul Marinho, resumo "Tema: Azul Marinho". Em tema claro → Branco. Aparelho que nunca escolheu → Branco.
+1. **Migração:** com dados da v6.9 em tema escuro, atualizar → abre em Azul Marinho, resumo "Tema: Azul Marinho". Em tema claro → Branco. Aparelho que nunca escolheu → Branco.
 2. **Seletor:** Configurações → Aparência: tocar nos 4 temas; aplica na hora (fundo, cards, menu, barra do navegador/`theme-color`), botão ativo com anel + `aria-pressed`, resumo acompanha; fechar e reabrir o app mantém a escolha.
 3. **Botão do topo:** tocar repetidamente cicla branco → azul → pmu → verde → branco, com sol no Branco e lua nos demais.
 4. **Telas sensíveis por tema:** calendário/legendas (cores dos tipos), Vencimentos, Livro (papel continua claro; caixa de divergência escura nos 3 temas escuros), toast com botão, splash ao abrir, menu de bolhas, impressão (continua preto no branco).
 5. **Backup:** exportar em cada tema (arquivo traz o id novo); importar backup antigo (`"theme":"dark"`/`"light"`) → converte para azul/branco; backup com tema inventado continua sendo recusado.
-6. **Offline/atualização:** instalar, abrir offline; precache `?v=53` completo.
+6. **Offline/atualização:** instalar, abrir offline; precache `?v=54` completo.
 
 Testes já executados nesta entrega: `node --check` limpo em todos os `js/*.js` e `sw.js`; teste puro em Node da normalização/migração/ciclo (`light`/`dark`/inválido/novos/`themeUser`); precache × HTML conferido por script; ids do `index.html` sem duplicar; grep sem `light`/`dark` como tema fora da migração/backup/`color-scheme`.
 

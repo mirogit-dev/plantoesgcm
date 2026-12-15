@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- botão "Tema" no topo + popup de escolha (v7.2) ----------
-   Antes era um botão sol/lua que cicla os 4 temas; o Pablo pediu um botão
+   Antes era um botão sol/lua que ciclava os temas; o Pablo pediu um botão
    chamado "Tema" que abre um popup com os temas para selecionar e salvar.
    O seletor de Configurações → Aparência continua existindo: os dois usam
    setTheme() e ficam sincronizados. */
@@ -24,7 +24,7 @@ function setTheme(id){
 function openThemePicker(){
  if(!stateLoaded){toast('Aguarde o app carregar.');return}
  const cur=currentTheme();
- const opts=THEMES.map(t=>`<button type="button" class="theme-opt" data-theme-pop="${t.id}" aria-pressed="${String(t.id===cur)}"><span class="theme-prev tp-${t.id}" aria-hidden="true">${t.id==='branco'?'':`<img src="img/temas/emblema-${t.id}.webp" alt="">`}</span><span class="theme-name">${t.label}</span><small>${t.desc}</small></button>`).join('');
+ const opts=THEMES.map(t=>`<button type="button" class="theme-opt" data-theme-pop="${t.id}" aria-pressed="${String(t.id===cur)}"><span class="theme-prev tp-${t.id}" aria-hidden="true">${t.art?`<img src="img/temas/emblema-${t.id}.webp" alt="">`:''}</span><span class="theme-name">${t.label}</span><small>${t.desc}</small></button>`).join('');
  const close=openModal(`<div class="modal-head"><h2>🎨 Tema</h2><button type="button" class="icon-btn" id="thClose" aria-label="Fechar">×</button></div><div class="hint" style="margin-bottom:12px">Toque num tema para aplicar e salvar na hora. A escolha fica guardada neste aparelho.</div><div class="theme-grid" role="group" aria-label="Tema do aplicativo">${opts}</div><div class="form-actions"><button type="button" class="btn primary" id="thDone">Pronto</button></div>`);
  /* tocar aplica+salva e mantém o popup aberto p/ comparar; fechar sem tocar não muda nada */
  document.querySelectorAll('[data-theme-pop]').forEach(b=>b.onclick=()=>setTheme(b.dataset.themePop));

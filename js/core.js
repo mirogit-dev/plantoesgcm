@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
-const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'light',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='6.9.0';
+const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',hideValues:false,showHolidays:true,holidaysExtra:''};
+const SCHEMA_VERSION=2,APP_VERSION='6.10.0';
 const MIN=60000,H=3600000,DAY=86400000;
 const TYPES={normal:{label:'Plantão Normal',icon:'🛡️',color:'var(--normal)'},ras:{label:'RAS',icon:'🚓',color:'var(--ras)'},especial:{label:'RAS Especial',icon:'⭐',color:'var(--especial)'},curso:{label:'Curso',icon:'🎓',color:'var(--curso)'},outros:{label:'Outros',icon:'📌',color:'var(--outros)'}};
 const isCurso=s=>!!s&&s.type==='curso';
@@ -44,6 +44,21 @@ function minutesIn(s,a,b){const x=shiftInterval(s);return Math.max(0,Math.min(x.
 function overlaps(s,a,b){const x=shiftInterval(s);return x.start<b&&x.end>a}
 function dayMap(list,a,b){const m=new Map();for(const s of list){if(!isBlocking(s))continue;const x=shiftInterval(s);let c=Math.max(x.start,a);const end=Math.min(x.end,b);while(c<end){const nd=new Date(c);nd.setHours(24,0,0,0);const nx=Math.min(nd.getTime(),end);const k=isoDate(new Date(c));let e=m.get(k);if(!e){e={r:0,p:0};m.set(k,e)}e[s.status==='Realizado'?'r':'p']+=(nx-c)/MIN;c=nx}}return m}
 function countsRas(s){return s.type==='ras'||(state.settings.includeSpecial&&s.type==='especial')}
+
+/* ---------- temas (v6.10, branch musegcm) ----------
+   4 temas: branco (padrão, o claro de sempre), azul (Azul Marinho, o escuro de sempre),
+   pmu (Polícia Municipal, grafite tático) e verde (Verde Militar).
+   Migração: 'light'->'branco', 'dark'->'azul', inválido->'branco'.
+   Quem nunca escolheu (themeUser falso) fica no Branco, como antes. */
+const THEMES=[
+ {id:'branco',label:'Branco',bar:'#EEF2F7',dark:false},
+ {id:'azul',label:'Azul Marinho',bar:'#0B1626',dark:true},
+ {id:'pmu',label:'Polícia Municipal (PMU)',bar:'#101216',dark:true},
+ {id:'verde',label:'Verde Militar',bar:'#141A12',dark:true}];
+const themeId=v=>v==='light'?'branco':v==='dark'?'azul':(THEMES.some(t=>t.id===v)?v:'branco');
+const themeInfo=v=>THEMES.find(t=>t.id===themeId(v));
+const currentTheme=()=>state.settings.themeUser?themeId(state.settings.theme):'branco';
+const nextTheme=v=>THEMES[(THEMES.findIndex(t=>t.id===themeId(v))+1)%THEMES.length];
 
 /* ---------- funções opcionais (v6.9, branch musegcm) ----------
    Core (sempre ativas, sem checkbox): home, register, backup, settings.

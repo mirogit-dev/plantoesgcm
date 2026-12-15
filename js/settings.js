@@ -24,7 +24,7 @@ function leaveSettings(){setCards().forEach(c=>{c.open=false});$('setGoalForm').
 function renderSettings(){
  const s=state.settings,set=(id,v)=>{$(id).textContent=v};
  set('sumProfile',s.userName?`Nome de guerra: ${s.userName}`:'Nome de guerra não informado');
- $('setTheme').value=s.theme;set('sumTheme',`Tema: ${s.theme==='light'?'Claro':'Escuro'}`);
+ const tid=currentTheme();document.querySelectorAll('[data-theme-opt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeOpt===tid)));set('sumTheme',`Tema: ${themeInfo(tid).label}`);
  const ym=nowYM(),g=goalFor(ym),goal=g.mode==='money'?(g.cents?mvGoal(g.cents):''):(g.qty?`${g.qty} RAS`:'');
  set('sumGoal',`${goal?`Meta de ${ymLabel(ym).split(' ')[0].toLowerCase()}: ${goal}`:'Sem meta neste mês'} · RAS Especial ${s.includeSpecial?'conta':'não conta'}`);
  set('sumRest',`Descanso mínimo: ${String(s.restHours).replace('.',',')}h`);
@@ -37,7 +37,7 @@ function renderSettings(){
 (function(){
  $('setBack').onclick=()=>navigate(settingsFrom);
  $('cardGoal').addEventListener('toggle',()=>{if($('cardGoal').open){if(!$('gSave'))mountGoalCard()}else{$('setGoalForm').innerHTML='';fillGoal()}});
- $('setTheme').onchange=()=>{state.settings.theme=$('setTheme').value;state.settings.themeUser=true;applyTheme();save();renderSettings()};
+ document.querySelectorAll('[data-theme-opt]').forEach(b=>b.onclick=()=>{if(!ready())return;state.settings.theme=b.dataset.themeOpt;state.settings.themeUser=true;applyTheme();save();renderSettings()});
  $('setSpecial').onchange=()=>{if(!ready())return;state.settings.includeSpecial=$('setSpecial').checked;if(save()){renderAll();toast('Configurações salvas.')}};
  const saved=(fill)=>{if(save()){fill();renderAll();toast('Configurações salvas.')}};
  $('saveProfile').onclick=()=>{if(!ready())return;const nm=cleanName($('setName').value);if(!nm){toast('Informe o nome de guerra.');return}state.settings.userName=nm;saved(fillProfile)};

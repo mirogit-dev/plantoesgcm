@@ -37,6 +37,7 @@ function migrateState(src){
  if(from>SCHEMA_VERSION)throw Error('Dados criados por uma versão mais nova do app.');
  let s={shifts:src.shifts.slice(),settings:{...src.settings},fines:sanitizeFines(src.fines),book:sanitizeBook(src.book)};
  if(s.settings.modules!==undefined)s.settings.modules=sanitizeModules(s.settings.modules);
+ s.settings.theme=s.settings.themeUser?themeId(s.settings.theme):'branco';/* migração de tema: light->branco, dark->azul; sem escolha, Branco */
  for(let v=from+1;v<=SCHEMA_VERSION;v++)if(MIGRATIONS[v])s=MIGRATIONS[v](s);
  return s}
 
@@ -87,7 +88,7 @@ async function loadState(){
   integrity='falha';saveBlocked=true;
   setTimeout(()=>alert('Não foi possível ler os dados salvos e não há cópia interna íntegra. Nada foi apagado: use Menu → Backup → Importar backup para restaurar o seu arquivo.'),600);
  }
- if(!state.settings.themeUser)state.settings.theme='light';delete state.settings.alarmLead;delete state.settings.alarmOn;/* padrão: claro em todos os aparelhos; só muda se a pessoa escolher */
+ state.settings.theme=currentTheme();delete state.settings.alarmLead;delete state.settings.alarmOn;/* padrão: Branco em todos os aparelhos; só muda se a pessoa escolher */
  if(state.settings.pay)state.settings.pay=sanitizePay(state.settings.pay);
  applyTheme();
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
@@ -122,5 +123,5 @@ async function storageInfo(){
  return r}
 async function askPersist(){try{if(navigator.storage&&navigator.storage.persist)return await navigator.storage.persist()}catch(e){}return false}
 
-function applyTheme(){const l=state.settings.theme==='light';document.documentElement.dataset.theme=l?'light':'dark';try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#EEF2F7':'#0B1626'}catch(e){}}
+function applyTheme(){const t=themeInfo(currentTheme());state.settings.theme=t.id;document.documentElement.dataset.theme=t.id;try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bar}catch(e){}}
 function toast(msg,label,fn){const t=$('toast');t.innerHTML=`<span>${esc(msg)}</span>${label?`<button type="button" id="toastAct">${esc(label)}</button>`:''}`;t.classList.remove('hidden');if(label)$('toastAct').onclick=()=>{clearTimeout(toastTimer);t.classList.add('hidden');fn()};clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),label?9000:3500)}

@@ -99,3 +99,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @keyframes starPop{from{opacity:0;transform:scale(.2) rotate(-90deg)}to{opacity:1;transform:none}}
 
 @media(prefers-reduced-motion:reduce){#splash{display:none!important}.logo::after,.fab::after{display:none}}
+
+/* ---------- configurações em cards (v6.8) ---------- */
+.set-head{justify-content:flex-start;align-items:center;gap:12px}
+.set-head .btn{min-height:44px}
+.set-card{padding:0;margin-bottom:12px}
+.set-card summary{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;cursor:pointer;list-style:none}
+.set-card summary::-webkit-details-marker{display:none}
+.set-card summary::after{content:'›';margin-left:auto;font-size:24px;line-height:1;transition:transform .2s}
+.set-card[open] summary::after{transform:rotate(90deg)}
+.set-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.set-t small{font-size:13px;opacity:.75;overflow-wrap:anywhere}
+.set-body{display:flex;flex-direction:column;gap:12px;padding:0 16px 16px}
+.set-body input:not([type=checkbox]),.set-body select,.set-body textarea,.set-body .btn,.set-body .seg-btn{min-height:44px}
+.set-body .notice,.set-body .form-actions{margin:0}
+.set-check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
+.set-check input{width:20px;height:20px;flex:none}
+#setGoalForm{display:flex;flex-direction:column;gap:12px}

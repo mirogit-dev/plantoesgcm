@@ -1,23 +1,42 @@
 'use strict';
-/* ---------- configurações e backup ---------- */
-function openSettings(){const s=state.settings;
- const close=openModal(`<div class="modal-head"><h2>Configurações</h2><button class="icon-btn" id="settingsClose" aria-label="Fechar">×</button></div><div class="form-layout">
- <div class="form-group full"><label for="setName">Nome de guerra</label><input id="setName" type="text" maxlength="30" autocomplete="off"><span class="hint">Aparece na saudação do topo do app. Trocar o nome não altera os plantões já cadastrados.</span></div>
- <div class="form-group"><label for="setTheme">Tema</label><select id="setTheme"><option value="dark">Escuro</option><option value="light">Claro</option></select></div>
- <div class="form-group"><span class="lbl">Meta de RAS (mensal)</span><button class="btn small" type="button" id="goalOpen" style="align-self:flex-start">🎯 Definir meta do mês</button></div>
- <div class="form-group"><label for="setRest">Descanso mínimo (horas)</label><input id="setRest" type="number" min="0" max="48" step=".5"></div>
- <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="setSpecial" type="checkbox" style="width:auto"> Contar RAS Especial na meta de RAS</label></div>
- <div class="form-group full"><span class="lbl">Notificações e Lembretes</span><button class="btn small" type="button" id="notifyOpen" style="align-self:flex-start">🔔 Configurar avisos</button></div>
- <div class="form-group full" style="margin-top:6px"><span class="lbl">🎉 Feriados na agenda</span></div>
- <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="setHol" type="checkbox" style="width:auto"> Mostrar feriados no calendário</label></div>
- <div class="form-group full"><label for="setHolX">Meus feriados (opcional)</label><textarea id="setHolX" rows="3" placeholder="28/03 Aniversário de Campos&#10;10/05/2027 Folga especial" spellcheck="false"></textarea><span class="hint">Um por linha: dia/mês e o nome (com o ano no fim da data, vale só naquele ano). Já estão incluídos os feriados nacionais, São Jorge (RJ), Santo Amaro e Santíssimo Salvador (Campos) e os pontos facultativos. Confira as datas municipais no decreto da prefeitura.</span></div>
- </div><div class="form-actions"><button class="btn primary" id="saveSettings">Salvar</button><button class="btn" id="settingsCancel">Fechar</button></div>`);
- $('setHol').checked=s.showHolidays!==false;$('setHolX').value=s.holidaysExtra||'';$('setTheme').value=s.theme;$('setName').value=s.userName||'';$('setRest').value=s.restHours;$('setSpecial').checked=s.includeSpecial;
- $('setTheme').onchange=()=>{state.settings.theme=$('setTheme').value;state.settings.themeUser=true;applyTheme();save()};
- $('settingsClose').onclick=close;$('goalOpen').onclick=()=>openGoalFromSettings(close);$('settingsCancel').onclick=close;$('notifyOpen').onclick=()=>{close();openNotifications()};
- $('saveSettings').onclick=()=>{const nm=cleanName($('setName').value);if(!nm){toast('Informe o nome de guerra.');return}const rest=Number($('setRest').value);if(!Number.isFinite(rest)||rest<0||rest>48){toast('Confira o descanso (0–48 horas).');return}
-  state.settings={...state.settings,userName:nm,showHolidays:$('setHol').checked,holidaysExtra:$('setHolX').value.slice(0,2000),theme:$('setTheme').value,themeUser:state.settings.themeUser||$('setTheme').value!==state.settings.theme,restHours:rest,includeSpecial:$('setSpecial').checked,};save();applyTheme();renderAll();close();toast('Configurações salvas.')};
-}
+/* ---------- configurações: página própria, um card por assunto (v6.8) ----------
+   O HTML é fixo no index.html (cada campo existe uma única vez). Os campos são preenchidos ao entrar
+   na página; renderSettings só atualiza os resumos, para não apagar o que está sendo digitado. */
+let settingsFrom='home';
+const setCards=()=>[...document.querySelectorAll('#page-settings details')];
+const fillProfile=()=>{$('setName').value=state.settings.userName||''};
+const fillRest=()=>{$('setRest').value=state.settings.restHours};
+const fillGoal=()=>{$('setSpecial').checked=!!state.settings.includeSpecial};
+const fillHolidays=()=>{$('setHol').checked=state.settings.showHolidays!==false;$('setHolX').value=state.settings.holidaysExtra||''};
+function mountGoalCard(){
+ const box=$('setGoalForm'),ym=nowYM(),card=$('cardGoal');
+ box.innerHTML=goalFormHtml(ym);
+ bindGoalForm(ym,{before:()=>{state.settings.includeSpecial=$('setSpecial').checked},
+  done:()=>{card.open=false;toast('Meta de RAS salva.')},
+  cancel:()=>{fillGoal();card.open=false}})}
+function enterSettings(){
+ fillProfile();fillRest();fillGoal();fillHolidays();fillNotify();
+ if(notifyCfg().on)pushSync().then(()=>paintNotify())}
+function leaveSettings(){setCards().forEach(c=>{c.open=false});$('setGoalForm').innerHTML=''}
+function renderSettings(){
+ const s=state.settings,set=(id,v)=>{$(id).textContent=v};
+ set('sumProfile',s.userName?`Nome de guerra: ${s.userName}`:'Nome de guerra não informado');
+ $('setTheme').value=s.theme;set('sumTheme',`Tema: ${s.theme==='light'?'Claro':'Escuro'}`);
+ const ym=nowYM(),g=goalFor(ym),goal=g.mode==='money'?(g.cents?mvGoal(g.cents):''):(g.qty?`${g.qty} RAS`:'');
+ set('sumGoal',`${goal?`Meta de ${ymLabel(ym).split(' ')[0].toLowerCase()}: ${goal}`:'Sem meta neste mês'} · RAS Especial ${s.includeSpecial?'conta':'não conta'}`);
+ set('sumRest',`Descanso mínimo: ${String(s.restHours).replace('.',',')}h`);
+ const own=String(s.holidaysExtra||'').split('\n').filter(l=>l.trim()).length;
+ set('sumHolidays',`${s.showHolidays===false?'Ocultos no calendário':'Aparecem no calendário'}${own?` · ${own} seu(s)`:''}`);
+ paintNotify()}
+(function(){
+ $('setBack').onclick=()=>navigate(settingsFrom);
+ $('cardGoal').addEventListener('toggle',()=>{if($('cardGoal').open){if(!$('gSave'))mountGoalCard()}else{$('setGoalForm').innerHTML='';fillGoal()}});
+ $('setTheme').onchange=()=>{state.settings.theme=$('setTheme').value;state.settings.themeUser=true;applyTheme();save();renderSettings()};
+ const saved=(fill)=>{save();fill();renderAll();toast('Configurações salvas.')};
+ $('saveProfile').onclick=()=>{const nm=cleanName($('setName').value);if(!nm){toast('Informe o nome de guerra.');return}state.settings.userName=nm;saved(fillProfile)};
+ $('saveRest').onclick=()=>{const v=$('setRest').value,rest=Number(v);if(!Number.isFinite(rest)||rest<0||rest>48){toast('Confira o descanso (0–48 horas).');return}state.settings.restHours=rest;saved(fillRest)};
+ $('saveHolidays').onclick=()=>{state.settings.showHolidays=$('setHol').checked;state.settings.holidaysExtra=$('setHolX').value.slice(0,2000);saved(fillHolidays)};
+})();
 /* ---------- identificação do usuário e grupamento ---------- */
 function cleanName(s){return String(s==null?'':s).replace(/\s+/g,' ').trim().replace(/^gcm\s+/i,'').trim().slice(0,30)}
 function cleanTeam(a){const seen=new Set(),out=[];(Array.isArray(a)?a:[]).forEach(n=>{const c=cleanName(n),k=c.toLowerCase();if(c&&!seen.has(k)){seen.add(k);out.push(c)}});return out.slice(0,12)}

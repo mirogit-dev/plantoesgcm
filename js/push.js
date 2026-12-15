@@ -62,36 +62,32 @@ async function pushEnable(){
  state.settings.notify={...notifyCfg(),on:true};save();clearTimeout(pushTimer);
  await pushSync(true);if(pushError)throw Error(pushError)}
 
-/* ---------- tela ---------- */
+/* ---------- card nas Configurações ---------- */
 function pushSummary(){
  const l=pushList();
  if(l.length)return `Ativadas neste aparelho. ${l.length} lembrete(s) programado(s). Próximo aviso: ${fmtDT(l[0].at)}.`;
  return 'Ativadas neste aparelho. Nenhum aviso a programar: não há evento previsto cujo horário de aviso ainda vá chegar (um evento que começa em menos de 1 hora, por exemplo, já não recebe aviso).'}
-function openNotifications(){
- const close=openModal(`<div class="modal-head"><h2>🔔 Notificações e Lembretes</h2><button class="icon-btn" id="ntClose" aria-label="Fechar">×</button></div>
- <div class="notice" style="margin-top:0" id="ntStatus" aria-live="polite">Verificando…</div>
- <div class="form-layout">${PUSH_LEADS.map(([k,,label])=>`<div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="nt_${k}" type="checkbox" style="width:auto"> Avisar ${label}</label></div>`).join('')}
- <div class="form-group full"><span class="hint">Vale para plantões, RAS, RAS Especial, cursos, outros compromissos e agendamentos de RAS. Precisa de internet, e a economia de bateria do celular pode atrasar o aviso.</span></div></div>
- <div class="form-actions"><button class="btn primary hidden" id="ntOn">Ativar notificações</button><button class="btn hidden" id="ntTest">Testar notificação</button><button class="btn danger hidden" id="ntOff">Desativar</button></div>`);
- $('ntClose').onclick=close;
- PUSH_LEADS.forEach(([k])=>{const el=$('nt_'+k);el.checked=notifyCfg()[k];el.onchange=()=>{state.settings.notify={...notifyCfg(),[k]:el.checked};save()}});
- const paint=async msg=>{
-  const box=$('ntStatus');if(!box)return;
-  let on=false,text=msg||'';
-  if(!pushSupported())text='Este navegador não tem suporte a notificações. No iPhone, adicione o app à tela inicial e abra por lá.';
-  else if(!PUSH_SERVER)text='O servidor de lembretes ainda não foi configurado.';
-  else if(Notification.permission==='denied')text='As notificações estão bloqueadas. Libere nas permissões do site, no navegador, e volte aqui.';
-  else{
-   on=notifyCfg().on&&Notification.permission==='granted';
-   if(!text)text=!on?'Notificações desativadas neste aparelho.':pushError?`Ativadas, mas a agenda ainda não foi enviada: ${pushError}`:pushSummary()}
-  if(!$('ntStatus'))return;
-  box.textContent=text;
-  const usable=pushSupported()&&!!PUSH_SERVER&&Notification.permission!=='denied';
-  $('ntOn').classList.toggle('hidden',!usable||on);$('ntTest').classList.toggle('hidden',!on);$('ntOff').classList.toggle('hidden',!on)};
+function paintNotify(msg){
+ const supported=pushSupported(),denied=supported&&Notification.permission==='denied';
+ const on=supported&&!!PUSH_SERVER&&notifyCfg().on&&Notification.permission==='granted';
+ let short='desativadas',text='Notificações desativadas neste aparelho.';
+ if(!supported){short='sem suporte neste navegador';text='Este navegador não tem suporte a notificações. No iPhone, adicione o app à tela inicial e abra por lá.'}
+ else if(!PUSH_SERVER){short='indisponíveis';text='O servidor de lembretes ainda não foi configurado.'}
+ else if(denied){short='bloqueadas no navegador';text='As notificações estão bloqueadas. Libere nas permissões do site, no navegador, e volte aqui.'}
+ else if(on){const next=pushList()[0];
+  short=pushError?'ativadas, agenda não enviada':next?`ativadas, próximo aviso ${fmtDate(isoDate(new Date(next.at))).slice(0,5)} às ${fmtTime(next.at)}`:'ativadas, nenhum aviso programado';
+  text=pushError?`Ativadas, mas a agenda ainda não foi enviada: ${pushError}`:pushSummary()}
+ $('sumNotify').textContent=`Notificações: ${short}`;
+ $('ntStatus').textContent=msg||text;
+ const usable=supported&&!!PUSH_SERVER&&!denied;
+ $('ntOn').classList.toggle('hidden',!usable||on);$('ntTest').classList.toggle('hidden',!on);$('ntOff').classList.toggle('hidden',!on)}
+function fillNotify(){PUSH_LEADS.forEach(([k])=>{$('nt_'+k).checked=notifyCfg()[k]})}
+(function(){
+ PUSH_LEADS.forEach(([k])=>{const el=$('nt_'+k);el.onchange=()=>{state.settings.notify={...notifyCfg(),[k]:el.checked};save();paintNotify()}});
  const run=(btn,fn,done)=>{$(btn).onclick=async()=>{$(btn).disabled=true;let msg='';
   try{await fn();msg=done}catch(e){msg=e.message||'Não foi possível concluir. Confira a internet.'}
-  if($(btn))$(btn).disabled=false;paint(msg)}};
+  $(btn).disabled=false;paintNotify(msg)}};
  run('ntOn',pushEnable,'');
  run('ntTest',async()=>{await pushSync(true);if(pushError)throw Error(pushError);const sub=await pushSubscription(false);if(!sub)throw Error('Aparelho não registrado. Desative e ative de novo.');await pushApi('/test',{endpoint:sub.endpoint})},'Teste enviado. A notificação deve chegar em alguns segundos.');
  run('ntOff',async()=>{state.settings.notify={...notifyCfg(),on:false};save();clearTimeout(pushTimer);await pushSync();if(pushError)throw Error(pushError)},'');
- (notifyCfg().on?pushSync():Promise.resolve()).then(()=>paint())}
+})();

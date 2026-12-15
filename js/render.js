@@ -12,20 +12,26 @@ function applyModules(){
  const vis=bubbles.filter(b=>!b.classList.contains('hidden'));
  vis.forEach((b,i)=>{b.style.setProperty('--out',i);b.style.setProperty('--i',vis.length-1-i)})}
 function renderAll(){
- applyModules();
+ /* Contrato (E1): cada bloco isolado em try/catch — exceção numa tela não trava as outras nem a
+    abertura (stateLoaded é ligado em finally no events.js). Erro vai p/ console, sem toast repetido. */
+ const blk=fn=>{try{fn()}catch(e){console.error('renderAll:',e)}};
+ blk(applyModules);
  if(!moduleOn(page)){page='home';document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-home'))}
- ctx.conf=getConflicts(state.shifts);ctx.pending=state.shifts.filter(s=>s.status==='Previsto'&&!isCededShift(s)&&shiftInterval(s).end<Date.now());
+ blk(()=>{ctx.conf=getConflicts(state.shifts);ctx.pending=state.shifts.filter(s=>s.status==='Previsto'&&!isCededShift(s)&&shiftInterval(s).end<Date.now())});
  if(page!=='register')swapOnly=false;
- if(page==='home'){renderBackupBanner();renderKpis();renderCalendar();renderAlerts()}
- else if(page==='register')renderList();
- else if(page==='pay')renderPay();
- else if(page==='fines')renderFines();
- else if(page==='book')renderBook();
- else if(page==='rasr')renderRasr();
- else if(page==='backup')renderBackup();
- else if(page==='settings')renderSettings();
- else renderStats();
- renderFooter();renderHeader();renderFineBadge();if(!state.settings.userName&&!nameOpen&&!state.shifts.length&&!(state.fines||[]).length&&!(state.book||[]).length)setTimeout(askName,0)}
+ if(page==='home'){blk(renderBackupBanner);blk(renderKpis);blk(renderCalendar);blk(renderAlerts)}
+ else if(page==='register')blk(renderList);
+ else if(page==='pay')blk(renderPay);
+ else if(page==='fines')blk(renderFines);
+ else if(page==='book')blk(renderBook);
+ else if(page==='rasr')blk(renderRasr);
+ else if(page==='backup')blk(renderBackup);
+ else if(page==='settings')blk(renderSettings);
+ else blk(renderStats);
+ blk(renderFooter);blk(renderHeader);blk(renderFineBadge);
+ /* onboarding só com a gravação destravada: antes do load (ou com dados ilegíveis) o estado vazio
+    em memória não é "usuário novo" e o modal não pode abrir nem gravar por cima */
+ if(!saveBlocked&&!state.settings.userName&&!nameOpen&&!state.shifts.length&&!(state.fines||[]).length&&!(state.book||[]).length)setTimeout(askName,0)}
 function navigate(p){if(!moduleOn(p))p='home';const from=page;if(from==='settings'&&p!=='settings')leaveSettings();page=p;if(p==='settings'&&from!=='settings'){settingsFrom=from;enterSettings()}document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.bubble[data-page]').forEach(b=>{if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});renderAll();window.scrollTo({top:0})}
 
 /* ---------- modal ---------- */

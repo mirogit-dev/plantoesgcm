@@ -57,6 +57,14 @@ async function pushUnsubscribe(){
  const sub=await pushSubscription(false);
  if(sub){pushStore(PUSH_PENDING,JSON.stringify({endpoint:sub.endpoint,secret:pushSecret()}));await sub.unsubscribe();pushStore(PUSH_MARK,'');pushStore(PUSH_OK,'')}
  await pushFlushPending()}
+/* "Limpar todos os dados": espera a fila, desinscreve e avisa o servidor (flush) e só então apaga
+   todas as chaves gcm_push_* — inclusive o segredo, também da memória, p/ não ressuscitar no próximo uso.
+   Sem internet o flush não confirma, mas a inscrição local já morreu e as chaves saem mesmo assim (wipe é wipe). */
+async function pushWipe(){
+ clearTimeout(pushTimer);
+ try{await pushChain;if(pushSupported()&&PUSH_SERVER)await pushUnsubscribe()}catch(e){}
+ [PUSH_MARK,PUSH_OK,PUSH_SECRET,PUSH_PENDING].forEach(k=>pushStore(k,''));
+ secretMem='';pushError=''}
 
 /* envia a agenda de lembretes; só repete quando algo mudou (ou uma vez por dia) */
 async function pushSyncNow(force){
@@ -64,14 +72,16 @@ async function pushSyncNow(force){
  if(!notifyCfg().on)return pushUnsubscribe();
  if(Notification.permission!=='granted')return;
  await pushFlushPending();
- let sub=await pushSubscription(true);const list=pushList(),sig=()=>hash53(sub.endpoint+stable(list)+isoDate(new Date()));
- if(!force&&sig()===pushStore(PUSH_MARK))return;
- sub=await pushCheckKey(sub);
+ let sub=await pushSubscription(true);
+ sub=await pushCheckKey(sub);/* chave do servidor conferida ANTES do atalho do mark: se ela rotacionou, a inscrição é refeita mesmo sem nada ter mudado na agenda */
+ const list=pushList(),sig=ep=>hash53(ep+stable(list)+isoDate(new Date()));
+ if(!force&&sig(sub.endpoint)===pushStore(PUSH_MARK))return;
  const send=()=>pushApi('/sync',{subscription:sub.toJSON(),reminders:list});
  let res;
  try{res=await send()}
  catch(e){if(e.status!==403)throw e;await sub.unsubscribe();sub=await pushSubscription(true);res=await send()} /* segredo perdido: nova inscrição */
- pushStore(PUSH_MARK,sig());pushStore(PUSH_OK,JSON.stringify({at:Date.now(),count:Number.isInteger(res.count)?res.count:list.length}))}
+ pushStore(PUSH_MARK,sig(sub.endpoint));/* mark calculado com a inscrição final, depois de qualquer troca */
+ pushStore(PUSH_OK,JSON.stringify({at:Date.now(),count:Number.isInteger(res.count)?res.count:list.length}))}
 function pushSync(force){
  pushChain=pushChain.then(()=>pushSyncNow(force)).then(()=>{pushError=''}).catch(e=>{pushError=e.message||'Sem conexão.'});
  return pushChain}
@@ -96,19 +106,21 @@ function pushSummary(){
  if(l.length)return `Ativadas neste aparelho. ${ok?`O servidor confirmou ${ok.count} lembrete(s) em ${fmtDT(ok.at)}`:`${l.length} lembrete(s) aguardando confirmação do servidor`}. Próximo aviso: ${fmtDT(l[0].at)}.`;
  return 'Ativadas neste aparelho. Nenhum aviso a programar: não há evento previsto cujo horário de aviso ainda vá chegar (um evento que começa em menos de 1 hora, por exemplo, já não recebe aviso).'}
 function paintNotify(msg){
- const supported=pushSupported(),denied=supported&&Notification.permission==='denied';
- const on=supported&&!!PUSH_SERVER&&notifyCfg().on&&Notification.permission==='granted';
+ const supported=pushSupported(),denied=supported&&Notification.permission==='denied',cfgOn=notifyCfg().on;
+ const on=supported&&!!PUSH_SERVER&&cfgOn&&Notification.permission==='granted';
  let short='desativadas',text='Notificações desativadas neste aparelho.';
  if(!supported){short='sem suporte neste navegador';text='Este navegador não tem suporte a notificações. No iPhone, adicione o app à tela inicial e abra por lá.'}
  else if(!PUSH_SERVER){short='indisponíveis';text='O servidor de lembretes ainda não foi configurado.'}
- else if(denied){short='bloqueadas no navegador';text='As notificações estão bloqueadas. Libere nas permissões do site, no navegador, e volte aqui.'}
+ else if(denied){short='bloqueadas no navegador';text=cfgOn?'As notificações estão bloqueadas no navegador, então os lembretes não chegam. Libere nas permissões do site para voltar a receber — ou toque em Desativar aqui no app para apagar o registro do servidor.':'As notificações estão bloqueadas. Libere nas permissões do site, no navegador, e volte aqui.'}
  else if(on){const next=pushList()[0];
   short=pushError?'ativadas, agenda não enviada':next?`ativadas, próximo aviso ${fmtDate(isoDate(new Date(next.at))).slice(0,5)} às ${fmtTime(next.at)}`:'ativadas, nenhum aviso programado';
   text=pushError?`Ativadas, mas a agenda ainda não foi enviada: ${pushError}`:pushSummary()}
  $('sumNotify').textContent=`Notificações: ${short}`;
  $('ntStatus').textContent=msg||text;
  const usable=supported&&!!PUSH_SERVER&&!denied;
- $('ntOn').classList.toggle('hidden',!usable||on);$('ntTest').classList.toggle('hidden',!on);$('ntOff').classList.toggle('hidden',!on)}
+ /* Desativar aparece sempre que está ativado nas configurações — inclusive com a permissão revogada,
+    para a pessoa conseguir sair pelo app e apagar o registro do servidor */
+ $('ntOn').classList.toggle('hidden',!usable||on);$('ntTest').classList.toggle('hidden',!on);$('ntOff').classList.toggle('hidden',!(supported&&!!PUSH_SERVER&&cfgOn))}
 function fillNotify(){PUSH_LEADS.forEach(([k])=>{$('nt_'+k).checked=notifyCfg()[k]})}
 (function(){
  PUSH_LEADS.forEach(([k])=>{const el=$('nt_'+k);el.onchange=()=>{state.settings.notify={...notifyCfg(),[k]:el.checked};save();paintNotify()}});

@@ -74,14 +74,24 @@ function renderHeader(){
   if(d>0)html+=st.rasSplit?`<span class="greet-ras">${IC('car')}RAS de ${monthName(now)}: ${hide?'R$ •••••':fmtBRL(d)} feitos. Até ${fmtDate(st.rasSplit.cut).slice(0,5)} pagos em ${monthName(st.rasNextMonth)}; o restante, em ${monthName(addMonths(st.rasNextMonth,1))}.</span>`:`<span class="greet-ras">${IC('car')}RAS de ${monthName(now)}: ${hide?'R$ •••••':fmtBRL(d)} feitos, pagos em ${monthName(st.rasNextMonth)}.</span>`
  }catch(e){html='Bem-vindo ao seu app de plantões.'}
  m.innerHTML=html}
-let nameOpen=false;
+let nameOpen=false,nameSkipped=false,nameWait=false;
 function askName(){
- if(nameOpen||state.settings.userName)return;nameOpen=true;
+ if(nameOpen||nameSkipped||state.settings.userName)return;
+ if(state.shifts.length||(state.fines||[]).length||(state.book||[]).length)return;/* só usuário realmente novo: quem já tem dados não é interrompido */
+ const root=$('modalRoot');
+ if(root&&root.innerHTML.trim()){/* não abre sobre outro modal: espera ele fechar e tenta de novo */
+  if(!nameWait){nameWait=true;setTimeout(()=>{nameWait=false;askName()},800)}
+  return}
+ nameOpen=true;
  const checks=MODULES.map(m=>`<label class="set-check"><input id="obMod_${m.k}" type="checkbox" checked><span><b>${m.label}</b><br><small class="mod-desc">${m.desc}</small></span></label>`).join('');
  const close=openModal(`<div class="modal-head"><h2>👋 Bem-vindo(a) ao Plantões GCM!</h2></div><form id="nameForm" novalidate><div class="form-group"><label for="nameIn">Qual é o seu nome de guerra?</label><input id="nameIn" type="text" maxlength="30" autocomplete="off" placeholder="Ex.: Silva"><span class="hint" id="nameHint">Aparece na saudação do topo do app. Você pode mudar depois em Configurações.</span></div><div class="form-group"><label>Quais funções você quer usar?</label><span class="hint">Agenda, Plantões, Backup e Configurações ficam sempre. Desmarque o que não for usar: some do menu, sem apagar nada, e dá para reativar depois em Configurações → Funções do aplicativo.</span>${checks}</div><div class="form-actions"><button class="btn" type="button" id="nameSkip">Agora não</button><button class="btn primary" type="submit">Começar</button></div></form>`,true);
- $('nameSkip').onclick=()=>{close();toast('Sem problema: tudo fica ativo. Personalize quando quiser em Configurações.')};
+ $('nameSkip').onclick=()=>{nameOpen=false;nameSkipped=true;close();toast('Sem problema: tudo fica ativo. Personalize quando quiser em Configurações.')};
  $('nameForm').addEventListener('submit',e=>{e.preventDefault();const n=cleanName($('nameIn').value);
   if(!n){$('nameHint').textContent='Informe o seu nome de guerra para continuar.';$('nameHint').className='hint err';$('nameIn').focus();return}
   const mods={};MODULES.forEach(m=>{mods[m.k]=$('obMod_'+m.k).checked});
-  state.settings.userName=n;state.settings.modules=mods;save();nameOpen=false;close();renderAll();toast(`Bem-vindo, GCM ${n}!`)});
+  const prevName=state.settings.userName,prevMods=state.settings.modules;
+  state.settings.userName=n;state.settings.modules=mods;
+  if(!save()){state.settings.userName=prevName;state.settings.modules=prevMods;/* não gravou: desfaz e mantém a tela aberta p/ tentar de novo */
+   $('nameHint').textContent='Não foi possível guardar agora. Confira o armazenamento e toque em Começar de novo.';$('nameHint').className='hint err';return}
+  nameOpen=false;close();renderAll();toast(`Bem-vindo, GCM ${n}!`)});
  $('nameIn').focus()}

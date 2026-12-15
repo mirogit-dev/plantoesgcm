@@ -8,7 +8,7 @@ async function nativeSave(blob,name,mime){
   const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
   const w=await FS.writeFile({path:name,data:b64,directory:'CACHE'});
   await SH.share({title:name,files:[w.uri],dialogTitle:'Salvar ou enviar arquivo'});return true}
- catch(e){if(e&&/cancel/i.test(String(e.message||e)))return true;toast('Não foi possível salvar o arquivo neste aparelho.');return false}}
+ catch(e){if(e&&/cancel/i.test(String(e.message||e)))return false;/* cancelou: não salvou (backup não é marcado como feito) */toast('Não foi possível salvar o arquivo neste aparelho.');return false}}
 /* impressão (o WebView do Android não tem window.print) */
 if(NATIVE){const P=window.Capacitor.registerPlugin?Capacitor.registerPlugin('PrintPlugin'):NP('PrintPlugin');
  window.print=()=>{const land=[...document.querySelectorAll('style')].some(x=>/landscape/.test(x.textContent||''));P.print({name:document.title||'Plantões GCM',landscape:land}).catch(()=>toast('Não foi possível abrir a impressão.'))}}

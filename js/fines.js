@@ -88,7 +88,8 @@ function openFineShare(id){
  const paint=()=>{txt=buildFineText(f,fsOpt);$('fsPrev').textContent=txt};
  document.querySelectorAll('.fs-opts [data-o]').forEach(c=>c.addEventListener('change',()=>{fsOpt[c.dataset.o]=c.checked;paint()}));
  $('fsClose').onclick=close;$('fsCancel').onclick=close;
- $('fsGo').onclick=()=>{const url='https://wa.me/?text='+encodeURIComponent(txt);if(!window.open(url,'_blank'))location.href=url};
+ /* sem 'noopener' nas features: com ele window.open retorna null mesmo abrindo, e o plano B navegaria a própria página; cortar o opener logo após abrir dá a mesma proteção mantendo a detecção de bloqueio */
+ $('fsGo').onclick=()=>{const url='https://wa.me/?text='+encodeURIComponent(txt),w=window.open(url,'_blank');if(w)w.opener=null;else location.href=url};
  $('fsCopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Texto copiado.')}catch(e){const r=document.createRange();r.selectNodeContents($('fsPrev'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Selecione e copie o texto da prévia.')}};
  paint()}
 
@@ -98,7 +99,7 @@ function fineCard(f){
  const acts=f.st==='ignorada'?`<button class="btn small ok" data-fa="pend" data-id="${esc(f.id)}">↩ Reativar</button><button class="btn small" data-fa="edit" data-id="${esc(f.id)}">Editar</button><button class="btn small danger" data-fa="del" data-id="${esc(f.id)}">Excluir</button>`
   :`${f.st==='pendente'?`<button class="btn small ok" data-fa="ok" data-id="${esc(f.id)}">✓ Efetivada no sistema</button>`:`<button class="btn small" data-fa="pend" data-id="${esc(f.id)}">↩ Voltar a pendente</button>`}<button class="btn small" data-fa="edit" data-id="${esc(f.id)}">Editar</button><button class="btn small" data-fa="again" data-id="${esc(f.id)}">${IC('plus')}Nova nesta placa</button><button class="btn small" data-fa="ign" data-id="${esc(f.id)}">Ignorar</button><button class="btn small danger" data-fa="del" data-id="${esc(f.id)}">Excluir</button>`;
  return `<div class="fine st-${f.st}"><div class="fine-top"><span class="plate ${kind}">${esc(fmtPlate(f.plate))}</span>${copyBtn(fmtPlate(f.plate))}<div class="fine-veh">${esc(fineVeh(f))}</div><span class="badge fs-${f.st}">${FST[f.st]}${f.st==='efetivada'&&f.stAt?' · '+esc(fmtDT(f.stAt)):''}</span><button type="button" class="fn-share" data-fa="share" data-id="${esc(f.id)}" title="Compartilhar no WhatsApp">📲 Compartilhar</button></div>
- <div class="s-meta">${esc(fTime(f.ts))} · 📍 <span class="loc">${esc(f.place||'Local não informado')}</span>${copyBtn(f.place)}${f.lat!==null?` · <a class="fn-map" href="https://www.google.com/maps?q=${f.lat},${f.lon}" target="_blank" rel="noopener">mapa</a>`:''}</div>
+ <div class="s-meta">${esc(fTime(f.ts))} · 📍 <span class="loc">${esc(f.place||'Local não informado')}</span>${copyBtn(f.place)}${f.lat!==null?` · <a class="fn-map" href="https://www.google.com/maps?q=${f.lat},${f.lon}" target="_blank" rel="noopener noreferrer">mapa</a>`:''}</div>
  <ul class="fine-items">${its||'<li class="muted">Sem infrações.</li>'}</ul>${f.note?`<div class="note-sum">${esc(f.note)}</div>`:''}<div class="s-actions">${acts}</div></div>`}
 function renderFines(){
  if(!$('fnList'))return;
@@ -191,14 +192,15 @@ function openFineForm(id,preset){
  $('ftPlate').addEventListener('input',()=>{const el=$('ftPlate'),p=normPlate(el.value);el.value=plateKind(p)==='antiga'?fmtPlate(p):p;plateUi()});plateUi();
  $('ftIgn').addEventListener('click',e=>{const b=e.target.closest('[data-react]');if(!b)return;const f=fineById(b.dataset.react);if(!f)return;f.st='pendente';f.stAt=0;save();renderAll();plateUi();toast('Autuação reativada.')});
  /* localização */
- const geoInfo=()=>{const el=$('ftGeoInfo');el.innerHTML=geo.lat!==null?`GPS${geo.acc?` ±${Math.round(geo.acc)} m`:''} · <a class="fn-map" href="https://www.google.com/maps?q=${geo.lat},${geo.lon}" target="_blank" rel="noopener">ver no mapa</a>`:''};
- async function locate(auto){const my=++geo.req,info=$('ftGeoInfo');info.textContent='Obtendo localização…';
+ const geoInfo=()=>{const el=$('ftGeoInfo');el.innerHTML=geo.lat!==null?`GPS${geo.acc?` ±${Math.round(geo.acc)} m`:''} · <a class="fn-map" href="https://www.google.com/maps?q=${geo.lat},${geo.lon}" target="_blank" rel="noopener noreferrer">ver no mapa</a>`:''};
+ /* GPS só manual: nada de localizar ao abrir — coordenadas só saem do aparelho (Nominatim) quando a pessoa toca em "Usar minha localização" */
+ async function locate(){const my=++geo.req,info=$('ftGeoInfo');info.textContent='Obtendo localização…';
   try{const pos=await getPosition();if(my!==geo.req||!$('ftPlace'))return;geo.lat=+pos.coords.latitude.toFixed(6);geo.lon=+pos.coords.longitude.toFixed(6);geo.acc=pos.coords.accuracy;
-   const coords=`${geo.lat}, ${geo.lon}`;if(!geo.dirty||!auto)$('ftPlace').value=coords;geoInfo();
-   try{const addr=await reverseGeocode(geo.lat,geo.lon);if(my===geo.req&&$('ftPlace')&&addr&&(!geo.dirty||!auto)&&($('ftPlace').value===coords||!auto)){$('ftPlace').value=addr;geo.dirty=false}}catch(e){if(my===geo.req&&$('ftGeoInfo'))info.insertAdjacentHTML('afterbegin','Endereço indisponível (usando coordenadas) · ')}}
+   const coords=`${geo.lat}, ${geo.lon}`;$('ftPlace').value=coords;geoInfo();
+   try{const addr=await reverseGeocode(geo.lat,geo.lon);if(my===geo.req&&$('ftPlace')&&addr){$('ftPlace').value=addr;geo.dirty=false}}catch(e){if(my===geo.req&&$('ftGeoInfo'))info.insertAdjacentHTML('afterbegin','Endereço indisponível (usando coordenadas) · ')}}
   catch(e){if(my===geo.req&&$('ftGeoInfo'))info.textContent=e.message+' Digite o local.'}}
- const grow=()=>{const t=$('ftPlace');if(t){t.style.height='auto';t.style.height=Math.max(72,t.scrollHeight+2)+'px'}};const pv=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');Object.defineProperty($('ftPlace'),'value',{get(){return pv.get.call(this)},set(v){pv.set.call(this,v);grow()}});$('ftPlace').addEventListener('input',()=>{geo.dirty=true;grow()});$('ftGps').onclick=()=>{geo.dirty=false;locate(false)};
- geoInfo();if(!ex&&!(preset&&preset.place))locate(true);
+ const grow=()=>{const t=$('ftPlace');if(t){t.style.height='auto';t.style.height=Math.max(72,t.scrollHeight+2)+'px'}};const pv=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');Object.defineProperty($('ftPlace'),'value',{get(){return pv.get.call(this)},set(v){pv.set.call(this,v);grow()}});$('ftPlace').addEventListener('input',()=>{geo.dirty=true;grow()});$('ftGps').onclick=()=>{geo.dirty=false;locate()};
+ geoInfo();
  /* infrações */
  const paintItems=()=>{$('ftItems').innerHTML=items.length?items.map((it,i)=>`<div class="ft-item"><div class="ft-item-main"><div class="fi-top"><b class="fcode">${esc(itCode(it))}</b>${it.a?`<span class="muted">art. ${esc(it.a)}</span>`:''}${it.g?`<span class="badge g-${it.g}">${CTB_GN[it.g]}</span>`:''}${itBadges(it)}${it.q?'<span class="badge b-chk">conferir</span>':''}</div><div>${esc(it.desc)}</div>${it.g?`<div class="hint">${mvF(it.v)}${it.x>1?` (x${it.x})`:''} · ${ptsTxt(it.p)}${it.m?' · Medida: '+esc(it.m):''}${it.s?' · '+esc(it.s):''}${itInfo(it)?' · '+esc(itInfo(it)):''}</div>`:''}</div><button type="button" class="icon-btn" data-rm="${i}" aria-label="Remover infração">×</button></div>`).join(''):'<div class="hint">Nenhuma infração adicionada ainda.</div>';const se=$('ftSearch');if(se)se.placeholder=items.length?'＋ Outra infração: digite aqui…':'Digite: avanço de sinal, celular, cinto, fila dupla, art. 181…';const ct=$('ftCount');if(ct)ct.textContent=items.length?`(${items.length} adicionada${items.length===1?'':'s'})`:''};paintItems();
  const has=e=>items.some(i=>!i.custom&&i.c===e.c&&i.d===e.d&&i.a===e.a&&i.desc===e.desc);

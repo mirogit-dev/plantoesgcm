@@ -281,21 +281,28 @@ function bkPaper(e){
  return `<div class="bk-paper" style="font-size:${bkFont}px"><div class="bk-margin-tip">⚠ Trace a margem do livro antes de escrever (3 cm em cima e à esquerda, 2 cm embaixo e à direita). Escreva em sequência: pode passar para a linha de baixo, mas não deixe linha em branco.</div>
  <div class="bk-flow">${bkRuns(e)}</div><div class="bk-sig">Assinatura do servidor que fez o relato no livro${e.signer?`: <b>GCM ${esc(e.signer)}</b>`:''}</div></div>
  <div class="bk-ctl"><div class="bk-ac"><span>Cabeçalho</span><button type="button" class="btn small" data-bv="copy-head">Copiar</button></div>${e.topics.map((t,i)=>`<div class="bk-ac${t.done?' is-done':''}"><span>${esc(bkLabel(t.n,bkYear(e)))} · ${esc(bkTitle(t))}</span><button type="button" class="btn small" data-bv="copy" data-i="${i}">Copiar</button><label class="bk-done"><input type="checkbox" data-bv="done" data-i="${i}" ${t.done?'checked':''}> Já passei a limpo</label></div>`).join('')}</div>`}
+/* Contrato: #modalRoot persiste entre aberturas (só o innerHTML troca) — os listeners do "Passar a limpo"
+   são registrados UMA vez e leem o registro corrente de bkViewId. Registrar a cada abertura acumulava
+   handlers com ids antigos (marcava tópico de outro registro, imprimia N vezes). */
+let bkViewId=null,bkViewBound=false;
+function bkViewRedraw(){const cur=(state.book||[]).find(x=>x.id===bkViewId),body=$('bvBody');if(cur&&body)body.innerHTML=bkPaper(cur)}
+function bkViewBind(){
+ if(bkViewBound)return;
+ const root=$('modalRoot');if(!root)return;bkViewBound=true;
+ root.addEventListener('click',async ev=>{const b=ev.target.closest('[data-bv]');if(!b||b.type==='checkbox'||!$('bvBody'))return;const a=b.dataset.bv,cur=(state.book||[]).find(x=>x.id===bkViewId);if(!cur)return;
+  const cp=async t=>{const ok=await copyText(t);toast(ok?'Copiado.':'Não foi possível copiar. Segure o texto para selecionar.')};
+  if(a==='smaller'){bkFont=Math.max(14,bkFont-2);bkViewRedraw()}else if(a==='bigger'){bkFont=Math.min(30,bkFont+2);bkViewRedraw()}
+  else if(a==='copy-all')cp(bkAllText(cur));else if(a==='copy-head')cp(bkHead(cur));else if(a==='copy')cp(bkTopicText(cur,cur.topics[Number(b.dataset.i)]));
+  else if(a==='print')bkPrint(cur)});
+ root.addEventListener('change',ev=>{const b=ev.target.closest('input[data-bv="done"]');if(!b||!$('bvBody'))return;const cur=(state.book||[]).find(x=>x.id===bkViewId);if(!cur||!cur.topics[Number(b.dataset.i)])return;cur.topics[Number(b.dataset.i)].done=b.checked;save();bkViewRedraw();renderBook()})}
 function openBookView(id){
  const e=(state.book||[]).find(x=>x.id===id);if(!e)return;
  const close=openModal(`<div class="modal-head"><h2>👁 Passar a limpo</h2><button class="icon-btn" id="bvClose" aria-label="Fechar">×</button></div>
  <div class="bv-bar"><button class="btn small" data-bv="smaller" aria-label="Diminuir letra">A−</button><button class="btn small" data-bv="bigger" aria-label="Aumentar letra">A+</button><button class="btn small" data-bv="copy-all">Copiar tudo</button><button class="btn small" data-bv="print">Imprimir</button></div>
  <div id="bvBody">${bkPaper(e)}</div>
  <div class="form-actions"><button class="btn" id="bvEdit">Editar</button><button class="btn" id="bvOk">Fechar</button></div>`);
- const redraw=()=>{const cur=(state.book||[]).find(x=>x.id===id);if(cur)$('bvBody').innerHTML=bkPaper(cur)};
- $('bvClose').onclick=close;$('bvOk').onclick=close;$('bvEdit').onclick=()=>{close();openBookForm(id)};
- const root=$('modalRoot');
- root.addEventListener('click',async ev=>{const b=ev.target.closest('[data-bv]');if(!b||b.type==='checkbox')return;const a=b.dataset.bv,cur=(state.book||[]).find(x=>x.id===id);if(!cur)return;
-  const cp=async t=>{const ok=await copyText(t);toast(ok?'Copiado.':'Não foi possível copiar. Segure o texto para selecionar.')};
-  if(a==='smaller'){bkFont=Math.max(14,bkFont-2);redraw()}else if(a==='bigger'){bkFont=Math.min(30,bkFont+2);redraw()}
-  else if(a==='copy-all')cp(bkAllText(cur));else if(a==='copy-head')cp(bkHead(cur));else if(a==='copy')cp(bkTopicText(cur,cur.topics[Number(b.dataset.i)]));
-  else if(a==='print')bkPrint(cur)});
- root.addEventListener('change',ev=>{const b=ev.target.closest('input[data-bv="done"]');if(!b)return;const cur=(state.book||[]).find(x=>x.id===id);if(!cur)return;cur.topics[Number(b.dataset.i)].done=b.checked;save();redraw();renderBook()})}
+ bkViewId=id;bkViewBind();
+ $('bvClose').onclick=close;$('bvOk').onclick=close;$('bvEdit').onclick=()=>{close();openBookForm(id)}}
 function bkPrint(e){
  let root=$('printRoot');if(!root){root=document.createElement('div');root.id='printRoot';document.body.appendChild(root)}
  root.className='bk-print';const y=bkYear(e);
@@ -344,4 +351,4 @@ function openBookPosto(){
   if(a==='view')openBookView(id);else if(a==='edit')openBookForm(id);
   else if(a==='dup'){const e=(state.book||[]).find(x=>x.id===id);if(!e)return;openBookForm(null,(()=>{const f=bkFromEntry(e);f.id=null;const ds=isoDate(new Date());f.d1=ds;f.d2=ds;f.sd=ds;f.first=bkNext(new Date().getFullYear());f.alt=[];f.guarnicao.people=f.guarnicao.people.map(p=>({...p}));return f})())}
   else if(a==='del'){const e=(state.book||[]).find(x=>x.id===id);if(!e)return;if(!confirm(`Excluir o registro de ${fmtDate(e.d1)}?\n\nOs números dos tópicos (${e.topics.map(t=>t.n).join(', ')}) ficarão livres. O app avisa se a sequência ficar com falha.`))return;state.book=state.book.filter(x=>x.id!==id);if(save()){renderAll();toast('Registro excluído.','Desfazer',undoLastChange)}}});
- $('bkSearch').addEventListener('input',()=>{bkSearch=$('bkSearch').value;renderBook()})})();
+ let bkSearchTimer;$('bkSearch').addEventListener('input',()=>{clearTimeout(bkSearchTimer);bkSearchTimer=setTimeout(()=>{bkSearch=$('bkSearch').value;renderBook()},120)})})();/* debounce 120ms: digitar não remonta a lista a cada tecla */

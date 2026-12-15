@@ -39,6 +39,7 @@ function openShareDialog(){
  $('shSeg').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){sh.p=b.dataset.p;shRender()}});
  $('shStart').addEventListener('input',()=>{sh.s=$('shStart').value;shRender()});$('shEnd').addEventListener('input',()=>{sh.e=$('shEnd').value;shRender()});
  $('shClose').onclick=close;$('shCancel').onclick=close;
- $('shGo').onclick=()=>{if(!shText)return;const url='https://wa.me/?text='+encodeURIComponent(shText);if(!window.open(url,'_blank'))location.href=url};
+ /* sem 'noopener' nas features: com ele window.open retorna null mesmo abrindo, e o plano B navegaria a própria página; cortar o opener logo após abrir dá a mesma proteção mantendo a detecção de bloqueio */
+ $('shGo').onclick=()=>{if(!shText)return;const url='https://wa.me/?text='+encodeURIComponent(shText),w=window.open(url,'_blank');if(w)w.opener=null;else location.href=url};
  shRender()}
 

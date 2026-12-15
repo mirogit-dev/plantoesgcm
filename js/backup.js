@@ -10,8 +10,10 @@ function buildBackup(now){
  settings.theme=settings.themeUser?themeId(settings.theme):'branco';/* exporta sempre o id novo */
  settings.lastBackup=now;settings.lastBackupHash=dataHash();settings.lastBackupCount=shifts.length;settings.backupSnoozeUntil=0;
  return{app:'Plantões GCM — Campos dos Goytacazes',formatVersion:(settings.postos||book.some(e=>(e.topics||[]).some(t=>/^(armamentos|saida|entrada)$/.test(t.k))))?4:((fines.length||book.length)?3:2),schemaVersion:SCHEMA_VERSION,appVersion:APP_VERSION,exportedAt:new Date(now).toISOString(),shiftCount:shifts.length,fineCount:fines.length,bookCount:book.length,checksum:sumOf(shifts,settings,fines,book),shifts,settings,...(fines.length?{fines}:{}),...(book.length?{book}:{})}}
-function downloadText(json,name){const blob=new Blob([json],{type:'application/json'});if(NATIVE){nativeSave(blob,name);return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+/* retorna false só quando o salvamento nativo confirma a falha; no navegador o download não tem como ser confirmado nem cancelado pelo app */
+function downloadText(json,name){const blob=new Blob([json],{type:'application/json'});if(NATIVE)return nativeSave(blob,name);const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return true}
 async function exportBackup(){
+ if(!confirm('Antes de exportar: o arquivo de backup não tem senha e pode ser lido por qualquer pessoa que o tiver — ele contém seus plantões, pré-autuações, livro e configurações.\n\nGuarde-o em local seguro (seu Drive ou e-mail pessoal) e não o compartilhe com desconhecidos.\n\nContinuar com a exportação?')){toast('Backup cancelado.');return}
  const now=Date.now(),data=buildBackup(now),json=JSON.stringify(data,null,2),name=`plantoes-gcm-${isoDate(new Date(now))}.json`;
  let done=false,shared=false;
  try{
@@ -20,7 +22,7 @@ async function exportBackup(){
   const file=navigator.canShare?cand.find(f=>{try{return navigator.canShare({files:[f]})}catch(e){return false}}):null;
   if(file){await navigator.share({files:[file],title:'Backup Plantões GCM'});done=true;shared=true}
  }catch(e){if(e&&e.name==='AbortError'){toast('Backup cancelado.');return}}
- if(!done){downloadText(json,name);done=true}
+ if(!done){if(await downloadText(json,name)===false)return;done=true}/* o salvamento nativo falhou: não marca como feito (o aviso já foi dado) */
  state.settings.lastBackup=now;state.settings.lastBackupHash=data.settings.lastBackupHash;state.settings.lastBackupCount=data.settings.lastBackupCount;state.settings.backupSnoozeUntil=0;save();
  renderFooter();renderBackupBanner();
  toast(shared?'Backup enviado. Confirme que o arquivo foi salvo no destino escolhido (Drive, e-mail…).':'Backup baixado (este navegador não abre o menu de compartilhar). Guarde o arquivo em um local seguro, como o Drive.')}
@@ -38,27 +40,31 @@ function validateBackup(x){
  const st={...DEFAULTS,...x.settings};
  if(!Number.isInteger(Number(st.weeklyGoal))||Number(st.weeklyGoal)<0||Number(st.weeklyGoal)>14||!Number.isFinite(Number(st.restHours))||Number(st.restHours)<0||Number(st.restHours)>48||![...THEMES.map(t=>t.id),'dark','light'].includes(st.theme)/* aceita ids novos e antigos (light/dark) */)throw Error('Configurações do backup inválidas.');
  const fines=sanitizeFines(x.fines),book=sanitizeBook(x.book);
- return{shifts,fines,book,settings:{...st,theme:st.themeUser?themeId(st.theme):'branco',themeUser:!!st.themeUser,weeklyGoal:Number(st.weeklyGoal),restHours:Number(st.restHours),defaultDuration:Number(st.defaultDuration)||480,includeSpecial:!!st.includeSpecial,lastBackup:Number(st.lastBackup)||0,userName:cleanName(st.userName),hideValues:!!st.hideValues,backupEvery:[0,7,14,30].includes(Number(st.backupEvery))?Number(st.backupEvery):14,backupSnoozeUntil:0,lastBackupHash:String(st.lastBackupHash||'').slice(0,40),lastBackupCount:Math.max(0,Number(st.lastBackupCount)||0),...(st.pay?{pay:sanitizePay(st.pay)}:{}),...(st.rasGoal?{rasGoal:sanitizeGoal(st.rasGoal)}:{}),...(sanitizeModules(st.modules)?{modules:sanitizeModules(st.modules)}:{})},meta:{integrity:integ,exportedAt:x.exportedAt||'',appVersion:x.appVersion||'',formatVersion:fv}}}
+ return{shifts,fines,book,settings:{...st,theme:st.themeUser?themeId(st.theme):'branco',themeUser:!!st.themeUser,weeklyGoal:Number(st.weeklyGoal),restHours:Number(st.restHours),defaultDuration:Number(st.defaultDuration)||480,includeSpecial:!!st.includeSpecial,lastBackup:Number(st.lastBackup)||0,userName:cleanName(st.userName),hideValues:!!st.hideValues,backupEvery:[0,7,14,30].includes(Number(st.backupEvery))?Number(st.backupEvery):14,backupSnoozeUntil:0,lastBackupHash:String(st.lastBackupHash||'').slice(0,40),lastBackupCount:Math.max(0,Number(st.lastBackupCount)||0),...(st.pay?{pay:sanitizePay(st.pay)}:{}),...(st.rasGoal?{rasGoal:sanitizeGoal(st.rasGoal)}:{}),...(sanitizeModules(st.modules)?{modules:sanitizeModules(st.modules)}:{})},meta:{integrity:integ,checksum:!!x.checksum,exportedAt:x.exportedAt||'',appVersion:x.appVersion||'',formatVersion:fv}}}
+/* linhas informativas p/ os diálogos de verificar/importar: só informam, nunca rejeitam (backup sem checksum continua aceito) */
+const fmtExportedAt=v=>{const d=v?new Date(v):null;return d&&Number.isFinite(d.getTime())?d.toLocaleString('pt-BR'):''};
+function backupMetaLines(v){const m=v.meta,when=fmtExportedAt(m.exportedAt);
+ return `• Criado em: ${when?when+(m.appVersion?` (app ${m.appVersion})`:''):'data desconhecida'}\n• Integridade: ${m.checksum?'íntegro ✓ (a verificação de checksum confere)':'⚠ sem checksum (backup antigo): não dá para verificar se o arquivo foi alterado — confira a data e as contagens'}`}
 async function readBackupFile(e){const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return null;let raw;try{raw=JSON.parse(await file.text())}catch(err){throw Error('O arquivo não é um JSON válido.')}return validateBackup(raw)}
 /* confere o arquivo sem aplicar nada */
 async function verifyBackup(e){
  try{const v=await readBackupFile(e);if(!v)return;
-  const ds=v.shifts.map(s=>s.date).sort(),per=ds.length?`${fmtDate(ds[0])} a ${fmtDate(ds[ds.length-1])}`:'sem plantões',m=v.meta;
-  alert(`Backup válido ✓\n\n• ${v.shifts.length} plantão(ões) (${per})${v.fines.length?`\n• ${v.fines.length} pré-autuação(ões)`:''}${v.book.length?`\n• ${v.book.length} registro(s) do livro`:''}\n• Integridade: ${m.integrity}\n• Criado em: ${m.exportedAt?new Date(m.exportedAt).toLocaleString('pt-BR'):'data desconhecida'}${m.appVersion?` (app ${m.appVersion})`:''}\n\nNada foi alterado. Este aparelho tem ${state.shifts.length} plantão(ões) agora.`)}
+  const ds=v.shifts.map(s=>s.date).sort(),per=ds.length?`${fmtDate(ds[0])} a ${fmtDate(ds[ds.length-1])}`:'sem plantões';
+  alert(`Backup válido ✓\n\n• ${v.shifts.length} plantão(ões) (${per})\n• ${v.fines.length} pré-autuação(ões)\n• ${v.book.length} registro(s) do livro\n${backupMetaLines(v)}\n\nNada foi alterado. Este aparelho tem ${state.shifts.length} plantão(ões) agora.`)}
  catch(err){alert(`Este backup NÃO é válido: ${err.message}\n\nNada foi alterado.`)}}
 async function undoLastChange(){
  try{await restoreCopy(DB_PREV);renderAll();toast('Alteração desfeita: versão anterior restaurada.')}
  catch(err){toast('Não foi possível desfazer: '+err.message)}}
 async function importBackup(e,close){
  try{const v=await readBackupFile(e);if(!v)return;const incoming={shifts:v.shifts,settings:v.settings,fines:v.fines,book:v.book},L=state.settings;
-  if(confirm(`O arquivo contém ${incoming.shifts.length} plantão(ões)${incoming.fines.length?` e ${incoming.fines.length} pré-autuação(ões)`:''}${incoming.book.length?` e ${incoming.book.length} registro(s) do livro`:''}; este aparelho tem ${state.shifts.length}.\n\nOK = mesclar (mantém os atuais e adiciona os novos).\nCancelar = ver a opção de substituir.`)){
+  if(confirm(`O arquivo contém ${incoming.shifts.length} plantão(ões), ${incoming.fines.length} pré-autuação(ões) e ${incoming.book.length} registro(s) do livro.\nEste aparelho tem ${state.shifts.length} plantão(ões), ${(state.fines||[]).length} pré-autuação(ões) e ${(state.book||[]).length} registro(s) do livro.\n\n${backupMetaLines(v)}\n\nOK = mesclar (mantém os atuais e adiciona os novos).\nCancelar = ver a opção de substituir.`)){
    const ids=new Set(state.shifts.map(s=>s.id)),merged=[...state.shifts];let added=0;
    for(const s of incoming.shifts){if(!ids.has(s.id)){merged.push(s);ids.add(s.id);added++}else{const ex=merged.find(x=>x.id===s.id);if(JSON.stringify(ex)!==JSON.stringify(s)&&!merged.some(x=>x.date===s.date&&x.start===s.start&&x.end===s.end&&x.type===s.type&&x.location===s.location&&x.description===s.description)){merged.push({...s,id:uid()});added++}}}
    {const fid=new Set((state.fines||[]).map(f=>f.id));state.fines=[...(state.fines||[]),...incoming.fines.filter(f=>!fid.has(f.id))]}
    state.book=mergeBook(state.book,incoming.book);
    state.shifts=merged;state.settings={...incoming.settings,livro:L.livro||incoming.settings.livro,userName:L.userName||incoming.settings.userName,pay:incoming.settings.pay||L.pay,rasMarks:mergeMarks(L.rasMarks,incoming.settings.rasMarks),rasAgenda:mergeMarks(L.rasAgenda,incoming.settings.rasAgenda),notify:L.notify,modules:L.modules,hideValues:L.hideValues,lastBackup:L.lastBackup,lastBackupHash:L.lastBackupHash,lastBackupCount:L.lastBackupCount,backupEvery:L.backupEvery,backupSnoozeUntil:L.backupSnoozeUntil};
    unlockSave();save();applyTheme();renderAll();if(close)close();toast(`Backup mesclado: ${added} registro(s) adicionado(s).`,'Desfazer',undoLastChange)}
-  else if(confirm(`Substituir os ${state.shifts.length} plantão(ões) atuais pelos ${incoming.shifts.length} do backup?\n\nO estado atual fica guardado nas cópias internas, e você poderá desfazer logo após a importação.`)){
+  else if(confirm(`Substituir os dados atuais (${state.shifts.length} plantão(ões), ${(state.fines||[]).length} pré-autuação(ões), ${(state.book||[]).length} registro(s) do livro) pelos do backup (${incoming.shifts.length} plantão(ões), ${incoming.fines.length} pré-autuação(ões), ${incoming.book.length} registro(s) do livro)?\n\n${backupMetaLines(v)}\n\nO estado atual fica guardado nas cópias internas, e você poderá desfazer logo após a importação.`)){
    const keepName=L.userName,keepEvery=L.backupEvery,keepHide=L.hideValues,keepNotify=L.notify,keepModules=L.modules;state=incoming;state.settings.notify=keepNotify;state.settings.modules=keepModules;if(!state.settings.userName)state.settings.userName=keepName;state.settings.backupEvery=keepEvery;state.settings.hideValues=keepHide;
    state.settings.lastBackupHash=dataHash();state.settings.lastBackupCount=state.shifts.length;state.settings.backupSnoozeUntil=0;
    unlockSave();save();applyTheme();renderAll();if(close)close();toast('Dados restaurados do backup.','Desfazer',undoLastChange)}

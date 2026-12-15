@@ -4,20 +4,21 @@ function countdown(x){const n=Date.now();if(n>=x.start&&n<x.end)return `Em andam
 function renderKpis(){
  const now=Date.now(),up=sortedShifts(state.shifts.filter(s=>isBlocking(s)&&s.status==='Previsto'&&shiftInterval(s).end>now))[0];
  let next;
- if(up){const x=shiftInterval(up);next=`<div class="kpi card next t-${up.type}"><div class="label">${isCurso(up)?'Próximo curso':up.type==='outros'?'Próximo compromisso':'Próximo plantão'}</div><div class="next-title">${esc(up.description||TYPES[up.type].label)} <span class="badge t-${up.type}">${TYPES[up.type].svg}${TYPES[up.type].label}</span></div><div class="sub">${cap(fmtDate(up.date,{weekday:'long',day:'2-digit',month:'long'}))} · ${up.start}–${up.end} · ${fmtH(x.minutes)}<br><span class="loc">${esc(up.location||'Local não informado')}</span>${copyBtn(up.location)}</div>${gcmChips(up.team)}<span class="pill">${countdown(x)}</span></div>`}
+ if(up){const x=shiftInterval(up);next=`<div class="kpi card next t-${esc(up.type)}"><div class="label">${isCurso(up)?'Próximo curso':up.type==='outros'?'Próximo compromisso':'Próximo plantão'}</div><div class="next-title">${esc(up.description||TYPES[up.type].label)} <span class="badge t-${esc(up.type)}">${TYPES[up.type].svg}${TYPES[up.type].label}</span></div><div class="sub">${cap(fmtDate(up.date,{weekday:'long',day:'2-digit',month:'long'}))} · ${up.start}–${up.end} · ${fmtH(x.minutes)}<br><span class="loc">${esc(up.location||'Local não informado')}</span>${copyBtn(up.location)}</div>${gcmChips(up.team)}<span class="pill">${countdown(x)}</span></div>`}
  else next=`<div class="kpi card next"><div class="label">Próximo plantão</div><div class="next-title">Nenhum plantão previsto</div><div class="sub">Cadastre seus próximos serviços para acompanhá-los aqui.</div><button class="btn small" style="margin-top:10px" data-act="add">${IC('plus')}Cadastrar plantão</button></div>`;
  $('nextCard').innerHTML=next;
  const sw=swapCard(),swb=$('swapCard');swb.innerHTML=sw;swb.classList.toggle('hidden',!sw);
  /* Meta de RAS: só aparece se o usuário configurou uma meta para o mês */
  const g=moduleOn('rasr')?goalCard():'',box=$('goalCard');box.innerHTML=g;box.classList.toggle('hidden',!g)}
+/* Contrato de escape: todo dado vindo do estado/backup interpolado em atributo (title/aria-label/class/data-*) passa por esc() — backup antigo/malicioso continua aceito na importação e é neutralizado só na exibição. */
 /* ícones do dia: marcador de RAS planejado, plantões que ENTRAM neste dia (seta →|) e plantões que SAEM neste dia (|→) */
 function dayIcons(ds,blk,sw,byEnd,mkSet){
  const items=[];
- agOn(ds).slice(0,1).forEach(m=>items.push(`<span class="ico ag-ico" title="Agendamento de RAS às ${m.time}">${IC('agras')}</span>`));
- marksOn(ds).slice(0,1).forEach(m=>items.push(`<span class="ico mk-ico" title="RAS planejado ${xRange(m.start,m.end)}">${IC('compass')}</span>`));
+ agOn(ds).slice(0,1).forEach(m=>items.push(`<span class="ico ag-ico" title="Agendamento de RAS às ${esc(m.time)}">${IC('agras')}</span>`));
+ marksOn(ds).slice(0,1).forEach(m=>items.push(`<span class="ico mk-ico" title="RAS planejado ${esc(xRange(m.start,m.end))}">${IC('compass')}</span>`));
  sortedShifts([...blk,...sw.filter(isCededShift)]).forEach(s=>{const ov=!isCededShift(s)&&isoDate(new Date(shiftInterval(s).end-1))!==s.date;
-  items.push(`<span class="ico${isCededShift(s)?' swap-day-ceded':''}${ov?' eo-wrap':''}" title="${isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):TYPES[s.type].label}${ov?' · entra às '+s.start+' e sai '+s.end+' do dia seguinte':''}">${isSwapShift(s)?IC('swap'):TYPES[s.type].svg}${ov?`<i class="eo in">${IC('entra')}</i>`:''}</span>`)});
- (byEnd.get(ds)||[]).forEach(s=>items.push(`<span class="ico eo-wrap eo-out" title="Saída do plantão iniciado em ${fmtDate(s.date)} às ${s.start} · termina hoje às ${s.end}">${TYPES[s.type].svg}<i class="eo out">${IC('sai')}</i></span>`));
+  items.push(`<span class="ico${isCededShift(s)?' swap-day-ceded':''}${ov?' eo-wrap':''}" title="${esc(isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):TYPES[s.type].label)}${ov?' · entra às '+esc(s.start)+' e sai '+esc(s.end)+' do dia seguinte':''}">${isSwapShift(s)?IC('swap'):TYPES[s.type].svg}${ov?`<i class="eo in">${IC('entra')}</i>`:''}</span>`)});
+ (byEnd.get(ds)||[]).forEach(s=>items.push(`<span class="ico eo-wrap eo-out" title="Saída do plantão iniciado em ${esc(fmtDate(s.date))} às ${esc(s.start)} · termina hoje às ${esc(s.end)}">${TYPES[s.type].svg}<i class="eo out">${IC('sai')}</i></span>`));
  const lim=3;return items.slice(0,lim).join('')+(items.length>lim?`<span class="more">+${items.length-lim}</span>`:'')}
 function renderCalendar(){
  planLoad();
@@ -32,11 +33,11 @@ function renderCalendar(){
  const planSet=planDays(gridDates);ctx.planSet=planSet;const mkSet=new Set(getMarks().map(m=>m.date));
  let h=WD.map(n=>`<div class="weekday">${n}</div>`).join('');
  for(let i=0;i<cells;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=isoDate(d),hol=feriadoDe(ds),sh=by.get(ds)||[],sw=sh.filter(isSwapShift),blk=sh.filter(isBlocking),types=[...new Set(blk.map(s=>s.type))],mins=blk.filter(s=>!isAvulso(s)).reduce((n,s)=>n+shiftInterval(s).minutes,0);
-  h+=`<button class="day${d.getMonth()!==m?' outside':''}${ds===today?' today':''}${ds===selectedDate?' selected':''}${planSet.has(ds)?' plan':''}${mkSet.has(ds)?' has-mk':''}${sw.length?' has-swap':''}${hol?' hol hol-'+hol.kind:''}" data-day="${ds}"${hol?` title="${esc(hol.name)}"`:''} aria-label="${fmtDate(ds)}${hol?', '+FERIADO_TIPO[hol.kind]+': '+hol.name:''}${blk.length?', '+blk.length+' plantão(ões)':''}${(byEnd.get(ds)||[]).length?', saída de plantão':''}"><span class="dn">${d.getDate()}</span>${hol?`<span class="hn">${esc(hol.name)}</span>`:''}${alertDates.has(ds)?'<span class="da">'+IC('warn')+'</span>':''}<span class="dots">${dayIcons(ds,blk,sw,byEnd,mkSet)}</span>${mins?`<span class="dh">${shortH(mins)}</span>`:''}</button>`}
+  h+=`<button class="day${d.getMonth()!==m?' outside':''}${ds===today?' today':''}${ds===selectedDate?' selected':''}${planSet.has(ds)?' plan':''}${mkSet.has(ds)?' has-mk':''}${sw.length?' has-swap':''}${hol?' hol hol-'+esc(hol.kind):''}" data-day="${ds}"${hol?` title="${esc(hol.name)}"`:''} aria-label="${esc(fmtDate(ds))}${hol?', '+esc(FERIADO_TIPO[hol.kind])+': '+esc(hol.name):''}${blk.length?', '+blk.length+' plantão(ões)':''}${(byEnd.get(ds)||[]).length?', saída de plantão':''}"><span class="dn">${d.getDate()}</span>${hol?`<span class="hn">${esc(hol.name)}</span>`:''}${alertDates.has(ds)?'<span class="da">'+IC('warn')+'</span>':''}<span class="dots">${dayIcons(ds,blk,sw,byEnd,mkSet)}</span>${mins?`<span class="dh">${shortH(mins)}</span>`:''}</button>`}
  $('calendar').innerHTML=h;
  const a=first.getTime(),b=new Date(y,m+1,1).getTime();let r=0,p=0;for(const s of state.shifts){if(!isBlocking(s)||isAvulso(s))continue;const v=minutesIn(s,a,b);if(s.status==='Realizado')r+=v;else p+=v}
  $('monthSum').innerHTML=`<span>Realizadas <b>${fmtH(r)}</b></span><span>Previstas <b>${fmtH(p)}</b></span>`;
- const fm=feriadosDoMes(y,m);$('holMonth').innerHTML=fm.map(f=>`<span class="hk-${f.kind}"><b>${+f.iso.slice(8)}</b> ${esc(f.name)}</span>`).join('');$('lgHol').classList.toggle('hidden',!fm.length);
+ const fm=feriadosDoMes(y,m);$('holMonth').innerHTML=fm.map(f=>`<span class="hk-${esc(f.kind)}"><b>${+f.iso.slice(8)}</b> ${esc(f.name)}</span>`).join('');$('lgHol').classList.toggle('hidden',!fm.length);
  $('lgMk').classList.toggle('hidden',!mkSet.size);
  $('lgCurso').classList.toggle('hidden',!state.shifts.some(isCurso));$('lgOutros').classList.toggle('hidden',!state.shifts.some(s=>s.type==='outros'));
  renderPlanBar(planSet,y,m);renderSelectedDay()}

@@ -134,8 +134,7 @@ async function storageInfo(){
 async function askPersist(){try{if(navigator.storage&&navigator.storage.persist)return await navigator.storage.persist()}catch(e){}return false}
 
 function applyTheme(){const t=themeInfo(currentTheme());state.settings.theme=t.id;document.documentElement.dataset.theme=t.id;try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bar}catch(e){}paintEmblem(t.id)}
-/* emblema do tema no logo do topo e no splash (v7.1); tema sem art (branco, romu por
-   enquanto) volta ao SVG original, sem tentar baixar imagem inexistente.
+/* emblema do tema no logo do topo e no splash (v7.1); tema sem art (branco) volta ao SVG original, sem tentar baixar imagem inexistente.
    Se a imagem falhar, o onerror esconde o <img> e o SVG reaparece. */
 function paintEmblem(id){document.querySelectorAll('.logo,.sp-mark').forEach(el=>{const svg=el.querySelector('svg');let img=el.querySelector('img.emblem-img');
  if(!img){img=document.createElement('img');img.className='emblem-img';img.alt='';img.setAttribute('aria-hidden','true');

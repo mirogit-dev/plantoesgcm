@@ -5,7 +5,7 @@
    Preferências em settings.notify = {on,h24,h12,h1}. */
 
 /* endereço do Worker (push-server/LEIAME.md). Vazio = recurso ainda não configurado. */
-const PUSH_SERVER=(window.GCM_PUSH_SERVER||'').replace(/\/+$/,'');
+const PUSH_SERVER=(window.GCM_PUSH_SERVER||'https://plantoes-push.escreva-pablo.workers.dev').replace(/\/+$/,'');
 const PUSH_LEADS=[['h24',1440,'24 horas antes'],['h12',720,'12 horas antes'],['h1',60,'1 hora antes']];
 const PUSH_MARK='gcm_push_sync';
 let pushTimer=null,pushChain=Promise.resolve(),pushError='';

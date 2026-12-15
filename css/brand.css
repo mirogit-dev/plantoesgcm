@@ -1,5 +1,12 @@
-/* ===== v4.5 — Identidade visual: escudo + anel de plantão (azul-marinho e dourado) ===== */
-:root,[data-theme="azul"]{--grad-brand:linear-gradient(135deg,#3B82E6 0%,#1F4FA3 100%);--ease:cubic-bezier(.2,.8,.2,1);--gold-soft:#FFE08A;--fundo-tema:url('../img/temas/fundo-azul.webp');--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--brand) 42%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 10%,transparent),transparent 70%)}
+/* ===== v4.5 — Identidade visual: escudo + anel de plantão (azul-marinho e dourado) =====
+   CONTRATO DE OVERRIDE: este arquivo carrega por ÚLTIMO no index.html (app.css → pay.css → book.css →
+   brand.css) e sobrescreve os anteriores de propósito — é a camada de marca/temas. Regra estrutural
+   ou de uma tela mora no arquivo dela; aqui só o que é identidade ou ajuste de tema. Ao mexer numa
+   regra que existe nos dois lados, confira os dois: a daqui vence em igualdade de especificidade. */
+/* --fundo-tema:none no :root: antes de o tema ser aplicado (e no tema Branco) nenhuma imagem de fundo
+   é baixada; a imagem só entra nos blocos de tema escuro abaixo. */
+:root,[data-theme="azul"]{--grad-brand:linear-gradient(135deg,#3B82E6 0%,#1F4FA3 100%);--ease:cubic-bezier(.2,.8,.2,1);--gold-soft:#FFE08A;--fundo-tema:none;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--brand) 42%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 10%,transparent),transparent 70%)}
+[data-theme="azul"]{--fundo-tema:url('../img/temas/fundo-azul.webp')}
 [data-theme="branco"]{--fundo-tema:none;--grad-brand:linear-gradient(135deg,#2F6BC4 0%,#12365F 100%);--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%)}
 [data-theme="pmu"]{--fundo-tema:url('../img/temas/fundo-pmu.webp');--grad-brand:linear-gradient(135deg,#3574D6 0%,#1B3A6B 100%);--gold-soft:#E5E9EF;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 7%,transparent),transparent 70%)}
 [data-theme="verde"]{--fundo-tema:url('../img/temas/fundo-verde.webp');--grad-brand:linear-gradient(135deg,#5A6E42 0%,#33402A 100%);--gold-soft:#E3D3A8;--bg-glow:radial-gradient(760px 380px at 8% -6%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 70%),radial-gradient(520px 300px at 100% 0,color-mix(in srgb,var(--gold) 9%,transparent),transparent 70%)}
@@ -13,7 +20,7 @@
 @keyframes badgePop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 
 /* fundo: brilho suave de marca (fixo, sem repintura) */
-/* --fundo-tema: imagem de fundo do tema (v7.1, img/temas/fundo-<tema>.webp; branco = none).
+/* --fundo-tema: imagem de fundo do tema (v7.1, img/temas/fundo-<tema>.webp; branco e :root = none).
    Véu leve da cor do fundo por cima da arte p/ o texto seguir legível; cover ancorado no topo
    (em tela larga corta as laterais do vertical, centro vazio preserva a leitura). */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(color-mix(in srgb,var(--bg) 42%,transparent),color-mix(in srgb,var(--bg) 58%,transparent)),var(--bg-glow),var(--fundo-tema);background-size:auto,auto,cover;background-position:center,center,center top;background-repeat:no-repeat}

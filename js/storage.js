@@ -36,6 +36,7 @@ function migrateState(src){
  const from=Number(src.schemaVersion)||1;
  if(from>SCHEMA_VERSION)throw Error('Dados criados por uma versão mais nova do app.');
  let s={shifts:src.shifts.slice(),settings:{...src.settings},fines:sanitizeFines(src.fines),book:sanitizeBook(src.book)};
+ if(s.settings.modules!==undefined)s.settings.modules=sanitizeModules(s.settings.modules);
  for(let v=from+1;v<=SCHEMA_VERSION;v++)if(MIGRATIONS[v])s=MIGRATIONS[v](s);
  return s}
 

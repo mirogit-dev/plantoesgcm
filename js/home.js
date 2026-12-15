@@ -9,7 +9,7 @@ function renderKpis(){
  $('nextCard').innerHTML=next;
  const sw=swapCard(),swb=$('swapCard');swb.innerHTML=sw;swb.classList.toggle('hidden',!sw);
  /* Meta de RAS: só aparece se o usuário configurou uma meta para o mês */
- const g=goalCard(),box=$('goalCard');box.innerHTML=g;box.classList.toggle('hidden',!g)}
+ const g=moduleOn('rasr')?goalCard():'',box=$('goalCard');box.innerHTML=g;box.classList.toggle('hidden',!g)}
 /* ícones do dia: marcador de RAS planejado, plantões que ENTRAM neste dia (seta →|) e plantões que SAEM neste dia (|→) */
 function dayIcons(ds,blk,sw,byEnd,mkSet){
  const items=[];

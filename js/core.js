@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'light',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='6.8.1';
+const SCHEMA_VERSION=2,APP_VERSION='6.9.0';
 const MIN=60000,H=3600000,DAY=86400000;
 const TYPES={normal:{label:'Plantão Normal',icon:'🛡️',color:'var(--normal)'},ras:{label:'RAS',icon:'🚓',color:'var(--ras)'},especial:{label:'RAS Especial',icon:'⭐',color:'var(--especial)'},curso:{label:'Curso',icon:'🎓',color:'var(--curso)'},outros:{label:'Outros',icon:'📌',color:'var(--outros)'}};
 const isCurso=s=>!!s&&s.type==='curso';
@@ -44,4 +44,23 @@ function minutesIn(s,a,b){const x=shiftInterval(s);return Math.max(0,Math.min(x.
 function overlaps(s,a,b){const x=shiftInterval(s);return x.start<b&&x.end>a}
 function dayMap(list,a,b){const m=new Map();for(const s of list){if(!isBlocking(s))continue;const x=shiftInterval(s);let c=Math.max(x.start,a);const end=Math.min(x.end,b);while(c<end){const nd=new Date(c);nd.setHours(24,0,0,0);const nx=Math.min(nd.getTime(),end);const k=isoDate(new Date(c));let e=m.get(k);if(!e){e={r:0,p:0};m.set(k,e)}e[s.status==='Realizado'?'r':'p']+=(nx-c)/MIN;c=nx}}return m}
 function countsRas(s){return s.type==='ras'||(state.settings.includeSpecial&&s.type==='especial')}
+
+/* ---------- funções opcionais (v6.9, branch musegcm) ----------
+   Core (sempre ativas, sem checkbox): home, register, backup, settings.
+   Opcionais: as 5 abaixo. settings.modules ausente = tudo ativo (usuários atuais intactos).
+   Desmarcar só esconde do menu/navegação: NUNCA apaga dados da função. */
+const MODULES=[
+ {k:'pay',label:'Vencimentos',desc:'Estimativa do contracheque, RAS e adicional noturno.'},
+ {k:'rasr',label:'RAS a Receber',desc:'Quanto de RAS você fez no mês e a meta de RAS.'},
+ {k:'book',label:'Livro',desc:'Parte diária do posto para passar a limpo.'},
+ {k:'fines',label:'Pré Autuações',desc:'Pré-cadastro das autuações do dia.'},
+ {k:'stats',label:'Estatísticas',desc:'Horas, ganhos de RAS e rotina por período.'}];
+const OPTIONAL_PAGES=MODULES.map(m=>m.k);
+/* só chaves conhecidas e booleanos; valor inválido/ausente numa chave = ativa (padrão seguro).
+   Entrada que não é objeto simples -> undefined (= tudo ativo, como usuário antigo). */
+function sanitizeModules(m){
+ if(!m||typeof m!=='object'||Array.isArray(m))return undefined;
+ const out={};for(const {k} of MODULES)out[k]=typeof m[k]==='boolean'?m[k]:true;return out}
+function modulesCfg(){const m=sanitizeModules(state.settings.modules),out={};for(const {k} of MODULES)out[k]=!m||m[k]!==false;return out}
+function moduleOn(p){return !OPTIONAL_PAGES.includes(p)||modulesCfg()[p]!==false}
 

@@ -144,3 +144,22 @@ Substituir o `.webp` em `img/temas/` mantendo nome/tamanho (fundo 720×1280, emb
 2. Voltar p/ Branco: sem imagem de fundo, logo volta ao SVG azul-dourado.
 3. Fechar e reabrir (splash com emblema do tema) e abrir offline (precache das 6 imagens).
 4. Rodapé mostra **Versão 7.1**.
+
+# v7.2 — Botão "Tema" com popup (quarta entrega na `musegcm`)
+
+**Pedido do Pablo (2026-12-15, com screenshot do topo):** onde era o botão de claro/escuro (sol/lua que cicla os 4 temas), um botão chamado **"Tema"** com ícone sugestivo; ao clicar, popup com os temas disponíveis para selecionar e salvar. Versão: **v7.2** (`?v=56`, cache `plantoes-gcm-v56`).
+
+## Como ficou
+
+- **Botão no topo** (`#themeBtn`, `index.html` + `.theme-btn` em `css/brand.css`): pill com ícone de paleta (`ICONS.palette` em `js/theme.js`, padrão `IC()`) + texto visível "Tema", altura 44px, ao lado do botão olho (que também subiu p/ 44px). `aria-haspopup="dialog"`; `aria-label`/`title` = "Tema: <atual>. Tocar para trocar", atualizado por `renderThemeBtn()`.
+- **Popup** (`openThemePicker()` em `js/theme.js`, via `openModal` existente): título "🎨 Tema", grade 2×2 reaproveitando `.theme-grid`/`.theme-opt`/`.theme-prev` das Configurações, emblema em azul/pmu/verde, nome + descrição (campo `desc` novo em `THEMES`, `js/core.js`), `aria-pressed` no ativo. Tocar aplica na hora (prévia ao vivo atrás do popup) **e salva**, mantendo o popup aberto p/ comparar; "Pronto", ×, Esc e toque fora fecham. Fechar sem tocar não muda nada.
+- **Fonte única:** `setTheme(id)` em `js/theme.js` — guard `stateLoaded` (toast "Aguarde o app carregar."), grava `settings.theme` + `themeUser=true`, `applyTheme()`, `save()` (falha → toast avisando que aplicou mas não guardou) e sincroniza `aria-pressed` do popup e do seletor das Configurações + resumo `#sumTheme`. O seletor de Configurações → Aparência continua e agora chama `setTheme()` (`js/settings.js`).
+- **Removido o ciclo:** `toggleTheme`, ícones sol/lua, `nextTheme` (core) e o CSS `.is-moon`/`.spin` (pay.css) saíram.
+
+## Como testar
+
+1. Topo mostra pill "🎨 Tema" (ícone paleta) + olho, sem espremer a saudação; tocar abre o popup com os 4 temas e o ativo marcado.
+2. Tocar em outro tema: app muda atrás do popup, marcação troca, popup continua aberto; "Pronto" fecha. Fechar e reabrir o app: tema escolhido permanece.
+3. Abrir o popup e fechar (×/Esc/fora) sem tocar: nada muda.
+4. Configurações → Aparência reflete a escolha feita no popup (e vice-versa).
+5. Rodapé mostra **Versão 7.2**.

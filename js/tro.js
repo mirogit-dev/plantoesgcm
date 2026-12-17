@@ -283,22 +283,35 @@ function openTroForm(id){
  $('tfClose').onclick=finish;$('tfDone').onclick=()=>{finish();toast('Anotação salva.')};
  $('tfRead').onclick=()=>{clearTimeout(timer);persist();close();openTroRead(e.id)}}
 
-/* ---------- leitura / transcrição ---------- */
+/* ---------- leitura / transcrição (página de leitura como no Livro) ---------- */
+/* Mesmo padrão do "Passar a limpo" do Livro (js/book.js: bkFont/bv-bar/bk-paper):
+   folha serifada em página, barra A−/A+ no topo, letra 19px passo 2 entre 14 e 30,
+   preferência só na sessão (o Livro também não persiste). A folha do Pré TRO não
+   usa a margem tracejada do livro — é anotação de apoio, não página de livro. */
+let troFont=19;
+function troPaperHtml(e){
+ const head=/^(PRÉ-REGISTRO \(|DADOS DA OCORRÊNCIA|QUALIFICAÇÃO DOS ENVOLVIDOS|HISTÓRICO DA OCORRÊNCIA|DESTINO DA OCORRÊNCIA|ENCARREGADO PELO PREENCHIMENTO)/;
+ return troText(e).split('\n').map(l=>{
+  if(!l)return '<div class="tro-l tro-gap"></div>';
+  const t=l.replace(/^_(.*)_$/,'$1');
+  return `<div class="tro-l${head.test(t)?' tro-hd':''}">${esc(t)}</div>`}).join('')}
 function openTroRead(id){
  const e=troById(id);if(!e)return;const txt=troText(e);
  const close=openModal(`<div class="modal-head"><h2>👁 Pré TRO — ler e transcrever</h2><button class="icon-btn" id="trClose" aria-label="Fechar">×</button></div>
- <div class="hint" style="margin-bottom:10px">Sua versão dos fatos e os dados salvos, na ordem do talão. Pré-registro de apoio: não substitui o TRO oficial.</div>
- <pre class="share-prev" id="trPrev"></pre>
+ <div class="bv-bar"><button class="btn small" type="button" id="trSmaller" aria-label="Diminuir letra">A−</button><button class="btn small" type="button" id="trBigger" aria-label="Aumentar letra">A+</button><button class="btn small" type="button" id="trCopy">Copiar texto</button><button class="btn small primary" type="button" id="trWhats">💬 WhatsApp</button></div>
+ <div class="tro-paper" id="trPaper" style="font-size:${troFont}px"><div class="tro-note">⚠ Sua versão dos fatos e os dados salvos, na ordem do talão. Pré-registro de apoio: não substitui o TRO oficial — confira os dados ao transcrever.</div>${troPaperHtml(e)}</div>
  <div class="card"><h3>Vias do talão</h3>
  ${[['branca','Via branca — Inspetor-de-Dia/Comandante'],['amarela','Via amarela — DP ou solicitante'],['rosa','Via rosa — com o condutor']].map(([k,v])=>`<label class="set-check"><input type="checkbox" data-via="${k}" ${e.vias[k]?'checked':''}><span>${v}</span></label>`).join('')}</div>
- <div class="form-actions"><button class="btn primary" type="button" id="trWhats">💬 Enviar pelo WhatsApp</button><button class="btn" type="button" id="trCopy">Copiar texto</button>
+ <div class="form-actions">
  ${e.status!=='transcrito'?`<button class="btn ok" type="button" id="trDone">✓ Marcar como transcrito</button>`:''}
  <button class="btn" type="button" id="trEdit">Completar / editar</button><button class="btn" type="button" id="trBack">Fechar</button></div>`);
- $('trPrev').textContent=txt;
+ const paper=$('trPaper');
+ $('trSmaller').onclick=()=>{troFont=Math.max(14,troFont-2);paper.style.fontSize=troFont+'px'};
+ $('trBigger').onclick=()=>{troFont=Math.min(30,troFont+2);paper.style.fontSize=troFont+'px'};
  document.querySelectorAll('#modalRoot [data-via]').forEach(inp=>inp.onchange=()=>{e.vias[inp.dataset.via]=inp.checked;e.updatedAt=Date.now();save();renderTro()});
  $('trClose').onclick=close;$('trBack').onclick=close;
  $('trWhats').onclick=()=>{const url='https://wa.me/?text='+encodeURIComponent(txt),w=window.open(url,'_blank');if(w)w.opener=null;else location.href=url};
- $('trCopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Texto copiado.')}catch(err){const r=document.createRange();r.selectNodeContents($('trPrev'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Selecione e copie o texto da prévia.')}};
+ $('trCopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Texto copiado.')}catch(err){const r=document.createRange();r.selectNodeContents(paper);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Selecione e copie o texto da página.')}};
  const done=$('trDone');if(done)done.onclick=()=>{close();troSetStatus(id,'transcrito')};
  $('trEdit').onclick=()=>{close();openTroForm(id)}}
 

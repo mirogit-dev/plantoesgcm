@@ -277,3 +277,13 @@ Manual no celular: abrir com sinal fraco e offline; salvar "Meus valores" com 13
 **Posicionamento:** folha de apoio carimbada — "PRÉ-REGISTRO (rascunho de apoio) — não substitui o TRO oficial" em caixa no topo e rodapé fixo repetido em cada página (`position:fixed` em print, comportamento do Chrome Android/desktop). Sem brasão, sem cabeçalho oficial, sem linha de assinatura; Nº RO só se o agente digitou. Imprimir não muda situação nem dados; modelo de dados/backup intocados.
 
 **Como testar (Pablo, na beta):** rodapé **Versão 7.9**; Pré TRO → Ler/transcrever → **Imprimir / PDF**: pré-visualização A4 só com a folha carimbada; salvar como PDF e conferir nome do arquivo, carimbo no topo e no rodapé de cada página, envolvido sem cortar no meio, histórico longo fluindo; imprimir de verdade se tiver impressora.
+
+# v8 — Pré TRO: revisão pré-merge (correção do seletor de plantão)
+
+**Pedido do Pablo (2026-12-17):** testou a 7.9 ("ficou bom"), pediu revisão de erros/otimizações e autorizou o merge na main em seguida. Versão **8** (`?v=64`, cache `plantoes-gcm-v64`).
+
+**Reconciliação com a main:** a `musegcm` aparecia "2 atrás" da main, mas eram os merges antigos das PRs #1/#2 (15/12) — a árvore da main é idêntica à base `eb1ca62` (7.6); a main não avançou durante o Pré TRO. Merge limpo, sem conflito e sem regressão de versão.
+
+**Revisão do código (js/tro.js + trechos tocados):** sem XSS (todo texto do usuário passa por `esc()` na lista, leitura e impressão; WhatsApp com `encodeURIComponent`), backup/checksum corretos (`tro` só entra na conta quando há anotações; backups antigos intactos), GPS só sugere endereço editável e falhar nunca trava, autosave com debounce e persistência ao fechar, excluir com desfazer e restauração se o save falhar, anotação órfã nunca some, `mergeTro` espelha o `mergeBook`. **Um bug corrigido:** `troShiftOpts` listava só os 14 plantões recentes — ao editar anotação ligada a plantão mais antigo, o seletor exibia outro plantão e o agente poderia religar sem perceber; agora o plantão ligado entra sempre na lista. Itens avaliados e mantidos como estão (padrão do app): limpeza da impressão após 60s (igual ao Livro), mescla de backup por id mantendo o local (igual ao Livro), labels sem `for` nos campos de envolvido (igual às demais telas).
+
+**Testes:** `check.mjs` verde, `test-pure` 29/29, `test-backup` 71/71 na árvore final.

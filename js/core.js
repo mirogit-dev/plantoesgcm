@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='7.6';
+const SCHEMA_VERSION=2,APP_VERSION='7.7';
 const MIN=60000,H=3600000,DAY=86400000;
 const TYPES={normal:{label:'Plantão Normal',icon:'🛡️',color:'var(--normal)'},ras:{label:'RAS',icon:'🚓',color:'var(--ras)'},especial:{label:'RAS Especial',icon:'⭐',color:'var(--especial)'},curso:{label:'Curso',icon:'🎓',color:'var(--curso)'},outros:{label:'Outros',icon:'📌',color:'var(--outros)'}};
 const isCurso=s=>!!s&&s.type==='curso';
@@ -14,7 +14,7 @@ const STATUS_COLOR={'Realizado':'var(--ok)','Previsto':'var(--accent)','Cancelad
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const $=id=>document.getElementById(id);
 
-let state={shifts:[],settings:{...DEFAULTS},fines:[],book:[]};
+let state={shifts:[],settings:{...DEFAULTS},fines:[],book:[],tro:[]};
 let viewDate=new Date();viewDate.setDate(1);viewDate.setHours(12);
 let selectedDate=isoDate(new Date());
 let page='home',basis='real',stateLoaded=false;
@@ -63,14 +63,15 @@ const currentTheme=()=>state.settings.themeUser?themeId(state.settings.theme):'b
 
 /* ---------- funções opcionais (v6.9, branch musegcm) ----------
    Core (sempre ativas, sem checkbox): home, register, backup, settings.
-   Opcionais: as 5 abaixo. settings.modules ausente = tudo ativo (usuários atuais intactos).
+   Opcionais: as 6 abaixo. settings.modules ausente = tudo ativo (usuários atuais intactos).
    Desmarcar só esconde do menu/navegação: NUNCA apaga dados da função. */
 const MODULES=[
  {k:'pay',label:'Vencimentos',desc:'Estimativa do contracheque, RAS e adicional noturno.'},
  {k:'rasr',label:'RAS a Receber',desc:'Quanto de RAS você fez no mês e a meta de RAS.'},
  {k:'book',label:'Livro',desc:'Parte diária do posto para passar a limpo.'},
  {k:'fines',label:'Pré Autuações',desc:'Pré-cadastro das autuações do dia.'},
- {k:'stats',label:'Estatísticas',desc:'Horas, ganhos de RAS e rotina por período.'}];
+ {k:'stats',label:'Estatísticas',desc:'Horas, ganhos de RAS e rotina por período.'},
+ {k:'tro',label:'Pré TRO',desc:'Anotação de ocorrência ligada ao plantão, para passar a limpo no talão.'}];
 const OPTIONAL_PAGES=MODULES.map(m=>m.k);
 /* só chaves conhecidas e booleanos; valor inválido/ausente numa chave = ativa (padrão seguro).
    Entrada que não é objeto simples -> undefined (= tudo ativo, como usuário antigo). */

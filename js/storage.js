@@ -22,15 +22,15 @@ const idbDel=keys=>openDB().then(db=>new Promise((res,rej)=>{const t=db.transact
 /* ---------- checksum (cyrb53 sobre JSON canônico) ---------- */
 function stable(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(x=>x===undefined?'null':stable(x)).join(',')+']';return '{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}'}
 function hash53(str,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
-/* fines só entra na conta quando existe: backups e cópias antigos continuam válidos */
-const sumOf=(shifts,settings,fines,book)=>{const o={shifts,settings};if(fines&&fines.length)o.fines=fines;if(book&&book.length)o.book=book;return hash53(stable(o))};
+/* fines/book/tro só entram na conta quando existem: backups e cópias antigos continuam válidos */
+const sumOf=(shifts,settings,fines,book,tro)=>{const o={shifts,settings};if(fines&&fines.length)o.fines=fines;if(book&&book.length)o.book=book;if(tro&&tro.length)o.tro=tro;return hash53(stable(o))};
 /* "impressão digital" dos dados que o backup protege (plantões + valores de vencimentos) */
-const dataHash=()=>hash53(stable({shifts:state.shifts,pay:state.settings.pay||null,...(state.fines&&state.fines.length?{fines:state.fines}:{}),...(state.book&&state.book.length?{book:state.book}:{})}));
+const dataHash=()=>hash53(stable({shifts:state.shifts,pay:state.settings.pay||null,...(state.fines&&state.fines.length?{fines:state.fines}:{}),...(state.book&&state.book.length?{book:state.book}:{}),...(state.tro&&state.tro.length?{tro:state.tro}:{})}));
 
 /* ---------- validação e migrações de esquema ---------- */
 const validState=x=>!!(x&&typeof x==='object'&&Array.isArray(x.shifts)&&x.settings&&typeof x.settings==='object');
 /* registro íntegro: estrutura válida e, se houver checksum, ele precisa bater */
-const intactRec=x=>validState(x)&&(!x.checksum||x.checksum===sumOf(x.shifts,x.settings,x.fines,x.book));
+const intactRec=x=>validState(x)&&(!x.checksum||x.checksum===sumOf(x.shifts,x.settings,x.fines,x.book,x.tro));
 /* MIGRATIONS[n] converte dados da versão n-1 para a versão n. Para evoluir o app no futuro, aumente SCHEMA_VERSION em core.js e adicione a função aqui. */
 const MIGRATIONS={
  2:s=>{const seen=new Set();s.shifts=s.shifts.map(x=>{let id=typeof x.id==='string'&&x.id?x.id:uid();if(seen.has(id))id=uid();seen.add(id);return{...x,id}});return s}
@@ -38,7 +38,7 @@ const MIGRATIONS={
 function migrateState(src){
  const from=Number(src.schemaVersion)||1;
  if(from>SCHEMA_VERSION)throw Error('Dados criados por uma versão mais nova do app.');
- let s={shifts:src.shifts.slice(),settings:{...src.settings},fines:sanitizeFines(src.fines),book:sanitizeBook(src.book)};
+ let s={shifts:src.shifts.slice(),settings:{...src.settings},fines:sanitizeFines(src.fines),book:sanitizeBook(src.book),tro:sanitizeTro(src.tro)};
  if(s.settings.modules!==undefined)s.settings.modules=sanitizeModules(s.settings.modules);
  s.settings.theme=s.settings.themeUser?themeId(s.settings.theme):'branco';/* migração de tema: light->branco, dark->azul; sem escolha, Branco */
  for(let v=from+1;v<=SCHEMA_VERSION;v++)if(MIGRATIONS[v])s=MIGRATIONS[v](s);
@@ -46,7 +46,7 @@ function migrateState(src){
 
 /* ---------- gravação ---------- */
 function lsSave(snap){try{localStorage.setItem(STORE,JSON.stringify(snap));return true}catch(e){toast('Não foi possível salvar neste navegador. Exporte um backup e tente novamente.');return false}}
-function buildSnap(){const snap=JSON.parse(JSON.stringify(state));snap.schemaVersion=SCHEMA_VERSION;snap.savedAt=Date.now();snap.checksum=sumOf(snap.shifts,snap.settings,snap.fines,snap.book);return snap}
+function buildSnap(){const snap=JSON.parse(JSON.stringify(state));snap.schemaVersion=SCHEMA_VERSION;snap.savedAt=Date.now();snap.checksum=sumOf(snap.shifts,snap.settings,snap.fines,snap.book,snap.tro);return snap}
 /* uma única transação: guarda a versão anterior, grava o estado e o snapshot do dia, e poda os antigos */
 function idbCommit(snap){return openDB().then(db=>new Promise((res,rej)=>{
  const t=db.transaction(DB_STORE,'readwrite'),st=t.objectStore(DB_STORE),day=SNAP_PREFIX+isoDate(new Date(snap.savedAt));
@@ -81,7 +81,7 @@ async function loadState(){
   else{try{const ks=(await idbKeys()).filter(k=>typeof k==='string'&&k.startsWith(SNAP_PREFIX)).sort().reverse();for(const k of ks){const r=await idbGet(k);if(intactRec(r)){src=r;recovered='o snapshot de '+fmtDate(k.slice(SNAP_PREFIX.length));break}}}catch(e){}}
  }
  if(src){
-  try{const m=migrateState(src);state={shifts:m.shifts,settings:{...DEFAULTS,...m.settings},fines:m.fines,book:m.book}}
+  try{const m=migrateState(src);state={shifts:m.shifts,settings:{...DEFAULTS,...m.settings},fines:m.fines,book:m.book,tro:m.tro}}
   catch(e){saveBlocked=true;alert('Seus dados foram criados por uma versão mais nova do app. Atualize o app para abri-los. Nada foi alterado.');throw e}
   integrity=recovered?'recuperado':(src.checksum?'ok':'legado');
   /* grava de volta se veio do localStorage, de recuperação ou de esquema antigo (gera checksum e versão) */
@@ -118,7 +118,7 @@ async function restoreCopy(key){
  const rec=await idbGet(key);
  if(!intactRec(rec))throw Error('Esta cópia não está íntegra.');
  const m=migrateState(rec);
- state={shifts:m.shifts,settings:{...DEFAULTS,...m.settings},fines:m.fines,book:m.book};
+ state={shifts:m.shifts,settings:{...DEFAULTS,...m.settings},fines:m.fines,book:m.book,tro:m.tro};
  unlockSave();save();await writeChain;applyTheme()}
 /* apaga o estado e todas as cópias internas (usado por "Limpar todos os dados") */
 async function wipeAllData(){try{await writeChain;const ks=(await idbKeys()).filter(k=>k===DB_KEY||k===DB_PREV||(typeof k==='string'&&k.startsWith(SNAP_PREFIX)));await idbDel(ks)}catch(e){}}

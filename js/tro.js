@@ -59,7 +59,11 @@ function renderTroBadge(){const el=$('troBd');if(!el)return;const n=troPending()
 const troShifts=()=>sortedShifts(state.shifts.filter(s=>!isAvulso(s)&&!isCededShift(s)),true);
 function troDefaultShift(){const now=Date.now(),l=troShifts();
  return l.find(s=>shiftInterval(s).start<=now&&shiftInterval(s).end>=now)||l.find(s=>shiftInterval(s).start<=now)||l[l.length-1]||null}
-const troShiftOpts=sel=>troShifts().slice(0,14).map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(fmtDate(s.date))} · ${esc(s.start)}–${esc(s.end)} · ${esc(TYPES[s.type].label)}${s.location?' · '+esc(s.location):''}</option>`).join('');
+const troShiftOpts=sel=>{const l=troShifts(),top=l.slice(0,14);
+ /* o plantão ligado entra sempre, mesmo fora dos 14 recentes: sem isso o seletor
+    mostraria outro plantão e o agente poderia religar a anotação sem perceber */
+ if(sel&&!top.some(s=>s.id===sel)){const cur=l.find(s=>s.id===sel);if(cur)top.push(cur)}
+ return top.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(fmtDate(s.date))} · ${esc(s.start)}–${esc(s.end)} · ${esc(TYPES[s.type].label)}${s.location?' · '+esc(s.location):''}</option>`).join('')};
 
 /* ---------- lista ---------- */
 const tv={q:'',st:''};

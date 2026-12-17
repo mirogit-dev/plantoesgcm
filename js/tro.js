@@ -298,7 +298,7 @@ function troPaperHtml(e){
 function openTroRead(id){
  const e=troById(id);if(!e)return;const txt=troText(e);
  const close=openModal(`<div class="modal-head"><h2>👁 Pré TRO — ler e transcrever</h2><button class="icon-btn" id="trClose" aria-label="Fechar">×</button></div>
- <div class="bv-bar"><button class="btn small" type="button" id="trSmaller" aria-label="Diminuir letra">A−</button><button class="btn small" type="button" id="trBigger" aria-label="Aumentar letra">A+</button><button class="btn small" type="button" id="trCopy">Copiar texto</button><button class="btn small primary" type="button" id="trWhats">💬 WhatsApp</button></div>
+ <div class="bv-bar"><button class="btn small" type="button" id="trSmaller" aria-label="Diminuir letra">A−</button><button class="btn small" type="button" id="trBigger" aria-label="Aumentar letra">A+</button><button class="btn small" type="button" id="trCopy">Copiar texto</button><button class="btn small" type="button" id="trPrint">🖨 Imprimir / PDF</button><button class="btn small primary" type="button" id="trWhats">💬 WhatsApp</button></div>
  <div class="tro-paper" id="trPaper" style="font-size:${troFont}px"><div class="tro-note">⚠ Sua versão dos fatos e os dados salvos, na ordem do talão. Pré-registro de apoio: não substitui o TRO oficial — confira os dados ao transcrever.</div>${troPaperHtml(e)}</div>
  <div class="card"><h3>Vias do talão</h3>
  ${[['branca','Via branca — Inspetor-de-Dia/Comandante'],['amarela','Via amarela — DP ou solicitante'],['rosa','Via rosa — com o condutor']].map(([k,v])=>`<label class="set-check"><input type="checkbox" data-via="${k}" ${e.vias[k]?'checked':''}><span>${v}</span></label>`).join('')}</div>
@@ -309,11 +309,55 @@ function openTroRead(id){
  $('trSmaller').onclick=()=>{troFont=Math.max(14,troFont-2);paper.style.fontSize=troFont+'px'};
  $('trBigger').onclick=()=>{troFont=Math.min(30,troFont+2);paper.style.fontSize=troFont+'px'};
  document.querySelectorAll('#modalRoot [data-via]').forEach(inp=>inp.onchange=()=>{e.vias[inp.dataset.via]=inp.checked;e.updatedAt=Date.now();save();renderTro()});
- $('trClose').onclick=close;$('trBack').onclick=close;
+ $('trClose').onclick=close;$('trBack').onclick=close;$('trPrint').onclick=()=>troPrint(e);
  $('trWhats').onclick=()=>{const url='https://wa.me/?text='+encodeURIComponent(txt),w=window.open(url,'_blank');if(w)w.opener=null;else location.href=url};
  $('trCopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Texto copiado.')}catch(err){const r=document.createRange();r.selectNodeContents(paper);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Selecione e copie o texto da página.')}};
  const done=$('trDone');if(done)done.onclick=()=>{close();troSetStatus(id,'transcrito')};
  $('trEdit').onclick=()=>{close();openTroForm(id)}}
+
+
+/* ---------- imprimir / PDF A4 (folha de apoio) ---------- */
+/* Mesmo caminho do Imprimir do Livro (bkPrint): monta #printRoot, troca o título
+   (vira o nome do PDF) e chama window.print() — o agente imprime ou salva em PDF
+   A4 no próprio aparelho. Folha de apoio carimbada, nunca imitação do talão:
+   sem brasão, sem cabeçalho oficial, sem linha de assinatura. Imprimir não muda
+   situação nem dados da anotação. */
+function troPrintHtml(e){
+ const sig=troSiglas(e),stamp='PRÉ-REGISTRO (rascunho de apoio) — não substitui o TRO oficial';
+ const row=(k,v)=>v?`<div class="tro-pr"><b>${esc(k)}:</b> ${esc(v)}</div>`:'';
+ const sec=t=>`<div class="tro-ph">${esc(t)}</div>`;
+ let h=`<div class="tro-pstamp">${stamp}</div><div class="tro-psub">Anotação de apoio do Plantões GCM, na ordem do talão. Confira os dados ao transcrever.</div>`;
+ h+=row('Plantão ligado',troShiftLabel(e))+row('Data de emissão',e.emissao?fmtDate(e.emissao):'')+row('Nº RO (talão oficial)',e.nro);
+ h+=sec('DADOS DA OCORRÊNCIA');
+ h+=row('Cód.',e.cod)+row('Natureza da ocorrência',e.natureza)+row('Prefixo',e.prefixo)
+  +row('Data do fato',e.fatoData?fmtDate(e.fatoData):'')+row('Hora do fato',e.fatoHora)
+  +row('Logradouro',e.logradouro)+row('Complemento',e.complemento)+row('Bairro',e.bairro)
+  +row('Município',e.municipio)+row('Ponto de referência',e.referencia)+row('Outro local relacionado a ocorrência',e.outroLocal);
+ if(e.envolvidos.length){h+=sec('QUALIFICAÇÃO DOS ENVOLVIDOS');
+  e.envolvidos.forEach((p,i)=>{h+=`<div class="tro-pb"><div class="tro-pn">${esc(sig[i])} — ${esc(TRO_COND[p.cond])}</div>`
+   +row('Nome completo',p.nome)+row('Sexo',p.sexo)+row('Data de nasc.',p.nasc?fmtDate(p.nasc):'')
+   +row('Nome da mãe',p.mae)+row('CPF',p.cpf)+row('RG',p.rg)+row('Órgão',p.orgao)+row('UF',p.ufRg)
+   +row('Endereço',p.endereco)+row('Complemento',p.compl)+row('Bairro',p.bairro)+row('Município',p.municipio)
+   +row('UF',p.uf)+row('Telefone',p.telefone)+row('Ponto de referência',p.ref)+'</div>'})}
+ if(e.historico)h+=sec('HISTÓRICO DA OCORRÊNCIA')+`<div class="tro-phist">${esc(e.historico)}</div>`;
+ if(e.destino){h+=sec('DESTINO DA OCORRÊNCIA');
+  if(e.destino==='local')h+='<div class="tro-pr">Resolvido no local.</div>';
+  if(e.destino==='ps')h+=row('Pronto Socorro','sim')+row('Hora de chegada',e.psHora)+row('Médico',e.medico)+row('CRM',e.crm);
+  if(e.destino==='dp'){h+=row('Delegacia Policial',e.delegacia||'sim')+row('Nº BO',e.bo)+row('Delegado/responsável',e.delegado);
+   if(e.dpRecusou)h+='<div class="tro-pr">A DP recusou o registro — participar por escrito ao Comandante.</div>'}}
+ if(e.encNome||e.encMat)h+=sec('ENCARREGADO PELO PREENCHIMENTO')+row('Nome/Matrícula',[e.encNome,e.encMat].filter(Boolean).join(' / '));
+ h+=row('Cancelamento',e.cancelNota)+row('Complemento',e.complementoNota);
+ const vias=[['branca','branca'],['amarela','amarela'],['rosa','rosa']].filter(([k])=>e.vias[k]).map(([,v])=>v);
+ if(vias.length)h+=`<div class="tro-pr">Vias entregues: ${esc(vias.join(', '))}.</div>`;
+ h+=`<div class="tro-pfoot">${stamp}</div>`;
+ return h}
+function troPrint(e){
+ let root=$('printRoot');if(!root){root=document.createElement('div');root.id='printRoot';document.body.appendChild(root)}
+ root.className='tro-print';root.innerHTML=troPrintHtml(e);
+ const old=document.title;document.title=`Pré TRO${e.natureza?' - '+e.natureza:''}${e.fatoData?' - '+fmtDate(e.fatoData):''}`;
+ const back=()=>{document.title=old;root.className='';root.innerHTML='';window.removeEventListener('afterprint',back)};
+ window.addEventListener('afterprint',back);setTimeout(back,60000);
+ try{window.print()}catch(err){back();toast('Este navegador não conseguiu abrir a impressão.')}}
 
 /* ---------- ligação da página ---------- */
 (function(){

@@ -173,3 +173,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @media(hover:hover){.theme-btn:hover{border-color:var(--accent)}}
 .theme-btn .i{width:19px;height:19px;margin:0;color:var(--gold)}
 [data-theme="branco"] .theme-btn .i{color:#B57E0A} /* dourado escurecido p/ contraste no claro */
+
+/* Pré TRO (v7.7, musegcm): cartões do formulário na ordem do talão, só variáveis de tema */
+#troFormBody .card{margin-top:12px}
+#troFormBody .card h3{margin:0 0 10px}
+.tro-person{margin-top:10px;background:var(--panel2)}
+.tro-person .seg{margin:8px 0}
+.tro-person details{margin-top:8px}
+.tro-person summary{cursor:pointer;font-weight:650;font-size:13px;color:var(--muted)}
+#troChips{flex-wrap:wrap}

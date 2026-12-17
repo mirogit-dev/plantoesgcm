@@ -25,6 +25,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='swappend')showSwapsPending();
  else if(act==='swapall'){swapOnly=false;renderList()}
  else if(act==='crew')openCrewDialog(id);
+ else if(act==='tro')openTroQuick(id);
  else if(act==='agadd')openAgDialog(selectedDate);
  else if(act==='agedit')openAgDialog(null,id);
  else if(act==='agdel')removeAg(id);

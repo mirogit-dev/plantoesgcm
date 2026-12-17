@@ -2,7 +2,7 @@
 
 **Base:** branch `notificacoes` @ `cb7f3e1` (v6.8.1). Esta branch (`musegcm`) foi criada a partir dela a pedido do Pablo, **empilhada sobre a `notificacoes`** (ainda fora da `main`), porque a personalização mexe na tela de Configurações em cards que só existe lá. Versão do app após as mudanças: **v6.9** (`?v=52`, cache `plantoes-gcm-v52`).
 
-> **Estado atual (2026-12-15): v7.3** (`?v=57`, cache `plantoes-gcm-v57`) — entregas nesta branch: 6.9 funções opcionais, 7 temas, 7.1 imagens dos temas, 7.2 botão Tema com popup, 7.3 lotes A+B de estabilidade/segurança/fluidez (seção no fim). Testes: `node tools/check.mjs`, `node tools/test-pure.mjs`, `node tools/test-backup.mjs`.
+> **Estado atual (2026-12-17): v7.9 em teste nesta branch** (`?v=63`, cache `plantoes-gcm-v63`) — a `main` avançou 2 commits além da 7.6 (conferir antes de mergear). Entregas nesta branch: 6.9 funções opcionais, 7 temas, 7.1 imagens dos temas, 7.2 botão Tema com popup, 7.3 lotes A+B de estabilidade/segurança/fluidez, 7.4 lembretes/funções, 7.5 tema ROMU, 7.6 imagens do ROMU (mergeadas na main) 7.7 Pré TRO, 7.8 leitura do Pré TRO como página do Livro e 7.9 imprimir/PDF A4 do Pré TRO (seções no fim, aguardando teste do Pablo). Testes: `node tools/check.mjs`, `node tools/test-pure.mjs`, `node tools/test-backup.mjs`.
 
 > **Numeração de versão (regra do Pablo, 2026-12-15):** só X.X — 6.8, 6.9, 7, 7.1 … 7.9, 8. Sem terceiro dígito e sem `.0` no final. As entregas desta branch seguem a regra: funções = **6.9**, temas = **7**, imagens = **7.1**, botão Tema = **7.2**, otimizações = **7.3**.
 
@@ -238,3 +238,52 @@ Manual no celular: abrir com sinal fraco e offline; salvar "Meus valores" com 13
 **Encaixe** (passo a passo da v7.5): `art:true` no romu em `THEMES` (`js/core.js`) — com isso popup do botão Tema, logo do topo e splash passam a mostrar o emblema ROMU; `--fundo-tema` do bloco romu em `css/brand.css` aponta p/ `fundo-romu.webp` (mesmo véu dos outros temas escuros em `body::before`: gradiente do `--bg` 42%→58% sobre a imagem, centro da arte já é preto vazio, legibilidade mantida); `<img>` do emblema no botão `setTheme_romu` (`index.html`); as 2 imagens no precache do `sw.js` (offline).
 
 **Como testar:** `node tools/check.mjs && node tools/test-pure.mjs && node tools/test-backup.mjs`. Manual no celular: Tema → ROMU e conferir fundo atrás das telas, emblema no popup/Configurações/logo/splash e legibilidade sobre os raios dos cantos. Rodapé: **Versão 7.6**.
+
+
+# v7.7 — Pré TRO: anotação de ocorrência ligada ao plantão
+
+**Pedido do Pablo (2026-12-17):** nova função no menu, aprovada após protótipo clicável julgado por ele. Conceito nas palavras dele: anotação para o agente não esquecer — capturar os pontos principais na hora, preencher o restante depois no talão, ou reler a própria versão dos fatos e os dados salvos. **Sempre ligada a um plantão, como no Livro.** Base: Lei 8.121/2009 (texto colado pelo Pablo) + modelo do talão enviado por ele (`MODELO_TRO_0_tcmd.pdf`, sem a lista de códigos). Versão **7.7** (`?v=61`, cache `plantoes-gcm-v61`), só na `musegcm`, **sem merge** — Pablo testa a beta primeiro.
+
+**Posicionamento:** pré-registro de apoio, não substitui o TRO oficial (aviso fixo na página, nos formulários e carimbo no texto compartilhado). Sem brasão/cabeçalho oficial, sem assinatura desenhada, sem numeração gerada pelo app (nº do talão é digitado pelo agente). GPS só sugere endereço em campos editáveis, com aviso de conferir; falhar nunca trava o salvamento.
+
+**O que entrou:**
+- Módulo opcional `tro` ("Pré TRO") em `MODULES` (`js/core.js`), nascendo **ligado** como as outras opcionais (quem já tem `modules` salvo ganha `tro:true` no saneamento; desligar em Configurações → Funções ou nas boas-vindas só esconde, nunca apaga). Bolha nova no menu com selo de pendentes (`#troBd`), página `#page-tro`, checkbox `setMod_tro` em `index.html`.
+- `js/tro.js` (novo, no precache): lista agrupada por plantão com busca, chips de situação (pendente de completar / pendente de transcrever / transcrito) e resumo; **captura rápida** (plantão atual pré-selecionado e trocável entre os 14 recentes de serviço, natureza com chips de sugestão + texto livre, data/hora do fato automáticas, local rápido com GPS editável, envolvido essencial nome+condição+telefone/documento, histórico livre; mínimo p/ salvar = plantão + natureza + histórico); **completar depois** em cartões na ordem/rótulos do talão (topo emissão/Nº RO → dados da ocorrência em bloco único com Município padrão Campos dos Goytacazes → envolvidos repetíveis V/A/T/S com numeração automática e aviso ao passar de 5 → histórico com botões de sigla → destino condicional resolvido no local/Pronto Socorro/Delegacia → encarregado pré-preenchido do nome de guerra + matrícula da lista de agentes do Livro), autosave ao digitar, checklist das vias branca/amarela/rosa; **modo leitura** em texto limpo na ordem do talão, com copiar, WhatsApp e marcar como transcrito; excluir com desfazer. Atalho "📝 Anotar ocorrência" no cartão do plantão (`js/components.js` + `act==='tro'` em `js/events.js`), só com a função ativa.
+- CSS mínimo em `css/brand.css` (cartões do formulário, só variáveis de tema — vale nos 5 temas).
+
+**Dados e backup (regra dura):** campo novo e opcional `state.tro=[]`; cada anotação guarda `shiftId` + `shiftSnap` (retrato data/horários/tipo/local/descrição). Plantão excluído ou ausente num backup importado **nunca apaga a anotação**: ela exibe o retrato e pode ser religada. `sanitizeTro`/`sanitizeTroPerson` cortam e validam tudo na carga e na importação (condição, datas, destino, vias); `mergeTro` une por id. Checksum (`sumOf`) e `dataHash` só incluem `tro` quando há anotações — backups e cópias antigos (6.6.2/6.8/7.2) continuam válidos e importando igual; sem mudança de formato/schema e sem rejeição nova (exportação com anotações sai `formatVersion` 4 e ganha `tro`/`troCount`). Importar preserva `modules`/`notify` locais como sempre. CPF/RG/nome da mãe opcionais, com aviso de dado sensível na tela, no formulário e na confirmação de exportação; contagem do Pré TRO no menu Backup e na limpeza total.
+
+**Testes:** `check.mjs` verde (39 arquivos JS, precache 41/41 com `js/tro.js`), `test-pure` **29/29**, `test-backup` **71/71** (65 anteriores + 6 novos do Pré TRO: backup antigo sem `tro`, mesclar inclusive órfã sem descartar, exportar com checksum, substituir/reimportar íntegro, payload malicioso aceito como dado e escapado na lista, carimbo de rascunho no texto). Não verificado daqui: GPS real, visual nos 5 temas e menu com 10 bolhas em tela baixa.
+
+**Como testar (Pablo, na beta):** rodapé **Versão 7.7**; menu → Pré TRO; anotar ocorrência na captura rápida (com e sem GPS, corrigindo o endereço na mão); atalho "Anotar ocorrência" num plantão; completar depois (envolvidos V/A/T/S, passar de 5, destino Delegacia/Pronto Socorro); ler/transcrever, copiar e WhatsApp; marcar transcrito e checklist das vias; esconder a função em Configurações e reativar (dados intactos); exportar backup, importar backup antigo e o novo; conferir nos 5 temas. PDF/imprimir fica para a fase 2.
+
+# v7.8 — Pré TRO: leitura como página do Livro (A−/A+)
+
+**Pedido do Pablo (2026-12-17), testando a 7.7:** a tela "Pré TRO — ler e transcrever" devia ser como no Livro — abre como página de leitura, com opção de aumentar/diminuir a letra. Versão **7.8** (`?v=62`, cache `plantoes-gcm-v62`), só na `musegcm`, **sem merge**.
+
+**Padrão do Livro encontrado** (`js/book.js` `openBookView`/`bkPaper`, `css/book.css`): modal "Passar a limpo" com barra `.bv-bar` (A−, A+, Copiar tudo, Imprimir) e folha `.bk-paper` serifada (Georgia, fundo branco/`#f7f5ef` nos temas escuros, linha 1.6); letra em `bkFont` (19px, passo 2, entre 14 e 30), **só na sessão — não persiste**.
+
+**O que mudou** (`js/tro.js` `openTroRead`/`troPaperHtml`, `css/brand.css` `.tro-paper`): a prévia `<pre class="share-prev">` (13,5px, rolagem interna de 40vh) virou folha de leitura espelhando a do Livro — mesma barra `.bv-bar` reaproveitada (A−, A+, Copiar texto, WhatsApp), mesma letra `troFont` 19px passo 2 entre 14 e 30 só na sessão, folha serifada `.tro-paper` com os mesmos fundos por tema, **sem a margem tracejada do livro** (anotação de apoio não é página de livro). O texto continua sendo o `troText()` na ordem do talão (títulos em negrito na folha; copiar/WhatsApp idênticos ao de antes), carimbo "PRÉ-REGISTRO (rascunho de apoio)" e aviso "não substitui o TRO oficial" mantidos (aviso virou faixa no topo da folha, como a dica de margem do Livro). Checklist das vias, marcar transcrito, completar/editar e Nº RO intactos. **Nada de modelo de dados/backup mudou.**
+
+**Como testar (Pablo, na beta):** rodapé **Versão 7.8**; Pré TRO → Ler/transcrever abre como página; A−/A+ muda a letra na hora; copiar e WhatsApp com o mesmo texto; vias e marcar transcrito funcionando; conferir a folha nos 5 temas.
+
+
+# v7.9 — Pré TRO: imprimir / PDF A4 (folha de apoio)
+
+**Pedido do Pablo (2026-12-17):** imprimir em PDF padrão A4, caso o agente queira imprimir e usar como apoio. Versão **7.9** (`?v=63`, cache `plantoes-gcm-v63`), só na `musegcm`, **sem merge**.
+
+**Como foi feito:** mesmo caminho do Imprimir do Livro (`bkPrint`): botão **🖨 Imprimir / PDF** na barra da leitura (`#trPrint` em `openTroRead`), `troPrint(e)` monta `#printRoot.tro-print`, troca `document.title` (vira o nome do PDF: "Pré TRO - natureza - data") e chama `window.print()` — o agente imprime ou salva em PDF A4 no próprio aparelho, sem biblioteca nova nem servidor. A regra `@media print` de `css/app.css` já escondia tudo exceto `#printRoot`; a folha do Pré TRO vive em `css/brand.css`: `@page tro{size:A4;margin:14mm 14mm 18mm}`, fonte 11.5pt, conteúdo estruturado (`troPrintHtml`, mesma ordem/rótulos do talão de `troText`), bloco de cada envolvido com `break-inside:avoid`, histórico fluindo entre páginas (`pre-wrap`).
+
+**Posicionamento:** folha de apoio carimbada — "PRÉ-REGISTRO (rascunho de apoio) — não substitui o TRO oficial" em caixa no topo e rodapé fixo repetido em cada página (`position:fixed` em print, comportamento do Chrome Android/desktop). Sem brasão, sem cabeçalho oficial, sem linha de assinatura; Nº RO só se o agente digitou. Imprimir não muda situação nem dados; modelo de dados/backup intocados.
+
+**Como testar (Pablo, na beta):** rodapé **Versão 7.9**; Pré TRO → Ler/transcrever → **Imprimir / PDF**: pré-visualização A4 só com a folha carimbada; salvar como PDF e conferir nome do arquivo, carimbo no topo e no rodapé de cada página, envolvido sem cortar no meio, histórico longo fluindo; imprimir de verdade se tiver impressora.
+
+# v8 — Pré TRO: revisão pré-merge (correção do seletor de plantão)
+
+**Pedido do Pablo (2026-12-17):** testou a 7.9 ("ficou bom"), pediu revisão de erros/otimizações e autorizou o merge na main em seguida. Versão **8** (`?v=64`, cache `plantoes-gcm-v64`).
+
+**Reconciliação com a main:** a `musegcm` aparecia "2 atrás" da main, mas eram os merges antigos das PRs #1/#2 (15/12) — a árvore da main é idêntica à base `eb1ca62` (7.6); a main não avançou durante o Pré TRO. Merge limpo, sem conflito e sem regressão de versão.
+
+**Revisão do código (js/tro.js + trechos tocados):** sem XSS (todo texto do usuário passa por `esc()` na lista, leitura e impressão; WhatsApp com `encodeURIComponent`), backup/checksum corretos (`tro` só entra na conta quando há anotações; backups antigos intactos), GPS só sugere endereço editável e falhar nunca trava, autosave com debounce e persistência ao fechar, excluir com desfazer e restauração se o save falhar, anotação órfã nunca some, `mergeTro` espelha o `mergeBook`. **Um bug corrigido:** `troShiftOpts` listava só os 14 plantões recentes — ao editar anotação ligada a plantão mais antigo, o seletor exibia outro plantão e o agente poderia religar sem perceber; agora o plantão ligado entra sempre na lista. Itens avaliados e mantidos como estão (padrão do app): limpeza da impressão após 60s (igual ao Livro), mescla de backup por id mantendo o local (igual ao Livro), labels sem `for` nos campos de envolvido (igual às demais telas).
+
+**Testes:** `check.mjs` verde, `test-pure` 29/29, `test-backup` 71/71 na árvore final.

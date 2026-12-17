@@ -35,7 +35,7 @@ eq(run(`themeId('romu')`), 'romu', 'tema ROMU se mantém');
 eq(run(`themeId('inventado')`), 'branco', 'tema inválido cai no branco');
 eq(run(`sanitizeModules(undefined)`), undefined, 'modules ausente = tudo ativo');
 eq(run(`sanitizeModules({pay:false,lixo:true,book:'sim'})`),
-   { pay: false, rasr: true, book: true, fines: true, stats: true },
+   { pay: false, rasr: true, book: true, fines: true, stats: true, tro: true },
    'modules: só chaves conhecidas, não-booleano = ativa');
 
 /* ---------- datas e descanso ---------- */

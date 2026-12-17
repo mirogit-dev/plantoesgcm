@@ -173,3 +173,33 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @media(hover:hover){.theme-btn:hover{border-color:var(--accent)}}
 .theme-btn .i{width:19px;height:19px;margin:0;color:var(--gold)}
 [data-theme="branco"] .theme-btn .i{color:#B57E0A} /* dourado escurecido p/ contraste no claro */
+
+/* Pré TRO (v7.7, musegcm): cartões do formulário na ordem do talão, só variáveis de tema */
+#troFormBody .card{margin-top:12px}
+#troFormBody .card h3{margin:0 0 10px}
+.tro-person{margin-top:10px;background:var(--panel2)}
+.tro-person .seg{margin:8px 0}
+.tro-person details{margin-top:8px}
+.tro-person summary{cursor:pointer;font-weight:650;font-size:13px;color:var(--muted)}
+#troChips{flex-wrap:wrap}
+/* Pré TRO leitura (v7.8): folha de leitura como a do Livro (.bk-paper), sem a margem do livro */
+.tro-paper{background:#fff;color:#111;border:1px solid var(--line);border-radius:12px;padding:16px;font-family:Georgia,"Times New Roman",serif;line-height:1.6;margin-bottom:12px;overflow-wrap:anywhere}
+:root[data-theme="azul"] .tro-paper,:root[data-theme="pmu"] .tro-paper,:root[data-theme="verde"] .tro-paper,:root[data-theme="romu"] .tro-paper{background:#f7f5ef}
+.tro-note{font:600 12px/1.4 system-ui,sans-serif;color:#8a4b00;background:#fff3d6;border:1px solid #f0d28a;border-radius:8px;padding:6px 8px;margin-bottom:12px}
+.tro-l{margin:0;padding:0;text-align:left}
+.tro-hd{font-weight:700}
+.tro-gap{height:.6em}
+
+/* Pré TRO imprimir/PDF A4: folha de apoio carimbada (mesma rota #printRoot do Livro) */
+@page tro{size:A4;margin:14mm 14mm 18mm}
+@media print{
+ #printRoot.tro-print{page:tro;font:11.5pt/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#000;padding:0 0 10mm}
+ .tro-pstamp{font-weight:800;font-size:13pt;text-align:center;border:2px solid #000;padding:6px 8px;margin-bottom:4px}
+ .tro-psub{text-align:center;font-size:9.5pt;color:#333;margin-bottom:10px}
+ .tro-ph{font-weight:800;margin:14px 0 4px;break-after:avoid}
+ .tro-pr{margin:1px 0;overflow-wrap:anywhere}
+ .tro-pb{break-inside:avoid;border-top:1px solid #bbb;padding:6px 0;margin-top:6px}
+ .tro-pn{font-weight:700;break-after:avoid}
+ .tro-phist{white-space:pre-wrap;overflow-wrap:anywhere}
+ .tro-pfoot{position:fixed;bottom:0;left:0;right:0;text-align:center;font-weight:700;font-size:9pt;border-top:1px solid #000;padding-top:4px;background:#fff}
+}

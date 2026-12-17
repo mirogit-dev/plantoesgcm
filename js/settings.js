@@ -77,7 +77,7 @@ function renderHeader(){
 let nameOpen=false,nameSkipped=false,nameWait=false;
 function askName(){
  if(nameOpen||nameSkipped||state.settings.userName)return;
- if(state.shifts.length||(state.fines||[]).length||(state.book||[]).length)return;/* só usuário realmente novo: quem já tem dados não é interrompido */
+ if(state.shifts.length||(state.fines||[]).length||(state.book||[]).length||(state.tro||[]).length)return;/* só usuário realmente novo: quem já tem dados não é interrompido */
  const root=$('modalRoot');
  if(root&&root.innerHTML.trim()){/* não abre sobre outro modal: espera ele fechar e tenta de novo */
   if(!nameWait){nameWait=true;setTimeout(()=>{nameWait=false;askName()},800)}

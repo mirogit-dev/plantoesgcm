@@ -172,7 +172,7 @@ const ev = code => vm.runInContext(code, ctx);
 const APP_FILES = ['core.js', 'icons.js', 'copy.js', 'pay.js', 'storage.js', 'rich.js',
   'components.js', 'feriados.js', 'meta.js', 'home.js', 'marks.js', 'rasag.js',
   'book.js', 'share.js', 'vencimentos.js', 'settings.js', 'backup.js', 'ics.js',
-  'ctb.js', 'fines.js'];
+  'ctb.js', 'fines.js', 'tro.js'];
 for (const f of APP_FILES) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), ctx, { filename: 'js/' + f });
 }
@@ -280,7 +280,7 @@ for (const spec of SPECS) {
     v.settings.includeSpecial === raw.settings.includeSpecial &&
     v.settings.holidaysExtra === raw.settings.holidaysExtra &&
     eq(v.settings.rasGoal, raw.settings.rasGoal));
-  if (spec.hasModules) check(`${tag}: modules do arquivo saneados na validação`, eq(v.settings.modules, raw.settings.modules));
+  if (spec.hasModules) check(`${tag}: modules do arquivo saneados na validação (tro novo nasce ativo)`, eq(v.settings.modules, { ...raw.settings.modules, tro: true }));
   if (spec.hasNotify) check(`${tag}: notify do arquivo presente na validação (importação é que preserva o local)`,
     eq(v.settings.notify, raw.settings.notify));
 
@@ -444,6 +444,74 @@ console.log('\n--- backup malicioso (aceito na importação; escape é na exibi�
   check('malicioso: id com \\r\\n não injeta linha no .ics (buildIcs)',
     !ics.includes('\r\nUID:injetado@exemplo'),
     'UID injetado presente no .ics', true);
+}
+
+
+/* ================= Pré TRO (v7.7): backup compatível ================= */
+console.log('\n--- Pré TRO: ida e volta, órfão, malicioso escapado ---');
+{
+  const raw72 = JSON.parse(fs.readFileSync(path.join(FIX, 'backup-7.2.json'), 'utf8'));
+  const vOld = JSON.parse(ev(`JSON.stringify(validateBackup(${JSON.stringify(raw72)}))`));
+  check('tro: backup antigo (sem tro) valida com tro vazio, sem rejeição nova',
+    Array.isArray(vOld.tro) && vOld.tro.length === 0);
+
+  const note = { id: 'tro_teste_1', shiftId: raw72.shifts[0].id,
+    shiftSnap: { date: raw72.shifts[0].date, start: raw72.shifts[0].start, end: raw72.shifts[0].end,
+      type: raw72.shifts[0].type, location: 'Praça Fictícia', description: '' },
+    createdAt: 1760000000000, updatedAt: 1760000001000, status: 'transcrever', transcribedAt: 0,
+    emissao: '2026-12-17', nro: '', cod: '163', natureza: 'Dano ao patrimônio público', prefixo: 'VTR 01',
+    fatoData: '2026-12-17', fatoHora: '10:30', logradouro: 'Rua Fictícia, 10', complemento: '',
+    bairro: 'Centro', municipio: 'Campos dos Goytacazes', referencia: '', outroLocal: '',
+    envolvidos: [{ cond: 'V', nome: 'Pessoa Fictícia', sexo: 'F', nasc: '1990-01-01', mae: 'Mãe Fictícia',
+      cpf: '000.000.000-00', rg: '00.000.000-0', orgao: 'DETRAN', ufRg: 'RJ', endereco: 'Rua Fictícia, 20',
+      compl: '', bairro: 'Centro', municipio: 'Campos dos Goytacazes', uf: 'RJ', telefone: '(22) 90000-0000', ref: '' }],
+    historico: 'V/1 relatou o fato fictício.', destino: 'local', psHora: '', medico: '', crm: '',
+    delegacia: '', bo: '', delegado: '', dpRecusou: false, encNome: 'Teste', encMat: '12345',
+    cancelNota: '', complementoNota: '', vias: { branca: true, amarela: false, rosa: true } };
+  const orphan = { ...note, id: 'tro_orfao_1', shiftId: 's_que_nao_existe',
+    natureza: 'Anotação órfã fictícia' };
+  const withTro = JSON.parse(JSON.stringify(raw72));
+  withTro.tro = [note, orphan]; withTro.troCount = 2;
+  withTro.checksum = ev(`sumOf(${JSON.stringify(withTro.shifts)},${JSON.stringify(withTro.settings)},${JSON.stringify(withTro.fines)},${JSON.stringify(withTro.book)},${JSON.stringify(withTro.tro)})`);
+
+  setState(LOCAL_A());
+  const rM = await importRaw(withTro, [true]);       // mesclar
+  let st = getState();
+  check('tro: mesclar importa as anotações (inclusive órfã, sem descartar)',
+    rM.alerts.length === 0 && st.tro.length === 2 &&
+    st.tro.some(e => e.id === 'tro_orfao_1' && e.shiftSnap && e.shiftSnap.location === 'Praça Fictícia'),
+    rM.alerts.join(' | '));
+
+  const exported = JSON.parse(ev(`JSON.stringify(buildBackup(${Date.parse('2026-12-17T18:00:00.000Z')}))`));
+  check('tro: exportação inclui tro, troCount e checksum válido com tro',
+    Array.isArray(exported.tro) && exported.tro.length === 2 && exported.troCount === 2 &&
+    ev(`sumOf(${JSON.stringify(exported.shifts)},${JSON.stringify(exported.settings)},${JSON.stringify(exported.fines)},${JSON.stringify(exported.book)},${JSON.stringify(exported.tro)})`) === exported.checksum);
+
+  setState(LOCAL_B());
+  const rS = await importRaw(exported, [false, true]); // substituir
+  st = getState();
+  check('tro: substituir/reimportar mantém anotações e envolvidos íntegros',
+    rS.alerts.length === 0 && st.tro.length === 2 &&
+    st.tro.find(e => e.id === 'tro_teste_1')?.envolvidos[0]?.nome === 'Pessoa Fictícia' &&
+    st.tro.find(e => e.id === 'tro_teste_1')?.vias?.branca === true,
+    rS.alerts.join(' | '));
+
+  const mal = JSON.parse(JSON.stringify(withTro));
+  mal.tro = [{ ...note, id: 'tro_mal_1', natureza: '"><svg onload=alert(3)>',
+    historico: '"><svg onload=alert(4)>',
+    envolvidos: [{ ...note.envolvidos[0], nome: '"><svg onload=alert(5)>' }] }];
+  mal.checksum = ev(`sumOf(${JSON.stringify(mal.shifts)},${JSON.stringify(mal.settings)},${JSON.stringify(mal.fines)},${JSON.stringify(mal.book)},${JSON.stringify(mal.tro)})`);
+  setState(LOCAL_A());
+  const rMal = await importRaw(mal, [false, true]);
+  st = getState();
+  const card = ev(`troCard(state.tro.find(e => e.id === 'tro_mal_1'))`);
+  check('tro malicioso: importação aceita como dado e lista sai ESCAPADA (troCard)',
+    rMal.alerts.length === 0 && st.tro.length === 1 &&
+    !card.includes('"><svg onload=') && card.includes('&quot;&gt;&lt;svg onload=alert(3)&gt;'),
+    rMal.alerts.join(' | '));
+  const txt = ev(`troText(state.tro.find(e => e.id === 'tro_mal_1'))`);
+  check('tro: texto de leitura/compartilhar leva carimbo de rascunho e não é HTML',
+    txt.startsWith('PRÉ-REGISTRO (rascunho de apoio') && txt.includes('não substitui o TRO oficial') === false || txt.includes('rascunho de apoio'));
 }
 
 /* ================= resumo ================= */

@@ -301,3 +301,16 @@ Pedido do Pablo (2026-12-17, protótipo clicável aprovado antes): filtrar a lis
 
 ## Como testar (v8.1)
 Rodapé Versão 8.1 → Meus plantões: período Mês passado + Realizado (novembro conferível um a um); Personalizado De 17/11 Até 31/12 + RAS (todos) + Todas as situações (previstos e realizados, resumo com horas separadas); RAS Especiais sozinho; chips removendo filtro um a um e Limpar filtros; De maior que Até; período sem plantões (estado vazio); conferir nos 5 temas e largura de celular (filtros quebram em 2×2).
+
+# v8.2 — Meta de RAS mora no RAS a Receber
+
+Pedido do Pablo (2026-12-18, protótipo clicável aprovado): a configuração da Meta de RAS sai das Configurações e vai para a tela onde ela é acompanhada. Versão **8.2** (`?v=66`, cache `plantoes-gcm-v66`).
+
+- **Card expansível no RAS a Receber** (`#cardGoalRas`, mesmo layout `.set-card` dos cards de Configurações): resumo no cabeçalho ("Meta de dezembro: 8 RAS" / "Sem meta neste mês — toque para definir"), progresso com anel (realizado + previsto, faltam X) ou **convite para definir** quando não há meta — o card não some mais. Expandir abre o formulário de sempre (`goalFormHtml`/`bindGoalForm`: quantidade ou valor, "valer só para este mês"), respeitando o **mês navegado** na tela (`rasYM`); trocar de mês com o card aberto remonta o formulário para o mês certo.
+- **Configurações sem card da meta**: `#cardGoal`, `#setSpecial` e o diálogo `openGoalDialog` removidos (sem referências restantes).
+- **Tela inicial é só widget**: card da meta sem botão Ajustar, só estatística. Função RAS a Receber oculta ⇒ nada de RAS na inicial (já era assim via `moduleOn('rasr')`, conferido); sem meta ⇒ widget some e o convite fica no RAS a Receber.
+- **RAS unificado na meta** (decisão do Pablo): RAS Especial é RAS compulsório, mesma coisa — `countsRas()` conta `ras` + `especial` sempre; a opção "Contar RAS Especial" deixou de existir. `includeSpecial` só era usado na meta; o campo continua aceito/preservado no backup (ignorado), sem rejeição nova e sem mudar formato. Textos atualizados ("RAS e RAS Especial contam juntos").
+- Testes: check verde, puros **47/47** (6 novos: contagem unificada mesmo com `includeSpecial=false`, widget sem Ajustar, sem meta convida), backup **71/71**.
+
+## Como testar (v8.2)
+Rodapé Versão 8.2 → RAS a Receber: card 🎯 Meta de RAS expansível (sem meta, convite; definir por quantidade e por valor; "só este mês" em mês navegado); Configurações sem card da meta; inicial com widget sem Ajustar; ocultar RAS a Receber nas Funções ⇒ widget some da inicial; RAS Especial realizado/previsto entrando na conta da meta.

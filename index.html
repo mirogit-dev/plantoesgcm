@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=65">
-<link rel="stylesheet" href="css/pay.css?v=65">
-<link rel="stylesheet" href="css/book.css?v=65">
-<link rel="stylesheet" href="css/brand.css?v=65">
+<link rel="stylesheet" href="css/app.css?v=66">
+<link rel="stylesheet" href="css/pay.css?v=66">
+<link rel="stylesheet" href="css/book.css?v=66">
+<link rel="stylesheet" href="css/brand.css?v=66">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -86,7 +86,8 @@
   <div class="card nav-card"><div class="nav-mini"><button class="icon-btn" id="rasPrev" aria-label="Mês anterior">‹</button><button class="month-label" id="rasLabel" title="Voltar ao mês atual"></button><button class="icon-btn" id="rasNext" aria-label="Próximo mês">›</button></div></div>
   <div class="card pay-hero rr-hero" id="rasHero" aria-live="polite"></div>
   <div class="card rr-hours" id="rasHours"></div>
-  <div id="rasGoal" class="hidden"></div>
+  <details class="card set-card" id="cardGoalRas"><summary><span class="set-t"><b>🎯 Meta de RAS</b><small id="sumGoalRas"></small></span></summary>
+   <div class="set-body"><div id="rasGoal"></div><div id="rasGoalForm"></div></div></details>
   <div class="card"><div class="card-head"><h3>RAS do mês</h3></div><div id="rasList"></div></div>
   <div class="card"><div class="card-head"><h3>Comparativo</h3></div><div id="rasCmp"></div></div>
   <div class="notice">Valores do RAS por mês de serviço, pelas taxas vigentes em “Meus valores” (Vencimentos). O RAS realizado em um mês é pago no contracheque do mês seguinte. Valores previstos só se confirmam se o RAS for realizado.</div>
@@ -105,8 +106,6 @@
    <button type="button" class="theme-opt" id="setTheme_verde" data-theme-opt="verde" aria-pressed="false"><span class="theme-prev tp-verde" aria-hidden="true"><img src="img/temas/emblema-verde.webp" alt="" loading="lazy" decoding="async"></span><span class="theme-name">Verde Militar</span><small>Verde-oliva e areia</small></button>
    <button type="button" class="theme-opt" id="setTheme_romu" data-theme-opt="romu" aria-pressed="false"><span class="theme-prev tp-romu" aria-hidden="true"><img src="img/temas/emblema-romu.webp" alt="" loading="lazy" decoding="async"></span><span class="theme-name">ROMU</span><small>Preto, prata e raio azul</small></button>
    </div></div></details>
-  <details class="card set-card" id="cardGoal"><summary><span class="set-t"><b>🎯 Meta de RAS</b><small id="sumGoal"></small></span></summary>
-   <div class="set-body"><label class="set-check"><input id="setSpecial" type="checkbox"> Contar RAS Especial na meta</label><div id="setGoalForm"></div></div></details>
   <details class="card set-card" id="cardRest"><summary><span class="set-t"><b>😴 Descanso e regras</b><small id="sumRest"></small></span></summary>
    <div class="set-body"><div class="form-group"><label for="setRest">Descanso mínimo (horas)</label><input id="setRest" type="number" min="0" max="48" step=".5" inputmode="decimal"><span class="hint">Usado nos alertas de intervalo entre plantões.</span></div><div class="form-actions"><button class="btn primary" type="button" id="saveRest">Salvar</button></div></div></details>
   <details class="card set-card" id="cardNotify"><summary><span class="set-t"><b>🔔 Notificações e Lembretes</b><small id="sumNotify"></small></span></summary>
@@ -222,43 +221,43 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=65"></script>
-<script src="js/icons.js?v=65"></script>
-<script src="js/copy.js?v=65"></script>
-<script src="js/pay.js?v=65"></script>
-<script src="js/storage.js?v=65"></script>
-<script src="js/theme.js?v=65"></script>
-<script src="js/rich.js?v=65"></script>
-<script src="js/components.js?v=65"></script>
-<script src="js/feriados.js?v=65"></script>
-<script src="js/meta.js?v=65"></script>
-<script src="js/home.js?v=65"></script>
-<script src="js/marks.js?v=65"></script>
-<script src="js/rasag.js?v=65"></script>
-<script src="js/crew.js?v=65"></script>
-<script src="js/swapcard.js?v=65"></script>
-<script src="js/cursostats.js?v=65"></script>
-<script src="js/book.js?v=65"></script>
-<script src="js/share.js?v=65"></script>
-<script src="js/list-stats.js?v=65"></script>
-<script src="js/vencimentos.js?v=65"></script>
-<script src="js/rasr.js?v=65"></script>
-<script src="js/render.js?v=65"></script>
-<script src="js/forms.js?v=65"></script>
-<script src="js/settings.js?v=65"></script>
-<script src="js/backup.js?v=65"></script>
-<script src="js/backuppage.js?v=65"></script>
-<script src="js/native.js?v=65"></script>
-<script src="js/ics.js?v=65"></script>
-<script src="js/ctb.js?v=65"></script>
-<script src="js/pdf.js?v=65"></script>
-<script src="js/finepdf.js?v=65"></script>
-<script src="js/fines.js?v=65"></script>
-<script src="js/tro.js?v=65"></script>
-<script src="js/push.js?v=65"></script>
-<script src="js/events.js?v=65"></script>
-<script src="js/menu.js?v=65"></script>
-<script src="js/fx.js?v=65"></script>
+<script src="js/core.js?v=66"></script>
+<script src="js/icons.js?v=66"></script>
+<script src="js/copy.js?v=66"></script>
+<script src="js/pay.js?v=66"></script>
+<script src="js/storage.js?v=66"></script>
+<script src="js/theme.js?v=66"></script>
+<script src="js/rich.js?v=66"></script>
+<script src="js/components.js?v=66"></script>
+<script src="js/feriados.js?v=66"></script>
+<script src="js/meta.js?v=66"></script>
+<script src="js/home.js?v=66"></script>
+<script src="js/marks.js?v=66"></script>
+<script src="js/rasag.js?v=66"></script>
+<script src="js/crew.js?v=66"></script>
+<script src="js/swapcard.js?v=66"></script>
+<script src="js/cursostats.js?v=66"></script>
+<script src="js/book.js?v=66"></script>
+<script src="js/share.js?v=66"></script>
+<script src="js/list-stats.js?v=66"></script>
+<script src="js/vencimentos.js?v=66"></script>
+<script src="js/rasr.js?v=66"></script>
+<script src="js/render.js?v=66"></script>
+<script src="js/forms.js?v=66"></script>
+<script src="js/settings.js?v=66"></script>
+<script src="js/backup.js?v=66"></script>
+<script src="js/backuppage.js?v=66"></script>
+<script src="js/native.js?v=66"></script>
+<script src="js/ics.js?v=66"></script>
+<script src="js/ctb.js?v=66"></script>
+<script src="js/pdf.js?v=66"></script>
+<script src="js/finepdf.js?v=66"></script>
+<script src="js/fines.js?v=66"></script>
+<script src="js/tro.js?v=66"></script>
+<script src="js/push.js?v=66"></script>
+<script src="js/events.js?v=66"></script>
+<script src="js/menu.js?v=66"></script>
+<script src="js/fx.js?v=66"></script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

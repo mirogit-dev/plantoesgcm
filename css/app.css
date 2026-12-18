@@ -261,6 +261,7 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 /* meta de RAS mensal */
 .goal-head{display:flex;justify-content:space-between;align-items:center;gap:6px}.goal-edit{border:0;background:none;color:var(--accent);font:inherit;font-size:11px;font-weight:700;text-transform:none;letter-spacing:0;text-decoration:underline;text-underline-offset:3px;padding:2px 0}
 .goal-ok{color:var(--ok)}.goal-card .sub{line-height:1.5}
+#rasGoal .goal-card{margin:0 0 12px;box-shadow:none}#rasGoal .sub{margin-bottom:12px}
 .goal-card .kpi-ring{margin-top:6px}.goal-card .ring{width:84px;height:84px}
 
 /* v3.8 — identificação de plantões normais trocados (cor própria via --swap, nos dois temas) */

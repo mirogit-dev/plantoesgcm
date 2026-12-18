@@ -19,7 +19,6 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='backupnow')exportBackup();
  else if(act==='backuplater')snoozeBackup();
  else if(act==='plan')openPlanDialog();
- else if(act==='goal')openGoalDialog(b.dataset.ym);
  else if(act==='share')openShareDialog();
  else if(act==='planclear'){plan.on=false;plan.from='';plan.to='';planSave();renderCalendar()}
  else if(act==='swappend')showSwapsPending();

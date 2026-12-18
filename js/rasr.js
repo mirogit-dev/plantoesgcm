@@ -18,7 +18,9 @@ function renderRasr(){
  $('rasHours').innerHTML=`<div class="label">Horas de RAS · ${ymLabel(ym)}</div><div class="pay-mid">${fmtH(S.minutes)}</div><div class="pay-sub"><span>Realizado + previsto</span></div>
  <div class="rr-tiles"><div class="rr-tile done"><div class="label">Realizadas</div><div class="rr-v">${fmtH(S.d.minutes)}</div></div><div class="rr-tile plan"><div class="label">Previstas</div><div class="rr-v">${fmtH(S.p.minutes)}</div></div></div>
  <div class="pay-chips"><span class="badge">${IC('car')}${S.count-S.tCount} padrão</span><span class="badge">${IC('light')}${S.tCount} trânsito</span><span class="badge">≈ ${rrMv(avgH)}/h</span><span class="badge">≈ ${rrMv(avgR)} por RAS</span></div>`;
- const g=goalCard(ym),gb=$('rasGoal');gb.innerHTML=g;gb.classList.toggle('hidden',!g);
+ $('sumGoalRas').textContent=goalSummary(ym);
+ const g=goalCard(ym);$('rasGoal').innerHTML=g||goalInvite(ym);
+ const gf=$('rasGoalForm');if($('cardGoalRas').open&&gf.dataset.ym!==ym)mountGoalForm(ym);
  const list=state.shifts.filter(s=>(s.type==='ras'||s.type==='especial')&&ymOf(s.date)===ym&&(s.status==='Realizado'||s.status==='Previsto')).sort((a,b)=>shiftInterval(a).start-shiftInterval(b).start);
  $('rasList').innerHTML=list.length?list.map(s=>{const x=shiftInterval(s),v=rasValue(s,pay),done=s.status==='Realizado';
   return `<button type="button" class="rr-row ${done?'done':'plan'}" data-act="edit" data-id="${esc(s.id)}"><div class="rr-d"><b>${esc(fmtDate(s.date,{day:'2-digit',month:'2-digit'}))}</b><small>${esc(fmtDate(s.date,{weekday:'short'}))}</small></div><div class="rr-m"><span>${esc(s.start)}–${esc(s.end)} · ${fmtH(x.minutes)}${s.transito?' · '+IC('light'):''}</span><small>${esc(s.location||TYPES[s.type].label)}</small></div><div class="rr-r"><b>${rrMv(v)}</b><span class="badge ${done?'b-transito':''}">${done?'Realizado':'Previsto'}</span></div></button>`}).join(''):'<div class="empty">Nenhum RAS neste mês.</div>';
@@ -34,6 +36,11 @@ function renderRasr(){
    <div class="rr-v-row"><span>${ymShort(B.ym)} → ${ymShort(C.ym)}</span><span>${mDelta(C.cents,B.cents)}</span><span>${hDelta(C.minutes,B.minutes)}</span></div>
    <div class="hint" style="margin-top:4px">Como o valor muda de um mês para o seguinte.</div></div>`+
   bars('Em reais',c=>rrMv(c.cents),mx,'cents')+bars('Em horas',c=>fmtH(c.minutes),mh,'minutes')}
+function mountGoalForm(ym){const box=$('rasGoalForm'),card=$('cardGoalRas');box.dataset.ym=ym;box.innerHTML=goalFormHtml(ym);
+ bindGoalForm(ym,{done:()=>{card.open=false;toast('Meta de RAS salva.')},cancel:()=>{card.open=false}})}
+$('cardGoalRas').addEventListener('toggle',()=>{const card=$('cardGoalRas'),box=$('rasGoalForm');
+ if(card.open){if(box.dataset.ym!==(rasYM||nowYM()))mountGoalForm(rasYM||nowYM())}
+ else{box.innerHTML='';delete box.dataset.ym}});
 $('rasPrev').onclick=()=>{rasYM=addMonths(rasYM||nowYM(),-1);renderRasr()};
 $('rasNext').onclick=()=>{rasYM=addMonths(rasYM||nowYM(),1);renderRasr()};
 $('rasLabel').onclick=()=>{rasYM=nowYM();renderRasr()};

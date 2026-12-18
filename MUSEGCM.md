@@ -2,7 +2,7 @@
 
 **Base:** branch `notificacoes` @ `cb7f3e1` (v6.8.1). Esta branch (`musegcm`) foi criada a partir dela a pedido do Pablo, **empilhada sobre a `notificacoes`** (ainda fora da `main`), porque a personalização mexe na tela de Configurações em cards que só existe lá. Versão do app após as mudanças: **v6.9** (`?v=52`, cache `plantoes-gcm-v52`).
 
-> **Estado atual (2026-12-17): v7.9 em teste nesta branch** (`?v=63`, cache `plantoes-gcm-v63`) — a `main` avançou 2 commits além da 7.6 (conferir antes de mergear). Entregas nesta branch: 6.9 funções opcionais, 7 temas, 7.1 imagens dos temas, 7.2 botão Tema com popup, 7.3 lotes A+B de estabilidade/segurança/fluidez, 7.4 lembretes/funções, 7.5 tema ROMU, 7.6 imagens do ROMU (mergeadas na main) 7.7 Pré TRO, 7.8 leitura do Pré TRO como página do Livro e 7.9 imprimir/PDF A4 do Pré TRO (seções no fim, aguardando teste do Pablo). Testes: `node tools/check.mjs`, `node tools/test-pure.mjs`, `node tools/test-backup.mjs`.
+> **Estado atual (2026-12-17): v8.1 em teste nesta branch** (`?v=65`, cache `plantoes-gcm-v65`). A v8 (Pré TRO completo) foi mergeada na `main` na PR #3; a v8.1 adiciona o filtro por período em Meus plantões (seção no fim, aguardando teste do Pablo). Entregas anteriores nesta branch: 6.9 funções opcionais, 7 temas, 7.1 imagens dos temas, 7.2 botão Tema com popup, 7.3 lotes A+B, 7.4 crédito no rodapé, 7.5/7.6 tema ROMU, 7.7–8 Pré TRO. Testes: `node tools/check.mjs`, `node tools/test-pure.mjs`, `node tools/test-backup.mjs`.
 
 > **Numeração de versão (regra do Pablo, 2026-12-15):** só X.X — 6.8, 6.9, 7, 7.1 … 7.9, 8. Sem terceiro dígito e sem `.0` no final. As entregas desta branch seguem a regra: funções = **6.9**, temas = **7**, imagens = **7.1**, botão Tema = **7.2**, otimizações = **7.3**.
 
@@ -287,3 +287,17 @@ Manual no celular: abrir com sinal fraco e offline; salvar "Meus valores" com 13
 **Revisão do código (js/tro.js + trechos tocados):** sem XSS (todo texto do usuário passa por `esc()` na lista, leitura e impressão; WhatsApp com `encodeURIComponent`), backup/checksum corretos (`tro` só entra na conta quando há anotações; backups antigos intactos), GPS só sugere endereço editável e falhar nunca trava, autosave com debounce e persistência ao fechar, excluir com desfazer e restauração se o save falhar, anotação órfã nunca some, `mergeTro` espelha o `mergeBook`. **Um bug corrigido:** `troShiftOpts` listava só os 14 plantões recentes — ao editar anotação ligada a plantão mais antigo, o seletor exibia outro plantão e o agente poderia religar sem perceber; agora o plantão ligado entra sempre na lista. Itens avaliados e mantidos como estão (padrão do app): limpeza da impressão após 60s (igual ao Livro), mescla de backup por id mantendo o local (igual ao Livro), labels sem `for` nos campos de envolvido (igual às demais telas).
 
 **Testes:** `check.mjs` verde, `test-pure` 29/29, `test-backup` 71/71 na árvore final.
+
+# v8.1 — Meus plantões: filtro por período + RAS (todos)
+
+Pedido do Pablo (2026-12-17, protótipo clicável aprovado antes): filtrar a lista por período (ex.: novembro realizados; RAS de 17/11 a 31/12 previstos e realizados), com configuração De/Até óbvia e lista polida/organizada.
+
+- **Tipo** (`#listType`): novas opções **RAS (todos)** (valor `ras-todos` = `ras` + `especial`, pois ambos são RAS) e **RAS Especiais** (`especial`); RAS sozinho e Plantão Normal mantidos. Valores gravados dos plantões intactos — `typeMatch()` em `js/core.js` traduz o filtro.
+- **Período** (`#listPeriod`): Todos · Este mês · Mês passado · **Personalizado (De/Até)…**, que revela os campos De/Até (`#listFrom`/`#listTo`) logo abaixo dos filtros. Semântica: plantão entra pelo **dia de início** (`s.date`), mesma base do agrupamento por mês (plantão de 24h que vira o mês conta no mês em que começa); limites **inclusivos**; De maior que Até troca os limites (nos campos e no cálculo); um limite só preenchido = aberto do outro lado; personalizado vazio = sem filtro. Helpers puros `periodRange()`/`inPeriod()` em `js/core.js`, comparação de strings ISO (sem parsing de fuso).
+- **Chips de filtros ativos** removíveis um a um + "Limpar filtros" (`#listChips`); **resumo do período** (`#listSummary`): quantidade + horas realizadas/previstas (exclui cedidos, como o cabeçalho do mês); agrupamento por mês e resumo mensal preservados sob filtro; estado vazio próprio quando há filtro ativo.
+- Estado do filtro é só da tela (como busca/tipo/situação já eram): nada gravado, backup/formato intocados. "Trocas pendentes" (`showSwapsPending`) também limpa o período.
+- Revisão pós-implementação (pedida pelo Pablo): bordas de mês/ano/bissexto cobertas por teste; busca mantém debounce de 120ms; resumo só calcula com período ativo, sobre a lista já filtrada; sem código morto.
+- Testes: check verde, puros **41/41** (12 novos do filtro), backup **71/71**.
+
+## Como testar (v8.1)
+Rodapé Versão 8.1 → Meus plantões: período Mês passado + Realizado (novembro conferível um a um); Personalizado De 17/11 Até 31/12 + RAS (todos) + Todas as situações (previstos e realizados, resumo com horas separadas); RAS Especiais sozinho; chips removendo filtro um a um e Limpar filtros; De maior que Até; período sem plantões (estado vazio); conferir nos 5 temas e largura de celular (filtros quebram em 2×2).

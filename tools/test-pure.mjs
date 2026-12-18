@@ -89,5 +89,20 @@ run(`state.settings.rasGoal={def:{mode:'qty',qty:2,cents:0},months:{}};
 const gd = run(`goalData('2026-12')`);
 eq([gd.have, gd.missing, gd.met], [2, 0, true], 'meta de 2 RAS cumprida com 1 feito + 1 previsto');
 
+/* ---------- filtro da lista: tipo RAS (todos) e período (v8.1) ---------- */
+eq(run(`[typeMatch('ras','ras-todos'),typeMatch('especial','ras-todos'),typeMatch('normal','ras-todos'),typeMatch('curso','ras-todos')]`), [true,true,false,false], 'RAS (todos) junta RAS + RAS Especial, exclui normal/curso');
+eq(run(`[typeMatch('especial','especial'),typeMatch('ras','especial'),typeMatch('ras','ras'),typeMatch('normal','')]`), [true,false,true,true], 'RAS Especiais/RAS/todos os tipos');
+eq(run(`periodRange('mes','','','2026-12-17')`), {from:'2026-12-01',to:'2026-12-31'}, 'Este mês: dezembro inteiro');
+eq(run(`periodRange('mes-passado','','','2026-12-17')`), {from:'2026-11-01',to:'2026-11-30'}, 'Mês passado: novembro inteiro');
+eq(run(`periodRange('mes-passado','','','2027-01-05')`), {from:'2026-12-01',to:'2026-12-31'}, 'Mês passado em janeiro vira dezembro do ano anterior');
+eq(run(`periodRange('mes','','','2028-02-10')`), {from:'2028-02-01',to:'2028-02-29'}, 'Este mês em fevereiro bissexto termina dia 29');
+eq(run(`periodRange('custom','2026-11-17','2026-12-31','2026-12-17')`), {from:'2026-11-17',to:'2026-12-31'}, 'Personalizado De/Até exato');
+eq(run(`periodRange('custom','2026-12-31','2026-11-17','2026-12-17')`), {from:'2026-11-17',to:'2026-12-31'}, 'De maior que Até troca os limites, sem travar');
+eq(run(`periodRange('custom','','','2026-12-17')`), null, 'Personalizado vazio = sem filtro de período');
+eq(run(`periodRange('custom','2026-11-17','','2026-12-17')`), {from:'2026-11-17',to:null}, 'Só De preenchido = desde aquela data');
+eq(run(`periodRange('','','','2026-12-17')`), null, 'Período todos = sem filtro');
+const pr = run(`periodRange('custom','2026-11-17','2026-12-31','2026-12-17')`);
+eq(run(`[inPeriod('2026-11-17',${JSON.stringify(pr)}),inPeriod('2026-12-31',${JSON.stringify(pr)}),inPeriod('2026-11-16',${JSON.stringify(pr)}),inPeriod('2027-01-01',${JSON.stringify(pr)})]`), [true,true,false,false], 'Limites do período inclusivos nos dois extremos');
+
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

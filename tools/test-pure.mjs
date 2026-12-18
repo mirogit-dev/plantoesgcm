@@ -89,6 +89,18 @@ run(`state.settings.rasGoal={def:{mode:'qty',qty:2,cents:0},months:{}};
 const gd = run(`goalData('2026-12')`);
 eq([gd.have, gd.missing, gd.met], [2, 0, true], 'meta de 2 RAS cumprida com 1 feito + 1 previsto');
 
+/* v8.2: RAS Especial conta junto sempre (includeSpecial ignorado); sem meta convida */
+run(`state.settings.includeSpecial=false;
+     state.shifts.push({id:'e1',type:'especial',status:'Realizado',date:'2026-12-06',start:'07:00',end:'15:00'},
+                       {id:'n1',type:'normal',status:'Realizado',date:'2026-12-07',start:'07:00',end:'15:00'})`);
+eq(run(`[countsRas({type:'ras'}),countsRas({type:'especial'}),countsRas({type:'normal'})]`), [true,true,false], 'countsRas unifica RAS + RAS Especial');
+eq(run(`goalData('2026-12').have`), 3, 'meta conta RAS Especial mesmo com includeSpecial=false');
+eq(run(`goalCard('2026-12').includes('Ajustar')`), false, 'widget da meta sem botão Ajustar');
+run(`state.settings.rasGoal={def:{mode:'qty',qty:0,cents:0},months:{}}`);
+eq(run(`goalCard('2026-12')`), '', 'sem meta: widget some (inicial limpa)');
+eq(run(`goalInvite('2026-12').includes('defina sua meta')`), true, 'sem meta: convite no RAS a Receber');
+eq(run(`goalSummary('2026-12')`), 'Sem meta neste mês — toque para definir', 'resumo do card sem meta');
+
 /* ---------- filtro da lista: tipo RAS (todos) e período (v8.1) ---------- */
 eq(run(`[typeMatch('ras','ras-todos'),typeMatch('especial','ras-todos'),typeMatch('normal','ras-todos'),typeMatch('curso','ras-todos')]`), [true,true,false,false], 'RAS (todos) junta RAS + RAS Especial, exclui normal/curso');
 eq(run(`[typeMatch('especial','especial'),typeMatch('ras','especial'),typeMatch('ras','ras'),typeMatch('normal','')]`), [true,false,true,true], 'RAS Especiais/RAS/todos os tipos');

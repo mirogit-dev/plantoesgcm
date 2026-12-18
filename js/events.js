@@ -38,6 +38,15 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='add')openShiftForm(null,selectedDate)});
 let tSearch;$('listSearch').addEventListener('input',()=>{clearTimeout(tSearch);tSearch=setTimeout(renderList,120)});
 $('listType').onchange=renderList;$('listStatus').onchange=renderList;
+$('listPeriod').onchange=()=>{$('listPeriodDates').classList.toggle('hidden',$('listPeriod').value!=='custom');renderList()};
+const listDateChange=()=>{const a=$('listFrom'),b=$('listTo');if(a.value&&b.value&&b.value<a.value){const t=a.value;a.value=b.value;b.value=t}renderList()};
+$('listFrom').onchange=listDateChange;$('listTo').onchange=listDateChange;
+$('listChips').addEventListener('click',e=>{const b=e.target.closest('[data-clear]');if(!b)return;const k=b.dataset.clear;
+ if(k==='search'||k==='all')$('listSearch').value='';
+ if(k==='type'||k==='all')$('listType').value='';
+ if(k==='status'||k==='all')$('listStatus').value='';
+ if(k==='period'||k==='all'){$('listPeriod').value='';$('listFrom').value='';$('listTo').value='';$('listPeriodDates').classList.add('hidden')}
+ renderList()});
 $('statsPreset').onchange=()=>{const c=$('statsPreset').value==='custom';$('statsStart').classList.toggle('hidden',!c);$('statsEnd').classList.toggle('hidden',!c);renderStats()};
 $('statsStart').onchange=renderStats;$('statsEnd').onchange=renderStats;
 $('basisSeg').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;basis=b.dataset.b;document.querySelectorAll('#basisSeg .seg-btn').forEach(x=>x.classList.toggle('on',x===b));renderStats()});

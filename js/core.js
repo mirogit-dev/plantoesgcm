@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='8';
+const SCHEMA_VERSION=2,APP_VERSION='8.1';
 const MIN=60000,H=3600000,DAY=86400000;
 const TYPES={normal:{label:'Plantão Normal',icon:'🛡️',color:'var(--normal)'},ras:{label:'RAS',icon:'🚓',color:'var(--ras)'},especial:{label:'RAS Especial',icon:'⭐',color:'var(--especial)'},curso:{label:'Curso',icon:'🎓',color:'var(--curso)'},outros:{label:'Outros',icon:'📌',color:'var(--outros)'}};
 const isCurso=s=>!!s&&s.type==='curso';
@@ -43,6 +43,17 @@ function minutesIn(s,a,b){const x=shiftInterval(s);return Math.max(0,Math.min(x.
 function overlaps(s,a,b){const x=shiftInterval(s);return x.start<b&&x.end>a}
 function dayMap(list,a,b){const m=new Map();for(const s of list){if(!isBlocking(s))continue;const x=shiftInterval(s);let c=Math.max(x.start,a);const end=Math.min(x.end,b);while(c<end){const nd=new Date(c);nd.setHours(24,0,0,0);const nx=Math.min(nd.getTime(),end);const k=isoDate(new Date(c));let e=m.get(k);if(!e){e={r:0,p:0};m.set(k,e)}e[s.status==='Realizado'?'r':'p']+=(nx-c)/MIN;c=nx}}return m}
 function countsRas(s){return s.type==='ras'||(state.settings.includeSpecial&&s.type==='especial')}
+/* ---------- filtro da lista de plantões (v8.1) ---------- */
+/* 'ras-todos' junta RAS + RAS Especial (ambos são RAS); demais valores = tipo gravado */
+function typeMatch(shiftType,filter){if(!filter)return true;if(filter==='ras-todos')return shiftType==='ras'||shiftType==='especial';return shiftType===filter}
+/* período por data de INÍCIO do plantão (mesma base do agrupamento por mês), limites inclusivos.
+   Retorna {from,to} em ISO (null = aberto) ou null = sem filtro de período. */
+function periodRange(preset,de,ate,todayIso){
+ const ok=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
+ if(preset==='mes'||preset==='mes-passado'){const [y,m]=todayIso.split('-').map(Number);const d=new Date(y,m-1-(preset==='mes-passado'?1:0),1);const last=new Date(d.getFullYear(),d.getMonth()+1,0);return{from:isoDate(d),to:isoDate(last)}}
+ if(preset==='custom'){let from=ok(de)?de:null,to=ok(ate)?ate:null;if(from&&to&&to<from){const t=from;from=to;to=t}return(from||to)?{from,to}:null}
+ return null}
+function inPeriod(dateIso,range){return !range||((!range.from||dateIso>=range.from)&&(!range.to||dateIso<=range.to))}
 
 /* ---------- temas (v7, branch musegcm; romu na v7.5) ----------
    5 temas: branco (padrão, o claro de sempre), azul (Azul Marinho, o escuro de sempre),

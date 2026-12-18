@@ -203,3 +203,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  .tro-phist{white-space:pre-wrap;overflow-wrap:anywhere}
  .tro-pfoot{position:fixed;bottom:0;left:0;right:0;text-align:center;font-weight:700;font-size:9pt;border-top:1px solid #000;padding-top:4px;background:#fff}
 }
+
+/* Filtro por período da lista de plantões (v8.1): De/Até óbvios, chips removíveis, resumo do período */
+.period-dates{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:-4px 0 12px}
+.period-dates label{display:flex;align-items:center;gap:7px;font-weight:650;font-size:13px;color:var(--muted)}
+.period-dates input{flex:none;width:auto}
+.period-dates .muted{font-size:12px}
+.filter-chips{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.filter-chip{border:1px solid var(--accent);background:transparent;color:inherit;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:650;cursor:pointer}
+.filter-chip.clear-all{border-color:var(--line);color:var(--muted)}
+.period-summary{border:1px dashed var(--accent);border-radius:12px;padding:9px 12px;margin:0 0 6px;font-size:13.5px}

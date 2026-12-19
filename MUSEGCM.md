@@ -559,3 +559,15 @@ Pablo testou a v9.9 no celular (print 19:58) e pediu reduzir o card, que ficou "
 - Altura estimada no celular: de ~310px (v9.9) para ~205–230px conforme equipe/local (≈ 1/3 menor), devolvendo a primeira dobra (banner + Próximo + início do Calendário). Cores só de variáveis de tema (5 temas).
 - Testes: check, puros (asserção nova do padrão compacto), backup completos; `node --check`; servidor local 200. **Sem aparelho real** — Pablo valida tamanho/padrão e primeira dobra no celular.
 - Roteiro: rodapé 10 → inicial: card no mesmo padrão dos demais e bem menor → contador vira o minuto → em andamento: tag + término + barra fina → 5 temas → Abrir edita.
+
+## v10.1 — Banner do topo padronizado com os demais cards (19/12/2026)
+
+Pablo aprovou o card Próximo Plantão da v10 e pediu o mesmo tratamento no banner/faixa do topo: "Sinto que ela não se comunica com os demais cards. Parece um outro layout." Escolheu implementar direto na `musegcm`. Versão **10.1**, `?v=85`, cache `plantoes-gcm-v85`. Backup/cálculos intocados.
+
+- **Mesma moldura dos cards**: `.home-hero` vira `.card` (borda fina `--line`, raio `--r`, sombra e fundo panel padrão do `brand.css`), sem padding e com `overflow:hidden` recortando banner+faixa. Sai a borda dourada grossa de 3px da v9.4 e o raio próprio de 20px; o dourado fica só no anel do avatar e em detalhes.
+- **Saudação menor**: título de `clamp(23px,6vw,34px)` para `clamp(19px,5vw,23px)` (celular `clamp(18px,5.2vw,21px)`), perto dos títulos dos cards, mantendo destaque de fonte display/peso; subtítulo 12,5px. Nome longo continua quebrando sem espremer.
+- **Banner mais discreto e baixo**: `min-height` 104→88px (celular 96→80px), avatar 76→60px (celular 64→56px, raio `--r`), véu da cor do painel (`--panel` 80%→20%) no lugar do preto — a arte do tema aparece à direita e some atrás da saudação; no Branco o painel é branco e o texto segue escuro. Altura total estimada (banner+faixa): ~167→~144px, celular ~159→~132px.
+- **Faixa integrada**: Previsão do mês sem linha divisória forte — mesmo fundo do card, divisória fina `1px solid var(--line)`, valor 18px e botão **Vencimentos ›** no mesmo desenho do `.btn.small` (botão Abrir do card Próximo Plantão). Nota (`greetMsg`) dentro do card com padding padrão; faixa oculta (Vencimentos oculto) fecha o card sem moldura sobrando.
+- Preservados: avatar tocável → Configurações > Perfil, shine, saudação ROMU/PMU, olho de privacidade, faixa oculta sem Vencimentos, 5 temas legíveis.
+- Testes: check, puros (asserção v9.4 da borda grossa invertida + asserção nova da padronização), backup completos; `node --check`; servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+- Roteiro: rodapé 10.1 → inicial: banner na mesma moldura dos cards e mais baixo → faixa integrada, Vencimentos › abre Vencimentos → tocar no avatar abre o Perfil → 5 temas (Branco texto escuro) → ocultar Vencimentos nas funções: faixa some e o card fecha limpo.

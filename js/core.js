@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',avatar:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='9.9';
+const SCHEMA_VERSION=2,APP_VERSION='10';
 const MIN=60000,H=3600000,DAY=86400000;
 /* Tipos de cadastro (v8.5): Plantão Normal, RAS, Curso e Outros. O antigo tipo
    'especial' (RAS Especial) virou o marcador booleano `compulsorio` do RAS —
@@ -43,7 +43,7 @@ function isBlocking(s){return !isCededShift(s)&&(s.status==='Previsto'||s.status
 function isCededShift(s){return !!(s&&s.type==='normal'&&s.swap&&s.swapDirection==='ceded')}
 function isSwapShift(s){return !!(s&&s.swap&&s.type==='normal')}
 function sortedShifts(arr,desc){const r=[...arr].sort((a,b)=>shiftInterval(a).start-shiftInterval(b).start);return desc?r.reverse():r}
-/* card Próximo Plantão (v9.9): escolha e contador puros/testáveis.
+/* card Próximo Plantão (v9.9; compactado na v10): escolha e contador puros/testáveis.
    Em andamento (Previsto já começado e não terminado) tem prioridade por ser
    o de início mais antigo entre os que ainda não terminaram. */
 function pickNextShift(shifts,now){return sortedShifts((shifts||[]).filter(s=>isBlocking(s)&&s.status==='Previsto'&&shiftInterval(s).end>now))[0]||null}

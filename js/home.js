@@ -1,8 +1,10 @@
 'use strict';
 /* ---------- renderização: início ---------- */
-/* card Próximo Plantão (v9.9, protótipo aprovado pelo Pablo): bloco de data,
-   contador dias/horas/min em faixa própria, EM ANDAMENTO com término e
-   progresso, chips da equipe. Timer único alinhado ao minuto: atualiza só os
+/* card Próximo Plantão (v9.9; v10 compacto/padronizado a pedido do Pablo,
+   que achou o card grande e fora do layout dos demais): mesmo .card/.card-head
+   dos vizinhos (Calendário/Meta/Alertas), bloco de data compacto, contador
+   discreto em chips numa linha, EM ANDAMENTO com término e progresso fino,
+   equipe em chips pequenos. Timer único alinhado ao minuto: atualiza só os
    números/barra, limpa a cada render e para ao sair da inicial. */
 let nextTimer=null;
 function stopNextTimer(){if(nextTimer){clearTimeout(nextTimer);nextTimer=null}}
@@ -30,22 +32,19 @@ function nextCardHtml(up,now){
  const teamRow=team.length
   ?`<div class="next-team">${gcmChips(up.team,up.owner)}<span class="next-team-n">👥 ${team.length} na equipe</span></div>`
   :`<div class="next-team"><span class="next-team-n">👥 Só você</span></div>`;
- const box=(k,v,l)=>`<span class="next-cbox"><b data-nc="${k}">${pad(v)}</b><small>${l}</small></span>`;
+ const box=(k,v,l)=>`<span class="next-chip"><b data-nc="${k}">${pad(v)}</b> ${l}</span>`;
  return `<div class="card next-card t-${esc(up.type)}">
-  <div class="next-head"><span aria-hidden="true">📅</span> ${label}</div>
+  <div class="card-head next-head"><h3>${IC('timer')}${label}</h3><button class="btn small next-open" data-act="edit" data-id="${esc(up.id)}" aria-label="Abrir ${esc(up.description||TYPES[up.type].label)}">Abrir ›</button></div>
   <div class="next-body">
    <div class="next-date" aria-hidden="true"><span class="next-wd">${wd}</span><b>${pad(d.getDate())}</b><span class="next-mon">${esc(mon)}</span></div>
    <div class="next-info">
-    <div class="next-title">${esc(up.description||TYPES[up.type].label)}</div>
-    <div class="next-badges"><span class="badge t-${esc(up.type)}">${TYPES[up.type].svg}${TYPES[up.type].label}</span>${compBadge(up)}${up.transito&&up.type==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':''}</div>
-    <div class="next-when">🕐 ${up.start} – ${up.end} (${fmtH(x.minutes)})</div>
+    <div class="next-title-row"><span class="next-title">${esc(up.description||TYPES[up.type].label)}</span><span class="badge t-${esc(up.type)}">${TYPES[up.type].svg}${TYPES[up.type].label}</span>${compBadge(up)}${up.transito&&up.type==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':''}</div>
+    <div class="next-when">🕐 ${wd.toLowerCase()} ${pad(d.getDate())}/${pad(d.getMonth()+1)} · ${up.start} – ${up.end} (${fmtH(x.minutes)})</div>
     ${up.location?`<div class="next-loc">📍 <span class="loc">${esc(up.location)}</span>${copyBtn(up.location)}</div>`:''}
    </div>
-   <button class="btn small next-open" data-act="edit" data-id="${esc(up.id)}" aria-label="Abrir ${esc(up.description||TYPES[up.type].label)}">Abrir ›</button>
   </div>
   <div class="next-count${c.running?' running':''}" data-next-count data-start="${x.start}" data-end="${x.end}" data-running="${c.running}" role="timer" aria-label="${c.running?'Em andamento, término em':'Faltam'} ${c.d} dia(s), ${c.h} hora(s) e ${c.m} minuto(s)">
-   <div class="next-count-head">${c.running?'<span class="next-live">▶ EM ANDAMENTO</span><span class="next-count-lbl">🏁 Término em</span>':'<span class="next-count-lbl">🕐 Faltam</span>'}</div>
-   <div class="next-boxes">${box('d',c.d,c.d===1?'dia':'dias')}${box('h',c.h,'horas')}${box('m',c.m,'min')}</div>
+   <div class="next-count-row">${c.running?'<span class="next-live">▶ EM ANDAMENTO</span><span class="next-count-lbl">🏁 Término em</span>':'<span class="next-count-lbl">🕐 Faltam</span>'}${box('d',c.d,c.d===1?'dia':'dias')}${box('h',c.h,'h')}${box('m',c.m,'min')}</div>
    ${c.running?`<div class="next-prog" aria-hidden="true"><i style="width:${c.pct.toFixed(1)}%"></i></div>`:''}
   </div>
   ${teamRow}
@@ -54,7 +53,7 @@ function renderKpis(){
  const now=Date.now(),up=pickNextShift(state.shifts,now);
  let next;
  if(up)next=nextCardHtml(up,now);
- else next=`<div class="card next-card"><div class="next-head"><span aria-hidden="true">📅</span> Próximo plantão</div><div class="next-empty"><div class="next-title">Nenhum plantão previsto</div><div class="sub">Cadastre seus próximos serviços para acompanhá-los aqui.</div><button class="btn small" style="margin-top:10px" data-act="add">${IC('plus')}Cadastrar plantão</button></div></div>`;
+ else next=`<div class="card next-card"><div class="card-head next-head"><h3>${IC('timer')}Próximo plantão</h3></div><div class="next-empty"><div><div class="next-title">Nenhum plantão previsto</div><div class="sub">Cadastre seus próximos serviços para acompanhá-los aqui.</div></div><button class="btn small" data-act="add">${IC('plus')}Cadastrar plantão</button></div></div>`;
  $('nextCard').innerHTML=next;armNextTimer();
  const sw=swapCard(),swb=$('swapCard');swb.innerHTML=sw;swb.classList.toggle('hidden',!sw);
  /* Meta de RAS (v8.2): widget só de estatística; função oculta ou sem meta => nada na inicial */

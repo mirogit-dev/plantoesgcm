@@ -434,16 +434,20 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .app-name b{font-family:var(--font-display);font-size:22px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app-name small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-actions{display:flex;gap:8px;flex:none}
-.home-hero{display:grid;gap:0;margin-bottom:14px}
+/* v10.1: banner padronizado com os demais cards (Pablo: 'não se comunica com os demais'):
+   a moldura é o próprio .card (borda fina --line, raio --r, sombra padrão, fundo panel do
+   brand.css) sem padding e com overflow hidden recortando banner+faixa; dourado só no
+   anel do avatar/detalhes, sem a borda grossa de 3px da v9.4 */
+.home-hero{display:grid;gap:0;margin-bottom:14px;padding:0;overflow:hidden}
 /* v9.2 — banner do tema (img/temas/banner-<tema>.webp, arte do ChatGPT): véu escuro à
    esquerda p/ saudação ler, desenho à direita; se a imagem faltar, gradiente da marca segura */
-/* v9.4: borda grossa pegando todo o card (banner+faixa), pedido do Pablo */
-.hero-banner{position:relative;display:flex;align-items:center;gap:14px;min-height:104px;padding:16px;border-radius:20px 20px 0 0;color:#fff;overflow:hidden;background-color:var(--brand);background-image:linear-gradient(100deg,#00000059 0%,#00000026 55%,transparent 80%),var(--banner-tema),var(--grad-brand);background-size:auto,cover,auto;background-position:center,center,center;background-repeat:no-repeat;border:3px solid color-mix(in srgb,var(--gold) 82%,var(--brand));border-bottom:0}
-.home-hero:has(.hero-strip.hidden) .hero-banner{border-radius:20px;border-bottom:3px solid color-mix(in srgb,var(--gold) 82%,var(--brand))}
-[data-theme="branco"] .hero-banner{color:var(--text);background-image:linear-gradient(100deg,#ffffff73 0%,#ffffff2e 55%,transparent 80%),var(--banner-tema),var(--grad-brand)}
+/* véu da cor do painel (mais discreto que o preto da v9.2): a arte do tema aparece à
+   direita e some atrás da saudação; no Branco o painel é branco e o texto fica escuro */
+.hero-banner{position:relative;display:flex;align-items:center;gap:12px;min-height:88px;padding:14px 16px;color:var(--text);overflow:hidden;background-color:var(--panel);background-image:linear-gradient(100deg,color-mix(in srgb,var(--panel) 80%,transparent) 0%,color-mix(in srgb,var(--panel) 58%,transparent) 52%,color-mix(in srgb,var(--panel) 20%,transparent) 84%),var(--banner-tema),var(--grad-brand);background-size:auto,cover,auto;background-position:center,center,center;background-repeat:no-repeat}
+[data-theme="branco"] .hero-banner{color:var(--text)}
 [data-theme="branco"] .hero-greet h1{color:var(--text);-webkit-text-fill-color:var(--text);text-shadow:0 1px 10px #ffffffb3}
 [data-theme="branco"] .hero-sub{color:var(--muted)}
-[data-theme="branco"] .hero-photo{background:#ffffff8c;border-color:#12365f33;box-shadow:0 8px 20px #20304a26}
+[data-theme="branco"] .hero-photo{background:#ffffff8c;box-shadow:0 4px 12px #20304a1f}
 button.hero-photo{padding:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.hero-photo:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 button.hero-photo:active{transform:scale(.97)}
@@ -453,28 +457,32 @@ button.hero-photo:active{transform:scale(.97)}
    últimos 30% do ciclo), sem bloquear o toque; vale p/ avatar escolhido e emblema padrão */
 button.hero-photo{position:relative}
 button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,#ffffff40 38%,color-mix(in srgb,var(--gold-soft,#ffe08a) 55%,#ffffff) 50%,#ffffff40 62%,transparent 100%);opacity:.55;transform:translateX(-140%) skewX(-18deg);animation:shine 5.5s ease-in-out infinite}
-.hero-photo{width:76px;height:76px;flex:none;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,#fff 14%,transparent);border:2px solid #ffffff59;box-shadow:0 8px 20px #0005;overflow:hidden}
+.hero-photo{width:60px;height:60px;flex:none;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,#fff 14%,transparent);border:2px solid color-mix(in srgb,var(--gold) 65%,transparent);box-shadow:0 4px 12px #0004;overflow:hidden}
 .hero-photo>*{grid-area:1/1;min-width:0;min-height:0}
-.hero-photo .hero-shield{font-size:34px;line-height:1}
+.hero-photo .hero-shield{font-size:28px;line-height:1}
 .hero-photo img{width:100%;height:100%;display:block}
 .hero-photo .hero-emblem-img{object-fit:contain;padding:5px;box-sizing:border-box;filter:drop-shadow(0 4px 10px #0006)}
 .hero-greet{min-width:0;flex:1}
-.hero-greet h1{color:#fff;font-size:clamp(23px,6vw,34px);line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}
-.hero-sub{margin:4px 0 0;color:#ffffffc9;font-size:13.5px;overflow-wrap:anywhere}
-.hero-strip{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:13px 16px;background:var(--panel);border:3px solid color-mix(in srgb,var(--gold) 82%,var(--brand));border-top:3px solid color-mix(in srgb,var(--gold) 82%,var(--brand));border-radius:0 0 20px 20px;box-shadow:var(--shadow);text-align:left;cursor:pointer}
+/* saudação no tamanho dos títulos dos cards, com destaque de fonte display/peso */
+.hero-greet h1{color:#fff;font-size:clamp(19px,5vw,23px);line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}
+.hero-sub{margin:3px 0 0;color:color-mix(in srgb,var(--text) 78%,transparent);font-size:12.5px;overflow-wrap:anywhere}
+.hero-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 16px;background:transparent;border:0;border-top:1px solid var(--line);text-align:left;cursor:pointer}
+.hero-strip:focus-visible{outline-offset:-3px}
 .hero-prev{display:flex;flex-direction:column;gap:1px;min-width:0}
 .hero-prev small{color:var(--muted);font-size:11.5px;font-weight:650;letter-spacing:.02em;white-space:nowrap}
-.hero-prev b{font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-prev b{font-size:18px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero-money{color:var(--ok)}
-.hero-link{flex:none;display:inline-flex;align-items:center;gap:3px;padding:9px 14px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent);font-size:14px;font-weight:750;white-space:nowrap}
-.hero-link span{font-size:17px;line-height:1}
-.hero-note{margin:8px 2px 0}
+/* mesmo desenho do .btn.small (botão Abrir do card Próximo Plantão) */
+.hero-link{flex:none;display:inline-flex;align-items:center;gap:3px;padding:5px 9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:12.5px;font-weight:650;white-space:nowrap}
+.hero-link span{font-size:13px;line-height:1}
+.hero-note{margin:0;padding:0 16px 12px;font-size:13px}
+.home-hero:has(.hero-strip.hidden) .hero-note{padding-top:10px}
 .hero-note:empty{display:none}
 .profile-photo-row{display:flex;gap:14px;align-items:flex-start}
 .profile-photo-prev{background:var(--panel2);border-color:var(--line);box-shadow:none}
 .profile-photo-txt{display:grid;gap:8px;min-width:0;flex:1}
 .profile-photo-txt .form-actions{margin:0;flex-wrap:wrap}
-@media(max-width:420px){.hero-banner{min-height:96px;padding:14px;gap:12px}.hero-photo{width:64px;height:64px;border-radius:16px}.hero-greet h1{font-size:clamp(21px,5.8vw,26px)}.hero-sub{font-size:12.5px}.hero-strip{padding:12px 14px;gap:10px}.hero-prev b{font-size:19px}.hero-link{padding:8px 12px;font-size:13.5px}}
+@media(max-width:420px){.hero-banner{min-height:80px;padding:12px 14px;gap:11px}.hero-photo{width:56px;height:56px;border-radius:12px}.hero-greet h1{font-size:clamp(18px,5.2vw,21px)}.hero-sub{font-size:12px}.hero-strip{padding:9px 14px;gap:10px}.hero-prev b{font-size:17px}.hero-note{padding:0 14px 11px}}
 /* v9 — barra da meta: realizado (principal) + previsto (segmento claro) */
 .gw-bar{display:flex}
 .gw-bar i{border-radius:0}
@@ -483,7 +491,7 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .gw-bar .gw-bar-plan{background:color-mix(in srgb,var(--ras) 38%,transparent)}
 .gw-cover{font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--ras) 10%,var(--panel));border:1px dashed color-mix(in srgb,var(--ras) 45%,var(--line));border-radius:10px;padding:7px 10px}
 /* v9.3 galeria de avatares (Configurações > Perfil) + efeito no avatar do banner */
-.hero-photo.has-avatar{border-color:#ffffff8c;box-shadow:0 10px 24px #0007,0 0 0 2px color-mix(in srgb,var(--gold) 65%,transparent),0 0 18px color-mix(in srgb,var(--gold) 35%,transparent)}
+.hero-photo.has-avatar{box-shadow:0 4px 12px #0004,0 0 0 2px color-mix(in srgb,var(--gold) 45%,transparent),0 0 12px color-mix(in srgb,var(--gold) 28%,transparent)}
 .hero-photo .hero-avatar-img{object-fit:cover;object-position:center}
 .avatar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:14px}
 .avatar-group{grid-column:1/-1;font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-top:6px}

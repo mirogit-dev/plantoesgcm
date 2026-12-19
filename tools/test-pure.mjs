@@ -80,17 +80,17 @@ eq(run(`parseMoney('abc')`), null, 'parseMoney inválido é null');
 
 /* ---------- meta de RAS ---------- */
 eq(run(`sanitizeGoal({def:{mode:'money',qty:99,cents:-5},months:{'2026-13':{mode:'qty',qty:3},'2026-12':{mode:'qty',qty:4}}})`),
-   { def: { mode: 'money', hours: 744, qty: 60, cents: 0 }, months: { '2026-12': { mode: 'hours', hours: 48, qty: 4, cents: 0 } } },
-   'sanitizeGoal: qty antigo converte p/ horas (×12, teto 744) e descarta mês inválido');
+   { def: { mode: 'money', hours: 594, qty: 60, cents: 0 }, months: { '2026-12': { mode: 'hours', hours: 24, qty: 4, cents: 0 } } },
+   'sanitizeGoal: qty antigo converte p/ horas (×6, espelho qty teto 60) e descarta mês inválido');
 eq(run(`sanitizeGoal({def:{mode:'hours',hours:96,cents:0},months:{}})`),
-   { def: { mode: 'hours', hours: 96, qty: 8, cents: 0 }, months: {} },
+   { def: { mode: 'hours', hours: 96, qty: 16, cents: 0 }, months: {} },
    'sanitizeGoal: meta em horas (formato novo) preservada, qty vira espelho');
-run(`state.settings.rasGoal={def:{mode:'qty',qty:2,cents:0},months:{}};
+run(`state.settings.rasGoal={def:{mode:'qty',qty:4,cents:0},months:{}};
      state.settings.includeSpecial=false;
      state.shifts=[{id:'r1',type:'ras',status:'Realizado',date:'2026-12-05',start:'07:00',end:'15:00'},
                    {id:'r2',type:'ras',status:'Previsto',date:'2026-12-20',start:'07:00',end:'15:00'}]`);
 const gd = run(`goalData('2026-12')`);
-eq([gd.have, gd.missing, gd.met], [960, 480, false], 'meta antiga de 2 RAS vira 24h: 16h feitas+previstas, faltam 8h');
+eq([gd.have, gd.missing, gd.met], [960, 480, false], 'meta antiga de 4 RAS vira 24h (×6): 16h feitas+previstas, faltam 8h');
 
 /* v8.5: 'especial' antigo migra p/ RAS + compulsorio e conta na meta igual */
 run(`state.settings.includeSpecial=false;
@@ -112,10 +112,10 @@ eq(run(`goalSummary('2026-12')`), 'Sem meta neste mês — toque para definir', 
 
 /* v8.4: "Não quero meta" (rasGoal.off) — desativa sem apagar, desmarcar restaura */
 eq(run(`sanitizeGoal({def:{mode:'qty',qty:8,cents:0},months:{}})`),
-   { def: { mode: 'hours', hours: 96, qty: 8, cents: 0 }, months: {} },
-   'backup antigo sem off: meta qty 8 vira 96h, sem inventar off (meta ativa)');
+   { def: { mode: 'hours', hours: 48, qty: 8, cents: 0 }, months: {} },
+   'backup antigo sem off: meta qty 8 vira 48h (×6), sem inventar off (meta ativa)');
 eq(run(`sanitizeGoal({def:{mode:'qty',qty:8,cents:0},months:{'2026-12':{mode:'qty',qty:5,cents:0}},off:true})`),
-   { def: { mode: 'hours', hours: 96, qty: 8, cents: 0 }, months: { '2026-12': { mode: 'hours', hours: 60, qty: 5, cents: 0 } }, off: true },
+   { def: { mode: 'hours', hours: 48, qty: 8, cents: 0 }, months: { '2026-12': { mode: 'hours', hours: 30, qty: 5, cents: 0 } }, off: true },
    'sanitizeGoal preserva off:true e converte os valores guardados p/ horas');
 eq(run(`sanitizeGoal({def:{mode:'qty',qty:8,cents:0},months:{},off:'sim'})`).off, undefined,
    'off não-booleano é descartado (só true desativa)');
@@ -128,8 +128,8 @@ eq(run(`goalSummary('2026-12')`), 'Meta desativada — toque para reativar', 're
 eq(run(`goalPanelHtml('2026-12').includes('Não quero meta') && !goalPanelHtml('2026-12').includes('Salvar meta')`), true,
    'desligada: painel só com a opção de reativar, sem formulário');
 run(`delete state.settings.rasGoal.off`);
-eq(run(`[goalOff(),goalFor('2026-12').hours,goalData('2026-12').goal]`), [false, 48, 2880],
-   'desmarcar restaura a meta guardada em horas (inclusive a só-deste-mês: 4 RAS = 48h)');
+eq(run(`[goalOff(),goalFor('2026-12').hours,goalData('2026-12').goal]`), [false, 24, 1440],
+   'desmarcar restaura a meta guardada em horas (inclusive a só-deste-mês: 4 RAS = 24h)');
 eq(run(`goalPanelHtml('2026-12').includes('Salvar meta') && goalPanelHtml('2026-12').includes('Não quero meta')`), true,
    'ativa: painel com formulário + opção "Não quero meta"');
 /* v8.6: estimativa pelo RAS comum (rasRate), checklist no topo, textos em horas */
@@ -183,7 +183,7 @@ run(`state.settings.hideValues=false`);
 run(`delete state.settings.rasGoal;state.settings.weeklyGoal=2`);
 eq(run(`goalFor('2026-12').hours`), 0, 'meta semanal legada padrão (2) continua sem meta');
 run(`state.settings.weeklyGoal=3`);
-eq(run(`goalFor('2026-12').hours`), 144, 'meta semanal legada 3 vira 3×4×12 = 144h');
+eq(run(`goalFor('2026-12').hours`), 72, 'meta semanal legada 3 vira 3×4×6 = 72h');
 
 /* ---------- filtro da lista: só RAS (v8.5) e período (v8.1) ---------- */
 eq(run(`[typeMatch('ras','ras'),typeMatch('normal','ras'),typeMatch('curso','ras'),typeMatch('ras','normal'),typeMatch('ras',''),typeMatch('curso','curso')]`), [true,false,false,false,true,true], 'filtro da lista: RAS é um só, sem ras-todos/especial');

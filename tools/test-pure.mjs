@@ -152,6 +152,34 @@ eq(run(`[goalData('2026-12').have,goalData('2026-12').met,goalData('2026-12').ne
 run(`state.settings.rasGoal={def:{mode:'hours',hours:12,cents:0},months:{}}`);
 eq(run(`[goalData('2026-12').have,goalData('2026-12').met]`), [720, true],
    'meta em horas: conta as 12h independente do valor (trânsito não acelera nem atrasa)');
+/* v8.8: widget da inicial — planejamento em RAS de 6h (dado real do Pablo:
+   duração inicial de 6h, sem RAS de 3h), sem bloco Ritmo */
+run(`state.settings.rasGoal={def:{mode:'money',hours:0,cents:120000},months:{}};state.shifts=[]`);
+eq(run(`[goalPlan(goalData('2026-12')).commonCents,goalPlan(goalData('2026-12')).transitCents,goalPlan(goalData('2026-12')).common,goalPlan(goalData('2026-12')).transit]`),
+   [6*3600,6*4000,Math.ceil(120000/(6*3600)),Math.ceil(120000/(6*4000))],
+   'planejamento meta valor: RAS de 6h comum/trânsito pelas taxas vigentes (6 comuns ou 5 trânsito p/ R$1.200 nas taxas do teste)');
+eq(run(`(()=>{const w=goalWidget('2026-12');return w.includes('Meta financeira')&&w.includes('Planejamento da meta')&&w.includes('6 RAS comuns')&&w.includes('5 RAS trânsito')&&w.includes('Configurações')&&w.includes('duração inicial de 6 horas')&&!w.includes('Ritmo')&&!w.includes('por dia')})()`), true,
+   'widget financeiro: planejamento 6h + Configurações, sem Ritmo/ritmo por dia');
+run(`state.settings.rasGoal={def:{mode:'hours',hours:96,cents:0},months:{}};
+     state.shifts=[{id:'w1',type:'ras',status:'Realizado',date:'2026-12-05',start:'07:00',end:'19:00'},
+                   {id:'w2',type:'ras',transito:true,status:'Previsto',date:'2026-12-20',start:'07:00',end:'13:00'}]`);
+eq(run(`[goalPlan(goalData('2026-12')).common,goalPlan(goalData('2026-12')).transit]`), [13,13],
+   'planejamento meta horas: faltam 78h = 13 RAS de 6h (comum ou trânsito, mesma contagem)');
+eq(run(`(()=>{const w=goalWidget('2026-12');return w.includes('Meta em horas')&&w.includes('13 RAS comuns')&&w.includes('1 RAS · 12h')&&w.includes('1 RAS · 6h')&&w.includes('18h')})()`), true,
+   'widget horas: chips realizados/previstos/total e equivalente em RAS de 6h');
+run(`state.settings.rasGoal={def:{mode:'hours',hours:12,cents:0},months:{}}`);
+eq(run(`[goalPlan(goalData('2026-12')),goalWidget('2026-12').includes('Meta batida'),goalWidget('2026-12').includes('Planejamento da meta')]`), [null,true,false],
+   'meta batida: conquista sem planejamento');
+eq(run(`[goalData(nowYM()).daysLeft,goalWidget(nowYM()).includes('gw-days'),goalData('2020-01').daysLeft,goalWidget('2020-01').includes('gw-days')]`).slice(1),
+   [true,null,false], 'chip de dias restantes só no mês corrente');
+run(`state.settings.rasGoal={def:{mode:'hours',hours:0,cents:0},months:{}}`);
+eq(run(`goalWidget('2026-12')`), '', 'sem meta: widget novo some');
+run(`state.settings.rasGoal={def:{mode:'hours',hours:96,cents:0},months:{},off:true}`);
+eq(run(`goalWidget('2026-12')`), '', 'Não quero meta: widget novo some');
+run(`delete state.settings.rasGoal.off;state.settings.hideValues=true`);
+eq(run(`goalWidget('2026-12').includes('R$ •••••')&&!goalWidget('2026-12').includes('216')`), true,
+   'esconder valores: widget mascara valores do planejamento');
+run(`state.settings.hideValues=false`);
 run(`delete state.settings.rasGoal;state.settings.weeklyGoal=2`);
 eq(run(`goalFor('2026-12').hours`), 0, 'meta semanal legada padrão (2) continua sem meta');
 run(`state.settings.weeklyGoal=3`);

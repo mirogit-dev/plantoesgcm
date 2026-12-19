@@ -262,6 +262,22 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .goal-head{display:flex;justify-content:space-between;align-items:center;gap:6px}.goal-edit{border:0;background:none;color:var(--accent);font:inherit;font-size:11px;font-weight:700;text-transform:none;letter-spacing:0;text-decoration:underline;text-underline-offset:3px;padding:2px 0}
 .goal-ok{color:var(--ok)}.goal-card .sub{line-height:1.5}
 #rasGoal .goal-card{margin:0 0 12px;box-shadow:none}#rasGoal .sub{margin-bottom:12px}
+/* v8.3 — Meta no topo do RAS a Receber: card aberto polido (só variáveis de tema) */
+#cardGoalRas .set-body{border-top:1px solid var(--line);padding-top:14px;gap:14px}
+#cardGoalRas .goal-invite{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+#cardGoalRas #rasGoal .goal-card{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
+#cardGoalRas .goal-card .kpi-ring{gap:16px}
+#cardGoalRas .goal-form{gap:14px}
+#cardGoalRas .goal-form .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cardGoalRas .goal-form .seg-btn{min-height:48px;border-radius:12px;padding:10px 8px}
+#cardGoalRas .goal-form input:not([type=checkbox]){min-height:52px;font-size:16px;border-radius:12px}
+#cardGoalRas .goal-info:has(#gInfo:empty){display:none}
+#cardGoalRas .goal-only{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;font-weight:600;cursor:pointer}
+#cardGoalRas .goal-only input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--accent)}
+#cardGoalRas .goal-note{margin:0;background:color-mix(in srgb,var(--accent) 5%,var(--panel));border-color:color-mix(in srgb,var(--accent) 18%,var(--line));line-height:1.5}
+#cardGoalRas .goal-actions{display:flex;gap:10px}
+#cardGoalRas .goal-actions .btn{min-height:48px;border-radius:12px}
+#cardGoalRas .goal-actions .btn.primary{flex:1}
 .goal-card .kpi-ring{margin-top:6px}.goal-card .ring{width:84px;height:84px}
 
 /* v3.8 — identificação de plantões normais trocados (cor própria via --swap, nos dois temas) */

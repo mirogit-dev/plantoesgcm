@@ -14,6 +14,7 @@ function setTheme(id){
  if(!stateLoaded){toast('Aguarde o app carregar.');return false}
  state.settings.theme=themeId(id);state.settings.themeUser=true;
  applyTheme(); /* prévia ao vivo + renderThemeBtn (applyTheme é envolvido abaixo) */
+ if(typeof renderHeader==='function')renderHeader(); /* saudação muda com o tema na hora (v9.6) */
  const ok=save();
  if(!ok)toast('Tema aplicado, mas não foi possível guardar a escolha neste aparelho.');
  /* sincroniza popup, seletor das Configurações e o resumo do card Aparência */

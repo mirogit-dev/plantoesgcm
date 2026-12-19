@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',avatar:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='9.5';
+const SCHEMA_VERSION=2,APP_VERSION='9.6';
 const MIN=60000,H=3600000,DAY=86400000;
 /* Tipos de cadastro (v8.5): Plantão Normal, RAS, Curso e Outros. O antigo tipo
    'especial' (RAS Especial) virou o marcador booleano `compulsorio` do RAS —
@@ -90,6 +90,15 @@ const THEMES=[
 const themeId=v=>v==='light'?'branco':v==='dark'?'azul':(THEMES.some(t=>t.id===v)?v:'branco');
 const themeInfo=v=>THEMES.find(t=>t.id===themeId(v));
 const currentTheme=()=>state.settings.themeUser?themeId(state.settings.theme):'branco';
+/* saudação por tema (v9.6, decisão do Pablo): ROMU/PMU saúdam com o prefixo do tema,
+   os demais como sempre (GCM). Só exibição: nome salvo/backup não mudam. Prefixo já
+   escrito no nome (GCM/PMU/ROMU e variações) é trocado, nunca empilhado; nome vazio
+   (ou só o prefixo) devolve '' p/ saudação sem prefixo solto. */
+const GREET_PREFIX={romu:'ROMU',pmu:'PMU'};
+function greetDisplayName(name,theme){
+ const nm=String(name==null?'':name).replace(/\s+/g,' ').trim()
+  .replace(/^(?:g\.?c\.?m\.?|p\.?m\.?u\.?|romu)(?=$|[\s.\-:–—])[\s.\-:–—]*/i,'').trim();
+ return nm?(GREET_PREFIX[themeId(theme)]||'GCM')+' '+nm:''}
 
 /* ---------- funções opcionais (v6.9, branch musegcm) ----------
    Core (sempre ativas, sem checkbox): home, register, backup, settings.

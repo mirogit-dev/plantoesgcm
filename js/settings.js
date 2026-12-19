@@ -51,7 +51,7 @@ function renderHeader(){
  const t=$('greetTitle'),m=$('greetMsg'),strip=$('heroStrip'),sub=$('heroSub');if(!t)return;
  const nm=state.settings.userName,hide=!!state.settings.hideValues;
  const eb=$('eyeBtn');if(eb){eb.innerHTML=hide?EYE_OFF:EYE_ON;eb.setAttribute('aria-pressed',String(hide));const l=hide?'Mostrar valores':'Esconder valores';eb.setAttribute('aria-label',l);eb.title=l}
- t.textContent=`${greeting()}, GCM${nm?' '+nm:''}.`;
+ const disp=greetDisplayName(nm,currentTheme());t.textContent=`${greeting()}${disp?', '+disp:''}.`;
  if(sub)sub.textContent=`Campos dos Goytacazes · ${ymLabel(nowYM()).toLowerCase()}`;
  if(typeof paintProfileAvatar==='function')paintProfileAvatar();
  if(!strip)return;

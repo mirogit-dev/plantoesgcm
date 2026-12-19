@@ -6,7 +6,7 @@ function curPay(){if(!state.settings.pay||!Array.isArray(state.settings.pay.prof
 
 /* linha de valor nos cartões de plantão RAS */
 function rasLine(s){
- if(s.type!=='ras'&&s.type!=='especial'||(s.status!=='Realizado'&&s.status!=='Previsto'))return '';
+ if(s.type!=='ras'||(s.status!=='Realizado'&&s.status!=='Previsto'))return '';
  const v=rasValue(s,curPay());if(!v)return '';
  return s.status==='Realizado'?`<div class="s-meta pay-line">${IC('coin')}<b>${fmtBRL(v)}</b> · recebe em ${ymShort(addMonths(ymOf(s.date),1))}</div>`:`<div class="s-meta pay-line muted">${IC('coin')}${fmtBRL(v)} previsto</div>`}
 
@@ -79,7 +79,7 @@ function openPayConfig(sel){
  ${pct('pyRisk','Risco de vida (%)',r.riskPct,'sobre o vencimento base')}
  ${money('pyFood','Vale alimentação (R$)',r.food,'mensal, pago junto com o vencimento')}
  <div class="form-group full"><span class="lbl">RAS (valor por hora)</span></div>
- ${money('pyRas','RAS padrão (R$/h)',r.rasRate,'vale para RAS e RAS Especial')}
+ ${money('pyRas','RAS padrão (R$/h)',r.rasRate,'vale para todo RAS, inclusive o compulsório')}
  ${money('pyTr','RAS trânsito '+IC('light')+' (R$/h)',r.rasTransit,'quando marcado “atividade no trânsito”')}
  <div class="form-group full"><span class="lbl">Adicional noturno (plantão normal de 24h)</span></div>
  ${pct('pyNight','Adicional noturno (%)',r.nightPct,'sobre a hora do vencimento base. Feito num mês, é pago no mês seguinte, como o RAS. 0 desliga')}
@@ -128,11 +128,11 @@ function moneyBars(bk,aria){
  return `<div class="chart-scroll"><svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${esc(aria)}"><line x1="${pl}" x2="${W-pr}" y1="${pt+ch}" y2="${pt+ch}" class="gl"/>${bars}</svg></div>`}
 function deltaHtml(a,b){const d=a-b;if(d===0&&a===0)return '<span class="muted">—</span>';const pc=b?Math.round(d/b*100):null;const cls=d>0?'up':d<0?'down':'';return `<span class="delta ${cls}">${d>0?'▲ +':d<0?'▼ −':'= '}${fmtBRL(Math.abs(d))}${pc===null?'':` (${d>0?'+':d<0?'−':''}${Math.abs(pc)}%)`}</span>`}
 function renderEarnStats(aa,bb){
- const pay=curPay(),z=()=>({c:0,n:0,m:0,tc:0,tn:0});let D=z(),P=z();
- for(const s of state.shifts){if(s.type!=='ras'&&s.type!=='especial')continue;const st=shiftInterval(s).start;if(st<aa||st>=bb)continue;
-  const b=s.status==='Realizado'?D:s.status==='Previsto'?P:null;if(!b)continue;const v=rasValue(s,pay);b.c+=v;b.n++;b.m+=shiftInterval(s).minutes;if(s.transito){b.tc+=v;b.tn++}}
+ const pay=curPay(),z=()=>({c:0,n:0,m:0,tc:0,tn:0,tm:0,cc:0,cn:0,cm:0});let D=z(),P=z();
+ for(const s of state.shifts){if(s.type!=='ras')continue;const st=shiftInterval(s).start;if(st<aa||st>=bb)continue;
+  const b=s.status==='Realizado'?D:s.status==='Previsto'?P:null;if(!b)continue;const v=rasValue(s,pay),mi=shiftInterval(s).minutes;b.c+=v;b.n++;b.m+=mi;if(s.transito){b.tc+=v;b.tn++;b.tm+=mi}if(s.compulsorio){b.cc+=v;b.cn++;b.cm+=mi}}
  const met=(l,v,s)=>`<div class="metric"><div class="label">${l}</div><div class="value">${v}</div>${s?`<div class="sub">${s}</div>`:''}</div>`;
- $('earnMetrics').innerHTML=met('RAS ganho',fmtBRL(D.c),`${D.n} realizado(s)`)+met('RAS previsto',fmtBRL(P.c),`${P.n} previsto(s)`)+met('Média por RAS',D.n?fmtBRL(D.c/D.n):'—','realizados')+met('Ganho por hora',D.m?fmtBRL(D.c/(D.m/60)):'—','média dos realizados')+met('RAS no trânsito '+IC('light'),fmtBRL(D.tc),`${D.tn} realizado(s)`);
+ $('earnMetrics').innerHTML=met('RAS ganho',fmtBRL(D.c),`${D.n} realizado(s)`)+met('RAS previsto',fmtBRL(P.c),`${P.n} previsto(s)`)+met('Média por RAS',D.n?fmtBRL(D.c/D.n):'—','realizados')+met('Ganho por hora',D.m?fmtBRL(D.c/(D.m/60)):'—','média dos realizados')+met('RAS no trânsito '+IC('light'),fmtBRL(D.tc),`${D.tn} realizado(s) · ${fmtH(D.tm)}`)+met('RAS compulsório '+IC('star'),fmtBRL(D.cc),`${D.cn} realizado(s) · ${fmtH(D.cm)}`);
  renderNightStats(aa,bb,pay);renderCursoStats(aa,bb);
  // últimos 6 meses (mês do serviço)
  const now=nowYM(),bk=[];for(let i=5;i>=0;i--){const ym=addMonths(now,-i),r=rasMonth(state.shifts,pay,ym);bk.push({label:ymShort(ym),r:r.done.cents,p:r.planned.cents,hi:ym===now,tip:ymLabel(ym)})}

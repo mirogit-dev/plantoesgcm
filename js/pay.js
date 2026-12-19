@@ -36,7 +36,8 @@ function sanitizePay(p){
 function profileFor(pay,ym){const ps=pay.profiles;let cur=ps[0];for(const r of ps){if(r.from<=ym)cur=r;else break}return cur}
 /* valor (centavos) de um plantão RAS; 0 para plantão normal. Usa os valores vigentes no mês em que o serviço foi feito. */
 function rasValue(s,pay){
- if(!s||(s.type!=='ras'&&s.type!=='especial'))return 0;
+ /* compulsório NÃO entra na conta: só o trânsito muda a taxa (v8.5) */
+ if(!s||s.type!=='ras')return 0;
  const mins=shiftInterval(s).minutes,pr=profileFor(pay,ymOf(s.date)),rate=s.transito?pr.rasTransit:pr.rasRate;
  return Math.round(mins*rate/60)}
 /* Janela de RAS paga no contracheque do mês P: por padrão, o RAS feito no mês anterior inteiro.
@@ -46,12 +47,15 @@ function rasCut(pay,P){const c=pay&&pay.cortes&&pay.cortes[P];return c&&ymOf(c)=
 function rasWindow(pay,P){const to=rasCut(pay,P),from=addDays(rasCut(pay,addMonths(P,-1)),1);return{from,to,custom:!!(pay&&pay.cortes&&(pay.cortes[P]||pay.cortes[addMonths(P,-1)]))}}
 function rasMonth(shifts,pay,ym){return rasRange(shifts,pay,ym+'-01',ymLast(ym))}
 function rasRange(shifts,pay,d0,d1){
- const z=()=>({cents:0,count:0,minutes:0,transitCount:0,transitCents:0,normalCount:0,normalCents:0});
+ const z=()=>({cents:0,count:0,minutes:0,transitCount:0,transitCents:0,transitMinutes:0,normalCount:0,normalCents:0,compCount:0,compCents:0,compMinutes:0});
  const r={done:z(),planned:z()};
- for(const s of shifts){if((s.type!=='ras'&&s.type!=='especial')||s.date<d0||s.date>d1)continue;
+ for(const s of shifts){if(s.type!=='ras'||s.date<d0||s.date>d1)continue;
   const b=s.status==='Realizado'?r.done:s.status==='Previsto'?r.planned:null;if(!b)continue;
-  const v=rasValue(s,pay);b.cents+=v;b.count++;b.minutes+=shiftInterval(s).minutes;
-  if(s.transito){b.transitCount++;b.transitCents+=v}else{b.normalCount++;b.normalCents+=v}}
+  const v=rasValue(s,pay),mi=shiftInterval(s).minutes;b.cents+=v;b.count++;b.minutes+=mi;
+  /* recortes se sobrepõem de propósito: compulsório + trânsito conta nos dois,
+     mas uma vez só no total acima */
+  if(s.transito){b.transitCount++;b.transitCents+=v;b.transitMinutes+=mi}else{b.normalCount++;b.normalCents+=v}
+  if(s.compulsorio){b.compCount++;b.compCents+=v;b.compMinutes+=mi}}
  return r}
 /* proporcional só no 1º mês em exercício: dias do primeiro dia de trabalho até o fim do mês ÷ 30 (comercial) ou ÷ dias reais */
 function startFactor(pay,ym){
@@ -110,4 +114,17 @@ function moneyInput(c){return (c/100).toLocaleString('pt-BR',{minimumFractionDig
 function parsePct(txt){const t=String(txt??'').trim().replace('%','').replace(',','.');if(t==='')return 0;const n=Number(t);return Number.isFinite(n)&&n>=0&&n<=100?Math.round(n*100)/100:null}
 function fmtPct(n){return String(n).replace('.',',')+'%'}
 function ymLabel(ym){const [y,m]=ym.split('-').map(Number);const s=new Date(y,m-1,1,12).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1)}
+/* variação objetiva entre dois meses de RAS (v8.5, comparativo recolhível):
+   percentual só com base válida (mês anterior > 0); valores escondidos não vazam */
+function rasVariationText(prevYm,prevCents,curYm,curCents,hide){
+ const de=ymLabel(prevYm).split(' ')[0].toLowerCase(),para=ymLabel(curYm).split(' ')[0].toLowerCase();
+ if(hide)return 'Variação oculta enquanto os valores estiverem escondidos.';
+ if(!(prevCents>0))return curCents>0
+  ?`De ${de} para ${para}: saiu de ${fmtBRL(0)} para ${fmtBRL(curCents)} — sem base para calcular percentual.`
+  :`De ${de} para ${para}: sem RAS nos dois meses.`;
+ const diff=curCents-prevCents;
+ if(diff===0)return `De ${de} para ${para}: sem variação no total (${fmtBRL(curCents)}).`;
+ const pc=Math.round(Math.abs(diff)/prevCents*100),verbo=diff>0?'aumento':'redução';
+ return pc<1?`De ${de} para ${para}: ${verbo} de menos de 1% (${fmtBRL(Math.abs(diff))}).`
+  :`De ${de} para ${para}: ${verbo} de ${pc}%.`}
 function ymShort(ym){const [y,m]=ym.split('-').map(Number);return new Date(y,m-1,1,12).toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}

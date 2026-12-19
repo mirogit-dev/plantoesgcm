@@ -6,7 +6,7 @@ function renderSwapBalance(){
  const row=s=>`<div class="swap-balance-row"><span>🔁 ${esc(s.swapWith||'Colega')} · ${fmtDate(s.date)}${s.swapReturnDate?' · devolução '+fmtDate(s.swapReturnDate):''}</span><button class="btn small ok" data-act="swapreturn" data-id="${esc(s.id)}">Marcar devolvida</button></div>`;
  $('swapBalance').innerHTML=xs.length?`<div class="swap-balance"><div class="card-head"><h3>🔁 Saldo de trocas</h3><span class="badge">${open.length} em aberto</span></div><div class="swap-balance-cols"><div><b>Devem a você (${owed.length})</b>${owed.length?owed.map(row).join(''):'<div class="muted">Nenhuma</div>'}</div><div><b>Você deve (${iOwe.length})</b>${iOwe.length?iOwe.map(row).join(''):'<div class="muted">Nenhuma</div>'}</div></div></div>`:'';
 }
-const LIST_TYPE_LABEL={'ras-todos':'RAS (todos)','ras':'RAS','especial':'RAS Especiais','normal':'Plantão Normal'};
+const LIST_TYPE_LABEL={'ras':'RAS','normal':'Plantão Normal','curso':'Curso','outros':'Outros'};
 function listPeriodRange(){return periodRange($('listPeriod').value,$('listFrom').value,$('listTo').value,isoDate(new Date()))}
 function renderListChips(q,type,status,range){
  const chips=[];
@@ -42,7 +42,8 @@ function renderStats(){
  const done=arr.filter(s=>s.status==='Realizado'),planned=arr.filter(s=>s.status==='Previsto'),notDone=arr.filter(s=>s.status==='Não realizado'),canc=arr.filter(s=>s.status==='Cancelado');
  const blk=arr.filter(isBlocking),rate=(done.length+notDone.length+canc.length)?Math.round(done.length/(done.length+notDone.length+canc.length)*100)+'%':'—';
  const met=(l,v,s='')=>`<div class="metric"><div class="label">${l}</div><div class="value">${v}</div>${s?`<div class="sub">${s}</div>`:''}</div>`;
- $('statsMetrics').innerHTML=met('Horas realizadas',fmtH(sum(done)))+met('Horas previstas',fmtH(sum(planned)))+met('Plantões realizados',done.length)+met('Plantões previstos',planned.length)+met('Normais',blk.filter(s=>s.type==='normal').length,'previstos + realizados')+met('RAS',blk.filter(s=>s.type==='ras').length)+met('RAS Especiais',blk.filter(s=>s.type==='especial').length)+met('Aproveitamento',rate,'realizados ÷ (realizados + cancelados + não realizados)')+met('Duração média',done.length?fmtH(sum(done)/done.length):'—','plantões realizados')+met('Cancelados / não realizados',canc.length+notDone.length);
+ const comp=blk.filter(isCompulsorio);
+ $('statsMetrics').innerHTML=met('Horas realizadas',fmtH(sum(done)))+met('Horas previstas',fmtH(sum(planned)))+met('Plantões realizados',done.length)+met('Plantões previstos',planned.length)+met('Normais',blk.filter(s=>s.type==='normal').length,'previstos + realizados')+met('RAS',blk.filter(s=>s.type==='ras').length,'previstos + realizados')+met('RAS compulsórios '+IC('star'),comp.length,comp.length?fmtH(sum(comp))+' previstos + realizados':'nenhum no período')+met('Aproveitamento',rate,'realizados ÷ (realizados + cancelados + não realizados)')+met('Duração média',done.length?fmtH(sum(done)/done.length):'—','plantões realizados')+met('Cancelados / não realizados',canc.length+notDone.length);
  const inc=s=>basis==='all'?isBlocking(s):basis==='real'?s.status==='Realizado':s.status==='Previsto',list=arr.filter(inc);
  // tendência
  const days=Math.round((bb-aa)/DAY),dm=dayMap(list,aa,bb),today=isoDate(new Date());let bk=[];

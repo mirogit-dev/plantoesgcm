@@ -38,7 +38,9 @@ const MIGRATIONS={
 function migrateState(src){
  const from=Number(src.schemaVersion)||1;
  if(from>SCHEMA_VERSION)throw Error('Dados criados por uma versão mais nova do app.');
- let s={shifts:src.shifts.slice(),settings:{...src.settings},fines:sanitizeFines(src.fines),book:sanitizeBook(src.book),tro:sanitizeTro(src.tro)};
+ /* v8.5: 'especial' antigo vira RAS + compulsorio já na carga (vale p/ estado
+    local, cópias internas e Desfazer, que passam todos por aqui) */
+ let s={shifts:src.shifts.map(migrateShiftType),settings:{...src.settings},fines:sanitizeFines(src.fines),book:sanitizeBook(src.book),tro:sanitizeTro(src.tro)};
  if(s.settings.modules!==undefined)s.settings.modules=sanitizeModules(s.settings.modules);
  s.settings.theme=s.settings.themeUser?themeId(s.settings.theme):'branco';/* migração de tema: light->branco, dark->azul; sem escolha, Branco */
  for(let v=from+1;v<=SCHEMA_VERSION;v++)if(MIGRATIONS[v])s=MIGRATIONS[v](s);
@@ -85,7 +87,7 @@ async function loadState(){
   catch(e){saveBlocked=true;alert('Seus dados foram criados por uma versão mais nova do app. Atualize o app para abri-los. Nada foi alterado.');throw e}
   integrity=recovered?'recuperado':(src.checksum?'ok':'legado');
   /* grava de volta se veio do localStorage, de recuperação ou de esquema antigo (gera checksum e versão) */
-  if(dbOK&&(src===lsRec||recovered||!src.checksum||(Number(src.schemaVersion)||1)<SCHEMA_VERSION)){try{await idbCommit(buildSnap())}catch(e){dbOK=false}}
+  if(dbOK&&(src===lsRec||recovered||!src.checksum||(Number(src.schemaVersion)||1)<SCHEMA_VERSION||src.shifts.some(x=>x&&x.type==='especial'))){try{await idbCommit(buildSnap())}catch(e){dbOK=false}}
   loadOK=true;
   if(recovered)setTimeout(()=>toast(`Os dados principais estavam danificados. Restauramos ${recovered}.`),600);
   else if(src===lsRec&&dbOK&&!okI)setTimeout(()=>toast('Dados migrados para o novo armazenamento (IndexedDB).'),600);

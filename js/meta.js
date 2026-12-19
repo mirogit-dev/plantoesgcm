@@ -57,7 +57,7 @@ function bindGoalForm(ym,{done,cancel}){
   state.settings.rasGoal=base;if(!save())return;renderAll();done()}}
 
 /* convite quando a função está ativa e não há meta no mês (v8.2); desligada, nada (v8.4) */
-function goalInvite(ym){if(goalOff())return '';return `<p class="goal-invite">Defina sua meta de ${esc(ymLabel(ym).split(' ')[0].toLowerCase())} — por quantidade de RAS ou por valor em R$. RAS e RAS Especial contam juntos.</p>`}
+function goalInvite(ym){if(goalOff())return '';return `<p class="goal-invite">Defina sua meta de ${esc(ymLabel(ym).split(' ')[0].toLowerCase())} — por quantidade de RAS ou por valor em R$. Todo RAS conta, inclusive o compulsório ⭐.</p>`}
 function goalSummary(ym){if(goalOff())return 'Meta desativada — toque para reativar';const g=goalFor(ym),goal=g.mode==='money'?(g.cents?mvGoal(g.cents):''):(g.qty?`${g.qty} RAS`:'');return goal?`Meta de ${ymLabel(ym).split(' ')[0].toLowerCase()}: ${goal}`:'Sem meta neste mês — toque para definir'}
 /* "Não quero meta" (v8.4): opção no card expansível; marcar desativa sem apagar
    def/months, desmarcar restaura o estado anterior (meta ou convite) */

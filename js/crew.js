@@ -8,7 +8,7 @@ function crewText(s,names,fmt,greet){
  const line=(n,i)=>fmt==='gcm'?`GCM ${n}`:fmt==='num'?`${i+1}. ${n}`:fmt==='marca'?`✅ ${n}`:fmt==='completa'?`${i+1}. GCM ${n}`:n;
  const body=names.map(line).join('\n');
  if(fmt==='completa'){const x=shiftInterval(s),hh=t=>t.endsWith(':00')?t.slice(0,2)+'h':t.replace(':','h');
-  return `${head.replace('guarnição de serviço','*guarnição de serviço*')}\n📅 ${cap(fmtDate(s.date,{weekday:'long',day:'2-digit',month:'2-digit'}))} · ${hh(s.start)} às ${hh(s.end)}${x.end-x.start>0&&new Date(x.end).getDate()!==new Date(x.start).getDate()?' (dia seguinte)':''}\n${s.location?`📍 ${s.location}\n`:''}\n${body}`}
+  return `${head.replace('guarnição de serviço','*guarnição de serviço*')}\n📅 ${cap(fmtDate(s.date,{weekday:'long',day:'2-digit',month:'2-digit'}))} · ${hh(s.start)} às ${hh(s.end)}${x.end-x.start>0&&new Date(x.end).getDate()!==new Date(x.start).getDate()?' (dia seguinte)':''}\n${isCompulsorio(s)?'⭐ RAS compulsório\n':''}${s.location?`📍 ${s.location}\n`:''}\n${body}`}
  return `${head}\n${body}`}
 function openCrewDialog(id){
  const s=state.shifts.find(x=>x.id===id);if(!s)return;

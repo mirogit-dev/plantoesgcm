@@ -1,9 +1,13 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='8.4';
+const SCHEMA_VERSION=2,APP_VERSION='8.5';
 const MIN=60000,H=3600000,DAY=86400000;
-const TYPES={normal:{label:'Plantão Normal',icon:'🛡️',color:'var(--normal)'},ras:{label:'RAS',icon:'🚓',color:'var(--ras)'},especial:{label:'RAS Especial',icon:'⭐',color:'var(--especial)'},curso:{label:'Curso',icon:'🎓',color:'var(--curso)'},outros:{label:'Outros',icon:'📌',color:'var(--outros)'}};
+/* Tipos de cadastro (v8.5): Plantão Normal, RAS, Curso e Outros. O antigo tipo
+   'especial' (RAS Especial) virou o marcador booleano `compulsorio` do RAS —
+   ver migrateShiftType abaixo. settings.includeSpecial é legado ignorado desde
+   a v8.2 e só continua no estado/backup por compatibilidade. */
+const TYPES={normal:{label:'Plantão Normal',icon:'🛡️',color:'var(--normal)'},ras:{label:'RAS',icon:'🚓',color:'var(--ras)'},curso:{label:'Curso',icon:'🎓',color:'var(--curso)'},outros:{label:'Outros',icon:'📌',color:'var(--outros)'}};
 const isCurso=s=>!!s&&s.type==='curso';
 /* curso e outros são compromissos avulsos: fora de horas, vencimentos, estatísticas de plantão e regra de descanso */
 const isAvulso=s=>!!s&&(s.type==='curso'||s.type==='outros');
@@ -42,11 +46,25 @@ function sortedShifts(arr,desc){const r=[...arr].sort((a,b)=>shiftInterval(a).st
 function minutesIn(s,a,b){const x=shiftInterval(s);return Math.max(0,Math.min(x.end,b)-Math.max(x.start,a))/MIN}
 function overlaps(s,a,b){const x=shiftInterval(s);return x.start<b&&x.end>a}
 function dayMap(list,a,b){const m=new Map();for(const s of list){if(!isBlocking(s))continue;const x=shiftInterval(s);let c=Math.max(x.start,a);const end=Math.min(x.end,b);while(c<end){const nd=new Date(c);nd.setHours(24,0,0,0);const nx=Math.min(nd.getTime(),end);const k=isoDate(new Date(c));let e=m.get(k);if(!e){e={r:0,p:0};m.set(k,e)}e[s.status==='Realizado'?'r':'p']+=(nx-c)/MIN;c=nx}}return m}
-/* RAS e RAS Especial contam juntos na meta (v8.2): especial é RAS compulsório, mesma coisa */
-function countsRas(s){return s.type==='ras'||s.type==='especial'}
-/* ---------- filtro da lista de plantões (v8.1) ---------- */
-/* 'ras-todos' junta RAS + RAS Especial (ambos são RAS); demais valores = tipo gravado */
-function typeMatch(shiftType,filter){if(!filter)return true;if(filter==='ras-todos')return shiftType==='ras'||shiftType==='especial';return shiftType===filter}
+/* ---------- RAS compulsório (v8.5): marcador, não tipo ----------
+   `compulsorio:true` só existe em plantão RAS, é independente de `transito`
+   (pode ser os dois) e NÃO muda o valor — quem muda é o trânsito.
+   Migração: registro antigo/backup com type:'especial' vira RAS + compulsorio,
+   sem perder nenhum campo. Aplicada na carga local (storage.migrateState, que
+   cobre cópias internas/Desfazer), na importação de backup (validateBackup
+   aceita 'especial' e converte) e defensivamente no formulário/exportação. */
+function migrateShiftType(s){
+ if(!s||typeof s!=='object')return s;
+ if(s.type==='especial')return{...s,type:'ras',compulsorio:true};
+ if(s.type==='ras')return{...s,compulsorio:!!s.compulsorio};
+ if('compulsorio' in s)return{...s,compulsorio:false};/* marcador só vale no RAS */
+ return s}
+const isCompulsorio=s=>!!s&&s.type==='ras'&&!!s.compulsorio;
+function countsRas(s){return !!s&&s.type==='ras'}
+/* ---------- filtro da lista de plantões (v8.1; simplificado na v8.5) ---------- */
+/* filtro = tipo gravado ('' = todos). 'ras-todos'/'especial' saíram da tela:
+   todo RAS já é um só, compulsório é só o selo. */
+function typeMatch(shiftType,filter){return !filter||shiftType===filter}
 /* período por data de INÍCIO do plantão (mesma base do agrupamento por mês), limites inclusivos.
    Retorna {from,to} em ISO (null = aberto) ou null = sem filtro de período. */
 function periodRange(preset,de,ate,todayIso){

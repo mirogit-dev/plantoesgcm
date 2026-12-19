@@ -38,7 +38,7 @@ function removeMark(id){const m=getMarks().find(x=>x.id===id);if(!m)return;
  state.settings.rasMarks=getMarks().filter(x=>x.id!==id);if(save()){renderAll();toast('Marcador removido.')}}
 /* transforma o marcador em plantão RAS (Previsto), avisando se houver conflito */
 function markToRas(id){const m=getMarks().find(x=>x.id===id);if(!m)return;
- const me=cleanName(state.settings.userName),s={id:uid(),type:'ras',date:m.date,start:m.start,end:m.end,location:m.location||'',description:'',status:'Previsto',notes:'',team:cleanTeam(me?[me]:[]),transito:!!m.transito,swap:false,swapDirection:'',swapWith:'',swapReturnDate:'',swapReturned:false,owner:state.settings.userName||undefined};
+ const me=cleanName(state.settings.userName),s={id:uid(),type:'ras',date:m.date,start:m.start,end:m.end,location:m.location||'',description:'',status:'Previsto',notes:'',team:cleanTeam(me?[me]:[]),transito:!!m.transito,compulsorio:false,swap:false,swapDirection:'',swapWith:'',swapReturnDate:'',swapReturned:false,owner:state.settings.userName||undefined};
  const cf=getConflicts([...state.shifts,s]).filter(c=>c.a.id===s.id||c.b.id===s.id);
  if(cf.length){const msg=cf.slice(0,4).map(c=>'• '+alertText(c).title+': '+alertText(c).desc).join('\n\n');if(!confirm('Atenção: este RAS gera alerta(s):\n\n'+msg+'\n\nDeseja marcar mesmo assim?'))return}
  state.shifts=[...state.shifts,s];state.settings.rasMarks=getMarks().filter(x=>x.id!==id);

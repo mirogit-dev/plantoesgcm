@@ -119,7 +119,7 @@ function printSheet(s){
  const me=s.owner||state.settings.userName,x=shiftInterval(s),t=TYPES[s.type],team=cleanTeam(s.team),html=noteHtml(s);
  const row=(l,v)=>v?`<div class="pr-row"><span>${l}</span><b>${esc(v)}</b></div>`:'';
  return `<div class="pr-head"><div><h1>Anotações</h1><div class="pr-sub">Guarda Civil Municipal · Campos dos Goytacazes</div></div><div class="pr-by">${me?`GCM ${esc(me)}`:''}</div></div>
- <div class="pr-grid">${row('Data',cap(fmtDate(s.date,{weekday:'long',day:'2-digit',month:'long',year:'numeric'})))}${row('Horário',`${s.start} às ${s.end} (${fmtH(x.minutes)})`)}${row('Tipo',t.label+(s.transito&&s.type!=='normal'?' · Trânsito':''))}${row('Situação',s.status)}${row('Local',s.location)}${row('Descrição',s.description)}${row('Grupamento',team.map(n=>'GCM '+n).join(', '))}</div>
+ <div class="pr-grid">${row('Data',cap(fmtDate(s.date,{weekday:'long',day:'2-digit',month:'long',year:'numeric'})))}${row('Horário',`${s.start} às ${s.end} (${fmtH(x.minutes)})`)}${row('Tipo',t.label+(isCompulsorio(s)?' compulsório ⭐':'')+(s.transito&&s.type==='ras'?' · Trânsito':''))}${row('Situação',s.status)}${row('Local',s.location)}${row('Descrição',s.description)}${row('Grupamento',team.map(n=>'GCM '+n).join(', '))}</div>
  <div class="pr-body rt-view">${html||'<p><i>Sem anotações.</i></p>'}</div>
  <div class="pr-sign"><div></div><span>${me?`GCM ${esc(me)}`:'Assinatura'}</span></div>
  <div class="pr-foot">Emitido em ${new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>`}
@@ -133,7 +133,7 @@ function openReader(id){
  const s=state.shifts.find(v=>v.id===id);if(!s)return;
  const x=shiftInterval(s),t=TYPES[s.type];
  const close=openModal(`<div class="modal-head"><h2>📄 Anotações</h2><button class="icon-btn" id="rdClose" aria-label="Fechar">×</button></div>
- <div class="rd-meta"><div class="s-title">${esc(s.description||t.label)}<span class="badge t-${s.type}">${t.svg}${t.label}</span></div><div class="s-meta">${esc(fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}))} · ${s.start}–${s.end} · ${esc(s.location||'Local não informado')}</div>${gcmChips(s.team,s.owner)}</div>
+ <div class="rd-meta"><div class="s-title">${esc(s.description||t.label)}<span class="badge t-${s.type}">${t.svg}${t.label}</span>${compBadge(s)}${s.transito&&s.type==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':''}</div><div class="s-meta">${esc(fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}))} · ${s.start}–${s.end} · ${esc(s.location||'Local não informado')}</div>${gcmChips(s.team,s.owner)}</div>
  <div class="rt-view rd-body">${noteHtml(s)||'<p class="muted">Nenhuma anotação neste plantão.</p>'}</div>
  <div class="form-actions"><button class="btn primary" id="rdPrint">${IC('print')}Imprimir</button><button class="btn" id="rdEdit">${IC('edit')}Editar</button><button class="btn" id="rdCancel">Fechar</button></div>`);
  $('rdClose').onclick=close;$('rdCancel').onclick=close;$('rdPrint').onclick=()=>printOccurrence(s);$('rdEdit').onclick=()=>{close();openShiftForm(id)}}

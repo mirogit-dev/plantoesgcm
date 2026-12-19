@@ -409,20 +409,23 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .home-hero{display:grid;gap:0;margin-bottom:14px}
 /* v9.2 — banner do tema (img/temas/banner-<tema>.webp, arte do ChatGPT): véu escuro à
    esquerda p/ saudação ler, desenho à direita; se a imagem faltar, gradiente da marca segura */
-.hero-banner{position:relative;display:flex;align-items:center;gap:14px;min-height:104px;padding:16px;border-radius:18px 18px 0 0;color:#fff;overflow:hidden;background-color:var(--brand);background-image:linear-gradient(100deg,#00000059 0%,#00000026 55%,transparent 80%),var(--banner-tema),var(--grad-brand);background-size:auto,cover,auto;background-position:center,center,center;background-repeat:no-repeat;border:1px solid color-mix(in srgb,var(--brand) 60%,var(--line));border-bottom:3px solid var(--gold)}
+/* v9.4: borda grossa pegando todo o card (banner+faixa), pedido do Pablo */
+.hero-banner{position:relative;display:flex;align-items:center;gap:14px;min-height:104px;padding:16px;border-radius:20px 20px 0 0;color:#fff;overflow:hidden;background-color:var(--brand);background-image:linear-gradient(100deg,#00000059 0%,#00000026 55%,transparent 80%),var(--banner-tema),var(--grad-brand);background-size:auto,cover,auto;background-position:center,center,center;background-repeat:no-repeat;border:3px solid color-mix(in srgb,var(--gold) 82%,var(--brand));border-bottom:0}
+.home-hero:has(.hero-strip.hidden) .hero-banner{border-radius:20px;border-bottom:3px solid color-mix(in srgb,var(--gold) 82%,var(--brand))}
 [data-theme="branco"] .hero-banner{color:var(--text);background-image:linear-gradient(100deg,#ffffff73 0%,#ffffff2e 55%,transparent 80%),var(--banner-tema),var(--grad-brand)}
 [data-theme="branco"] .hero-greet h1{color:var(--text);-webkit-text-fill-color:var(--text);text-shadow:0 1px 10px #ffffffb3}
 [data-theme="branco"] .hero-sub{color:var(--muted)}
 [data-theme="branco"] .hero-photo{background:#ffffff8c;border-color:#12365f33;box-shadow:0 8px 20px #20304a26}
 .hero-photo{width:76px;height:76px;flex:none;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,#fff 14%,transparent);border:2px solid #ffffff59;box-shadow:0 8px 20px #0005;overflow:hidden}
+.hero-photo>*{grid-area:1/1;min-width:0;min-height:0}
 .hero-photo .hero-shield{font-size:34px;line-height:1}
 .hero-photo img{width:100%;height:100%;display:block}
 .hero-photo .hero-photo-img{object-fit:cover;object-position:center}
 .hero-photo .hero-emblem-img{object-fit:contain;padding:5px;box-sizing:border-box;filter:drop-shadow(0 4px 10px #0006)}
 .hero-greet{min-width:0;flex:1}
-.hero-greet h1{color:#fff;font-size:clamp(24px,6.4vw,34px);overflow-wrap:anywhere}
+.hero-greet h1{color:#fff;font-size:clamp(23px,6vw,34px);line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}
 .hero-sub{margin:4px 0 0;color:#ffffffc9;font-size:13.5px;overflow-wrap:anywhere}
-.hero-strip{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:13px 16px;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;box-shadow:var(--shadow);text-align:left;cursor:pointer}
+.hero-strip{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:13px 16px;background:var(--panel);border:3px solid color-mix(in srgb,var(--gold) 82%,var(--brand));border-top:3px solid color-mix(in srgb,var(--gold) 82%,var(--brand));border-radius:0 0 20px 20px;box-shadow:var(--shadow);text-align:left;cursor:pointer}
 .hero-prev{display:flex;flex-direction:column;gap:1px;min-width:0}
 .hero-prev small{color:var(--muted);font-size:11.5px;font-weight:650;letter-spacing:.02em;white-space:nowrap}
 .hero-prev b{font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -435,7 +438,7 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .profile-photo-prev{background:var(--panel2);border-color:var(--line);box-shadow:none}
 .profile-photo-txt{display:grid;gap:8px;min-width:0;flex:1}
 .profile-photo-txt .form-actions{margin:0;flex-wrap:wrap}
-@media(max-width:420px){.hero-banner{min-height:96px;padding:14px;gap:12px}.hero-photo{width:68px;height:68px;border-radius:16px}.hero-strip{padding:12px 14px;gap:10px}.hero-prev b{font-size:19px}.hero-link{padding:8px 12px;font-size:13.5px}}
+@media(max-width:420px){.hero-banner{min-height:96px;padding:14px;gap:12px}.hero-photo{width:64px;height:64px;border-radius:16px}.hero-greet h1{font-size:clamp(21px,5.8vw,26px)}.hero-sub{font-size:12.5px}.hero-strip{padding:12px 14px;gap:10px}.hero-prev b{font-size:19px}.hero-link{padding:8px 12px;font-size:13.5px}}
 /* v9 — barra da meta: realizado (principal) + previsto (segmento claro) */
 .gw-bar{display:flex}
 .gw-bar i{border-radius:0}

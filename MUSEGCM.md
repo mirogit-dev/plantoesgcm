@@ -314,3 +314,15 @@ Pedido do Pablo (2026-12-18, protótipo clicável aprovado): a configuração da
 
 ## Como testar (v8.2)
 Rodapé Versão 8.2 → RAS a Receber: card 🎯 Meta de RAS expansível (sem meta, convite; definir por quantidade e por valor; "só este mês" em mês navegado); Configurações sem card da meta; inicial com widget sem Ajustar; ocultar RAS a Receber nas Funções ⇒ widget some da inicial; RAS Especial realizado/previsto entrando na conta da meta.
+
+# v8.3 — Meta de RAS no topo + card aberto polido
+
+Pedido do Pablo (2026-12-18, após testar a 8.2 no celular): subir o card da Meta para o topo da tela RAS a Receber e polir o layout do card aberto. Versão **8.3** (`?v=67`, cache `plantoes-gcm-v67`). Só posição + visual/texto; nenhuma regra da 8.2 mudou (contagem unificada, convite sem meta, widget inicial, função oculta).
+
+- **Posição**: `#cardGoalRas` logo abaixo do seletor de mês (`nav-card`) e antes do hero "RAS A RECEBER" — o seletor fica no topo porque a meta depende do mês navegado.
+- **Convite curto**: sem meta, o texto virou "Defina sua meta de dezembro — por quantidade de RAS ou por valor em R$. RAS e RAS Especial contam juntos." (antes mandava "expandir este card" já expandido e repetia o resumo). Vira texto de apoio discreto (`.goal-invite`, `--muted`).
+- **Card aberto** (CSS escopado em `#cardGoalRas`, só variáveis de tema — vale nos 5 temas): divisor sob o cabeçalho, respiro maior; progresso (anel + faltam X) em bloco `--panel2` com borda arredondada; segmented Quantidade/Valor em grade 2 colunas iguais (48px); campo com 52px/fonte 16px; estimativa (`#gInfo`) some quando vazia em vez de deixar buraco; "Valer só para este mês" em linha tocável de 48px com checkbox 20px alinhado (`accent-color:var(--accent)`); notice final mais curta e leve ("Conta pelo mês do serviço… Em branco (ou 0), fica sem meta."); ações com Salvar ocupando a largura restante.
+- Testes: check verde, puros **47/47** (asserção do convite atualizada p/ o texto novo), backup **71/71**.
+
+## Como testar (v8.3)
+Rodapé Versão 8.3 → RAS a Receber: card 🎯 Meta logo abaixo do mês, antes dos valores; abrir sem meta (convite curto + formulário) e com meta (anel no bloco); conferir em tema claro e escuro.

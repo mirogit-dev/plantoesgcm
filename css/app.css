@@ -348,3 +348,11 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 #page-fines .section-head{flex-wrap:wrap;align-items:flex-start}#page-fines .section-head .btn{white-space:nowrap}
 
 .fn-share{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:12.5px;padding:4px 6px;border-radius:8px;cursor:pointer}.fn-share:hover,.fn-share:focus-visible{background:var(--panel2);color:var(--text)}.fs-opts{display:flex;flex-wrap:wrap;gap:8px 14px}.fs-opts label{display:flex;gap:6px;align-items:center;font-size:13.5px;font-weight:500}
+
+/* valores do RAS (v8.7): mesmo padrão do card Meta */
+#cardRasRates .set-body{border-top:1px solid var(--line);padding-top:14px;gap:14px}
+#cardRasRates .rr-rates-form{gap:14px}
+#cardRasRates .rr-rates-form input{min-height:52px;font-size:16px;border-radius:12px}
+#cardRasRates .rr-rates-note{margin:0}
+#cardRasRates .rr-rates-actions{display:flex;gap:8px}
+#cardRasRates .rr-rates-actions .btn{flex:1;min-height:48px}

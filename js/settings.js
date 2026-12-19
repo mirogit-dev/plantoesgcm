@@ -16,7 +16,7 @@ function enterSettings(){
 function leaveSettings(){setCards().forEach(c=>{c.open=false})}
 function renderSettings(){
  const s=state.settings,set=(id,v)=>{$(id).textContent=v};
- set('sumProfile',s.userName?`Nome de guerra: ${s.userName}`:'Nome de guerra não informado');
+ set('sumProfile',(s.userName?`Nome de guerra: ${s.userName}`:'Nome de guerra não informado')+(typeof profilePhoto==='function'&&profilePhoto()?' · foto neste aparelho':''));
  const tid=currentTheme();document.querySelectorAll('[data-theme-opt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeOpt===tid)));set('sumTheme',`Tema: ${themeInfo(tid).label}`);
  set('sumRest',`Descanso mínimo: ${String(s.restHours).replace('.',',')}h`);
  const own=String(s.holidaysExtra||'').split('\n').filter(l=>l.trim()).length;
@@ -48,20 +48,28 @@ function greeting(){const h=new Date().getHours();return h>=5&&h<12?'Bom dia':h>
 const EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.2-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function renderHeader(){
- const t=$('greetTitle'),m=$('greetMsg');if(!t||!m)return;
- const nm=state.settings.userName,hide=!!state.settings.hideValues,mv=c=>hide?'<span class="money">R$ •••••</span>':null;
+ const t=$('greetTitle'),m=$('greetMsg'),strip=$('heroStrip'),sub=$('heroSub');if(!t)return;
+ const nm=state.settings.userName,hide=!!state.settings.hideValues;
  const eb=$('eyeBtn');if(eb){eb.innerHTML=hide?EYE_OFF:EYE_ON;eb.setAttribute('aria-pressed',String(hide));const l=hide?'Mostrar valores':'Esconder valores';eb.setAttribute('aria-label',l);eb.title=l}
  t.textContent=`${greeting()}, GCM${nm?' '+nm:''}.`;
- let html;
- if(!moduleOn('pay')){m.innerHTML='Sua agenda de plantões, RAS e folgas em um só lugar.';return}
+ if(sub)sub.textContent=`Campos dos Goytacazes · ${ymLabel(nowYM()).toLowerCase()}`;
+ if(typeof paintProfilePhoto==='function')paintProfilePhoto();
+ if(!strip)return;
+ const pay=nextPayDate(isoDate(new Date()));
+ const venc=fmtDate(pay.date),dias=pay.days===0?'hoje':pay.days===1?'amanhã':pay.days+' dias';
+ const col=(l,v,cls)=>`<span class="hero-col"><small>${l}</small><b class="${cls||''}">${v}</b></span>`;
+ if(!moduleOn('pay')){strip.classList.add('hidden');if(m)m.textContent='Sua agenda de plantões, RAS e folgas em um só lugar.';return}
+ strip.classList.remove('hidden');
  try{
-  const now=nowYM(),st=statement(state.shifts,curPay(),now,now),go='<button type="button" class="greet-link" data-go="pay">Vencimentos</button>';
-  html=st.beforeStart?`Seus vencimentos começam em ${esc(monthName(addMonths(st.start?ymOf(st.start):now,0)))}. Saiba mais em ${go}.`
-   :`Você tem cerca de ${mv()||`<span class="money">${fmtBRL(st.net)}</span>`} para receber esse mês. Saiba mais em ${go}.`;
-  const d=st.rasNext.done.cents;
-  if(d>0)html+=st.rasSplit?`<span class="greet-ras">${IC('car')}RAS de ${monthName(now)}: ${hide?'R$ •••••':fmtBRL(d)} feitos. Até ${fmtDate(st.rasSplit.cut).slice(0,5)} pagos em ${monthName(st.rasNextMonth)}; o restante, em ${monthName(addMonths(st.rasNextMonth,1))}.</span>`:`<span class="greet-ras">${IC('car')}RAS de ${monthName(now)}: ${hide?'R$ •••••':fmtBRL(d)} feitos, pagos em ${monthName(st.rasNextMonth)}.</span>`
- }catch(e){html='Bem-vindo ao seu app de plantões.'}
- m.innerHTML=html}
+  const now=nowYM(),st=statement(state.shifts,curPay(),now,now);
+  const prev=st.beforeStart?'—':hide?'R$ •••••':fmtBRL(st.net);
+  strip.innerHTML=col('Previsão do mês',prev,'hero-money')+col('Vencimento',venc)+col('Dias restantes',dias);
+  let html='';
+  if(st.beforeStart)html=`Seus vencimentos começam em ${esc(monthName(st.start?ymOf(st.start):now))}. Toque na faixa para abrir Vencimentos.`;
+  else{const d=st.rasNext.done.cents;
+   if(d>0)html=st.rasSplit?`<span class="greet-ras">${IC('car')}RAS de ${monthName(now)}: ${hide?'R$ •••••':fmtBRL(d)} feitos. Até ${fmtDate(st.rasSplit.cut).slice(0,5)} pagos em ${monthName(st.rasNextMonth)}; o restante, em ${monthName(addMonths(st.rasNextMonth,1))}.</span>`:`<span class="greet-ras">${IC('car')}RAS de ${monthName(now)}: ${hide?'R$ •••••':fmtBRL(d)} feitos, pagos em ${monthName(st.rasNextMonth)}.</span>`}
+  if(m)m.innerHTML=html;
+ }catch(e){strip.innerHTML=col('Previsão do mês','—')+col('Vencimento',venc)+col('Dias restantes',dias);if(m)m.textContent=''}}
 let nameOpen=false,nameSkipped=false,nameWait=false;
 function askName(){
  if(nameOpen||nameSkipped||state.settings.userName)return;

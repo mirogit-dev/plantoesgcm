@@ -13,6 +13,10 @@
      (incl. convertida ×12 testando 8.6–8.8) não é re-migrada.
    - Estimativas sempre pelo RAS COMUM: rasRate vigente do perfil do mês
      (valor/hora comum, sem trânsito e sem média do mês).
+   - v9 (Pablo, 19/12): a CONCLUSÃO da meta conta SÓ o realizado — previsto
+     pode ser cancelado/não concluído. %/anel/barra principal/faltam/
+     planejamento saem do realizado; o previsto segue visível como informação
+     (chips, segmento claro na barra e "o previsto cobre, falta realizar").
    - Sem rasGoal (app antigo), usa a meta semanal anterior × 4 × 6h como ponto de partida. */
 const GOAL_RAS_HOURS=6,GOAL_MAX_HOURS=744;
 function sanitizeGoalCfg(g){g=g||{};
@@ -31,21 +35,27 @@ function goalData(ym){
  const rm=rasMonth(state.shifts,pay,ym),dc=rm.done.cents,pc=rm.planned.cents;
  const pr=profileFor(pay,ym),rate=pr.rasRate,transitRate=pr.rasTransit; /* RAS comum: sem trânsito, sem média do mês */
  const off=goalOff(),money=cfg.mode==='money';
- const goal=off?0:(money?cfg.cents:cfg.hours*60),have=money?dc+pc:dMin+pMin,missing=Math.max(0,goal-have);
- /* need = horas que ainda faltam (nos dois modos), pela taxa do RAS comum */
+ /* v9: have = SÓ realizado (conclusão); planned é informação à parte */
+ const goal=off?0:(money?cfg.cents:cfg.hours*60),have=money?dc:dMin,planned=money?pc:pMin;
+ const missing=Math.max(0,goal-have);
+ /* need = horas que ainda faltam do realizado (nos dois modos), taxa do RAS comum */
  const need=money?(missing&&rate?Math.ceil(missing/rate):0):Math.ceil(missing/60);
  const daysLeft=ym===nowYM()?daysInMonth(ym)-new Date().getDate()+1:null;
- return{cfg,off,money,goal,have,missing,need,dq,pq,dMin,pMin,dc,pc,rate,transitRate,daysLeft,met:goal>0&&missing===0,pct:goal?Math.min(1,have/goal):0}}
+ const met=goal>0&&have>=goal;
+ return{cfg,off,money,goal,have,planned,haveAll:have+planned,missing,need,dq,pq,dMin,pMin,dc,pc,rate,transitRate,daysLeft,met,
+  covers:!met&&goal>0&&planned>=missing,pct:goal?Math.min(1,have/goal):0,
+  pctPlanned:goal?Math.min(planned,missing)/goal:0}}
 const mvGoal=c=>state.settings.hideValues?'R$ •••••':fmtBRL(c);
 function goalCard(ym){
  ym=ym||nowYM();const d=goalData(ym),mes=ymLabel(ym).split(' ')[0].toLowerCase();
  const head=`<div class="label goal-head">Meta · ${mes}</div>`;
  if(!d.goal)return '';
  let big,txt;
+ const cover=d.covers?`<br>O previsto cobre o que falta — falta realizar.`:'';
  if(d.money){big=Math.round(d.pct*100)+'%';
-  txt=(d.met?`<b class="goal-ok">Meta batida 🎯</b>${d.have>d.goal?` (+${mvGoal(d.have-d.goal)})`:''}`:`Faltam <b>${mvGoal(d.missing)}</b> ≈ <b>${d.need}h</b> de RAS`)+`<br>${mvGoal(d.have)} de ${mvGoal(d.goal)}<br>${mvGoal(d.dc)} realizado · ${mvGoal(d.pc)} previsto`}
+  txt=(d.met?`<b class="goal-ok">Meta batida 🎯</b>${d.have>d.goal?` (+${mvGoal(d.have-d.goal)})`:''}`:`Faltam <b>${mvGoal(d.missing)}</b> ≈ <b>${d.need}h</b> de RAS`)+cover+`<br>${mvGoal(d.have)} realizados de ${mvGoal(d.goal)}<br>${mvGoal(d.pc)} previsto (só conta quando realizar)`}
  else{big=`${fmtGoalH(d.have)}/${fmtGoalH(d.goal)}`;
-  txt=(d.met?`<b class="goal-ok">Meta batida 🎯</b>${d.have>d.goal?` (+${fmtGoalH(d.have-d.goal)})`:''}`:`Faltam <b>${fmtGoalH(d.missing)}</b> de RAS`)+`<br>${fmtGoalH(d.dMin)} realizada(s) · ${fmtGoalH(d.pMin)} prevista(s)`+(d.dc+d.pc?`<br>≈ ${mvGoal(d.dc+d.pc)} em RAS`:'')}
+  txt=(d.met?`<b class="goal-ok">Meta batida 🎯</b>${d.have>d.goal?` (+${fmtGoalH(d.have-d.goal)})`:''}`:`Faltam <b>${fmtGoalH(d.missing)}</b> de RAS`)+cover+`<br>${fmtGoalH(d.dMin)} realizadas de ${fmtGoalH(d.goal)} · ${fmtGoalH(d.pMin)} previstas (só contam quando realizar)`+(d.dc?`<br>≈ ${mvGoal(d.dc)} em RAS realizado`:'')}
  return `<div class="kpi card goal-card">${head}<div class="kpi-ring">${ring(d.pct,d.met?'var(--ok)':'var(--ras)',big,'meta de RAS no mês')}<div class="sub">${txt}</div></div></div>`}
 
 /* ---------- widget da Meta na tela inicial (v8.8) ----------
@@ -72,14 +82,15 @@ function goalWidget(ym){
  const restTxt=d.met?'meta alcançada':(d.money?`${mvGoal(d.missing)} restantes`:`${fmtGoalH(d.missing)} restantes`);
  const totalTxt=d.money?mvGoal(d.dc+d.pc):fmtGoalH(d.dMin+d.pMin);
  const plan=goalPlan(d);
- const planHtml=d.met?`<div class="gw-plan gw-met"><b>Meta batida 🎯</b><span>${d.have>d.goal?'Você passou da meta em '+(d.money?mvGoal(d.have-d.goal):fmtGoalH(d.have-d.goal))+'.':'Realizado + previsto já alcançam a meta.'}</span></div>`
+ const coverHtml=d.covers?`<div class="gw-cover">Faltam <b>${d.money?mvGoal(d.missing):fmtGoalH(d.missing)}</b> — o previsto cobre, falta realizar.</div>`:'';
+ const planHtml=d.met?`<div class="gw-plan gw-met"><b>Meta batida 🎯</b><span>${d.have>d.goal?'Você passou da meta em '+(d.money?mvGoal(d.have-d.goal):fmtGoalH(d.have-d.goal))+' só com o realizado.':'Meta alcançada só com o realizado.'}</span></div>`
   :plan?`<div class="gw-plan"><div class="gw-plan-t">Planejamento da meta</div><div class="gw-plan-sub">Para atingir ${d.money?mvGoal(d.goal):fmtGoalH(d.goal)}, faltam aproximadamente:</div><div class="gw-plan-grid"><div class="gw-plan-box common"><b>${plan.common===null?'—':plan.common+' RAS comuns'}</b><span>${mvGoal(plan.commonCents)} cada · 6h</span></div><div class="gw-plan-box transit"><b>${plan.transit===null?'—':plan.transit+' RAS trânsito'}</b><span>${mvGoal(plan.transitCents)} cada · 6h</span></div></div></div>`:'';
  return `<div class="card gw">
   <div class="gw-head"><div class="gw-title"><span aria-hidden="true">🎯</span><div><b>Meta de RAS</b><small>${esc(mes)} · ${d.money?'Meta financeira':'Meta em horas'}</small></div></div>${chip}</div>
   <div class="gw-main">${ring(d.pct,d.met?'var(--ok)':'var(--ras)',pct+'%','da meta')}
    <div class="gw-goal"><span class="gw-goal-l">Meta do mês</span><b class="gw-goal-v">${goalBig}</b>
-   <div class="gw-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da meta"><i style="width:${pct}%"></i></div>
-   <div class="gw-rest"><span class="gw-done">${doneTxt}</span><span>${restTxt}</span></div></div></div>
+   <div class="gw-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da meta pelo realizado"><i class="gw-bar-done${d.met?' met':''}" style="width:${pct}%"></i><i class="gw-bar-plan" style="width:${Math.round(d.pctPlanned*100)}%"></i></div>
+   <div class="gw-rest"><span class="gw-done">${doneTxt}</span><span>${restTxt}</span></div>${coverHtml}</div></div>
   <div class="gw-chips">
    <div class="gw-chip done"><span>Realizados</span><b>${d.dq} RAS · ${fmtH(d.dMin)}</b></div>
    <div class="gw-chip plan"><span>Previstos</span><b>${d.pq} RAS · ${fmtH(d.pMin)}</b></div>
@@ -97,7 +108,7 @@ function goalFormHtml(ym){return `<div class="form-layout goal-form">
  <div class="form-group full" id="gHoursBox"><label for="gHours">Quantas horas de RAS neste mês?</label><input id="gHours" type="number" min="0" max="${GOAL_MAX_HOURS}" step="1" inputmode="numeric"></div>
  <div class="form-group full" id="gMoneyBox"><label for="gMoney">Quanto quer receber de RAS neste mês?</label><input id="gMoney" type="text" inputmode="decimal" placeholder="1.500,00" autocomplete="off"></div>
  <div class="form-group full goal-info"><div class="hint" id="gInfo" aria-live="polite"></div></div>
- </div><div class="notice goal-note">Conta pelo mês do serviço (horas realizadas + previstas, todo RAS) e o pagamento cai no mês seguinte. Em branco (ou 0), fica sem meta.</div>
+ </div><div class="notice goal-note">Conta pelo mês do serviço, só o realizado conclui a meta (previsto é informação e pode ser cancelado); o pagamento cai no mês seguinte. Em branco (ou 0), fica sem meta.</div>
  <div class="form-actions goal-actions"><button class="btn primary" id="gSave">Salvar meta</button><button class="btn" id="gCancel">Cancelar</button></div>`}
 function bindGoalForm(ym,{done,cancel}){
  const cur=goalFor(ym);

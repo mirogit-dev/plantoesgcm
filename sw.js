@@ -1,5 +1,5 @@
-const CACHE='plantoes-gcm-v68';
-const SHELL=['./','index.html','css/app.css?v=68','css/pay.css?v=68','css/book.css?v=68','css/brand.css?v=68','js/core.js?v=68','js/icons.js?v=68','js/copy.js?v=68','js/pay.js?v=68','js/storage.js?v=68','js/theme.js?v=68','js/rich.js?v=68','js/components.js?v=68','js/feriados.js?v=68','js/meta.js?v=68','js/home.js?v=68','js/marks.js?v=68','js/rasag.js?v=68','js/crew.js?v=68','js/swapcard.js?v=68','js/cursostats.js?v=68','js/book.js?v=68','js/share.js?v=68','js/list-stats.js?v=68','js/vencimentos.js?v=68','js/rasr.js?v=68','js/render.js?v=68','js/forms.js?v=68','js/settings.js?v=68','js/backup.js?v=68','js/backuppage.js?v=68','js/native.js?v=68','js/ics.js?v=68','js/ctb.js?v=68','js/pdf.js?v=68','js/finepdf.js?v=68','js/fines.js?v=68','js/tro.js?v=68','js/push.js?v=68','js/events.js?v=68','js/menu.js?v=68','js/fx.js?v=68','manifest.webmanifest','icons/icon-192.png','icons/app-icon.svg','icons/favicon-32.png','img/temas/fundo-azul.webp','img/temas/fundo-pmu.webp','img/temas/fundo-verde.webp','img/temas/fundo-romu.webp','img/temas/emblema-azul.webp','img/temas/emblema-pmu.webp','img/temas/emblema-verde.webp','img/temas/emblema-romu.webp'];
+const CACHE='plantoes-gcm-v69';
+const SHELL=['./','index.html','css/app.css?v=69','css/pay.css?v=69','css/book.css?v=69','css/brand.css?v=69','js/core.js?v=69','js/icons.js?v=69','js/copy.js?v=69','js/pay.js?v=69','js/storage.js?v=69','js/theme.js?v=69','js/rich.js?v=69','js/components.js?v=69','js/feriados.js?v=69','js/meta.js?v=69','js/home.js?v=69','js/marks.js?v=69','js/rasag.js?v=69','js/crew.js?v=69','js/swapcard.js?v=69','js/cursostats.js?v=69','js/book.js?v=69','js/share.js?v=69','js/list-stats.js?v=69','js/vencimentos.js?v=69','js/rasr.js?v=69','js/render.js?v=69','js/forms.js?v=69','js/settings.js?v=69','js/backup.js?v=69','js/backuppage.js?v=69','js/native.js?v=69','js/ics.js?v=69','js/ctb.js?v=69','js/pdf.js?v=69','js/finepdf.js?v=69','js/fines.js?v=69','js/tro.js?v=69','js/push.js?v=69','js/events.js?v=69','js/menu.js?v=69','js/fx.js?v=69','manifest.webmanifest','icons/icon-192.png','icons/app-icon.svg','icons/favicon-32.png','img/temas/fundo-azul.webp','img/temas/fundo-pmu.webp','img/temas/fundo-verde.webp','img/temas/fundo-romu.webp','img/temas/emblema-azul.webp','img/temas/emblema-pmu.webp','img/temas/emblema-verde.webp','img/temas/emblema-romu.webp'];
 /* ---------- cache (v7.3): abertura rápida sem prender o usuário em versão velha ----------
    Fluxo de atualização: o navegador busca sw.js novo; no install, o precache tolerante
    baixa HTML + assets ?v= novos para o cache novo (um asset falhando não derruba os demais);
@@ -45,7 +45,7 @@ self.addEventListener('fetch',e=>{
 
 /* ---------- lembretes por push (v6.7): o texto é montado aqui, com os dados do aparelho ---------- */
 const KIND={
-  normal:['Plantão GCM','Seu plantão'],ras:['RAS','Seu RAS'],especial:['RAS Especial','Seu RAS Especial'],
+  normal:['Plantão GCM','Seu plantão'],ras:['RAS','Seu RAS'],
   curso:['Curso','Seu curso'],outros:['Compromisso','Seu compromisso'],agenda:['Agendamento de RAS','Seu agendamento de RAS']};
 const readState=()=>new Promise(res=>{
   try{const o=indexedDB.open('plantoes_gcm');
@@ -66,7 +66,8 @@ function findEvent(st,k){
   const s=((st&&st.shifts)||[]).find(x=>x.id===k);
   if(s){
     if(s.status!=='Previsto'||(s.type==='normal'&&s.swap&&s.swapDirection==='ceded'))return null;
-    return{kind:s.type,date:s.date,start:s.start,end:s.end,location:s.location,notes:s.notes}}
+    /* estado ainda não migrado (push antes de abrir a v8.5): 'especial' = RAS compulsório */
+    return{kind:s.type==='especial'?'ras':s.type,compulsorio:s.type==='especial'||(s.type==='ras'&&!!s.compulsorio),date:s.date,start:s.start,end:s.end,location:s.location,notes:s.notes}}
   const m=((st&&st.settings&&st.settings.rasAgenda)||[]).find(x=>x.id===k);
   return m?{kind:'agenda',date:m.date,start:m.time}:null}
 function reminderText(st,msg){
@@ -74,7 +75,8 @@ function reminderText(st,msg){
   const e=findEvent(st,msg.k),ms=e&&localMs(e.date,e.start);
   /* excluído, cancelado ou alterado sem o servidor saber */
   if(!e||ms-msg.lead*60000!==msg.at)return['Plantões GCM','Sua agenda mudou. Abra o app para conferir.'];
-  const [name,mine]=KIND[e.kind]||KIND.outros,time=hhmm(e.start);
+  const [baseName,baseMine]=KIND[e.kind]||KIND.outros,time=hhmm(e.start);
+  const name=e.compulsorio?baseName+' compulsório':baseName,mine=e.compulsorio?baseMine+' compulsório':baseMine;
   const title=msg.lead===1440?`Lembrete de ${name}`:`${name} em ${msg.lead===720?'12 horas':'1 hora'}`;
   let first=msg.lead===60&&e.kind!=='agenda'?`${mine} começará às ${time}.`:`${mine} começa ${dayWord(ms)}, às ${time}.`;
   if(msg.lead===60&&e.kind!=='agenda')first+=' Prepare-se para o serviço.';

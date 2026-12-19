@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=68">
-<link rel="stylesheet" href="css/pay.css?v=68">
-<link rel="stylesheet" href="css/book.css?v=68">
-<link rel="stylesheet" href="css/brand.css?v=68">
+<link rel="stylesheet" href="css/app.css?v=69">
+<link rel="stylesheet" href="css/pay.css?v=69">
+<link rel="stylesheet" href="css/book.css?v=69">
+<link rel="stylesheet" href="css/brand.css?v=69">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -48,7 +48,7 @@
       <div class="month-sum" id="monthSum"></div>
       <div class="hol-month" id="holMonth"></div>
       <div id="calendar" class="calendar"></div>
-      <div class="legend"><span><svg class="i i-shield tc-normal" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M12 3l7 3v5.2c0 4.4-2.9 8-7 9.8-4.1-1.8-7-5.4-7-9.8V6z"/><path d="M12 3l7 3v5.2c0 4.4-2.9 8-7 9.8-4.1-1.8-7-5.4-7-9.8V6zM9 12l2.2 2.2L15.2 10"/></svg>Normal</span><span><svg class="i i-car tc-ras" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M5 17v-5l1.6-4.1A2 2 0 0 1 8.5 6.6h7a2 2 0 0 1 1.9 1.3L19 12v5z"/><path d="M5 17v-5l1.6-4.1A2 2 0 0 1 8.5 6.6h7a2 2 0 0 1 1.9 1.3L19 12v5zM5 12h14M7.5 17v2.2M16.5 17v2.2M9.5 4h5"/><path d="M8.2 14.6h.01M15.8 14.6h.01" stroke-width="2.6"/></svg>RAS</span><span><svg class="i i-star tc-especial" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>RAS Especial</span><span style="color:var(--danger)"><svg class="i i-warn" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M12 4l9 16H3z"/><path d="M12 4l9 16H3zM12 10v4M12 17.2v.01"/></svg>conflito</span><span id="lgOutros" class="hidden"><svg class="i i-flag tc-outros" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M5 4h11l-2 4 2 4H5z"/><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Outros</span><span id="lgCurso" class="hidden"><svg class="i i-cap tc-curso" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M2 9l10-5 10 5-10 5z"/><path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9v5"/></svg>Curso</span><span id="lgHol" class="lg-hol">● feriado</span><span id="lgPlan" class="hidden" style="color:var(--ok)">✓ livre para RAS</span><span id="lgMk" class="hidden lg-mk">◌ RAS planejado</span></div>
+      <div class="legend"><span><svg class="i i-shield tc-normal" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M12 3l7 3v5.2c0 4.4-2.9 8-7 9.8-4.1-1.8-7-5.4-7-9.8V6z"/><path d="M12 3l7 3v5.2c0 4.4-2.9 8-7 9.8-4.1-1.8-7-5.4-7-9.8V6zM9 12l2.2 2.2L15.2 10"/></svg>Normal</span><span><svg class="i i-car tc-ras" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M5 17v-5l1.6-4.1A2 2 0 0 1 8.5 6.6h7a2 2 0 0 1 1.9 1.3L19 12v5z"/><path d="M5 17v-5l1.6-4.1A2 2 0 0 1 8.5 6.6h7a2 2 0 0 1 1.9 1.3L19 12v5zM5 12h14M7.5 17v2.2M16.5 17v2.2M9.5 4h5"/><path d="M8.2 14.6h.01M15.8 14.6h.01" stroke-width="2.6"/></svg>RAS</span><span><svg class="i i-star tc-compulsorio" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>Compulsório</span><span style="color:var(--danger)"><svg class="i i-warn" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M12 4l9 16H3z"/><path d="M12 4l9 16H3zM12 10v4M12 17.2v.01"/></svg>conflito</span><span id="lgOutros" class="hidden"><svg class="i i-flag tc-outros" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M5 4h11l-2 4 2 4H5z"/><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Outros</span><span id="lgCurso" class="hidden"><svg class="i i-cap tc-curso" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M2 9l10-5 10 5-10 5z"/><path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9v5"/></svg>Curso</span><span id="lgHol" class="lg-hol">● feriado</span><span id="lgPlan" class="hidden" style="color:var(--ok)">✓ livre para RAS</span><span id="lgMk" class="hidden lg-mk">◌ RAS planejado</span></div>
       <div class="day-detail"><div class="day-detail-head"><div><h4 id="selectedDateTitle"></h4><div class="hol-chip hidden" id="selectedHoliday"></div></div><div class="s-actions"><button class="btn small ok hidden" id="planUse" data-act="planuse"></button><button class="btn small hidden" id="planMark" data-act="mkadd">🧭 RAS planejado</button><button class="btn small" id="planAg" data-act="agadd">⏰ Agendar RAS</button><button class="btn small" id="addOnDay"><svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Neste dia</button></div></div><div id="selectedDayShifts" class="shift-list"></div></div>
     </article>
     <div class="stack">
@@ -64,7 +64,7 @@
 <section id="page-register" class="page">
   <div class="section-head"><div><h2>Meus plantões</h2><div class="muted">Cadastre, confirme e gerencie seus serviços.</div></div><div class="s-actions"><button class="btn" id="icsAll"><svg class="i i-alarm" viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="7"/><path d="M12 9.6V13l2.4 1.4M4.5 5.5L7.4 3M19.5 5.5L16.6 3"/></svg>Exportar .ics</button><button class="btn primary" id="newShiftBtn"><svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo plantão</button></div></div>
   <div class="card">
-    <div class="filters"><input id="listSearch" type="text" placeholder="Buscar local, descrição…" aria-label="Buscar"><select id="listType" aria-label="Tipo"><option value="">Todos os tipos</option><option value="normal">Plantão Normal</option><option value="ras-todos">RAS (todos)</option><option value="ras">RAS</option><option value="especial">RAS Especiais</option></select><select id="listStatus" aria-label="Situação"><option value="">Todas as situações</option><option>Previsto</option><option>Realizado</option><option>Cancelado</option><option>Não realizado</option></select><select id="listPeriod" aria-label="Período"><option value="">Período: todos</option><option value="mes">Este mês</option><option value="mes-passado">Mês passado</option><option value="custom">Personalizado (De/Até)…</option></select></div>
+    <div class="filters"><input id="listSearch" type="text" placeholder="Buscar local, descrição…" aria-label="Buscar"><select id="listType" aria-label="Tipo"><option value="">Todos os tipos</option><option value="normal">Plantão Normal</option><option value="ras">RAS</option></select><select id="listStatus" aria-label="Situação"><option value="">Todas as situações</option><option>Previsto</option><option>Realizado</option><option>Cancelado</option><option>Não realizado</option></select><select id="listPeriod" aria-label="Período"><option value="">Período: todos</option><option value="mes">Este mês</option><option value="mes-passado">Mês passado</option><option value="custom">Personalizado (De/Até)…</option></select></div>
     <div class="period-dates hidden" id="listPeriodDates"><label>De <input id="listFrom" type="date" aria-label="Período de"></label><label>Até <input id="listTo" type="date" aria-label="Período até"></label><span class="muted">pela data de início do plantão</span></div>
     <div id="listChips"></div><div id="listSummary"></div>
     <div id="swapBalance"></div><div id="allShifts"></div>
@@ -82,15 +82,16 @@
 </section>
 
 <section id="page-rasr" class="page">
-  <div class="section-head"><div><h2>RAS a Receber</h2><div class="muted">Quanto você tem de RAS no mês: já realizado e ainda previsto.</div></div></div>
+  <div class="section-head"><div><h2>RAS a Receber</h2><div class="muted">Realizado e previsto do mês, com a previsão de pagamento.</div></div></div>
   <div class="card nav-card"><div class="nav-mini"><button class="icon-btn" id="rasPrev" aria-label="Mês anterior">‹</button><button class="month-label" id="rasLabel" title="Voltar ao mês atual"></button><button class="icon-btn" id="rasNext" aria-label="Próximo mês">›</button></div></div>
   <details class="card set-card" id="cardGoalRas"><summary><span class="set-t"><b>🎯 Meta de RAS</b><small id="sumGoalRas"></small></span></summary>
    <div class="set-body"><div id="rasGoal"></div><div id="rasGoalForm"></div></div></details>
   <div class="card pay-hero rr-hero" id="rasHero" aria-live="polite"></div>
-  <div class="card rr-hours" id="rasHours"></div>
-  <div class="card"><div class="card-head"><h3>RAS do mês</h3></div><div id="rasList"></div></div>
-  <div class="card"><div class="card-head"><h3>Comparativo</h3></div><div id="rasCmp"></div></div>
-  <div class="notice">Valores do RAS por mês de serviço, pelas taxas vigentes em “Meus valores” (Vencimentos). O RAS realizado em um mês é pago no contracheque do mês seguinte. Valores previstos só se confirmam se o RAS for realizado.</div>
+  <div class="card rr-summary" id="rasHours"></div>
+  <div class="card"><div class="card-head"><h3>RAS do mês</h3><span class="badge" id="rasListCount"></span></div><div id="rasList"></div></div>
+  <details class="card set-card" id="cardRasCmp"><summary><span class="set-t"><b>Comparativo</b><small>Mês anterior, selecionado e seguinte</small></span></summary>
+   <div class="set-body"><div id="rasCmp"></div></div></details>
+  <div class="notice rr-note">Estimativa pelas taxas de “Meus valores” (Vencimentos), pelo mês do serviço. Previsto só entra se for realizado.</div>
 </section>
 
 <section id="page-settings" class="page">
@@ -221,43 +222,43 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=68"></script>
-<script src="js/icons.js?v=68"></script>
-<script src="js/copy.js?v=68"></script>
-<script src="js/pay.js?v=68"></script>
-<script src="js/storage.js?v=68"></script>
-<script src="js/theme.js?v=68"></script>
-<script src="js/rich.js?v=68"></script>
-<script src="js/components.js?v=68"></script>
-<script src="js/feriados.js?v=68"></script>
-<script src="js/meta.js?v=68"></script>
-<script src="js/home.js?v=68"></script>
-<script src="js/marks.js?v=68"></script>
-<script src="js/rasag.js?v=68"></script>
-<script src="js/crew.js?v=68"></script>
-<script src="js/swapcard.js?v=68"></script>
-<script src="js/cursostats.js?v=68"></script>
-<script src="js/book.js?v=68"></script>
-<script src="js/share.js?v=68"></script>
-<script src="js/list-stats.js?v=68"></script>
-<script src="js/vencimentos.js?v=68"></script>
-<script src="js/rasr.js?v=68"></script>
-<script src="js/render.js?v=68"></script>
-<script src="js/forms.js?v=68"></script>
-<script src="js/settings.js?v=68"></script>
-<script src="js/backup.js?v=68"></script>
-<script src="js/backuppage.js?v=68"></script>
-<script src="js/native.js?v=68"></script>
-<script src="js/ics.js?v=68"></script>
-<script src="js/ctb.js?v=68"></script>
-<script src="js/pdf.js?v=68"></script>
-<script src="js/finepdf.js?v=68"></script>
-<script src="js/fines.js?v=68"></script>
-<script src="js/tro.js?v=68"></script>
-<script src="js/push.js?v=68"></script>
-<script src="js/events.js?v=68"></script>
-<script src="js/menu.js?v=68"></script>
-<script src="js/fx.js?v=68"></script>
+<script src="js/core.js?v=69"></script>
+<script src="js/icons.js?v=69"></script>
+<script src="js/copy.js?v=69"></script>
+<script src="js/pay.js?v=69"></script>
+<script src="js/storage.js?v=69"></script>
+<script src="js/theme.js?v=69"></script>
+<script src="js/rich.js?v=69"></script>
+<script src="js/components.js?v=69"></script>
+<script src="js/feriados.js?v=69"></script>
+<script src="js/meta.js?v=69"></script>
+<script src="js/home.js?v=69"></script>
+<script src="js/marks.js?v=69"></script>
+<script src="js/rasag.js?v=69"></script>
+<script src="js/crew.js?v=69"></script>
+<script src="js/swapcard.js?v=69"></script>
+<script src="js/cursostats.js?v=69"></script>
+<script src="js/book.js?v=69"></script>
+<script src="js/share.js?v=69"></script>
+<script src="js/list-stats.js?v=69"></script>
+<script src="js/vencimentos.js?v=69"></script>
+<script src="js/rasr.js?v=69"></script>
+<script src="js/render.js?v=69"></script>
+<script src="js/forms.js?v=69"></script>
+<script src="js/settings.js?v=69"></script>
+<script src="js/backup.js?v=69"></script>
+<script src="js/backuppage.js?v=69"></script>
+<script src="js/native.js?v=69"></script>
+<script src="js/ics.js?v=69"></script>
+<script src="js/ctb.js?v=69"></script>
+<script src="js/pdf.js?v=69"></script>
+<script src="js/finepdf.js?v=69"></script>
+<script src="js/fines.js?v=69"></script>
+<script src="js/tro.js?v=69"></script>
+<script src="js/push.js?v=69"></script>
+<script src="js/events.js?v=69"></script>
+<script src="js/menu.js?v=69"></script>
+<script src="js/fx.js?v=69"></script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

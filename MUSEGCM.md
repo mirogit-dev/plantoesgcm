@@ -2,7 +2,7 @@
 
 **Base:** branch `notificacoes` @ `cb7f3e1` (v6.8.1). Esta branch (`musegcm`) foi criada a partir dela a pedido do Pablo, **empilhada sobre a `notificacoes`** (ainda fora da `main`), porque a personalização mexe na tela de Configurações em cards que só existe lá. Versão do app após as mudanças: **v6.9** (`?v=52`, cache `plantoes-gcm-v52`).
 
-> **Estado atual (2026-12-17): v8.1 em teste nesta branch** (`?v=65`, cache `plantoes-gcm-v65`). A v8 (Pré TRO completo) foi mergeada na `main` na PR #3; a v8.1 adiciona o filtro por período em Meus plantões (seção no fim, aguardando teste do Pablo). Entregas anteriores nesta branch: 6.9 funções opcionais, 7 temas, 7.1 imagens dos temas, 7.2 botão Tema com popup, 7.3 lotes A+B, 7.4 crédito no rodapé, 7.5/7.6 tema ROMU, 7.7–8 Pré TRO. Testes: `node tools/check.mjs`, `node tools/test-pure.mjs`, `node tools/test-backup.mjs`.
+> **Estado atual (2026-12-18): v8.5 em teste nesta branch** (`?v=69`, cache `plantoes-gcm-v69`) — redesign do RAS a Receber + RAS Especial vira marcador Compulsório do RAS (seção no fim, aguardando teste do Pablo no celular; sem commit/push). Antes: 8.4 "Não quero meta", 8.3 meta no topo, 8.2 meta no RAS a Receber, 8.1 filtro por período, 8 Pré TRO (mergeada na `main`), 6.9 funções opcionais, 7–7.6 temas/ROMU. Testes: `node tools/check.mjs`, `node tools/test-pure.mjs`, `node tools/test-backup.mjs`.
 
 > **Numeração de versão (regra do Pablo, 2026-12-15):** só X.X — 6.8, 6.9, 7, 7.1 … 7.9, 8. Sem terceiro dígito e sem `.0` no final. As entregas desta branch seguem a regra: funções = **6.9**, temas = **7**, imagens = **7.1**, botão Tema = **7.2**, otimizações = **7.3**.
 
@@ -339,3 +339,40 @@ Pedido do Pablo (2026-12-18): quem não quer meta não devia precisar deixar o v
 
 ## Como testar (v8.4)
 Rodapé Versão 8.4 → RAS a Receber → abrir 🎯 Meta de RAS → marcar "Não quero meta": card fecha com "Meta desativada", inicial sem widget, RAS a Receber normal; abrir de novo e desmarcar: meta/convite de volta como estava. Conferir com meta definida e sem meta, em tema claro e escuro.
+
+# v8.5 — RAS a Receber redesenhado + RAS Especial vira marcador Compulsório
+
+Pedido do Pablo (2026-12-18): redesign da tela RAS a Receber e unificação RAS/RAS Especial — o Especial era só o RAS compulsório, então vira marcador do RAS. Versão **8.5** (`?v=69`, cache `plantoes-gcm-v69`). Direto nesta branch para o Pablo testar no celular; **sem commit/push** nesta entrega. Cabeçalho do app, botão flutuante, regras de cálculo/valores/corte/competência e comportamento da meta **não mudaram**.
+
+## Parte A — unificação de tipos
+
+- **Tipos de cadastro só**: Plantão Normal, RAS, Curso, Outros (`TYPES` sem `especial`; formulário, legenda e filtro acompanham — filtro da lista só tem RAS, saíram `RAS (todos)`/`RAS Especiais`).
+- **Marcador `compulsorio`** (booleano, padrão do `transito`): checkbox "⭐ RAS compulsório" no formulário **só para RAS**, independente do trânsito (pode ser os dois) e **sem mudar o valor** — quem muda é o trânsito. Selo estrela na cor do antigo Especial (`--especial` renomeada para `--compulsorio` nos 5 temas, mesmos valores; `.badge.g-G` das pré-autuações usa a mesma cor laranja) na agenda (estrela sobre o ícone do dia + cartão do dia), lista, próximo plantão, leitura/impressão de anotações e lista do RAS a Receber.
+- **Migração automática** (`migrateShiftType`, `js/core.js`): plantão existente/backup antigo com `type:'especial'` vira `type:'ras'` + `compulsorio:true`, sem perder campo nenhum (trânsito, local, equipe, notas…). Pontos de entrada: carga local e cópias internas/Desfazer (`storage.migrateState`, com gravação de volta quando havia especial), importação de backup (`validateBackup` **aceita** `especial` e converte — nenhuma rejeição nova; tipo desconhecido continua rejeitando), formulário ao editar/duplicar registro antigo, snapshot do Pré TRO e exportação (`buildBackup` sai sempre unificado). Formato/schema/checksum do backup intocados; `settings.includeSpecial` continua aceito/preservado e ignorado (legado da 8.2).
+- **Estatísticas**: métrica "RAS compulsórios ⭐" (qtd + horas) e, nos ganhos, "RAS compulsório" (valor + qtd + horas dos realizados); gráfico por categoria fica Normal × RAS. `rasRange` ganhou recortes `comp*`/`transitMinutes` (aditivo; recortes se sobrepõem, total conta uma vez).
+- **Textos**: convite da meta ("Todo RAS conta, inclusive o compulsório ⭐"), hint da taxa padrão em Meus valores, legenda do calendário ("Compulsório").
+- **Saídas**: ICS mantém `Tipo: RAS` (contrato do app de alarmes) e indica compulsório no título (`⭐ RAS compulsório`) + linha `Compulsório: sim` (e `Trânsito: sim`); CSV de plantões ganhou coluna **Compulsório** (Sim/vazio) antes da de Trânsito; guarnição formato Completa ganha linha `⭐ RAS compulsório`; push do SW trata estado ainda não migrado (`especial` → "RAS compulsório"); RAS planejado virando RAS nasce `compulsorio:false`; Pré TRO (seletor/snapshot), livro e pré-autuações conferidos sem quebra.
+
+## Parte B — redesign do RAS a Receber
+
+Ordem: título + descrição curta → seletor de mês → **Meta expansível no topo** (fechado por padrão, convite, progresso realizado+previsto, "Não quero meta" — intacto) → resumo financeiro → resumo consolidado → lista do mês → comparativo recolhível → aviso final curto.
+
+- **Financeiro**: "Total a receber" em destaque (sem repetir o mês nos títulos internos), Realizado verde × Previsto roxo lado a lado com quantidade, previsão de pagamento secundária ("contracheque de janeiro de 2027 · o previsto só entra se for realizado").
+- **Resumo consolidado** (substitui o card de horas fragmentado): grade **RAS · Horas · Valor/hora** (média realizado+previsto; `—` sem horas), linhas Realizado/Previsto com qtd e horas, recortes **Compulsórios** e **Trânsito** com qtd/horas/valor e contexto ("2 de 3 RAS do mês" / "taxa por hora maior" / "nenhum neste mês"); sem etiquetas soltas tipo "0 padrão". Quando os dois recortes existem, nota de que se sobrepõem e não somam o total.
+- **Lista do mês**: selos Realizado/Previsto, Compulsório ⭐ e Trânsito em cada linha (toque ≥ 56px), contagem no cabeçalho e estado vazio orientando ("Nenhum RAS neste mês — os realizados e agendados aparecem aqui.").
+- **Comparativo recolhível** (`details`/`summary` no padrão dos cards, **fechado por padrão**): tabela compacta dos 3 meses (Total/Realizado/Previsto/Horas/RAS) com o mês selecionado destacado e **uma linha de variação objetiva** ("De novembro para dezembro: aumento de 15%.", `rasVariationText` puro em `pay.js`: sem percentual sem base válida, sem vazar com valores escondidos). Barras que repetiam a tabela saíram.
+- **Aviso final** curto e discreto. Visual só com variáveis de tema (5 temas), mobile-first sem overflow horizontal, controles ≥ 44px (setas do mês, linhas da lista, checkboxes do formulário).
+
+## Testes (v8.5)
+
+`node tools/check.mjs` verde; `node --check` em todos `js/*.js` + `sw.js`; puros **71/71** (14 novos/atualizados: migração especial→ras+compulsorio preservando campos, compulsório não muda valor, trânsito muda, tipos/filtro sem especial, recortes de `rasMonth` sem duplicar total, variação com/sem base e com valores escondidos); backup **80/80** (9 novos: as 3 fixtures antigas já traziam RAS Especial — importam e convertem nas 3, exportação sai unificada nas 3, mesclar preserva marcador local + converte o do arquivo, Desfazer preserva, `migrateState` da carga local converte); smoke de renderização em Node com DOM stub 16/16 (tela nova, lista, estatísticas, calendário, ICS, guarnição); servidor local com 200 nas páginas/arquivos alterados. **Sem aparelho real** — validar no celular do Pablo.
+
+## Como testar (v8.5) — roteiro no celular
+
+1. **Atualização/migração**: abrir com dados da 8.4 que tenham RAS Especial → rodapé Versão 8.5; os antigos aparecem como **RAS com selo ⭐ Compulsório** na agenda (estrela no dia), na lista e no RAS a Receber, com mesmo valor/horário/local. Filtro de Meus plantões só com "RAS".
+2. **Cadastro**: Novo plantão → tipos só Plantão Normal/RAS/Curso/Outros; em RAS aparecem "RAS compulsório" e "Atividade no trânsito" (marcar os dois, salvar, conferir selos e valor = taxa de trânsito); em Plantão Normal/Curso/Outros os checkboxes somem. Editar e duplicar um RAS compulsório mantém o marcador.
+3. **RAS a Receber**: ordem mês → Meta (fechada) → Total/Realizado verde/Previsto roxo com quantidades → Resumo (RAS/Horas/Valor-hora, realizado×previsto, recortes Compulsórios e Trânsito) → lista com selos → Comparativo fechado (abrir: tabela 3 meses, selecionado destacado, frase de variação) → aviso curto. Navegar meses (anterior/seguinte/voltar ao atual), mês sem RAS (estado vazio), olho de esconder valores (variação oculta).
+4. **Meta intacta**: definir meta, convite sem meta e "Não quero meta" como na 8.4; RAS compulsório conta na meta.
+5. **Estatísticas**: métrica RAS compulsórios e ganho compulsório no período.
+6. **Backup**: exportar e importar (mesclar e substituir) um backup antigo com RAS Especial → entra convertido; Desfazer após importar mantém os marcadores; export novo sem nenhum "especial" (conferir no arquivo, se quiser).
+7. **Temas**: conferir a tela nova e o selo ⭐ nos 5 temas (claro e escuros), sem rolagem horizontal.

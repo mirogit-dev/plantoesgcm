@@ -7,7 +7,7 @@ Publicado em: https://plantoesgcm.pages.dev/
 
 ## O que o app faz
 - **Notificações** 24 h, 12 h e 1 h antes, mesmo com o app fechado (requer o servidor em `push-server/`).
-- **Agenda** de plantões (normal, RAS, RAS Especial e Curso), com feriados, trocas, plantões de 24h e regra de descanso de 11 h.
+- **Agenda** de plantões (normal, RAS — com marcador de compulsório ⭐ e de trânsito —, Curso e Outros), com feriados, trocas, plantões de 24h e regra de descanso de 11 h.
 - **Vencimentos**: contracheque estimado do mês (base, risco, RAS, adicional noturno, descontos), com RAS e adicional noturno pagos no mês seguinte, corte do RAS e lançamentos manuais (13º e outros).
 - **RAS**: meta mensal, RAS Planejado e Agendamento de RAS.
 - **Pré Autuações** de trânsito, com infrações do CTB e impressão do dia. O GPS só é usado quando o usuário toca no botão; nesse momento as coordenadas vão ao Nominatim/OpenStreetMap para virar endereço.

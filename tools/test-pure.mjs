@@ -298,5 +298,23 @@ eq(run(`(()=>{const r=profileFor(__pay2,'2026-12');
  const pr=profileFor(p,'2026-12');return[pr.base,pr.rasRate,pr.rasTransit]})()`),
  [230000,3800,4100],'salvar Vencimentos sem campos RAS preserva as taxas (nunca zera)');
 
+/* ---------- v9.6: saudação por tema (greetDisplayName) ---------- */
+eq(run(`greetDisplayName('Testador','romu')`), 'ROMU Testador', 'tema ROMU saúda ROMU + nome');
+eq(run(`greetDisplayName('Testador','pmu')`), 'PMU Testador', 'tema PMU saúda PMU + nome');
+eq(run(`greetDisplayName('Testador','branco')`), 'GCM Testador', 'tema Branco como hoje (GCM)');
+eq(run(`greetDisplayName('Testador','azul')`), 'GCM Testador', 'tema Azul como hoje (GCM)');
+eq(run(`greetDisplayName('Testador','verde')`), 'GCM Testador', 'tema Verde como hoje (GCM)');
+eq(run(`greetDisplayName('GCM Testador','romu')`), 'ROMU Testador', 'prefixo GCM escrito é trocado, não empilhado');
+eq(run(`greetDisplayName('PMU Testador','romu')`), 'ROMU Testador', 'prefixo PMU escrito é trocado no ROMU');
+eq(run(`greetDisplayName('ROMU Testador','pmu')`), 'PMU Testador', 'prefixo ROMU escrito é trocado no PMU');
+eq(run(`greetDisplayName('romu - Testador','branco')`), 'GCM Testador', 'variação minúscula com hífen também troca');
+eq(run(`greetDisplayName('G.C.M. Testador','pmu')`), 'PMU Testador', 'variação com pontos também troca');
+eq(run(`greetDisplayName('Romulo','romu')`), 'ROMU Romulo', 'nome que só começa parecido (Romulo) não é prefixo');
+eq(run(`greetDisplayName('','romu')`), '', 'nome vazio: sem prefixo solto');
+eq(run(`greetDisplayName('   ','pmu')`), '', 'nome só espaços: sem prefixo solto');
+eq(run(`greetDisplayName(null,'branco')`), '', 'nome ausente: sem prefixo solto');
+eq(run(`greetDisplayName('ROMU','romu')`), '', 'nome só o prefixo: sem prefixo solto');
+eq(run(`(()=>{const antes=state.settings.userName;greetDisplayName('GCM Testador','romu');return state.settings.userName===antes})()`), true, 'só exibição: nome salvo não muda');
+
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

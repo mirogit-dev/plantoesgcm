@@ -215,7 +215,7 @@ eq(run(`(()=>{const d=goalData('2026-12');return[d.have,d.missing,d.met,d.covers
 eq(run(`goalPanelHtml('2026-12').includes('só o realizado conclui a meta')`), true,
    'v9: aviso do formulário diz que só o realizado conclui');
 
-/* v9: foto do perfil fora do estado/backup + vencimento da faixa do topo */
+/* v9: foto do perfil fora do estado/backup (v9.1: faixa sem dia de pagamento) */
 eq(run(`photoCrop(4000,3000)`), {sx:500,sy:0,size:3000,out:512}, 'foto: recorte quadrado centralizado, reduzido a 512px');
 eq(run(`photoCrop(300,900)`), {sx:0,sy:300,size:300,out:300}, 'foto: retrato recorta o centro sem ampliar');
 eq(run(`[profilePhoto(),saveProfilePhoto('data:image/jpeg;base64,QUJD'),profilePhoto()]`),
@@ -225,10 +225,10 @@ eq(run(`[saveProfilePhoto('lixo'),saveProfilePhoto('data:text/html;base64,PHNjcm
    'foto: valor inválido não é guardado');
 run(`clearProfilePhoto()`);
 eq(run(`profilePhoto()`), '', 'foto: limpar apaga a chave (wipe)');
-eq(run(`nextPayDate('2026-12-19')`), {date:'2026-12-31',days:12}, 'vencimento: último dia útil do mês (31/12/2026, quinta)');
-eq(run(`nextPayDate('2026-10-29')`), {date:'2026-10-30',days:1}, 'vencimento: mês terminando em sábado paga na sexta (30/10)');
-eq(run(`nextPayDate('2026-10-31')`), {date:'2026-11-30',days:30}, 'vencimento: passou o do mês, mostra o do mês seguinte');
-eq(run(`nextPayDate('2026-12-31').days`), 0, 'vencimento: no dia, dias restantes = 0 (hoje)');
+/* v9.1: faixa do topo sem dia de pagamento (varia; decisão do Pablo) */
+{const src=readFileSync(join(ROOT,'js/settings.js'),'utf8')+readFileSync(join(ROOT,'js/profile.js'),'utf8');
+ eq([src.includes('Previsão do mês'),src.includes('hero-link'),src.includes('nextPayDate'),src.includes('Dias restantes')],[true,true,false,false],
+   'faixa do topo: só Previsão do mês + link Vencimentos, sem vencimento/dias restantes');}
 
 /* ---------- filtro da lista: só RAS (v8.5) e período (v8.1) ---------- */
 eq(run(`[typeMatch('ras','ras'),typeMatch('normal','ras'),typeMatch('curso','ras'),typeMatch('ras','normal'),typeMatch('ras',''),typeMatch('curso','curso')]`), [true,false,false,false,true,true], 'filtro da lista: RAS é um só, sem ras-todos/especial');

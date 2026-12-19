@@ -226,7 +226,7 @@ eq(run(`typeof profilePhoto`), 'undefined','avatar: foto pessoal removida');
  eq([prof.includes("box.textContent='';box.appendChild(img)"),prof.includes("box.textContent='';box.appendChild(shield)")],
     [true,true],'avatar: caixa com um único filho (avatar OU emblema OU escudo), sem sobreposição');
  eq([css.includes('.hero-photo>*{grid-area:1/1'),css.includes('border:3px solid color-mix(in srgb,var(--gold) 82%,var(--brand))')],
-    [true,true],'topo: filho único na grade e borda grossa em todo o card');}
+    [true,false],'topo: filho único na grade; borda dourada grossa saiu na v10.1 (padronização)');}
 /* v9.5: avatar do banner abre Configurações > Perfil (Pablo 19/12) */
 {const html=readFileSync(join(ROOT,'index.html'),'utf8'),prof=readFileSync(join(ROOT,'js/profile.js'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8');
  eq([html.includes('<button type="button" class="hero-photo" id="heroPhoto" aria-label="Abrir perfil"'),
@@ -362,6 +362,16 @@ eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'
      css.includes('linear-gradient(100deg,var(--brand)'),css.includes('.next-date{flex:none;width:48px')],
     [true,true,true,false,false,false,false,true],
     'v10: cabeçalho padrão .card-head, contador em chips, sem faixa de marca/caixinhas gigantes, data compacta');}
+
+/* v10.1: banner padronizado com os demais cards (Pablo: 'não se comunica com os demais') */
+{const html=readFileSync(join(ROOT,'index.html'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8');
+ eq([html.includes('<div class="card home-hero">'),css.includes('.home-hero{display:grid;gap:0;margin-bottom:14px;padding:0;overflow:hidden}'),
+     css.includes('border-radius:20px'),css.includes('.hero-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 16px;background:transparent;border:0;border-top:1px solid var(--line)'),
+     css.includes('.hero-link{flex:none;display:inline-flex;align-items:center;gap:3px;padding:5px 9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)'),
+     css.includes('font-size:clamp(19px,5vw,23px)'),css.includes('min-height:88px'),css.includes('color-mix(in srgb,var(--panel) 80%,transparent)'),
+     css.includes('[data-theme="branco"] .hero-greet h1{color:var(--text)'),css.includes('button.hero-photo::after'),css.includes('.home-hero:has(.hero-strip.hidden) .hero-note')],
+    [true,true,false,true,true,true,true,true,true,true,true],
+    'v10.1: moldura .card, faixa integrada c/ divisória fina, link = .btn.small, saudação menor, véu do painel, Branco escuro, shine preservado');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

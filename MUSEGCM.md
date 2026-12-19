@@ -547,3 +547,15 @@ Pablo aprovou o protótipo clicável (filtrado do protótipo em imagem do ChatGP
 - Equipe real nos chips (`gcmChips` com owner, agente destacado ★), "👥 N na equipe"; sem equipe: "👥 Só você". Nomes longos quebram sem espremer (overflow-wrap). Cores só de variáveis de tema (5 temas legíveis).
 - Testes: check verde (?v=83 42×/42×, cache coerente, 188 ids), puros **133/133** (6 asserções novas: prioridade do em andamento, contador do protótipo 1d11h32, término/progresso, meia-noite, amanhã exato, 30s antes), backup **83/83**; `node --check` em todos JS+sw; servidor local 200. **Sem aparelho real** — Pablo valida no celular (primeira dobra, 5 temas, contador virando o minuto).
 - Roteiro: rodapé 9.9 → inicial: card novo abaixo do banner → esperar virar o minuto: contador atualiza sem piscar a tela → plantão em andamento: tag + término + barra → trocar os 5 temas → Abrir edita o plantão.
+
+## v10 — Card Próximo Plantão compacto e padronizado (19/12/2026)
+
+Pablo testou a v9.9 no celular (print 19:58) e pediu reduzir o card, que ficou "bem grande e bem fora do layout padrão quando comparado aos demais", e padronizar com os demais. Versão **10**, `?v=84`, cache `plantoes-gcm-v84`. Backup/cálculos intocados; contador/prioridade/timer da v9.9 preservados.
+
+- Mesmo padrão dos cards vizinhos da inicial (Calendário/Meta de RAS/Alertas): `.card` comum (padding 16, raio `--r`, sem `padding:0`/raio próprio) e cabeçalho `.card-head` com ícone+título 15px (`IC('timer')` + título) e **Abrir ›** discreto à direita — sai a faixa azul cheia de marca com borda dourada.
+- Bloco de data compacto (48px, dia 24px) ao lado de título+selos na mesma linha, horário/duração em linha muted e local só se informado.
+- Contador discreto numa linha de chips pequenos ("Faltam **01** dia **11** h **02** min"), sem a caixa `panel2` nem as caixinhas gigantes; **EM ANDAMENTO** + "Término em" + progresso fino (5px) quando já começou.
+- Equipe em chips pequenos (`gcmChips` no tamanho padrão) + "N na equipe"/"Só você" na mesma faixa, quebrando em 1–2 linhas sem espremer. Estado vazio no mesmo padrão, com Cadastrar ao lado do texto.
+- Altura estimada no celular: de ~310px (v9.9) para ~205–230px conforme equipe/local (≈ 1/3 menor), devolvendo a primeira dobra (banner + Próximo + início do Calendário). Cores só de variáveis de tema (5 temas).
+- Testes: check, puros (asserção nova do padrão compacto), backup completos; `node --check`; servidor local 200. **Sem aparelho real** — Pablo valida tamanho/padrão e primeira dobra no celular.
+- Roteiro: rodapé 10 → inicial: card no mesmo padrão dos demais e bem menor → contador vira o minuto → em andamento: tag + término + barra fina → 5 temas → Abrir edita.

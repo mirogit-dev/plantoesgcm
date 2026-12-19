@@ -29,13 +29,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* ícones SVG */
 .i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;margin-right:.4em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .i .d{fill:currentColor;fill-opacity:.2;stroke:none}
-.tc-normal{color:var(--normal)}.tc-ras{color:var(--ras)}.tc-especial{color:var(--especial)}.tc-curso{color:var(--curso)}.tc-outros{color:var(--outros)}.tc-ok{color:var(--ok)}.tc-warn{color:var(--warn)}
+.tc-normal{color:var(--normal)}.tc-ras{color:var(--ras)}.tc-compulsorio{color:var(--compulsorio)}.tc-curso{color:var(--curso)}.tc-outros{color:var(--outros)}.tc-ok{color:var(--ok)}.tc-warn{color:var(--warn)}
 .seg-btn.on .i,.seg-btn.active .i,.btn.primary .i{color:currentColor}.seg-btn.active{color:#fff}
 .badge .i{width:1.1em;height:1.1em;margin-right:.3em;vertical-align:-.18em}
 .legend .i{margin-right:.1em}
 .card h3{display:flex;align-items:center}.card h3 .i{width:18px;height:18px;margin-right:8px}
 .modal h2 .i{width:.85em;height:.85em;margin-right:.35em;vertical-align:-.05em}
 .day .ico{display:inline-flex}.day .ico .i{width:13px;height:13px;margin:0}
+/* estrela do RAS compulsório sobre o ícone do dia (v8.5) */
+.day .ico{position:relative}.day .comp-star{position:absolute;right:-6px;top:-6px;line-height:0;color:var(--compulsorio);font-style:normal}.day .comp-star .i{width:9px;height:9px;margin:0}
 .da{display:inline-flex}.da .i{width:12px;height:12px;margin:0}
 .greet-ras .i{width:1em;height:1em;margin-right:.3em}
 .pay-line .i{width:1.05em;height:1.05em;color:var(--ok)}

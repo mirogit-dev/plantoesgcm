@@ -233,6 +233,11 @@ eq(run(`typeof profilePhoto`), 'undefined','avatar: foto pessoal removida');
      prof.includes("navigate('settings')"),prof.includes('card.open=true'),prof.includes('card.scrollIntoView'),
      prof.includes("hero.addEventListener('click',openProfile)"),css.includes('button.hero-photo:focus-visible')],
     [true,true,true,true,true,true],'avatar tocável: botão Abrir perfil leva ao card Perfil expandido e rolado');}
+/* v9.7: reflexo (shine) varrendo o avatar do banner, sem bloquear toque nem reduced-motion */
+{const css=readFileSync(join(ROOT,'css/app.css'),'utf8'),brand=readFileSync(join(ROOT,'css/brand.css'),'utf8');
+ eq([css.includes('button.hero-photo::after'),css.includes('animation:shine 5.5s'),css.includes('pointer-events:none;background:linear-gradient(105deg'),
+     brand.includes('@keyframes shine'),css.includes('button.hero-photo::after{display:none}')],
+    [true,true,true,true,true],'avatar: reflexo shine periódico recortado, toque livre, some com reduced-motion');}
 /* v9.1: faixa do topo sem dia de pagamento (varia; decisão do Pablo) */
 {const src=readFileSync(join(ROOT,'js/settings.js'),'utf8')+readFileSync(join(ROOT,'js/profile.js'),'utf8');
  eq([src.includes('Previsão do mês'),src.includes('hero-link'),src.includes('nextPayDate'),src.includes('Dias restantes')],[true,true,false,false],

@@ -104,7 +104,7 @@ function goalChecksHtml(ym){const off=goalOff(),g=state.settings.rasGoal,onlyMon
  return `<div class="goal-checks">${off?'<p class="goal-invite">Você optou por acompanhar o RAS sem meta. Desmarque abaixo para voltar a definir uma meta.</p>':`<label class="goal-only"><input id="gOnly" type="checkbox" ${onlyMonth?'checked':''}> <span>Valer só para este mês<small>Desmarcado, a meta continua nos meses seguintes até você mudar. Marcado, só ${esc(ymShort(ym))} usa esta meta.</small></span></label>`}<label class="goal-only goal-off-row"><input id="gOff" type="checkbox" ${off?'checked':''}> <span>Não quero meta<small>Acompanhar o RAS sem meta: some o convite e o widget da tela inicial.</small></span></label></div>`}
 /* formulário da meta: card expansível na tela RAS a Receber (v8.2) */
 function goalFormHtml(ym){return `<div class="form-layout goal-form">
- <div class="form-group full"><span class="lbl">Tipo de meta</span><div class="seg" id="gMode" role="radiogroup" aria-label="Tipo de meta"><button type="button" class="seg-btn" data-m="hours">Horas de RAS</button><button type="button" class="seg-btn" data-m="money">Valor em R$</button></div></div>
+ <div class="form-group full"><span class="lbl">Tipo de meta</span><div class="seg" id="gMode" role="group" aria-label="Tipo de meta"><button type="button" class="seg-btn" data-m="hours" aria-pressed="false">Horas de RAS</button><button type="button" class="seg-btn" data-m="money" aria-pressed="false">Valor em R$</button></div></div>
  <div class="form-group full" id="gHoursBox"><label for="gHours">Quantas horas de RAS neste mês?</label><input id="gHours" type="number" min="0" max="${GOAL_MAX_HOURS}" step="1" inputmode="numeric"></div>
  <div class="form-group full" id="gMoneyBox"><label for="gMoney">Quanto quer receber de RAS neste mês?</label><input id="gMoney" type="text" inputmode="decimal" placeholder="1.500,00" autocomplete="off"></div>
  <div class="form-group full goal-info"><div class="hint" id="gInfo" aria-live="polite"></div></div>
@@ -114,7 +114,7 @@ function bindGoalForm(ym,{done,cancel}){
  const cur=goalFor(ym);
  let mode=cur.mode;$('gHours').value=cur.hours||'';$('gMoney').value=cur.cents?moneyInput(cur.cents):'';
  const rate=goalRate(ym);
- function paint(){document.querySelectorAll('#gMode .seg-btn').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));$('gHoursBox').classList.toggle('hidden',mode!=='hours');$('gMoneyBox').classList.toggle('hidden',mode!=='money');
+ function paint(){document.querySelectorAll('#gMode .seg-btn').forEach(b=>{const on=b.dataset.m===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});$('gHoursBox').classList.toggle('hidden',mode!=='hours');$('gMoneyBox').classList.toggle('hidden',mode!=='money');
   if(mode==='hours'){const h=Number($('gHours').value)||0;$('gInfo').textContent=h&&rate?`≈ ${fmtBRL(h*rate)} pelo valor do RAS comum (${fmtBRL(rate)}/h).`:''}
   else{const c=parseMoney($('gMoney').value);$('gInfo').textContent=c&&rate?`≈ ${Math.ceil(c/rate)}h de RAS pelo valor do RAS comum (${fmtBRL(rate)}/h).`:''}}
  $('gMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;paint()});$('gHours').oninput=paint;$('gMoney').oninput=paint;paint();

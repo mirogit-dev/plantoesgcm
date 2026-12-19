@@ -34,6 +34,13 @@ function sanitizePay(p){
  const extras=[];if(Array.isArray(p.extras))for(const x of p.extras){if(!x||typeof x.id!=='string'||!isYM(x.ym))continue;const c=Math.round(Number(x.cents));if(!Number.isFinite(c)||c<=0||c>1e9)continue;extras.push({id:x.id.slice(0,40),ym:x.ym,kind:x.kind==='desc'?'desc':'prov',label:String(x.label||'').trim().slice(0,80)||'Lançamento',cents:c})}
  const o2={start:st,comm:p.comm!==false,weekly:wk>=10&&wk<=60?wk:40,profiles:out.length?out:d.profiles};if(Object.keys(cortes).length)o2.cortes=cortes;if(extras.length)o2.extras=extras;return o2}
 function profileFor(pay,ym){const ps=pay.profiles;let cur=ps[0];for(const r of ps){if(r.from<=ym)cur=r;else break}return cur}
+/* valores do RAS (v8.7): grava as taxas num perfil vigente a partir de ym,
+   copiando os demais campos do perfil vigente naquele mês — meses passados
+   não mudam, extras/cortes e demais campos de pay sobrevivem (sanitizePay).
+   Se já há perfil começando em ym, atualiza ele. Pura: devolve pay novo. */
+function withRasRates(pay,ym,rasRate,rasTransit){
+ const base=profileFor(pay,ym),rec={...base,from:ym,rasRate,rasTransit};
+ return sanitizePay({...pay,profiles:[...pay.profiles.filter(x=>x.from!==ym),rec]})}
 /* valor (centavos) de um plantão RAS; 0 para plantão normal. Usa os valores vigentes no mês em que o serviço foi feito. */
 function rasValue(s,pay){
  /* compulsório NÃO entra na conta: só o trânsito muda a taxa (v8.5) */

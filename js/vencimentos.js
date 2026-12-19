@@ -23,9 +23,9 @@ function renderPayBase(st){
  $('payBase').classList.toggle('is-def',def);
  $('payBase').innerHTML=`<div class="pb-top"><div class="label">Base de cálculo</div><span class="badge pb-chip ${def?'def':'cust'}">${def?'Padrão do cargo':'Personalizado ✓'}</span></div>
  <div class="pb-cargo">${def?esc(PAY_CARGO):'Meus valores'} <small>· ${Number(pay.weekly)||40} h semanais</small></div>
- <div class="pb-grid">${tile('Vencimento base',fmtBRL(pr.base))}${tile('RAS por hora',fmtBRL(pr.rasRate))}${tile('RAS trânsito',fmtBRL(pr.rasTransit))}${tile('Risco de vida',pr.riskPct+'%')}${tile('Previdência',pr.prevPct+'%')}${tile('Adicional noturno',pr.nightPct?pr.nightPct+'% · '+pr.nightFrom+'h–'+pr.nightTo+'h':'desligado')}</div>
+ <div class="pb-grid">${tile('Vencimento base',fmtBRL(pr.base))}${tile('Risco de vida',pr.riskPct+'%')}${tile('Previdência',pr.prevPct+'%')}${tile('Adicional noturno',pr.nightPct?pr.nightPct+'% · '+pr.nightFrom+'h–'+pr.nightTo+'h':'desligado')}</div>
  <div class="pb-start">${pay.start?`Primeiro dia de trabalho: <b>${fmtDate(pay.start)}</b>. Meses anteriores ficam zerados e o mês de início é proporcional.`:'Primeiro dia de trabalho não informado: todos os meses são calculados <b>integrais</b>.'} <button type="button" class="link-btn" id="payStartBtn">Alterar</button></div>
- <div class="pb-note">${def?'Estes são os valores <b>padrão</b> de um Guarda Civil Municipal. Seu salário mudou, é diferente ou algo não bate com o contracheque? <b>Ajuste quando quiser</b>: os meses anteriores não são alterados.':`Valores personalizados, vigentes ${since}. Mudou o salário ou o valor do RAS? Crie uma nova vigência e os meses antigos continuam como estão.`}</div>
+ <div class="pb-note">${def?'Estes são os valores <b>padrão</b> de um Guarda Civil Municipal. Seu salário mudou, é diferente ou algo não bate com o contracheque? <b>Ajuste quando quiser</b>: os meses anteriores não são alterados.':`Valores personalizados, vigentes ${since}. Mudou o salário? Crie uma nova vigência e os meses antigos continuam como estão.`}</div>
  <button type="button" class="btn ${def?'primary':''} pb-btn" id="payBaseBtn">⚙ ${def?'Conferir e ajustar meus valores':'Ajustar meus valores'}</button>`}
 function renderPay(){
  const pay=curPay(),now=nowYM();if(!payYM)payYM=now;
@@ -78,9 +78,7 @@ function openPayConfig(sel){
  ${money('pyBase','Vencimento base (R$)',r.base)}
  ${pct('pyRisk','Risco de vida (%)',r.riskPct,'sobre o vencimento base')}
  ${money('pyFood','Vale alimentação (R$)',r.food,'mensal, pago junto com o vencimento')}
- <div class="form-group full"><span class="lbl">RAS (valor por hora)</span></div>
- ${money('pyRas','RAS padrão (R$/h)',r.rasRate,'vale para todo RAS, inclusive o compulsório')}
- ${money('pyTr','RAS trânsito '+IC('light')+' (R$/h)',r.rasTransit,'quando marcado “atividade no trânsito”')}
+ <div class="form-group full"><span class="hint">Os valores do RAS (padrão e trânsito) ficam na tela <b>RAS a Receber</b>, no card “Valores do RAS”.</span></div>
  <div class="form-group full"><span class="lbl">Adicional noturno (plantão normal de 24h)</span></div>
  ${pct('pyNight','Adicional noturno (%)',r.nightPct,'sobre a hora do vencimento base. Feito num mês, é pago no mês seguinte, como o RAS. 0 desliga')}
  <div class="form-group"><label for="pyNightFrom">Das (hora)</label><input id="pyNightFrom" type="number" min="0" max="23" step="1" value="${r.nightFrom}"></div>
@@ -101,7 +99,7 @@ function openPayConfig(sel){
  document.querySelector('.pay-vig').addEventListener('click',e=>{const b=e.target.closest('[data-vig]');if(b)openPayConfig(b.dataset.vig)});
  $('pySave').onclick=()=>{
   const m=id=>parseMoney($(id).value),pc=id=>parsePct($(id).value);
-  const rec={from:$('pyFrom').value,base:m('pyBase'),riskPct:pc('pyRisk'),food:m('pyFood'),rasRate:m('pyRas'),rasTransit:m('pyTr'),prevPct:pc('pyPrev'),vtPct:pc('pyVt'),consig:m('pyCons'),other:m('pyOth'),nightPct:pc('pyNight'),nightFrom:Number($('pyNightFrom').value),nightTo:Number($('pyNightTo').value),nightPrev:$('pyNightPrev').checked?1:0};
+  const rec={from:$('pyFrom').value,base:m('pyBase'),riskPct:pc('pyRisk'),food:m('pyFood'),rasRate:r.rasRate,rasTransit:r.rasTransit,prevPct:pc('pyPrev'),vtPct:pc('pyVt'),consig:m('pyCons'),other:m('pyOth'),nightPct:pc('pyNight'),nightFrom:Number($('pyNightFrom').value),nightTo:Number($('pyNightTo').value),nightPrev:$('pyNightPrev').checked?1:0};
   if(!isYM(rec.from)){toast('Informe o mês em que estes valores começam a valer.');return}
   if(PAY_FIELDS.some(k=>rec[k]===null)){toast('Confira os valores: use apenas números (ex.: 2.282,00) e percentuais de 0 a 100.');return}
   if(ps.some(x=>x.from===rec.from&&x.from!==orig)){toast('Já existe uma vigência neste mês. Escolha-a na lista para editar.');return}

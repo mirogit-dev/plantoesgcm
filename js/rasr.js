@@ -1,8 +1,9 @@
 'use strict';
-/* ---------- RAS a Receber (v4.4; redesign v8.5) ----------
+/* ---------- RAS a Receber (v4.4; redesign v8.5; valores do RAS v8.7) ----------
    Ordem da tela: título → seletor de mês → Meta (expansível, no topo) →
    resumo financeiro → resumo consolidado → lista do mês → comparativo
-   recolhível (fechado) → aviso curto. Cálculos/corte/competência e o
+   recolhível (fechado) → aviso curto. Card "Valores do RAS" (v8.7) entre a
+   lista e o comparativo: configuração não compete com Meta/resumo. Cálculos/corte/competência e o
    comportamento da meta não mudaram: só a apresentação. */
 let rasYM=null;
 function rasStats(ym){const r=rasMonth(state.shifts,curPay(),ym),d=r.done,p=r.planned;
@@ -33,6 +34,9 @@ function renderRasr(){
  <div class="rr-cuts">${cut(IC('star'),'Compulsórios',S.cCount?`${S.cCount} de ${S.count} RAS do mês`:'nenhum neste mês',S.cCount,S.cMinutes,S.cCents)}${cut(IC('light'),'Trânsito',S.tCount?'taxa por hora maior':'nenhum neste mês',S.tCount,S.tMinutes,S.tCents)}</div>
  ${(S.cCount&&S.tCount)?'<div class="hint rr-overlap">Um RAS pode ser compulsório e de trânsito ao mesmo tempo: os recortes se sobrepõem e não somam o total.</div>':''}`;
  $('sumGoalRas').textContent=goalSummary(ym);
+ const pr=profileFor(pay,ym);
+ $('sumRasRates').textContent=`Padrão ${rrMv(pr.rasRate)}/h · Trânsito ${rrMv(pr.rasTransit)}/h`;
+ const rf=$('rasRatesForm');if($('cardRasRates').open&&rf.dataset.ym!==ym)mountRasRates(ym);
  const g=goalCard(ym);$('rasGoal').innerHTML=g||goalInvite(ym);
  const gf=$('rasGoalForm');if($('cardGoalRas').open&&gf.dataset.ym!==ym)mountGoalForm(ym);
  const list=state.shifts.filter(s=>s.type==='ras'&&ymOf(s.date)===ym&&(s.status==='Realizado'||s.status==='Previsto')).sort((a,b)=>shiftInterval(a).start-shiftInterval(b).start);
@@ -57,3 +61,23 @@ $('cardGoalRas').addEventListener('toggle',()=>{const card=$('cardGoalRas'),box=
 $('rasPrev').onclick=()=>{rasYM=addMonths(rasYM||nowYM(),-1);renderRasr()};
 $('rasNext').onclick=()=>{rasYM=addMonths(rasYM||nowYM(),1);renderRasr()};
 $('rasLabel').onclick=()=>{rasYM=nowYM();renderRasr()};
+
+/* valores do RAS (v8.7): card expansível de configuração, fechado por padrão.
+   Salvar grava perfil vigente a partir do mês navegado (withRasRates):
+   meses anteriores mantêm os valores deles. */
+function mountRasRates(ym){const box=$('rasRatesForm'),card=$('cardRasRates'),pr=profileFor(curPay(),ym);
+ box.dataset.ym=ym;
+ box.innerHTML=`<div class="form-layout rr-rates-form">
+ <div class="form-group"><label for="rrRate">RAS padrão (R$/h)</label><input id="rrRate" type="text" inputmode="decimal" autocomplete="off" value="${moneyInput(pr.rasRate)}"><span class="hint">vale para todo RAS, inclusive o compulsório ⭐</span></div>
+ <div class="form-group"><label for="rrTransit">RAS trânsito ${IC('light')} (R$/h)</label><input id="rrTransit" type="text" inputmode="decimal" autocomplete="off" value="${moneyInput(pr.rasTransit)}"><span class="hint">quando marcado “atividade no trânsito”</span></div>
+ </div>
+ <div class="notice rr-rates-note">Vale a partir de <b>${esc(ymLabel(ym).toLowerCase())}</b>; meses anteriores mantêm os valores deles.</div>
+ <div class="form-actions rr-rates-actions"><button class="btn primary" id="rrSave">Salvar valores</button><button class="btn" id="rrCancel">Cancelar</button></div>`;
+ $('rrCancel').onclick=()=>{card.open=false};
+ $('rrSave').onclick=()=>{const rate=parseMoney($('rrRate').value),tr=parseMoney($('rrTransit').value);
+  if(rate===null||tr===null||rate>1e9||tr>1e9){toast('Confira os valores: use apenas números, ex.: 38,58.');return}
+  state.settings.pay=withRasRates(curPay(),ym,rate,tr);
+  if(!save())return;card.open=false;renderAll();toast('Valores do RAS salvos.')}};
+$('cardRasRates').addEventListener('toggle',()=>{const card=$('cardRasRates'),box=$('rasRatesForm');
+ if(card.open){if(box.dataset.ym!==(rasYM||nowYM()))mountRasRates(rasYM||nowYM())}
+ else{box.innerHTML='';delete box.dataset.ym}});

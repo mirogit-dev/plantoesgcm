@@ -418,3 +418,15 @@ Sobre a 8.7 publicada. Versão **8.8**, `?v=72`, cache `plantoes-gcm-v72`. Pablo
 Testes: check verde (?v=72 41×/41×, 182 ids); puros **96/96** (9 novos: planejamento 6h comum/trânsito pelas taxas vigentes, widget financeiro/horas sem Ritmo, equivalente em RAS de 6h, batida sem planejamento, chip de dias só no mês corrente, widget some sem meta/desligada, esconder valores); backup **80/80**; `node --check` em todos JS+sw; servidor local 200. **Sem aparelho real** — validar no celular do Pablo (widget nos 5 temas, link Configurações abrindo o card).
 
 Roteiro rápido: rodapé 8.8 → inicial com meta definida: widget novo com dias restantes, %, chips e planejamento em RAS de 6h → tocar Configurações: abre RAS a Receber com card Meta expandido → meta batida: conquista sem planejamento → Não quero meta: widget some.
+
+## v8.9 — Migração da meta antiga pelo RAS padrão de 6h (19/12, decisão do Pablo)
+
+Sobre a 8.8 publicada. Versão **8.9**, `?v=73`, cache `plantoes-gcm-v73`.
+
+- **Correção**: a migração da meta antiga por quantidade (v8.6) convertia `qty × 12h`, dobrando a meta (8 RAS → 96h). Dado real do Pablo: o RAS **padrão é 6h** (pode esticar para 8h/12h). Agora `GOAL_RAS_HOURS=6`: meta antiga `mode:'qty'` (def, months "só para este mês", backup antigo e meta semanal legada ×4) converte **`qty × 6h`** (8 RAS → **48h**; semanal 3 → 72h), com ajuste manual se o agente quiser mais. Espelho `qty` gravado para versão antiga passa a ser `hours ÷ 6` (teto 60, como antes).
+- **Sem re-migração**: meta já gravada em horas/valor não muda — inclusive quem testou 8.6–8.8 e já gravou a meta convertida ×12 (não há como distinguir de uma meta em horas legítima; ajustar manualmente no card Meta se for o caso).
+- Planejamento do widget em blocos de 6h (v8.8) intacto; agora migração e planejamento contam igual. Formato/schema/checksum do backup intactos, nenhuma rejeição nova.
+
+Testes: check verde; puros e backup atualizados para ×6 (qty 8 → 48h) e verdes; `node --check`; servidor local 200. **Sem aparelho real** — validar no celular do Pablo.
+
+Roteiro rápido: rodapé 8.9 → importar backup antigo com meta por quantidade (ex.: 8 RAS) → Meta mostra 48h → ajustar manualmente se quiser mais.

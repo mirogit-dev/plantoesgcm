@@ -36,8 +36,10 @@ function renderRasr(){
    <div class="rr-v-row"><span>${ymShort(B.ym)} → ${ymShort(C.ym)}</span><span>${mDelta(C.cents,B.cents)}</span><span>${hDelta(C.minutes,B.minutes)}</span></div>
    <div class="hint" style="margin-top:4px">Como o valor muda de um mês para o seguinte.</div></div>`+
   bars('Em reais',c=>rrMv(c.cents),mx,'cents')+bars('Em horas',c=>fmtH(c.minutes),mh,'minutes')}
-function mountGoalForm(ym){const box=$('rasGoalForm'),card=$('cardGoalRas');box.dataset.ym=ym;box.innerHTML=goalFormHtml(ym);
- bindGoalForm(ym,{done:()=>{card.open=false;toast('Meta de RAS salva.')},cancel:()=>{card.open=false}})}
+function mountGoalForm(ym){const box=$('rasGoalForm'),card=$('cardGoalRas');box.dataset.ym=ym;box.innerHTML=goalPanelHtml(ym);
+ bindGoalPanel(ym,{done:()=>{card.open=false;toast('Meta de RAS salva.')},cancel:()=>{card.open=false},
+  /* marcou "Não quero meta": fecha p/ estado discreto; desmarcou: remonta o painel */
+  refresh:on=>{if(on)card.open=false;else mountGoalForm(ym)}})}
 $('cardGoalRas').addEventListener('toggle',()=>{const card=$('cardGoalRas'),box=$('rasGoalForm');
  if(card.open){if(box.dataset.ym!==(rasYM||nowYM()))mountGoalForm(rasYM||nowYM())}
  else{box.innerHTML='';delete box.dataset.ym}});

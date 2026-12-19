@@ -1,20 +1,24 @@
 'use strict';
 /* ---------- meta de RAS mensal (v3.7): por quantidade ou por valor (R$) ----------
-   settings.rasGoal = { def:{mode,qty,cents}, months:{ 'AAAA-MM': {mode,qty,cents} } }
+   settings.rasGoal = { def:{mode,qty,cents}, months:{ 'AAAA-MM': {mode,qty,cents} }, off?:true }
    - def vale de agora em diante; months guarda metas "só para aquele mês".
+   - off:true (v8.4, "Não quero meta"): meta desativada por escolha — sem convite,
+     sem widget na inicial; def/months ficam guardados e voltam ao desmarcar.
+     Backup antigo sem o campo = meta ativa, como sempre.
    - Sem rasGoal (app antigo), usa a meta semanal anterior × 4 como ponto de partida. */
 function sanitizeGoalCfg(g){g=g||{};return{mode:g.mode==='money'?'money':'qty',qty:Math.min(60,Math.max(0,Math.round(Number(g.qty))||0)),cents:Math.min(1e9,Math.max(0,Math.round(Number(g.cents))||0))}}
-function sanitizeGoal(g){const months={};if(g&&g.months&&typeof g.months==='object')for(const k of Object.keys(g.months))if(isYM(k))months[k]=sanitizeGoalCfg(g.months[k]);return{def:sanitizeGoalCfg(g&&g.def),months}}
+function sanitizeGoal(g){const months={};if(g&&g.months&&typeof g.months==='object')for(const k of Object.keys(g.months))if(isYM(k))months[k]=sanitizeGoalCfg(g.months[k]);return{def:sanitizeGoalCfg(g&&g.def),months,...(g&&g.off===true?{off:true}:{})}}
+const goalOff=()=>!!(state.settings.rasGoal&&state.settings.rasGoal.off===true);
 function goalFor(ym){const g=state.settings.rasGoal;if(g&&g.def)return(g.months&&g.months[ym])||g.def;const w=Number(state.settings.weeklyGoal)||0;/* 2 era o padrão antigo (nunca configurado): não conta como meta */return{mode:'qty',qty:w===2?0:Math.min(60,w*4),cents:0}}
 function goalData(ym){
  const cfg=goalFor(ym),pay=curPay();let dq=0,pq=0;
  for(const s of state.shifts){if(!isBlocking(s)||!countsRas(s)||ymOf(s.date)!==ym)continue;if(s.status==='Realizado')dq++;else pq++}
  const rm=rasMonth(state.shifts,pay,ym),dc=rm.done.cents,pc=rm.planned.cents,n=rm.done.count+rm.planned.count;
  const avg=n?Math.round((dc+pc)/n):Math.round(8*profileFor(pay,ym).rasRate);
- const money=cfg.mode==='money',goal=money?cfg.cents:cfg.qty,have=money?dc+pc:dq+pq,missing=Math.max(0,goal-have);
+ const off=goalOff(),money=cfg.mode==='money',goal=off?0:(money?cfg.cents:cfg.qty),have=money?dc+pc:dq+pq,missing=Math.max(0,goal-have);
  const need=money?(missing&&avg?Math.ceil(missing/avg):0):missing;
  const daysLeft=ym===nowYM()?daysInMonth(ym)-new Date().getDate()+1:null;
- return{cfg,money,goal,have,missing,need,dq,pq,dc,pc,avg,daysLeft,met:goal>0&&missing===0,pct:goal?Math.min(1,have/goal):0}}
+ return{cfg,off,money,goal,have,missing,need,dq,pq,dc,pc,avg,daysLeft,met:goal>0&&missing===0,pct:goal?Math.min(1,have/goal):0}}
 const mvGoal=c=>state.settings.hideValues?'R$ •••••':fmtBRL(c);
 function goalCard(ym){
  ym=ym||nowYM();const d=goalData(ym),mes=ymLabel(ym).split(' ')[0].toLowerCase();
@@ -52,6 +56,18 @@ function bindGoalForm(ym,{done,cancel}){
   if($('gOnly').checked)base.months[ym]=sanitizeGoalCfg(cfg);else{base.def=sanitizeGoalCfg(cfg);delete base.months[ym]}
   state.settings.rasGoal=base;if(!save())return;renderAll();done()}}
 
-/* convite quando a função está ativa e não há meta no mês (v8.2) */
-function goalInvite(ym){return `<p class="goal-invite">Defina sua meta de ${esc(ymLabel(ym).split(' ')[0].toLowerCase())} — por quantidade de RAS ou por valor em R$. RAS e RAS Especial contam juntos.</p>`}
-function goalSummary(ym){const g=goalFor(ym),goal=g.mode==='money'?(g.cents?mvGoal(g.cents):''):(g.qty?`${g.qty} RAS`:'');return goal?`Meta de ${ymLabel(ym).split(' ')[0].toLowerCase()}: ${goal}`:'Sem meta neste mês — toque para definir'}
+/* convite quando a função está ativa e não há meta no mês (v8.2); desligada, nada (v8.4) */
+function goalInvite(ym){if(goalOff())return '';return `<p class="goal-invite">Defina sua meta de ${esc(ymLabel(ym).split(' ')[0].toLowerCase())} — por quantidade de RAS ou por valor em R$. RAS e RAS Especial contam juntos.</p>`}
+function goalSummary(ym){if(goalOff())return 'Meta desativada — toque para reativar';const g=goalFor(ym),goal=g.mode==='money'?(g.cents?mvGoal(g.cents):''):(g.qty?`${g.qty} RAS`:'');return goal?`Meta de ${ymLabel(ym).split(' ')[0].toLowerCase()}: ${goal}`:'Sem meta neste mês — toque para definir'}
+/* "Não quero meta" (v8.4): opção no card expansível; marcar desativa sem apagar
+   def/months, desmarcar restaura o estado anterior (meta ou convite) */
+function goalOffHtml(){const off=goalOff();return `<div class="goal-off">${off?'<p class="goal-invite">Você optou por acompanhar o RAS sem meta. Desmarque abaixo para voltar a definir uma meta.</p>':''}<label class="goal-only goal-off-row"><input id="gOff" type="checkbox" ${off?'checked':''}> <span>Não quero meta<small>Acompanhar o RAS sem meta: some o convite e o widget da tela inicial.</small></span></label></div>`}
+function bindGoalOff(ym,refresh){$('gOff').onchange=()=>{const on=$('gOff').checked;
+ const base=sanitizeGoal(state.settings.rasGoal||{def:goalFor(ym)});
+ if(on)base.off=true;else delete base.off;
+ state.settings.rasGoal=base;if(!save())return;renderAll();refresh(on);toast(on?'Meta desativada.':'Meta reativada.')}}
+/* conteúdo do card aberto: desligada = só a opção de reativar; ativa = formulário + opção */
+function goalPanelHtml(ym){return goalOff()?goalOffHtml():goalFormHtml(ym)+goalOffHtml()}
+function bindGoalPanel(ym,{done,cancel,refresh}){
+ if(!goalOff())bindGoalForm(ym,{done,cancel});
+ bindGoalOff(ym,refresh)}

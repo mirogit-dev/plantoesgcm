@@ -558,20 +558,18 @@ console.log('\n--- Pré TRO: ida e volta, órfão, malicioso escapado ---');
     txt.startsWith('PRÉ-REGISTRO (rascunho de apoio') && txt.includes('não substitui o TRO oficial') === false || txt.includes('rascunho de apoio'));
 }
 
-/* v9: foto do perfil fora do backup — exportar não inclui, importar não apaga */
+/* v9.3: avatar entra no backup; backup antigo sem o campo importa igual */
 {
   const raw72 = JSON.parse(fs.readFileSync(path.join(FIX, 'backup-7.2.json'), 'utf8'));
-  ev(`saveProfilePhoto('data:image/jpeg;base64,Rk9UT1RFU1RF')`);
   setState(LOCAL_A());
+  ev(`state.settings.avatar='caveira-romu'`);
   const exported = JSON.parse(ev(`JSON.stringify(buildBackup(${Date.parse('2026-12-19T18:00:00.000Z')}))`));
-  check('foto: exportação NÃO inclui a foto do perfil',
-    !JSON.stringify(exported).includes('Rk9UT1RFU1RF') && !('profilePhoto' in exported.settings));
-  const r = await importRaw(raw72, [false, true]); // substituir com backup antigo
-  check('foto: importar backup antigo não apaga nem rejeita (foto segue no aparelho)',
-    r.alerts.length === 0 && ev('profilePhoto()') === 'data:image/jpeg;base64,Rk9UT1RFU1RF',
-    r.alerts.join(' | '));
-  ev('clearProfilePhoto()');
-  check('foto: limpar dados apaga a foto (clearProfilePhoto)', ev('profilePhoto()') === '');
+  check('avatar: escolha entra no backup', exported.settings.avatar === 'caveira-romu');
+  const r = await importRaw(raw72, [false, true]);
+  check('avatar: backup antigo sem o campo importa igual (padrão)', r.alerts.length === 0 && ev(`avatarId(state.settings.avatar)`) === '', r.alerts.join(' | '));
+  ev(`state.settings.avatar='nao-existe'`);
+  const exp2 = JSON.parse(ev(`JSON.stringify(buildBackup(${Date.parse('2026-12-19T18:00:00.000Z')}))`));
+  check('avatar: código desconhecido exporta como padrão, sem rejeitar', exp2.settings.avatar === '');
 }
 
 /* ================= resumo ================= */

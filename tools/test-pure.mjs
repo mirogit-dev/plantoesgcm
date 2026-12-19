@@ -215,16 +215,12 @@ eq(run(`(()=>{const d=goalData('2026-12');return[d.have,d.missing,d.met,d.covers
 eq(run(`goalPanelHtml('2026-12').includes('só o realizado conclui a meta')`), true,
    'v9: aviso do formulário diz que só o realizado conclui');
 
-/* v9: foto do perfil fora do estado/backup (v9.1: faixa sem dia de pagamento) */
-eq(run(`photoCrop(4000,3000)`), {sx:500,sy:0,size:3000,out:512}, 'foto: recorte quadrado centralizado, reduzido a 512px');
-eq(run(`photoCrop(300,900)`), {sx:0,sy:300,size:300,out:300}, 'foto: retrato recorta o centro sem ampliar');
-eq(run(`[profilePhoto(),saveProfilePhoto('data:image/jpeg;base64,QUJD'),profilePhoto()]`),
-   ['','true','data:image/jpeg;base64,QUJD'].map((v,i)=>i===1?true:v),
-   'foto: guarda na chave própria do aparelho');
-eq(run(`[saveProfilePhoto('lixo'),saveProfilePhoto('data:text/html;base64,PHNjcmlwdD4=')]`), [false,false],
-   'foto: valor inválido não é guardado');
-run(`clearProfilePhoto()`);
-eq(run(`profilePhoto()`), '', 'foto: limpar apaga a chave (wipe)');
+/* v9.3: galeria de avatares, sem foto pessoal */
+eq(run(`[AVATAR_IDS.length,avatarId('canil'),avatarId('desconhecido'),avatarId(''),avatarName('pistola-rosa')]`),
+   [18,'canil','','','Pistola Rosa'],'avatar: 18 na galeria, desconhecido cai no padrão');
+eq(run(`avatarGridHtml().includes('Institucionais')&&avatarGridHtml().includes('Grupamentos')&&avatarGridHtml().includes('Temáticos')&&avatarGridHtml().includes('img/avatares/centro-seguro.webp')`),
+   true,'avatar: grade agrupada com nomes/imagens');
+eq(run(`typeof profilePhoto`), 'undefined','avatar: foto pessoal removida');
 /* v9.1: faixa do topo sem dia de pagamento (varia; decisão do Pablo) */
 {const src=readFileSync(join(ROOT,'js/settings.js'),'utf8')+readFileSync(join(ROOT,'js/profile.js'),'utf8');
  eq([src.includes('Previsão do mês'),src.includes('hero-link'),src.includes('nextPayDate'),src.includes('Dias restantes')],[true,true,false,false],

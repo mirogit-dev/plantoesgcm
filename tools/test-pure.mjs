@@ -191,5 +191,31 @@ eq(run(`rasVariationText('2026-11',0,'2026-12',0,false)`), 'De novembro para dez
 eq(run(`rasVariationText('2026-11',50000,'2026-12',50000,false)`).includes('sem variação'), true, 'variação: total igual');
 eq(run(`rasVariationText('2026-11',100000,'2026-12',115000,true)`).includes('15'), false, 'variação: valores escondidos não vazam percentual');
 
+/* ---------- v8.7: valores do RAS no RAS a Receber (withRasRates) ---------- */
+run(`__pay2=sanitizePay({start:'2026-01-05',comm:true,weekly:40,
+ profiles:[{from:'2000-01',base:200000,riskPct:20,food:40000,rasRate:3600,rasTransit:4000,prevPct:14,vtPct:0,consig:11100,other:0,nightPct:25,nightFrom:22,nightTo:5,nightPrev:1},
+           {from:'2026-06',base:220000,riskPct:20,food:42000,rasRate:3800,rasTransit:4100,prevPct:14,vtPct:0,consig:11100,other:0,nightPct:25,nightFrom:22,nightTo:5,nightPrev:1}],
+ extras:[{id:'e1',ym:'2026-12',kind:'prov',label:'13º',cents:100000}],
+ cortes:{'2027-01':'2026-12-20'}})`);
+eq(run(`(()=>{const p=withRasRates(__pay2,'2026-12',3900,4200);
+ return[profileFor(p,'2026-11').rasRate,profileFor(p,'2026-12').rasRate,profileFor(p,'2027-03').rasTransit,p.profiles.length]})()`),
+ [3800,3900,4200,3],'editar valores cria perfil do mês navegado, passado intacto, futuro herda');
+eq(run(`(()=>{const p=withRasRates(__pay2,'2026-12',3900,4200),pr=profileFor(p,'2026-12');
+ return[pr.base,pr.food,pr.consig,pr.nightPct,p.extras.length,p.cortes['2027-01'],p.start]})()`),
+ [220000,42000,11100,25,1,'2026-12-20','2026-01-05'],'novo perfil copia demais campos; extras/cortes/start sobrevivem');
+eq(run(`(()=>{const p=withRasRates(__pay2,'2026-06',3858,4050);
+ return[p.profiles.length,profileFor(p,'2026-05').rasRate,profileFor(p,'2026-06').rasRate,profileFor(p,'2026-06').base]})()`),
+ [2,3600,3858,220000],'perfil já começando no mês é atualizado, sem duplicar');
+eq(run(`rasValue({type:'ras',date:'2026-11-10',start:'07:00',end:'19:00'},withRasRates(__pay2,'2026-12',3900,4200))`),
+ 45600,'RAS de mês passado continua na taxa antiga (12h × R$38)');
+eq(run(`rasValue({type:'ras',date:'2026-12-10',start:'07:00',end:'19:00'},withRasRates(__pay2,'2026-12',3900,4200))`),
+ 46800,'RAS do mês editado usa a taxa nova (12h × R$39)');
+/* salvar "Meus valores" sem campos de RAS: rec preserva taxas do perfil fonte */
+eq(run(`(()=>{const r=profileFor(__pay2,'2026-12');
+ const rec={from:'2026-06',base:230000,riskPct:20,food:42000,rasRate:r.rasRate,rasTransit:r.rasTransit,prevPct:14,vtPct:0,consig:0,other:0,nightPct:25,nightFrom:22,nightTo:5,nightPrev:1};
+ const p=sanitizePay({...__pay2,profiles:[...__pay2.profiles.filter(x=>x.from!=='2026-06'),rec]});
+ const pr=profileFor(p,'2026-12');return[pr.base,pr.rasRate,pr.rasTransit]})()`),
+ [230000,3800,4100],'salvar Vencimentos sem campos RAS preserva as taxas (nunca zera)');
+
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

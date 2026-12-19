@@ -474,3 +474,14 @@ Sobre a 9.1 publicada. Versão **9.2**, `?v=76`, cache `plantoes-gcm-v76`.
 Testes: check, puros e backup completos verdes; `node --check`; servidor local 200 incl. as 5 imagens. **Sem aparelho real** — validar no celular do Pablo (banner nos 5 temas, com/sem foto, nome longo).
 
 Roteiro rápido: rodapé 9.2 → inicial nos 5 temas: banner muda com o tema, saudação legível (Branco texto escuro) → com foto e sem foto → offline: banner continua.
+
+## v9.3 — Galeria de avatares no Perfil (19/12/2026)
+
+Decisão do Pablo: perfil só com galeria de avatares prontos, **sem foto pessoal**; tudo de perfil em Configurações > Perfil, banner só mostra o escolhido.
+
+- **18 avatares** estilo sticker em `img/avatares/<id>.webp` (384×384, WebP q78, ~368 KB no total, precache offline): Institucionais (GCM/PMU/ROMU homem e mulher), Grupamentos (Ronda Escolar, Trânsito, Proteção Social, Canil K9 bônus, Proteção Ambiental, Maria da Penha) e Temáticos (Faca na Caveira, Caveira ROMU, Posto Fixo, Centro + Seguro, Pistola, Pistola Rosa). 15 artes do ChatGPT enviadas pelo Pablo; Maria da Penha, Pistola, Pistola Rosa e Centro + Seguro gerados pela Lume no mesmo estilo (o Centro enviado era "Patrulhamento" com texto GCM/viatura, fora do padrão). Rótulos de grupamento nas artes (Proteção Social/Ambiental, Posto Fixo, K9) mantidos — legíveis e no estilo aprovado. Fundo próprio azul/dourado coeso em todas (sem remoção de fundo: a franja do recorte ficaria pior que o fundo coeso com moldura), então assentam em qualquer tema.
+- **Efeito no avatar** no banner (anel dourado + brilho/sombra) e **efeito shine do logo do topo removido** (pedido do Pablo: não muitos efeitos).
+- Galeria em Configurações > Perfil: grade agrupada com nomes, escolhido marcado, opção "Padrão do tema" (emblema). Escolha em `settings.avatar` (código): **entra no backup**, backup antigo sem o campo importa igual, código desconhecido cai no padrão sem rejeitar (export e import sanitizam).
+- **Foto pessoal removida**: input/escolher/remover fora, chave antiga `gcm_profile_photo_v1` limpa ao abrir e no wipe.
+- Testes: check verde, puros 106/106, backup 83/83. Sem aparelho real — Pablo valida grade/efeito nos temas no celular.
+- Roteiro: Configurações > Perfil, tocar num avatar (banner muda na hora), voltar ao padrão, trocar de tema com avatar escolhido, exportar/importar backup mantendo a escolha.

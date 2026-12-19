@@ -89,12 +89,18 @@ run(`state.settings.rasGoal={def:{mode:'qty',qty:2,cents:0},months:{}};
 const gd = run(`goalData('2026-12')`);
 eq([gd.have, gd.missing, gd.met], [2, 0, true], 'meta de 2 RAS cumprida com 1 feito + 1 previsto');
 
-/* v8.2: RAS Especial conta junto sempre (includeSpecial ignorado); sem meta convida */
+/* v8.5: 'especial' antigo migra p/ RAS + compulsorio e conta na meta igual */
 run(`state.settings.includeSpecial=false;
-     state.shifts.push({id:'e1',type:'especial',status:'Realizado',date:'2026-12-06',start:'07:00',end:'15:00'},
+     state.shifts.push(migrateShiftType({id:'e1',type:'especial',status:'Realizado',date:'2026-12-06',start:'07:00',end:'15:00',location:'Praça',transito:true}),
                        {id:'n1',type:'normal',status:'Realizado',date:'2026-12-07',start:'07:00',end:'15:00'})`);
-eq(run(`[countsRas({type:'ras'}),countsRas({type:'especial'}),countsRas({type:'normal'})]`), [true,true,false], 'countsRas unifica RAS + RAS Especial');
-eq(run(`goalData('2026-12').have`), 3, 'meta conta RAS Especial mesmo com includeSpecial=false');
+eq(run(`Object.keys(TYPES)`), ['normal','ras','curso','outros'], 'tipos de cadastro sem especial: normal/RAS/curso/outros');
+eq(run(`state.shifts.find(s=>s.id==='e1')`),
+   {id:'e1',type:'ras',status:'Realizado',date:'2026-12-06',start:'07:00',end:'15:00',location:'Praça',transito:true,compulsorio:true},
+   'migração especial -> ras + compulsorio preserva campos e trânsito');
+eq(run(`[migrateShiftType({type:'ras'}).compulsorio,migrateShiftType({type:'ras',compulsorio:true}).compulsorio,migrateShiftType({type:'normal',compulsorio:true}).compulsorio,isCompulsorio({type:'ras',compulsorio:true}),isCompulsorio({type:'normal',compulsorio:true})]`),
+   [false,true,false,true,false], 'compulsorio: padrão falso no RAS, só vale no RAS');
+eq(run(`[countsRas({type:'ras',compulsorio:true}),countsRas({type:'especial'}),countsRas({type:'normal'})]`), [true,false,false], 'countsRas: só RAS (compulsório é marcador, especial não é mais tipo)');
+eq(run(`goalData('2026-12').have`), 3, 'meta conta o RAS compulsório migrado (includeSpecial ignorado)');
 eq(run(`goalCard('2026-12').includes('Ajustar')`), false, 'widget da meta sem botão Ajustar');
 run(`state.settings.rasGoal={def:{mode:'qty',qty:0,cents:0},months:{}}`);
 eq(run(`goalCard('2026-12')`), '', 'sem meta: widget some (inicial limpa)');
@@ -124,9 +130,8 @@ eq(run(`[goalOff(),goalFor('2026-12').qty,goalData('2026-12').goal]`), [false, 4
 eq(run(`goalPanelHtml('2026-12').includes('Salvar meta') && goalPanelHtml('2026-12').includes('Não quero meta')`), true,
    'ativa: painel com formulário + opção "Não quero meta"');
 
-/* ---------- filtro da lista: tipo RAS (todos) e período (v8.1) ---------- */
-eq(run(`[typeMatch('ras','ras-todos'),typeMatch('especial','ras-todos'),typeMatch('normal','ras-todos'),typeMatch('curso','ras-todos')]`), [true,true,false,false], 'RAS (todos) junta RAS + RAS Especial, exclui normal/curso');
-eq(run(`[typeMatch('especial','especial'),typeMatch('ras','especial'),typeMatch('ras','ras'),typeMatch('normal','')]`), [true,false,true,true], 'RAS Especiais/RAS/todos os tipos');
+/* ---------- filtro da lista: só RAS (v8.5) e período (v8.1) ---------- */
+eq(run(`[typeMatch('ras','ras'),typeMatch('normal','ras'),typeMatch('curso','ras'),typeMatch('ras','normal'),typeMatch('ras',''),typeMatch('curso','curso')]`), [true,false,false,false,true,true], 'filtro da lista: RAS é um só, sem ras-todos/especial');
 eq(run(`periodRange('mes','','','2026-12-17')`), {from:'2026-12-01',to:'2026-12-31'}, 'Este mês: dezembro inteiro');
 eq(run(`periodRange('mes-passado','','','2026-12-17')`), {from:'2026-11-01',to:'2026-11-30'}, 'Mês passado: novembro inteiro');
 eq(run(`periodRange('mes-passado','','','2027-01-05')`), {from:'2026-12-01',to:'2026-12-31'}, 'Mês passado em janeiro vira dezembro do ano anterior');
@@ -138,6 +143,26 @@ eq(run(`periodRange('custom','2026-11-17','','2026-12-17')`), {from:'2026-11-17'
 eq(run(`periodRange('','','','2026-12-17')`), null, 'Período todos = sem filtro');
 const pr = run(`periodRange('custom','2026-11-17','2026-12-31','2026-12-17')`);
 eq(run(`[inPeriod('2026-11-17',${JSON.stringify(pr)}),inPeriod('2026-12-31',${JSON.stringify(pr)}),inPeriod('2026-11-16',${JSON.stringify(pr)}),inPeriod('2027-01-01',${JSON.stringify(pr)})]`), [true,true,false,false], 'Limites do período inclusivos nos dois extremos');
+
+/* ---------- v8.5: compulsório não muda valor; trânsito muda; recortes ---------- */
+eq(run(`rasValue({type:'ras',compulsorio:true,date:'2026-11-10',start:'07:00',end:'15:00'},__pay)`), 28800, 'RAS compulsório vale o mesmo que RAS comum (8h × R$36)');
+eq(run(`rasValue({type:'ras',compulsorio:true,transito:true,date:'2026-11-10',start:'07:00',end:'15:00'},__pay)`), 32000, 'compulsório + trânsito: quem muda o valor é o trânsito (8h × R$40)');
+eq(run(`rasValue({type:'especial',date:'2026-11-10',start:'07:00',end:'15:00'},__pay)`), 0, 'tipo especial removido não calcula (migração converte antes)');
+const rr = run(`rasMonth([
+  {id:'a',type:'ras',compulsorio:true,transito:true,status:'Realizado',date:'2026-12-05',start:'07:00',end:'15:00'},
+  {id:'b',type:'ras',compulsorio:true,status:'Previsto',date:'2026-12-20',start:'07:00',end:'13:00'},
+  {id:'c',type:'ras',status:'Realizado',date:'2026-12-06',start:'07:00',end:'15:00'}],__pay,'2026-12')`);
+eq([rr.done.count+rr.planned.count, rr.done.cents+rr.planned.cents], [3, 32000+21600+28800], 'rasMonth: total conta cada RAS uma vez (recortes não duplicam)');
+eq([rr.done.compCount+rr.planned.compCount, rr.done.compMinutes+rr.planned.compMinutes, rr.done.compCents+rr.planned.compCents],
+   [2, 840, 32000+21600], 'recorte compulsórios: quantidade, horas e valor');
+eq([rr.done.transitCount+rr.planned.transitCount, rr.done.transitMinutes+rr.planned.transitMinutes, rr.done.transitCents+rr.planned.transitCents],
+   [1, 480, 32000], 'recorte trânsito: quantidade, horas e valor (sobrepõe o compulsório)');
+eq(run(`rasVariationText('2026-11',100000,'2026-12',115000,false)`), 'De novembro para dezembro: aumento de 15%.', 'variação: aumento percentual com base válida');
+eq(run(`rasVariationText('2026-11',100000,'2026-12',90000,false)`), 'De novembro para dezembro: redução de 10%.', 'variação: redução percentual');
+eq(run(`rasVariationText('2026-11',0,'2026-12',50000,false)`).includes('sem base para calcular percentual'), true, 'variação: sem base válida não inventa percentual');
+eq(run(`rasVariationText('2026-11',0,'2026-12',0,false)`), 'De novembro para dezembro: sem RAS nos dois meses.', 'variação: dois meses zerados');
+eq(run(`rasVariationText('2026-11',50000,'2026-12',50000,false)`).includes('sem variação'), true, 'variação: total igual');
+eq(run(`rasVariationText('2026-11',100000,'2026-12',115000,true)`).includes('15'), false, 'variação: valores escondidos não vazam percentual');
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

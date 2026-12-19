@@ -270,6 +270,13 @@ for (const spec of SPECS) {
     JSON.stringify(v.meta));
   check(`${tag}: tema migrado ${spec.rawTheme} -> ${spec.theme}`,
     v.settings.theme === spec.theme && v.settings.themeUser === true, `theme=${v.settings.theme}`);
+  /* v8.5: a fixture tem RAS Especial da época — importa e converte, sem rejeição */
+  const rawEsp = raw.shifts.filter(s => s.type === 'especial');
+  check(`${tag}: RAS Especial do backup antigo importa e vira RAS + compulsorio (nenhum 'especial' sobra)`,
+    rawEsp.length >= 1 && v.shifts.every(s => s.type !== 'especial') &&
+    rawEsp.every(rs => { const c = v.shifts.find(s => s.id === rs.id);
+      return c && c.type === 'ras' && c.compulsorio === true && c.date === rs.date && c.start === rs.start && c.end === rs.end; }),
+    stable(v.shifts.filter(s => s.compulsorio)));
   check(`${tag}: pay/extras/cortes sobrevivem à validação`, extrasCortesOk(v, raw),
     stable(payOf(v)));
   check(`${tag}: settings-chave preservadas na validação`,
@@ -328,6 +335,9 @@ for (const spec of SPECS) {
     exported.formatVersion === spec.exportFormat && exported.settings.theme === spec.theme &&
     ev(`sumOf(${JSON.stringify(exported.shifts)},${JSON.stringify(exported.settings)},${JSON.stringify(exported.fines)},${JSON.stringify(exported.book)})`) === exported.checksum,
     `format=${exported.formatVersion} theme=${exported.settings.theme}`);
+  check(`${tag}: exportação sai unificada (sem 'especial', compulsorio preservado)`,
+    exported.shifts.every(s => s.type !== 'especial') &&
+    exported.shifts.some(s => s.type === 'ras' && s.compulsorio === true));
   const localB = LOCAL_B();
   setState(localB);
   const r3 = await importRaw(exported, [false, true]);
@@ -406,6 +416,40 @@ console.log('\n--- Desfazer após importar (restoreCopy / cópia anterior) ---')
     eq(ids(st.shifts), ['s_local_A']) && st.settings.userName === 'Local A' &&
     eq(ids(st.fines), ['f_local_A']) && eq(ids(st.book), ['b_local_A']),
     stable(ids(st.shifts)));
+
+  /* v8.5: mesclar preserva o marcador dos dois lados; Desfazer também */
+  const localComp = LOCAL_A();
+  localComp.shifts.push({ id: 's_local_comp', type: 'ras', compulsorio: true, transito: true,
+    date: '2026-10-05', start: '07:00', end: '15:00', location: 'Posto Local', description: '',
+    status: 'Realizado', notes: '', notesRich: '', team: ['Local A'], swap: false,
+    swapDirection: '', swapWith: '', swapReturnDate: '', swapReturned: false, owner: 'Local A' });
+  setState(localComp);
+  ev('save()'); await flushWrites();
+  const rM = await importRaw(raw72, [true]);        // mesclar (fixture tem especial)
+  st = getState();
+  check('compulsório: mesclar preserva o marcador local e converte o especial do arquivo',
+    rM.alerts.length === 0 && st.shifts.every(s => s.type !== 'especial') &&
+    st.shifts.find(s => s.id === 's_local_comp')?.compulsorio === true &&
+    st.shifts.find(s => s.id === 's_local_comp')?.transito === true &&
+    st.shifts.some(s => s.id !== 's_local_comp' && s.type === 'ras' && s.compulsorio === true),
+    rM.alerts.join(' | '));
+  await ev('undoLastChange()');
+  await flushWrites();
+  st = getState();
+  check('compulsório: Desfazer após mesclar restaura o estado com o marcador',
+    eq(ids(st.shifts), ['s_local_A', 's_local_comp']) &&
+    st.shifts.find(s => s.id === 's_local_comp')?.compulsorio === true,
+    stable(ids(st.shifts)));
+
+  /* v8.5: carga local (migrateState) converte especial de estado/cópia antiga */
+  const mig = JSON.parse(ev(`JSON.stringify(migrateState({schemaVersion:2,
+    shifts:[{id:'s_old_esp',type:'especial',date:'2026-10-06',start:'07:00',end:'15:00',status:'Realizado',transito:true},
+            {id:'s_old_ras',type:'ras',date:'2026-10-07',start:'07:00',end:'15:00',status:'Previsto'}],
+    settings:{theme:'branco',themeUser:false}}))`));
+  check('compulsório: migrateState (carga local/cópia) converte especial e marca o RAS comum como não compulsório',
+    mig.shifts[0].type === 'ras' && mig.shifts[0].compulsorio === true && mig.shifts[0].transito === true &&
+    mig.shifts[1].type === 'ras' && mig.shifts[1].compulsorio === false,
+    stable(mig.shifts));
 }
 
 /* ================= backup malicioso: aceito, exibição escapada ================= */

@@ -34,6 +34,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='mkdel')removeMark(id);
  else if(act==='mkdo')markToRas(id);
  else if(act==='planuse')openShiftForm(null,selectedDate,{type:'ras',start:plan.start,end:plan.end,status:'Previsto'});
+ else if(act==='goalconfig')openGoalConfig();
  else if(act==='add')openShiftForm(null,selectedDate)});
 let tSearch;$('listSearch').addEventListener('input',()=>{clearTimeout(tSearch);tSearch=setTimeout(renderList,120)});
 $('listType').onchange=renderList;$('listStatus').onchange=renderList;

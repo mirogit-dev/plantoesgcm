@@ -9,7 +9,7 @@ function renderKpis(){
  $('nextCard').innerHTML=next;
  const sw=swapCard(),swb=$('swapCard');swb.innerHTML=sw;swb.classList.toggle('hidden',!sw);
  /* Meta de RAS (v8.2): widget só de estatística; função oculta ou sem meta => nada na inicial */
- const g=moduleOn('rasr')?goalCard():'',box=$('goalCard');box.innerHTML=g;box.classList.toggle('hidden',!g)}
+ const g=moduleOn('rasr')?goalWidget():'',box=$('goalCard');box.innerHTML=g;box.classList.toggle('hidden',!g)}
 /* Contrato de escape: todo dado vindo do estado/backup interpolado em atributo (title/aria-label/class/data-*) passa por esc() — backup antigo/malicioso continua aceito na importação e é neutralizado só na exibição. */
 /* ícones do dia: marcador de RAS planejado, plantões que ENTRAM neste dia (seta →|) e plantões que SAEM neste dia (|→) */
 function dayIcons(ds,blk,sw,byEnd,mkSet){

@@ -58,6 +58,9 @@ function mountGoalForm(ym){const box=$('rasGoalForm'),card=$('cardGoalRas');box.
 $('cardGoalRas').addEventListener('toggle',()=>{const card=$('cardGoalRas'),box=$('rasGoalForm');
  if(card.open){if(box.dataset.ym!==(rasYM||nowYM()))mountGoalForm(rasYM||nowYM())}
  else{box.innerHTML='';delete box.dataset.ym}});
+/* link Configurações do widget da inicial (v8.8): navega ao RAS a Receber
+   no mês corrente e abre o card da Meta já expandido */
+function openGoalConfig(){rasYM=nowYM();navigate('rasr');const card=$('cardGoalRas');card.open=true;card.scrollIntoView({behavior:'smooth',block:'start'})}
 $('rasPrev').onclick=()=>{rasYM=addMonths(rasYM||nowYM(),-1);renderRasr()};
 $('rasNext').onclick=()=>{rasYM=addMonths(rasYM||nowYM(),1);renderRasr()};
 $('rasLabel').onclick=()=>{rasYM=nowYM();renderRasr()};

@@ -326,3 +326,16 @@ Pedido do Pablo (2026-12-18, após testar a 8.2 no celular): subir o card da Met
 
 ## Como testar (v8.3)
 Rodapé Versão 8.3 → RAS a Receber: card 🎯 Meta logo abaixo do mês, antes dos valores; abrir sem meta (convite curto + formulário) e com meta (anel no bloco); conferir em tema claro e escuro.
+
+# v8.4 — "Não quero meta"
+
+Pedido do Pablo (2026-12-18): quem não quer meta não devia precisar deixar o valor zerado com o convite aparecendo para sempre. Nova opção **"Não quero meta"** no card expansível da Meta (RAS a Receber): o agente declara que quer a função para acompanhar o RAS, mas sem nenhuma meta. Versão **8.4** (`?v=68`, cache `plantoes-gcm-v68`).
+
+- **Persistência**: `settings.rasGoal.off === true`. `sanitizeGoal` só preserva `off:true` (valor não-booleano é descartado) e não inventa o campo — backup antigo sem `off` importa igual, meta ativa como sempre; formato/schema/checksum intocados, nenhuma rejeição nova.
+- **Marcado**: card encolhe para o estado discreto (resumo "Meta desativada — toque para reativar", fecha ao marcar), sem convite e sem formulário — abrindo, só o texto de apoio e a opção marcada para reativar. Widget da tela inicial não aparece (`goalCard` vazio; `goalData` com `goal:0`, `met:false`, então nem marcação de meta batida no calendário). RAS a Receber segue normal (valores/horas/lista/comparativo).
+- **Desmarcando**: volta ao estado anterior — `def`/`months` nunca são apagados ao desativar, então a meta guardada (inclusive a "só para este mês") retorna como estava; sem meta guardada, volta o convite. Quem marca sem nunca ter configurado guarda o `def` vigente (inclusive o derivado da meta semanal antiga) para restaurar igual.
+- **Visual**: opção em linha tocável no padrão do card polido da v8.3 (`.goal-off`/`.goal-off-row`, só variáveis de tema, 5 temas), com texto de apoio curto.
+- Testes: check verde, puros **57/57** (10 novos: sanitize sem/com `off`, desligada sem widget/convite/formulário, desmarcar restaura), backup **71/71**.
+
+## Como testar (v8.4)
+Rodapé Versão 8.4 → RAS a Receber → abrir 🎯 Meta de RAS → marcar "Não quero meta": card fecha com "Meta desativada", inicial sem widget, RAS a Receber normal; abrir de novo e desmarcar: meta/convite de volta como estava. Conferir com meta definida e sem meta, em tema claro e escuro.

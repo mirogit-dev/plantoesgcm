@@ -485,3 +485,14 @@ Decisão do Pablo: perfil só com galeria de avatares prontos, **sem foto pessoa
 - **Foto pessoal removida**: input/escolher/remover fora, chave antiga `gcm_profile_photo_v1` limpa ao abrir e no wipe.
 - Testes: check verde, puros 106/106, backup 83/83. Sem aparelho real — Pablo valida grade/efeito nos temas no celular.
 - Roteiro: Configurações > Perfil, tocar num avatar (banner muda na hora), voltar ao padrão, trocar de tema com avatar escolhido, exportar/importar backup mantendo a escolha.
+
+## v9.4 — Correção do topo: avatar sem escudo sobreposto + borda do card (19/12/2026)
+
+Print do Pablo (tema Branco, nome longo): escudo azul sobreposto ao avatar do banner, saudação apertada e pedido de borda mais grossa pegando todo o card. Versão **9.4**, `?v=78`, cache `plantoes-gcm-v78`.
+
+- **Causa do bug:** a caixa do avatar (`#heroPhoto`/`#profileAvatarPrev`) nasce no HTML com o escudo padrão (`span.hero-shield`) e `paintProfileAvatar` **acrescentava** o `<img>` do avatar/emblema sem remover o escudo. Como a caixa é `display:grid`, os dois filhos dividiam a caixa em duas linhas: escudo em cima, avatar espremido embaixo (overflow escondia o resto).
+- **Correção:** `fill()` limpa a caixa antes de pintar — ela fica com **um único filho**: avatar escolhido OU emblema do tema OU escudo padrão (Branco sem avatar). CSS defensivo `.hero-photo>*{grid-area:1/1}`. Vale para banner e prévia em Configurações > Perfil. Logo do topo conferido íntegro (SVG no Branco, emblema nos demais, um só visível via `paintEmblem`).
+- **Saudação:** avatar mobile 68→64px, título `clamp(21px,5.8vw,26px)` no mobile com `text-wrap:balance` e `line-height:1.08`, subtítulo menor — nome longo quebra sem apertar/sobrepor.
+- **Borda do card:** 3px na cor dourada do tema (`--gold` misturado com `--brand`) ao redor de todo o card banner+faixa (laterais, topo, divisória e base, raio 20px), nos 5 temas. Com Vencimentos oculto (faixa escondida), o banner fecha a borda embaixo e arredonda os 4 cantos (`:has(.hero-strip.hidden)`).
+- Testes: check verde, puros com asserções novas do filho único/borda, backup completo. Composição simulada mobile (nome longo/curto, com/sem avatar, 5 temas) sem overflow/sobreposição. **Sem aparelho real** — print do Pablo é o veredito.
+- Roteiro: rodapé 9.4 → inicial Branco com avatar: só o avatar, sem escudo → voltar ao padrão: só emblema/escudo → nome longo sem sobreposição → borda grossa em volta do card nos 5 temas → ocultar Vencimentos: banner com borda fechada.

@@ -227,6 +227,12 @@ eq(run(`typeof profilePhoto`), 'undefined','avatar: foto pessoal removida');
     [true,true],'avatar: caixa com um único filho (avatar OU emblema OU escudo), sem sobreposição');
  eq([css.includes('.hero-photo>*{grid-area:1/1'),css.includes('border:3px solid color-mix(in srgb,var(--gold) 82%,var(--brand))')],
     [true,true],'topo: filho único na grade e borda grossa em todo o card');}
+/* v9.5: avatar do banner abre Configurações > Perfil (Pablo 19/12) */
+{const html=readFileSync(join(ROOT,'index.html'),'utf8'),prof=readFileSync(join(ROOT,'js/profile.js'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8');
+ eq([html.includes('<button type="button" class="hero-photo" id="heroPhoto" aria-label="Abrir perfil"'),
+     prof.includes("navigate('settings')"),prof.includes('card.open=true'),prof.includes('card.scrollIntoView'),
+     prof.includes("hero.addEventListener('click',openProfile)"),css.includes('button.hero-photo:focus-visible')],
+    [true,true,true,true,true,true],'avatar tocável: botão Abrir perfil leva ao card Perfil expandido e rolado');}
 /* v9.1: faixa do topo sem dia de pagamento (varia; decisão do Pablo) */
 {const src=readFileSync(join(ROOT,'js/settings.js'),'utf8')+readFileSync(join(ROOT,'js/profile.js'),'utf8');
  eq([src.includes('Previsão do mês'),src.includes('hero-link'),src.includes('nextPayDate'),src.includes('Dias restantes')],[true,true,false,false],

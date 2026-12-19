@@ -279,12 +279,17 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 #cardGoalRas .goal-actions{display:flex;gap:10px}
 #cardGoalRas .goal-actions .btn{min-height:48px;border-radius:12px}
 #cardGoalRas .goal-actions .btn.primary{flex:1}
-/* v8.4 — "Não quero meta": opção discreta no fim do card / estado desativado */
-#cardGoalRas .goal-off{display:grid;gap:12px}
-#cardGoalRas .goal-off-row{align-items:flex-start}
-#cardGoalRas .goal-off-row input{margin-top:2px}
-#cardGoalRas .goal-off-row span{display:grid;gap:2px}
-#cardGoalRas .goal-off-row small{font-weight:400;font-size:12.5px;line-height:1.45;color:var(--muted)}
+/* v8.6 — checklist agrupado no topo do card (padrão das Configurações) e
+   formulário sem sobreposição: aviso e botões em fluxo, nada cortado */
+#cardGoalRas #rasGoalForm{display:grid;gap:14px;min-width:0}
+#cardGoalRas .goal-checks{display:grid;gap:10px}
+#cardGoalRas .goal-only{align-items:flex-start}
+#cardGoalRas .goal-only input{margin-top:2px}
+#cardGoalRas .goal-only span{display:grid;gap:2px;min-width:0}
+#cardGoalRas .goal-only small{font-weight:400;font-size:12.5px;line-height:1.45;color:var(--muted)}
+#cardGoalRas .goal-note{position:static;overflow-wrap:anywhere}
+#cardGoalRas .goal-actions{flex-wrap:nowrap;margin-top:0}
+#cardGoalRas .goal-actions .btn{flex:1 1 0;min-width:0;white-space:normal}
 .goal-card .kpi-ring{margin-top:6px}.goal-card .ring{width:84px;height:84px}
 
 /* v3.8 — identificação de plantões normais trocados (cor própria via --swap, nos dois temas) */

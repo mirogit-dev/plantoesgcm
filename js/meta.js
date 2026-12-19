@@ -28,14 +28,14 @@ function goalCard(ym){
   txt=(d.met?`<b class="goal-ok">Meta batida 🎯</b>${d.have>d.goal?` (+${d.have-d.goal})`:''}`:`Faltam <b>${d.missing}</b> para marcar`)+`<br>${d.dq} realizado(s) · ${d.pq} previsto(s)`+(d.goal&&d.pq+d.dq?`<br>≈ ${mvGoal(d.dc+d.pc)} em RAS`:'')+pace}
  return `<div class="kpi card goal-card">${head}<div class="kpi-ring">${ring(d.pct,d.met?'var(--ok)':'var(--ras)',big,'meta de RAS no mês')}<div class="sub">${txt}</div></div></div>`}
 /* formulário da meta: card expansível na tela RAS a Receber (v8.2) */
-function goalFormHtml(ym){return `<div class="form-layout">
+function goalFormHtml(ym){return `<div class="form-layout goal-form">
  <div class="form-group full"><span class="lbl">Tipo de meta</span><div class="seg" id="gMode" role="radiogroup" aria-label="Tipo de meta"><button type="button" class="seg-btn" data-m="qty">Quantidade de RAS</button><button type="button" class="seg-btn" data-m="money">Valor em R$</button></div></div>
  <div class="form-group full" id="gQtyBox"><label for="gQty">Quantos RAS neste mês?</label><input id="gQty" type="number" min="0" max="60" step="1" inputmode="numeric"></div>
  <div class="form-group full" id="gMoneyBox"><label for="gMoney">Quanto quer receber de RAS neste mês?</label><input id="gMoney" type="text" inputmode="decimal" placeholder="1.500,00" autocomplete="off"></div>
- <div class="form-group full"><div class="hint" id="gInfo" aria-live="polite"></div></div>
- <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="gOnly" type="checkbox" style="width:auto"> Valer só para este mês</label><span class="hint">Desmarcado, a meta continua nos meses seguintes até você mudar. Marcado, só ${esc(ymShort(ym))} usa esta meta.</span></div>
- </div><div class="notice" style="margin-top:0">Conta pelo mês em que o RAS é feito (realizados + previstos); o pagamento cai no mês seguinte. RAS e RAS Especial contam juntos. O valor usa as regras de Vencimentos. Deixe em branco (ou 0) para ficar sem meta: o widget some da tela inicial e o convite fica aqui.</div>
- <div class="form-actions"><button class="btn primary" id="gSave">Salvar meta</button><button class="btn" id="gCancel">Cancelar</button></div>`}
+ <div class="form-group full goal-info"><div class="hint" id="gInfo" aria-live="polite"></div></div>
+ <div class="form-group full"><label class="goal-only"><input id="gOnly" type="checkbox"> <span>Valer só para este mês</span></label><span class="hint">Desmarcado, a meta continua nos meses seguintes até você mudar. Marcado, só ${esc(ymShort(ym))} usa esta meta.</span></div>
+ </div><div class="notice goal-note">Conta pelo mês do serviço (realizados + previstos) e o pagamento cai no mês seguinte. Em branco (ou 0), fica sem meta.</div>
+ <div class="form-actions goal-actions"><button class="btn primary" id="gSave">Salvar meta</button><button class="btn" id="gCancel">Cancelar</button></div>`}
 function bindGoalForm(ym,{done,cancel}){
  const cur=goalFor(ym),g=state.settings.rasGoal,onlyMonth=!!(g&&g.months&&g.months[ym]);
  let mode=cur.mode;$('gQty').value=cur.qty||'';$('gMoney').value=cur.cents?moneyInput(cur.cents):'';$('gOnly').checked=onlyMonth;
@@ -53,5 +53,5 @@ function bindGoalForm(ym,{done,cancel}){
   state.settings.rasGoal=base;if(!save())return;renderAll();done()}}
 
 /* convite quando a função está ativa e não há meta no mês (v8.2) */
-function goalInvite(ym){return `<div class="sub" style="line-height:1.5">Você ainda não definiu uma meta de RAS para ${esc(ymLabel(ym).split(' ')[0].toLowerCase())}.<br><b>Expanda este card e defina sua meta do mês</b> — por quantidade de RAS ou por valor em R$. RAS e RAS Especial contam juntos.</div>`}
+function goalInvite(ym){return `<p class="goal-invite">Defina sua meta de ${esc(ymLabel(ym).split(' ')[0].toLowerCase())} — por quantidade de RAS ou por valor em R$. RAS e RAS Especial contam juntos.</p>`}
 function goalSummary(ym){const g=goalFor(ym),goal=g.mode==='money'?(g.cents?mvGoal(g.cents):''):(g.qty?`${g.qty} RAS`:'');return goal?`Meta de ${ymLabel(ym).split(' ')[0].toLowerCase()}: ${goal}`:'Sem meta neste mês — toque para definir'}

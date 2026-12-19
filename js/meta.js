@@ -6,13 +6,15 @@
      sem widget na inicial; def/months ficam guardados e voltam ao desmarcar.
      Backup antigo sem o campo = meta ativa, como sempre.
    - v8.6 (Pablo, 19/12): a unidade "quantidade de RAS" virou HORAS. Meta antiga
-     por quantidade (mode 'qty', incl. backup antigo) converte assumindo o RAS
-     comum de 12h: hours = qty × 12. O campo qty continua gravado como espelho
-     (hours ÷ 12) para uma versão antiga ainda enxergar uma meta aproximada.
+     por quantidade (mode 'qty', incl. backup antigo) converte pelo RAS padrão
+     de 6h (pode esticar p/ 8h/12h; correção v8.9, era ×12): hours = qty × 6.
+     O campo qty continua gravado como espelho (hours ÷ 6) para uma versão
+     antiga ainda enxergar uma meta aproximada. Meta já gravada em horas/valor
+     (incl. convertida ×12 testando 8.6–8.8) não é re-migrada.
    - Estimativas sempre pelo RAS COMUM: rasRate vigente do perfil do mês
      (valor/hora comum, sem trânsito e sem média do mês).
-   - Sem rasGoal (app antigo), usa a meta semanal anterior × 4 × 12h como ponto de partida. */
-const GOAL_RAS_HOURS=12,GOAL_MAX_HOURS=744;
+   - Sem rasGoal (app antigo), usa a meta semanal anterior × 4 × 6h como ponto de partida. */
+const GOAL_RAS_HOURS=6,GOAL_MAX_HOURS=744;
 function sanitizeGoalCfg(g){g=g||{};
  const rawHours=g.hours!==undefined&&g.hours!==null&&g.hours!==''?Number(g.hours):(Number(g.qty)||0)*GOAL_RAS_HOURS;
  const hours=Math.min(GOAL_MAX_HOURS,Math.max(0,Math.round(rawHours)||0));

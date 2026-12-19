@@ -443,3 +443,13 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .gw-bar .gw-bar-done.met{background:var(--ok)}
 .gw-bar .gw-bar-plan{background:color-mix(in srgb,var(--ras) 38%,transparent)}
 .gw-cover{font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--ras) 10%,var(--panel));border:1px dashed color-mix(in srgb,var(--ras) 45%,var(--line));border-radius:10px;padding:7px 10px}
+/* v9.3 galeria de avatares (Configurações > Perfil) + efeito no avatar do banner */
+.hero-photo.has-avatar{border-color:#ffffff8c;box-shadow:0 10px 24px #0007,0 0 0 2px color-mix(in srgb,var(--gold) 65%,transparent),0 0 18px color-mix(in srgb,var(--gold) 35%,transparent)}
+.hero-photo .hero-avatar-img{object-fit:cover;object-position:center}
+.avatar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:14px}
+.avatar-group{grid-column:1/-1;font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.avatar-opt{display:grid;gap:6px;justify-items:center;padding:8px 6px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font:inherit}
+.avatar-opt img,.avatar-opt .avatar-thumb{width:64px;height:64px;border-radius:14px;object-fit:cover;display:grid;place-items:center;font-size:30px;background:var(--panel)}
+.avatar-opt small{font-size:11.5px;line-height:1.25;text-align:center;color:var(--muted)}
+.avatar-opt.on{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 45%,transparent)}
+.avatar-opt.on small{color:var(--text);font-weight:700}

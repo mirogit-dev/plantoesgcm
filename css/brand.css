@@ -48,7 +48,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .logo{width:52px;height:52px;border-radius:16px;background:none;overflow:hidden;position:relative;font-size:0;box-shadow:0 8px 20px -6px color-mix(in srgb,var(--brand) 75%,#000),0 0 0 1px #ffffff1f}
 .logo svg{width:100%;height:100%;display:block}
 .logo .emblem-img{width:100%;height:100%;object-fit:contain;padding:2px;box-sizing:border-box;filter:drop-shadow(0 4px 10px #0006)}
-.logo::after{content:"";position:absolute;top:0;bottom:0;left:0;width:36%;background:linear-gradient(90deg,transparent,#ffffff4d,transparent);animation:shine 7s ease-in-out 2.4s infinite;pointer-events:none}
 .hero-greet h1{color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 2px 12px #0007;padding-bottom:2px}
 .icon-btn{transition:transform .15s var(--ease),border-color .2s,background .2s}.icon-btn:active{transform:scale(.92)}
 @media(hover:hover){.icon-btn:hover{border-color:var(--accent)}}

@@ -451,3 +451,14 @@ Testes: check verde (?v=74 42×/42×, 190 ids, sintaxe 40 JS); puros **111/111**
 - **Crédito no rodapé** (nota do Pablo, 19/12): passa a creditar também o ChatGPT — "Programado por IA · **Claude**, **Lume** e **ChatGPT**" (`js/render.js`), mantidos "Desenvolvido por GCM Prado · GCMCG/RJ" e o link do Instagram.
 
 Roteiro rápido: rodapé 9 → inicial: banner + faixa (tocar abre Vencimentos, olho mascara) → Configurações > Perfil: escolher foto (aparece quadrada no banner), remover (volta emblema) → trocar temas com/sem foto → meta com previsto cobrindo: faltam + "o previsto cobre", sem Meta batida → realizar o previsto: meta bate.
+
+## v9.1 — Faixa do topo sem dia de pagamento (19/12, decisão do Pablo)
+
+Sobre a 9 publicada. Versão **9.1**, `?v=75`, cache `plantoes-gcm-v75`.
+
+- O dia de pagamento **varia** e o Pablo nunca trouxe função de dia de pagamento ao app: a faixa abaixo do banner perde **Vencimento (data)** e **Dias restantes** (o `nextPayDate` da v9 e seus testes foram removidos; não era usado em outro lugar).
+- Faixa agora: **Previsão do mês** em destaque (líquido estimado, olho mascara) + ação clara **"Vencimentos ›"**; toque em qualquer ponto abre Vencimentos. Função Vencimentos oculta continua escondendo a faixa, e a linha do RAS do mês segue abaixo. Layout em linha (valor à esquerda, link em pílula à direita, variáveis de tema nos 5 temas), sem buraco das 3 colunas.
+
+Testes: check verde (?v=75 42×/42×, cache coerente, 190 ids); puros **108/108** (saíram os 4 do `nextPayDate`, entrou asserção da faixa só com previsão + link); backup **83/83**; `node --check` em todos JS+sw; servidor local 200. **Sem aparelho real** — validar no celular do Pablo (faixa nos 5 temas, toque abre Vencimentos).
+
+Roteiro rápido: rodapé 9.1 → inicial: faixa só com Previsão + "Vencimentos ›" → tocar abre Vencimentos → olho mascara o valor → ocultar Vencimentos nas funções: faixa some.

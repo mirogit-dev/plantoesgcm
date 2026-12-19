@@ -286,7 +286,7 @@ for (const spec of SPECS) {
     v.settings.defaultDuration === raw.settings.defaultDuration &&
     v.settings.includeSpecial === raw.settings.includeSpecial &&
     v.settings.holidaysExtra === raw.settings.holidaysExtra &&
-    eq(v.settings.rasGoal, raw.settings.rasGoal));
+    eq(v.settings.rasGoal, raw.settings.rasGoal && {def:{mode:'hours',hours:96,qty:8,cents:0},months:{'2026-12':{mode:'money',hours:0,qty:0,cents:250000}}}));
   if (spec.hasModules) check(`${tag}: modules do arquivo saneados na validação (tro novo nasce ativo)`, eq(v.settings.modules, { ...raw.settings.modules, tro: true }));
   if (spec.hasNotify) check(`${tag}: notify do arquivo presente na validação (importação é que preserva o local)`,
     eq(v.settings.notify, raw.settings.notify));

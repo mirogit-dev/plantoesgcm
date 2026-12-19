@@ -496,3 +496,13 @@ Print do Pablo (tema Branco, nome longo): escudo azul sobreposto ao avatar do ba
 - **Borda do card:** 3px na cor dourada do tema (`--gold` misturado com `--brand`) ao redor de todo o card banner+faixa (laterais, topo, divisória e base, raio 20px), nos 5 temas. Com Vencimentos oculto (faixa escondida), o banner fecha a borda embaixo e arredonda os 4 cantos (`:has(.hero-strip.hidden)`).
 - Testes: check verde, puros com asserções novas do filho único/borda, backup completo. Composição simulada mobile (nome longo/curto, com/sem avatar, 5 temas) sem overflow/sobreposição. **Sem aparelho real** — print do Pablo é o veredito.
 - Roteiro: rodapé 9.4 → inicial Branco com avatar: só o avatar, sem escudo → voltar ao padrão: só emblema/escudo → nome longo sem sobreposição → borda grossa em volta do card nos 5 temas → ocultar Vencimentos: banner com borda fechada.
+
+## v9.5 — Avatar do banner abre o Perfil (19/12/2026)
+
+Pedido do Pablo: acessibilidade — ao clicar no avatar de perfil, o card Perfil de Configurações é aberto. Versão **9.5**, `?v=79`, cache `plantoes-gcm-v79`.
+
+- Avatar do banner vira **botão de verdade** (`#heroPhoto`, `aria-label="Abrir perfil"`, área 64–76px, foco visível p/ teclado/leitor de tela, toque com leve escala). Funciona com avatar escolhido ou emblema padrão.
+- `openProfile()` em `js/profile.js`: navega p/ Configurações, fecha os outros cards, **expande o card Perfil**, rola até ele (respeita `prefers-reduced-motion`), destaque dourado breve (`.set-card.flash`) e foco no título do card. Voltar retorna à inicial (`settingsFrom` existente).
+- Saudação e faixa de Vencimentos intocadas (botões separados, sem sobreposição).
+- Testes: check, puros (asserções novas do botão/rota), backup completos; `node --check`; servidor local 200. **Sem aparelho real** — Pablo valida o toque no celular.
+- Roteiro: rodapé 9.5 → tocar no avatar (com e sem avatar escolhido): Configurações abre com Perfil expandido e destacado → Voltar volta à inicial → faixa Vencimentos continua abrindo Vencimentos.

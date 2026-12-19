@@ -536,3 +536,14 @@ Pablo aprovou corrigir os 3 itens menores da auditoria somente-leitura da v9.7. 
 - Bônus: classe CSS morta `.hero-photo-img` removida (`css/app.css`).
 - Testes: check, puros (asserção nova dos 3 itens + CSS morto), backup completos; `node --check`; servidor local 200. **Sem aparelho real**.
 - Roteiro: rodapé 9.8 → Backup > Zona de perigo: texto cita avatar, não foto → RAS a Receber > Meta: alternar Horas/Valor (leitor de tela anuncia) → widget Configurações com movimento reduzido: sem rolagem animada.
+
+## v9.9 — Card Próximo Plantão novo (19/12/2026)
+
+Pablo aprovou o protótipo clicável (filtrado do protótipo em imagem do ChatGPT) e mandou incluir na `musegcm` para ver como fica. Versão **9.9**, `?v=83`, cache `plantoes-gcm-v83`. Backup/cálculos intocados.
+
+- Card na inicial abaixo do banner/faixa: cabeçalho na cor da marca do tema (sem escudo decorativo/faixa diagonal), bloco de data (dia da semana/dia/mês), título, selo do tipo real (+ Compulsório/Trânsito quando houver), horário com duração, local só se informado (com botão de copiar), botão **Abrir ›** (editar, comportamento `data-act="edit"` existente).
+- Contador em faixa própria no celular (não espreme): caixinhas dias/horas/min — "Faltam" aguardando; **EM ANDAMENTO** com "Término em" e barrinha de progresso quando já começou. Em andamento tem prioridade de exibição (`pickNextShift` puro em `js/core.js`: Previsto ainda não terminado, início mais antigo; Realizado/passado fora; vazio = estado gracioso com Cadastrar plantão).
+- Contador ao vivo: timer único alinhado à virada do minuto (`armNextTimer`/`paintNextCount` em `js/home.js`), atualiza só números/barra/aria-label, limpa a cada render, para ao sair da inicial e rearma na volta; virada de estado (começou/terminou) re-renderiza o card. `nextCountdown` puro/testável (ceil p/ nunca mostrar zero antes de começar; cruza meia-noite; progresso 0–100). Barrinha sem transição com `prefers-reduced-motion`.
+- Equipe real nos chips (`gcmChips` com owner, agente destacado ★), "👥 N na equipe"; sem equipe: "👥 Só você". Nomes longos quebram sem espremer (overflow-wrap). Cores só de variáveis de tema (5 temas legíveis).
+- Testes: check verde (?v=83 42×/42×, cache coerente, 188 ids), puros **133/133** (6 asserções novas: prioridade do em andamento, contador do protótipo 1d11h32, término/progresso, meia-noite, amanhã exato, 30s antes), backup **83/83**; `node --check` em todos JS+sw; servidor local 200. **Sem aparelho real** — Pablo valida no celular (primeira dobra, 5 temas, contador virando o minuto).
+- Roteiro: rodapé 9.9 → inicial: card novo abaixo do banner → esperar virar o minuto: contador atualiza sem piscar a tela → plantão em andamento: tag + término + barra → trocar os 5 temas → Abrir edita o plantão.

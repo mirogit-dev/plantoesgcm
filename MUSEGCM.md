@@ -516,3 +516,12 @@ Pedido do Pablo: tema ROMU saúda "Boa tarde, ROMU <nome>", tema Polícia Munici
 - **Só exibição**: nome salvo e backup não mudam.
 - Testes: puros com 16 asserções novas (prefixos dos 5 temas, troca sem duplicar, variações, nome vazio, nome salvo intacto); check/backup completos; `node --check`; servidor local 200. **Sem aparelho real** — Pablo valida no celular.
 - Roteiro: rodapé 9.6 → tema ROMU: "ROMU <nome>" → tema PMU: "PMU <nome>" → Branco/Azul/Verde: "GCM <nome>" → nome escrito com prefixo não duplica → sem nome: saudação limpa.
+
+## v9.7 — Reflexo no avatar do banner (19/12/2026)
+
+Pedido do Pablo: o efeito no avatar do agente é o reflexo que fica passando sobre ele, o que era usado antes no logo (shine removido do logo na v9.3). Versão **9.7**, `?v=81`, cache `plantoes-gcm-v81`.
+
+- `button.hero-photo::after` em `css/app.css`: faixa de luz inclinada (branco + `--gold-soft`) varrendo o avatar do banner, reaproveitando o `@keyframes shine` que já existia em `css/brand.css` — ciclo de 5,5s com pausa longa (varre nos últimos 30%, passagem suave ~1,6s). Recortada pelo quadrado arredondado (`overflow:hidden` da caixa), `pointer-events:none` (toque p/ abrir o Perfil intacto), só `transform`/`opacity` (sem custo perceptível). Anel dourado/brilho da v9.3 mantidos.
+- Vale com avatar escolhido e com emblema padrão (é o botão do banner; a prévia em Configurações > Perfil não tem reflexo). `prefers-reduced-motion`: reflexo desligado (regra explícita + desligamento global existente).
+- Testes: check, puros (asserção nova do shine/toque/reduced-motion), backup completos; `node --check`; servidor local 200. **Sem aparelho real** — Pablo valida no celular (discrição do reflexo nos 5 temas).
+- Roteiro: rodapé 9.7 → inicial: reflexo passa sobre o avatar de tempos em tempos → trocar avatar/tema: reflexo continua → tocar no avatar: Perfil abre igual → movimento reduzido no aparelho: sem reflexo.

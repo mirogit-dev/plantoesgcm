@@ -506,3 +506,13 @@ Pedido do Pablo: acessibilidade — ao clicar no avatar de perfil, o card Perfil
 - Saudação e faixa de Vencimentos intocadas (botões separados, sem sobreposição).
 - Testes: check, puros (asserções novas do botão/rota), backup completos; `node --check`; servidor local 200. **Sem aparelho real** — Pablo valida o toque no celular.
 - Roteiro: rodapé 9.5 → tocar no avatar (com e sem avatar escolhido): Configurações abre com Perfil expandido e destacado → Voltar volta à inicial → faixa Vencimentos continua abrindo Vencimentos.
+
+## v9.6 — Saudação por tema: ROMU/PMU (19/12/2026)
+
+Pedido do Pablo: tema ROMU saúda "Boa tarde, ROMU <nome>", tema Polícia Municipal saúda "Boa tarde, PMU <nome>", outros temas como hoje (GCM). Versão **9.6**, `?v=80`, cache `plantoes-gcm-v80`.
+
+- `greetDisplayName(name, theme)` puro em `js/core.js` (junto dos temas): prefixo ROMU/PMU nos temas `romu`/`pmu`, GCM nos demais. Prefixo já escrito no nome de guerra (GCM/PMU/ROMU, variações com pontos/minúscula/hífen) é **trocado** pelo do tema, nunca empilhado; nome parecido (ex.: Romulo) não é tratado como prefixo. Nome vazio/ausente/só o prefixo: saudação sem prefixo solto ("Boa tarde.").
+- `renderHeader` (`js/settings.js`) usa o helper com `currentTheme()`; `setTheme` (`js/theme.js`) repinta o cabeçalho, então trocar de tema atualiza a saudação na hora (popup do topo e Configurações).
+- **Só exibição**: nome salvo e backup não mudam.
+- Testes: puros com 16 asserções novas (prefixos dos 5 temas, troca sem duplicar, variações, nome vazio, nome salvo intacto); check/backup completos; `node --check`; servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+- Roteiro: rodapé 9.6 → tema ROMU: "ROMU <nome>" → tema PMU: "PMU <nome>" → Branco/Azul/Verde: "GCM <nome>" → nome escrito com prefixo não duplica → sem nome: saudação limpa.

@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=73">
-<link rel="stylesheet" href="css/pay.css?v=73">
-<link rel="stylesheet" href="css/book.css?v=73">
-<link rel="stylesheet" href="css/brand.css?v=73">
+<link rel="stylesheet" href="css/app.css?v=74">
+<link rel="stylesheet" href="css/pay.css?v=74">
+<link rel="stylesheet" href="css/book.css?v=74">
+<link rel="stylesheet" href="css/brand.css?v=74">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -29,15 +29,20 @@
 <div class="app">
 <header class="topbar">
   <div class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Plantões GCM"><defs><radialGradient id="hb" cx=".28" cy=".16" r="1.05"><stop offset="0" stop-color="#2F6BC4"/><stop offset="1" stop-color="#0B1626"/></radialGradient></defs><rect width="64" height="64" fill="url(#hb)"/><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#E8A821"/></linearGradient><linearGradient id="hs" x1=".25" y1=".2" x2=".75" y2=".78"><stop offset="0" stop-color="#8CC2FF"/><stop offset="1" stop-color="#2459B0"/></linearGradient><clipPath id="hc"><path d="M32 13.5 45.5 18.5V30C45.5 38.5 39.5 44.5 32 48 24.5 44.5 18.5 38.5 18.5 30V18.5Z"/></clipPath></defs><path class="lg-ring" pathLength="100" d="M49.09 14.30A24.6 24.6 0 1 1 26.05 8.13" fill="none" stroke="url(#hg)" stroke-width="3.4" stroke-linecap="round"/><circle class="lg-dot" cx="37.95" cy="8.13" r="1.7" fill="#FFE9A3"/><g class="lg-shield" transform="translate(32 31) scale(1.14) translate(-32 -31)"><path d="M32 13.5 45.5 18.5V30C45.5 38.5 39.5 44.5 32 48 24.5 44.5 18.5 38.5 18.5 30V18.5Z" fill="url(#hs)"/><rect x="0" y="0" width="32" height="64" fill="#fff" opacity=".2" clip-path="url(#hc)"/><path d="M32 13.5 45.5 18.5V30C45.5 38.5 39.5 44.5 32 48 24.5 44.5 18.5 38.5 18.5 30V18.5Z" transform="translate(32 31) scale(.8) translate(-32 -31)" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".9"/><polygon class="lg-star" points="32.00,22.40 34.06,27.77 39.80,28.07 35.33,31.68 36.82,37.23 32.00,34.10 27.18,37.23 28.67,31.68 24.20,28.07 29.94,27.77" fill="url(#hg)"/></g></svg></div>
-  <div class="greet">
-    <h1 id="greetTitle">Olá, GCM.</h1>
-    <p class="greet-msg" id="greetMsg" aria-live="polite"></p>
-  </div>
+  <div class="app-name"><b>Plantões GCM</b><small>Campos dos Goytacazes</small></div>
   <div class="top-actions"><button type="button" class="theme-btn" id="themeBtn" aria-haspopup="dialog" aria-label="Tema: Branco. Tocar para trocar" title="Tema: Branco. Tocar para trocar"><span>Tema</span></button><button type="button" class="icon-btn eye-btn" id="eyeBtn" aria-pressed="false" aria-label="Esconder valores" title="Esconder valores"></button></div>
 </header>
 
 <main>
 <section id="page-home" class="page active">
+  <div class="home-hero">
+    <div class="hero-banner" id="heroBanner">
+      <div class="hero-photo" id="heroPhoto" aria-hidden="true"><span class="hero-shield">🛡️</span></div>
+      <div class="hero-greet"><h1 id="greetTitle">Olá, GCM.</h1><p class="hero-sub" id="heroSub"></p></div>
+    </div>
+    <button type="button" class="hero-strip" id="heroStrip" aria-label="Previsão do mês. Abrir Vencimentos"></button>
+    <p class="greet-msg hero-note" id="greetMsg" aria-live="polite"></p>
+  </div>
   <div id="backupBanner" class="backup-banner hidden" role="status"></div>
   <div class="home-next" id="nextCard"></div>
   <div id="swapCard" class="hidden"></div>
@@ -99,7 +104,9 @@
 <section id="page-settings" class="page">
   <div class="section-head set-head"><button type="button" class="btn" id="setBack">‹ Voltar</button><div><h2>Configurações</h2></div></div>
   <details class="card set-card" id="cardProfile"><summary><span class="set-t"><b>👤 Perfil</b><small id="sumProfile"></small></span></summary>
-   <div class="set-body"><div class="form-group"><label for="setName">Nome de guerra</label><input id="setName" type="text" maxlength="30" autocomplete="off"><span class="hint">Aparece na saudação. Não altera os plantões já cadastrados.</span></div><div class="form-actions"><button class="btn primary" type="button" id="saveProfile">Salvar</button></div></div></details>
+   <div class="set-body"><div class="form-group"><label for="setName">Nome de guerra</label><input id="setName" type="text" maxlength="30" autocomplete="off"><span class="hint">Aparece na saudação. Não altera os plantões já cadastrados.</span></div><div class="form-actions"><button class="btn primary" type="button" id="saveProfile">Salvar</button></div>
+   <div class="profile-photo-row"><div class="hero-photo profile-photo-prev" id="profilePhotoPrev" aria-hidden="true"><span class="hero-shield">🛡️</span></div><div class="profile-photo-txt"><b>Foto do perfil</b><span class="hint">Aparece no banner da tela inicial, quadrada e centralizada. Fica <b>só neste aparelho</b> e <b>não entra no backup</b> — ao trocar de celular, escolha a foto de novo.</span><div class="form-actions"><button class="btn" type="button" id="profilePhotoChoose">Escolher foto</button><button class="btn danger hidden" type="button" id="profilePhotoRemove">Remover foto</button></div></div></div>
+   <input id="profilePhotoFile" type="file" accept="image/*" class="hidden" aria-label="Escolher foto do perfil"></div></details>
   <details class="card set-card" id="cardTheme"><summary><span class="set-t"><b>🎨 Aparência</b><small id="sumTheme"></small></span></summary>
    <div class="set-body"><span class="hint">Escolha o tema do aplicativo. A mudança vale na hora e fica guardada neste aparelho.</span>
    <div class="theme-grid" role="group" aria-label="Tema do aplicativo">
@@ -145,7 +152,7 @@
   <div class="card"><div class="card-head"><h3>Segurança dos dados</h3></div>
    <div id="stInfo" class="st-info"><div class="hint">Verificando…</div></div>
    <div class="bk-actions" style="margin-top:12px"><button class="btn" type="button" data-bk="copies">🗂 Cópias internas</button><button class="btn" type="button" data-bk="persist">🛡 Pedir proteção</button></div></div>
-  <div class="card bk-danger"><div class="card-head"><h3>Zona de perigo</h3></div><div class="hint" style="margin-bottom:10px">Apaga tudo deste aparelho: plantões, pré-autuações, livro, anotações do Pré TRO, configurações e cópias internas. Faça um backup antes.</div><button class="btn danger" type="button" data-bk="clear">Limpar todos os dados</button></div>
+  <div class="card bk-danger"><div class="card-head"><h3>Zona de perigo</h3></div><div class="hint" style="margin-bottom:10px">Apaga tudo deste aparelho: plantões, pré-autuações, livro, anotações do Pré TRO, configurações, foto do perfil e cópias internas. Faça um backup antes.</div><button class="btn danger" type="button" data-bk="clear">Limpar todos os dados</button></div>
   <div class="notice">Os dados ficam neste aparelho. Se você ativar as notificações, vão ao servidor de lembretes só a inscrição do aparelho, um código de cada evento e os horários dos avisos — sem local, nome ou observações, mas o início exato do plantão dá para deduzir dos horários. O aviso passa pelo serviço push do aparelho (Google, Apple, Mozilla ou Microsoft) e a hospedagem pode registrar IP e horários de acesso em logs. Sem sincronizar por 180 dias, a inscrição e os avisos são apagados do servidor; desativar também apaga. Guarde os backups fora do celular (Drive, e-mail) para não perder tudo se o aparelho for perdido ou formatado.</div>
 </section>
 
@@ -224,43 +231,44 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=73"></script>
-<script src="js/icons.js?v=73"></script>
-<script src="js/copy.js?v=73"></script>
-<script src="js/pay.js?v=73"></script>
-<script src="js/storage.js?v=73"></script>
-<script src="js/theme.js?v=73"></script>
-<script src="js/rich.js?v=73"></script>
-<script src="js/components.js?v=73"></script>
-<script src="js/feriados.js?v=73"></script>
-<script src="js/meta.js?v=73"></script>
-<script src="js/home.js?v=73"></script>
-<script src="js/marks.js?v=73"></script>
-<script src="js/rasag.js?v=73"></script>
-<script src="js/crew.js?v=73"></script>
-<script src="js/swapcard.js?v=73"></script>
-<script src="js/cursostats.js?v=73"></script>
-<script src="js/book.js?v=73"></script>
-<script src="js/share.js?v=73"></script>
-<script src="js/list-stats.js?v=73"></script>
-<script src="js/vencimentos.js?v=73"></script>
-<script src="js/rasr.js?v=73"></script>
-<script src="js/render.js?v=73"></script>
-<script src="js/forms.js?v=73"></script>
-<script src="js/settings.js?v=73"></script>
-<script src="js/backup.js?v=73"></script>
-<script src="js/backuppage.js?v=73"></script>
-<script src="js/native.js?v=73"></script>
-<script src="js/ics.js?v=73"></script>
-<script src="js/ctb.js?v=73"></script>
-<script src="js/pdf.js?v=73"></script>
-<script src="js/finepdf.js?v=73"></script>
-<script src="js/fines.js?v=73"></script>
-<script src="js/tro.js?v=73"></script>
-<script src="js/push.js?v=73"></script>
-<script src="js/events.js?v=73"></script>
-<script src="js/menu.js?v=73"></script>
-<script src="js/fx.js?v=73"></script>
+<script src="js/core.js?v=74"></script>
+<script src="js/icons.js?v=74"></script>
+<script src="js/copy.js?v=74"></script>
+<script src="js/pay.js?v=74"></script>
+<script src="js/storage.js?v=74"></script>
+<script src="js/theme.js?v=74"></script>
+<script src="js/rich.js?v=74"></script>
+<script src="js/components.js?v=74"></script>
+<script src="js/feriados.js?v=74"></script>
+<script src="js/meta.js?v=74"></script>
+<script src="js/home.js?v=74"></script>
+<script src="js/marks.js?v=74"></script>
+<script src="js/rasag.js?v=74"></script>
+<script src="js/crew.js?v=74"></script>
+<script src="js/swapcard.js?v=74"></script>
+<script src="js/cursostats.js?v=74"></script>
+<script src="js/book.js?v=74"></script>
+<script src="js/share.js?v=74"></script>
+<script src="js/list-stats.js?v=74"></script>
+<script src="js/vencimentos.js?v=74"></script>
+<script src="js/rasr.js?v=74"></script>
+<script src="js/render.js?v=74"></script>
+<script src="js/forms.js?v=74"></script>
+<script src="js/profile.js?v=74"></script>
+<script src="js/settings.js?v=74"></script>
+<script src="js/backup.js?v=74"></script>
+<script src="js/backuppage.js?v=74"></script>
+<script src="js/native.js?v=74"></script>
+<script src="js/ics.js?v=74"></script>
+<script src="js/ctb.js?v=74"></script>
+<script src="js/pdf.js?v=74"></script>
+<script src="js/finepdf.js?v=74"></script>
+<script src="js/fines.js?v=74"></script>
+<script src="js/tro.js?v=74"></script>
+<script src="js/push.js?v=74"></script>
+<script src="js/events.js?v=74"></script>
+<script src="js/menu.js?v=74"></script>
+<script src="js/fx.js?v=74"></script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

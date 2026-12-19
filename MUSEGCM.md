@@ -430,3 +430,24 @@ Sobre a 8.8 publicada. Versão **8.9**, `?v=73`, cache `plantoes-gcm-v73`.
 Testes: check verde; puros e backup atualizados para ×6 (qty 8 → 48h) e verdes; `node --check`; servidor local 200. **Sem aparelho real** — validar no celular do Pablo.
 
 Roteiro rápido: rodapé 8.9 → importar backup antigo com meta por quantidade (ex.: 8 RAS) → Meta mostra 48h → ajustar manualmente se quiser mais.
+
+## v9 — Topo novo da inicial (banner + foto) e meta só pelo realizado (19/12, protótipo aprovado + print do Pablo)
+
+Sobre a 8.9 publicada. Versão **9**, `?v=74`, cache `plantoes-gcm-v74`.
+
+**Frente A — topo novo** (protótipo clicável `plantoes-gcm-topo-banner-prototipo` aprovado pelo Pablo; resolve o texto espremido ao lado de Tema/olho):
+- Barra superior como hoje: emblema + "Plantões GCM / Campos dos Goytacazes", botão Tema e olho de privacidade.
+- **Banner compacto** na inicial, abaixo da barra, ligado ao tema (gradiente + fundo do tema, 5 temas; sem brasão oficial): saudação dentro, **foto personalizada quadrada de bordas arredondadas** sobre o banner, corte centralizado; sem foto, emblema do tema (Branco: escudo). Nome longo quebra sem espremer a foto.
+- **Faixa de informações** abaixo do banner, 3 colunas: Previsão do mês (líquido estimado, mascarado pelo olho) · Vencimento (último dia útil do mês, rolando p/ o mês seguinte quando já passou — `nextPayDate` puro em `js/profile.js`) · Dias restantes. Toque na faixa abre Vencimentos; função Vencimentos oculta esconde a faixa. A linha do RAS do mês continua abaixo da faixa.
+- **Foto** (`js/profile.js`, novo): Configurações > card Perfil, escolher/remover com prévia. Reduzida ao salvar (recorte quadrado centralizado, máx. 512px, JPEG q0.82, orientação EXIF respeitada). Guardada **só no aparelho, fora do estado/backup**, em chave própria `gcm_profile_photo_v1` do localStorage: exportar não inclui, importar (mesclar/substituir, backup antigo) não apaga nem rejeita, "Limpar todos os dados" apaga (`wipeAllData` + textos de confirmação citam a foto). Aviso na tela: só neste aparelho, não entra no backup. Falha de armazenamento = toast claro e o app segue sem foto.
+
+**Frente B — meta só conta realizado na conclusão** (print do Pablo: realizado R$ 1.157,40 de meta R$ 1.200 + 1 previsto de 6h mostrava 100%/"Meta batida"):
+- `goalData`: `have` = **só realizado** (valor ou horas); `planned`/`haveAll`/`covers`/`pctPlanned` novos. Conclusão (`met`), %, anel, barra principal, faltam, `need` e planejamento (RAS de 6h) saem do realizado — previsto pode ser cancelado/não concluído.
+- Previsto segue visível como informação: chips Realizados/Previstos/Total, **segmento claro** na barra do widget (nunca verde de conquista, sem passar de 100%) e, quando cobre o que falta, "Faltam R$ X — o previsto cobre, falta realizar" (widget e card do RAS a Receber).
+- "Meta batida" só com realizado >= meta (horas e valor): widget, card e marcação do calendário/planejamento (`planDays` via `goalData().met`). Textos "realizados + previstos" da meta atualizados (formulário, diálogo Planejar RAS).
+
+Testes: check verde (?v=74 42×/42×, 190 ids, sintaxe 40 JS); puros **111/111** (caso do print: 90% pelo realizado sem batida, covers, segmento claro, bate ao realizar; meta horas idem; foto recorte/chave/inválida/wipe; vencimento último dia útil); backup **83/83** (foto fora da exportação, importar backup antigo preserva a foto, limpar apaga); servidor local 200. **Sem aparelho real** — validar no celular do Pablo (foto real da galeria/câmera, banner nos 5 temas, altura da primeira dobra, nome longo).
+
+- **Crédito no rodapé** (nota do Pablo, 19/12): passa a creditar também o ChatGPT — "Programado por IA · **Claude**, **Lume** e **ChatGPT**" (`js/render.js`), mantidos "Desenvolvido por GCM Prado · GCMCG/RJ" e o link do Instagram.
+
+Roteiro rápido: rodapé 9 → inicial: banner + faixa (tocar abre Vencimentos, olho mascara) → Configurações > Perfil: escolher foto (aparece quadrada no banner), remover (volta emblema) → trocar temas com/sem foto → meta com previsto cobrindo: faltam + "o previsto cobre", sem Meta batida → realizar o previsto: meta bate.

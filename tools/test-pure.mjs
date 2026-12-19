@@ -238,6 +238,15 @@ eq(run(`typeof profilePhoto`), 'undefined','avatar: foto pessoal removida');
  eq([css.includes('button.hero-photo::after'),css.includes('animation:shine 5.5s'),css.includes('pointer-events:none;background:linear-gradient(105deg'),
      brand.includes('@keyframes shine'),css.includes('button.hero-photo::after{display:none}')],
     [true,true,true,true,true],'avatar: reflexo shine periódico recortado, toque livre, some com reduced-motion');}
+/* v9.8: 3 itens menores da auditoria v9.7 */
+{const html=readFileSync(join(ROOT,'index.html'),'utf8'),meta=readFileSync(join(ROOT,'js/meta.js'),'utf8'),
+      rasr=readFileSync(join(ROOT,'js/rasr.js'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8');
+ eq([html.includes('configurações (incl. avatar escolhido) e cópias internas'),html.includes('foto do perfil'),
+     meta.includes('data-m="hours" aria-pressed="false"')&&meta.includes('data-m="money" aria-pressed="false"'),
+     meta.includes("b.setAttribute('aria-pressed',String(on))"),
+     rasr.includes("behavior:reduced?'auto':'smooth'"),css.includes('.hero-photo-img')],
+    [true,false,true,true,true,false],
+    'v9.8: Zona de perigo sem foto, aria-pressed na meta, reduced-motion no atalho, CSS morto fora');}
 /* v9.1: faixa do topo sem dia de pagamento (varia; decisão do Pablo) */
 {const src=readFileSync(join(ROOT,'js/settings.js'),'utf8')+readFileSync(join(ROOT,'js/profile.js'),'utf8');
  eq([src.includes('Previsão do mês'),src.includes('hero-link'),src.includes('nextPayDate'),src.includes('Dias restantes')],[true,true,false,false],

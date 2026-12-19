@@ -10,12 +10,15 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ctx = vm.createContext({ console, Intl, Date, Math, JSON, Set, Map, Number, String, Array, Object });
+const __ls = new Map();
+const ctx = vm.createContext({ console, Intl, Date, Math, JSON, Set, Map, Number, String, Array, Object,
+  localStorage: { getItem: k => (__ls.has(k) ? __ls.get(k) : null),
+    setItem: (k, v) => __ls.set(k, String(v)), removeItem: k => __ls.delete(k) } });
 ctx.globalThis = ctx;
 /* curPay/nowYM são de telas; aqui ligamos nos dados de teste */
 ctx.curPay = () => ctx.__pay;
 ctx.nowYM = () => '2026-12';
-for (const f of ['js/core.js', 'js/pay.js', 'js/components.js', 'js/meta.js']) {
+for (const f of ['js/core.js', 'js/pay.js', 'js/components.js', 'js/meta.js', 'js/profile.js']) {
   vm.runInContext(readFileSync(join(ROOT, f), 'utf8'), ctx, { filename: f });
 }
 const run = code => vm.runInContext(code, ctx);
@@ -90,7 +93,7 @@ run(`state.settings.rasGoal={def:{mode:'qty',qty:4,cents:0},months:{}};
      state.shifts=[{id:'r1',type:'ras',status:'Realizado',date:'2026-12-05',start:'07:00',end:'15:00'},
                    {id:'r2',type:'ras',status:'Previsto',date:'2026-12-20',start:'07:00',end:'15:00'}]`);
 const gd = run(`goalData('2026-12')`);
-eq([gd.have, gd.missing, gd.met], [960, 480, false], 'meta antiga de 4 RAS vira 24h (×6): 16h feitas+previstas, faltam 8h');
+eq([gd.have, gd.planned, gd.missing, gd.met], [480, 480, 960, false], 'v9: meta antiga de 4 RAS vira 24h (×6): conclusão só pelas 8h realizadas, faltam 16h (previsto é informação)');
 
 /* v8.5: 'especial' antigo migra p/ RAS + compulsorio e conta na meta igual */
 run(`state.settings.includeSpecial=false;
@@ -103,7 +106,7 @@ eq(run(`state.shifts.find(s=>s.id==='e1')`),
 eq(run(`[migrateShiftType({type:'ras'}).compulsorio,migrateShiftType({type:'ras',compulsorio:true}).compulsorio,migrateShiftType({type:'normal',compulsorio:true}).compulsorio,isCompulsorio({type:'ras',compulsorio:true}),isCompulsorio({type:'normal',compulsorio:true})]`),
    [false,true,false,true,false], 'compulsorio: padrão falso no RAS, só vale no RAS');
 eq(run(`[countsRas({type:'ras',compulsorio:true}),countsRas({type:'especial'}),countsRas({type:'normal'})]`), [true,false,false], 'countsRas: só RAS (compulsório é marcador, especial não é mais tipo)');
-eq(run(`goalData('2026-12').have`), 1440, 'meta em horas conta o RAS compulsório migrado (24h, includeSpecial ignorado)');
+eq(run(`[goalData('2026-12').have,goalData('2026-12').planned,goalData('2026-12').met]`), [960, 480, false], 'v9: compulsório migrado realizado conta (16h realizadas); previsto não conclui a meta de 24h');
 eq(run(`goalCard('2026-12').includes('Ajustar')`), false, 'widget da meta sem botão Ajustar');
 run(`state.settings.rasGoal={def:{mode:'qty',qty:0,cents:0},months:{}}`);
 eq(run(`goalCard('2026-12')`), '', 'sem meta: widget some (inicial limpa)');
@@ -142,7 +145,7 @@ eq(run(`goalData('2026-12').rate`), run(`profileFor(curPay(),'2026-12').rasRate`
 run(`state.settings.rasGoal={def:{mode:'money',hours:0,cents:385800},months:{}};
      state.shifts=[{id:'t1',type:'ras',transito:true,status:'Realizado',date:'2026-12-05',start:'07:00',end:'19:00'}]`);
 eq(run(`[goalData('2026-12').rate,goalData('2026-12').need]`), [3600, Math.ceil((385800-12*4000)/3600)],
-   'trânsito não altera a estimativa: faltam horas pela taxa comum, não pela média/trânsito');
+   'trânsito não altera a estimativa: faltam horas do realizado pela taxa comum, não pela média/trânsito');
 /* confirmação do Pablo (19/12): meta em VALOR progride pelo valor REAL recebido
    (trânsito paga mais e aproxima/bate mais cedo); só a estimativa usa o RAS comum.
    Meta em HORAS conta horas, independente do valor. */
@@ -163,9 +166,9 @@ eq(run(`(()=>{const w=goalWidget('2026-12');return w.includes('Meta financeira')
 run(`state.settings.rasGoal={def:{mode:'hours',hours:96,cents:0},months:{}};
      state.shifts=[{id:'w1',type:'ras',status:'Realizado',date:'2026-12-05',start:'07:00',end:'19:00'},
                    {id:'w2',type:'ras',transito:true,status:'Previsto',date:'2026-12-20',start:'07:00',end:'13:00'}]`);
-eq(run(`[goalPlan(goalData('2026-12')).common,goalPlan(goalData('2026-12')).transit]`), [13,13],
-   'planejamento meta horas: faltam 78h = 13 RAS de 6h (comum ou trânsito, mesma contagem)');
-eq(run(`(()=>{const w=goalWidget('2026-12');return w.includes('Meta em horas')&&w.includes('13 RAS comuns')&&w.includes('1 RAS · 12h')&&w.includes('1 RAS · 6h')&&w.includes('18h')})()`), true,
+eq(run(`[goalPlan(goalData('2026-12')).common,goalPlan(goalData('2026-12')).transit]`), [14,14],
+   'v9: planejamento meta horas pelo realizado: faltam 84h = 14 RAS de 6h (previsto não abate)');
+eq(run(`(()=>{const w=goalWidget('2026-12');return w.includes('Meta em horas')&&w.includes('14 RAS comuns')&&w.includes('1 RAS · 12h')&&w.includes('1 RAS · 6h')&&w.includes('18h')})()`), true,
    'widget horas: chips realizados/previstos/total e equivalente em RAS de 6h');
 run(`state.settings.rasGoal={def:{mode:'hours',hours:12,cents:0},months:{}}`);
 eq(run(`[goalPlan(goalData('2026-12')),goalWidget('2026-12').includes('Meta batida'),goalWidget('2026-12').includes('Planejamento da meta')]`), [null,true,false],
@@ -184,6 +187,48 @@ run(`delete state.settings.rasGoal;state.settings.weeklyGoal=2`);
 eq(run(`goalFor('2026-12').hours`), 0, 'meta semanal legada padrão (2) continua sem meta');
 run(`state.settings.weeklyGoal=3`);
 eq(run(`goalFor('2026-12').hours`), 72, 'meta semanal legada 3 vira 3×4×6 = 72h');
+
+/* v9: conclusão da meta SÓ pelo realizado (print do Pablo: realizado
+   R$1.157,40 de R$1.200 + 1 previsto 6h mostrava 100%/Meta batida) */
+run(`state.settings.rasGoal={def:{mode:'money',hours:0,cents:120000},months:{}};
+     state.shifts=[{id:'d1',type:'ras',status:'Realizado',date:'2026-12-02',start:'07:00',end:'13:00'},
+                   {id:'d2',type:'ras',status:'Realizado',date:'2026-12-04',start:'07:00',end:'13:00'},
+                   {id:'d3',type:'ras',status:'Realizado',date:'2026-12-06',start:'07:00',end:'13:00'},
+                   {id:'d4',type:'ras',status:'Realizado',date:'2026-12-08',start:'07:00',end:'13:00'},
+                   {id:'d5',type:'ras',status:'Realizado',date:'2026-12-10',start:'07:00',end:'13:00'},
+                   {id:'p1',type:'ras',status:'Previsto',date:'2026-12-20',start:'07:00',end:'13:00'}]`);
+eq(run(`(()=>{const d=goalData('2026-12');return[d.have,d.planned,d.missing,d.met,d.covers,Math.round(d.pct*100)]})()`),
+   [5*6*3600,6*3600,120000-5*6*3600,false,true,90],
+   'v9: previsto que cobre não bate a meta: 90% pelo realizado, faltam R$120, covers=true');
+eq(run(`(()=>{const w=goalWidget('2026-12');return w.includes('90%')&&w.includes('o previsto cobre, falta realizar')&&w.includes('gw-bar-plan')&&!w.includes('Meta batida')&&w.includes('Previstos')})()`), true,
+   'v9: widget mostra faltam + previsto cobre + segmento claro, sem Meta batida');
+eq(run(`(()=>{const c=goalCard('2026-12');return c.includes('O previsto cobre')&&!c.includes('Meta batida')})()`), true,
+   'v9: card do RAS a Receber também não declara batida com previsto');
+run(`state.shifts.find(s=>s.id==='p1').status='Realizado'`);
+eq(run(`[goalData('2026-12').met,goalWidget('2026-12').includes('Meta batida')]`), [true,true],
+   'v9: ao realizar o previsto, a meta bate de verdade');
+run(`state.settings.rasGoal={def:{mode:'hours',hours:24,cents:0},months:{}};
+     state.shifts=[{id:'h1',type:'ras',status:'Realizado',date:'2026-12-05',start:'07:00',end:'19:00'},
+                   {id:'h2',type:'ras',status:'Previsto',date:'2026-12-20',start:'07:00',end:'19:00'}]`);
+eq(run(`(()=>{const d=goalData('2026-12');return[d.have,d.missing,d.met,d.covers]})()`), [720,720,false,true],
+   'v9: meta em horas idem: 12h realizadas de 24h, previsto cobre mas não conclui');
+eq(run(`goalPanelHtml('2026-12').includes('só o realizado conclui a meta')`), true,
+   'v9: aviso do formulário diz que só o realizado conclui');
+
+/* v9: foto do perfil fora do estado/backup + vencimento da faixa do topo */
+eq(run(`photoCrop(4000,3000)`), {sx:500,sy:0,size:3000,out:512}, 'foto: recorte quadrado centralizado, reduzido a 512px');
+eq(run(`photoCrop(300,900)`), {sx:0,sy:300,size:300,out:300}, 'foto: retrato recorta o centro sem ampliar');
+eq(run(`[profilePhoto(),saveProfilePhoto('data:image/jpeg;base64,QUJD'),profilePhoto()]`),
+   ['','true','data:image/jpeg;base64,QUJD'].map((v,i)=>i===1?true:v),
+   'foto: guarda na chave própria do aparelho');
+eq(run(`[saveProfilePhoto('lixo'),saveProfilePhoto('data:text/html;base64,PHNjcmlwdD4=')]`), [false,false],
+   'foto: valor inválido não é guardado');
+run(`clearProfilePhoto()`);
+eq(run(`profilePhoto()`), '', 'foto: limpar apaga a chave (wipe)');
+eq(run(`nextPayDate('2026-12-19')`), {date:'2026-12-31',days:12}, 'vencimento: último dia útil do mês (31/12/2026, quinta)');
+eq(run(`nextPayDate('2026-10-29')`), {date:'2026-10-30',days:1}, 'vencimento: mês terminando em sábado paga na sexta (30/10)');
+eq(run(`nextPayDate('2026-10-31')`), {date:'2026-11-30',days:30}, 'vencimento: passou o do mês, mostra o do mês seguinte');
+eq(run(`nextPayDate('2026-12-31').days`), 0, 'vencimento: no dia, dias restantes = 0 (hoje)');
 
 /* ---------- filtro da lista: só RAS (v8.5) e período (v8.1) ---------- */
 eq(run(`[typeMatch('ras','ras'),typeMatch('normal','ras'),typeMatch('curso','ras'),typeMatch('ras','normal'),typeMatch('ras',''),typeMatch('curso','curso')]`), [true,false,false,false,true,true], 'filtro da lista: RAS é um só, sem ras-todos/especial');

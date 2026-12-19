@@ -171,7 +171,7 @@ const ev = code => vm.runInContext(code, ctx);
 /* Arquivos reais, na ordem do index.html (só os do caminho backup/exibição). */
 const APP_FILES = ['core.js', 'icons.js', 'copy.js', 'pay.js', 'storage.js', 'rich.js',
   'components.js', 'feriados.js', 'meta.js', 'home.js', 'marks.js', 'rasag.js',
-  'book.js', 'share.js', 'vencimentos.js', 'settings.js', 'backup.js', 'ics.js',
+  'book.js', 'share.js', 'vencimentos.js', 'profile.js', 'settings.js', 'backup.js', 'ics.js',
   'ctb.js', 'fines.js', 'tro.js'];
 for (const f of APP_FILES) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), ctx, { filename: 'js/' + f });
@@ -556,6 +556,22 @@ console.log('\n--- Pré TRO: ida e volta, órfão, malicioso escapado ---');
   const txt = ev(`troText(state.tro.find(e => e.id === 'tro_mal_1'))`);
   check('tro: texto de leitura/compartilhar leva carimbo de rascunho e não é HTML',
     txt.startsWith('PRÉ-REGISTRO (rascunho de apoio') && txt.includes('não substitui o TRO oficial') === false || txt.includes('rascunho de apoio'));
+}
+
+/* v9: foto do perfil fora do backup — exportar não inclui, importar não apaga */
+{
+  const raw72 = JSON.parse(fs.readFileSync(path.join(FIX, 'backup-7.2.json'), 'utf8'));
+  ev(`saveProfilePhoto('data:image/jpeg;base64,Rk9UT1RFU1RF')`);
+  setState(LOCAL_A());
+  const exported = JSON.parse(ev(`JSON.stringify(buildBackup(${Date.parse('2026-12-19T18:00:00.000Z')}))`));
+  check('foto: exportação NÃO inclui a foto do perfil',
+    !JSON.stringify(exported).includes('Rk9UT1RFU1RF') && !('profilePhoto' in exported.settings));
+  const r = await importRaw(raw72, [false, true]); // substituir com backup antigo
+  check('foto: importar backup antigo não apaga nem rejeita (foto segue no aparelho)',
+    r.alerts.length === 0 && ev('profilePhoto()') === 'data:image/jpeg;base64,Rk9UT1RFU1RF',
+    r.alerts.join(' | '));
+  ev('clearProfilePhoto()');
+  check('foto: limpar dados apaga a foto (clearProfilePhoto)', ev('profilePhoto()') === '');
 }
 
 /* ================= resumo ================= */

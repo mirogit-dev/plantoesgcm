@@ -25,13 +25,16 @@ function clearLegacyProfilePhoto(){try{localStorage.removeItem('gcm_profile_phot
 function paintProfileAvatar(){
  if(typeof document==='undefined')return;
  const av=avatarId(typeof state!=='undefined'&&state.settings&&state.settings.avatar),tid=currentTheme(),art=themeInfo(tid).art;
- const fill=box=>{if(!box)return;let img=box.querySelector('img');
-  if(av){if(!img){img=document.createElement('img');img.alt='';box.appendChild(img)}
-   img.src='img/avatares/'+av+'.webp';img.className='hero-avatar-img';box.classList.add('has-avatar');return}
-  box.classList.remove('has-avatar');
-  if(art){if(!img){img=document.createElement('img');img.alt='';box.appendChild(img)}
-   img.src='img/temas/emblema-'+tid+'.webp';img.className='hero-emblem-img'}
-  else if(img)img.remove()};
+ /* um único filho na caixa: avatar OU emblema OU escudo padrão (limpa antes de
+    pintar). O HTML nasce com o escudo; acrescentar o <img> sem removê-lo dividia
+    a caixa em duas linhas (bug do print do Pablo na v9.3). */
+ const fill=box=>{if(!box)return;
+  box.classList.toggle('has-avatar',!!av);
+  if(av||art){const img=document.createElement('img');img.alt='';
+   img.src=av?'img/avatares/'+av+'.webp':'img/temas/emblema-'+tid+'.webp';
+   img.className=av?'hero-avatar-img':'hero-emblem-img';box.textContent='';box.appendChild(img);return}
+  const shield=document.createElement('span');shield.className='hero-shield';shield.textContent='🛡️';
+  box.textContent='';box.appendChild(shield)};
  fill($('heroPhoto'));fill($('profileAvatarPrev'));
  const grid=$('avatarGrid');
  if(grid)grid.querySelectorAll('[data-avatar]').forEach(b=>{const on=b.dataset.avatar===av;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});

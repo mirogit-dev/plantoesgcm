@@ -407,7 +407,13 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .app-name small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-actions{display:flex;gap:8px;flex:none}
 .home-hero{display:grid;gap:0;margin-bottom:14px}
-.hero-banner{position:relative;display:flex;align-items:center;gap:14px;min-height:104px;padding:16px;border-radius:18px 18px 0 0;color:#fff;overflow:hidden;background-image:linear-gradient(100deg,color-mix(in srgb,var(--brand) 88%,transparent),color-mix(in srgb,var(--brand) 55%,transparent)),var(--grad-brand),var(--fundo-tema);background-size:auto,auto,cover;background-position:center,center,center 30%;background-repeat:no-repeat;border:1px solid color-mix(in srgb,var(--brand) 60%,var(--line));border-bottom:3px solid var(--gold)}
+/* v9.2 — banner do tema (img/temas/banner-<tema>.webp, arte do ChatGPT): véu escuro à
+   esquerda p/ saudação ler, desenho à direita; se a imagem faltar, gradiente da marca segura */
+.hero-banner{position:relative;display:flex;align-items:center;gap:14px;min-height:104px;padding:16px;border-radius:18px 18px 0 0;color:#fff;overflow:hidden;background-color:var(--brand);background-image:linear-gradient(100deg,#00000059 0%,#00000026 55%,transparent 80%),var(--banner-tema),var(--grad-brand);background-size:auto,cover,auto;background-position:center,center,center;background-repeat:no-repeat;border:1px solid color-mix(in srgb,var(--brand) 60%,var(--line));border-bottom:3px solid var(--gold)}
+[data-theme="branco"] .hero-banner{color:var(--text);background-image:linear-gradient(100deg,#ffffff73 0%,#ffffff2e 55%,transparent 80%),var(--banner-tema),var(--grad-brand)}
+[data-theme="branco"] .hero-greet h1{color:var(--text);-webkit-text-fill-color:var(--text);text-shadow:0 1px 10px #ffffffb3}
+[data-theme="branco"] .hero-sub{color:var(--muted)}
+[data-theme="branco"] .hero-photo{background:#ffffff8c;border-color:#12365f33;box-shadow:0 8px 20px #20304a26}
 .hero-photo{width:76px;height:76px;flex:none;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,#fff 14%,transparent);border:2px solid #ffffff59;box-shadow:0 8px 20px #0005;overflow:hidden}
 .hero-photo .hero-shield{font-size:34px;line-height:1}
 .hero-photo img{width:100%;height:100%;display:block}

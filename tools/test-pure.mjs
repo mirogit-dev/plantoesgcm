@@ -98,8 +98,31 @@ eq(run(`goalData('2026-12').have`), 3, 'meta conta RAS Especial mesmo com includ
 eq(run(`goalCard('2026-12').includes('Ajustar')`), false, 'widget da meta sem botão Ajustar');
 run(`state.settings.rasGoal={def:{mode:'qty',qty:0,cents:0},months:{}}`);
 eq(run(`goalCard('2026-12')`), '', 'sem meta: widget some (inicial limpa)');
-eq(run(`goalInvite('2026-12').includes('defina sua meta')`), true, 'sem meta: convite no RAS a Receber');
+eq(run(`goalInvite('2026-12').includes('Defina sua meta')`), true, 'sem meta: convite no RAS a Receber');
 eq(run(`goalSummary('2026-12')`), 'Sem meta neste mês — toque para definir', 'resumo do card sem meta');
+
+/* v8.4: "Não quero meta" (rasGoal.off) — desativa sem apagar, desmarcar restaura */
+eq(run(`sanitizeGoal({def:{mode:'qty',qty:8,cents:0},months:{}})`),
+   { def: { mode: 'qty', qty: 8, cents: 0 }, months: {} },
+   'backup antigo sem off: sanitize não inventa o campo (meta ativa)');
+eq(run(`sanitizeGoal({def:{mode:'qty',qty:8,cents:0},months:{'2026-12':{mode:'qty',qty:5,cents:0}},off:true})`),
+   { def: { mode: 'qty', qty: 8, cents: 0 }, months: { '2026-12': { mode: 'qty', qty: 5, cents: 0 } }, off: true },
+   'sanitizeGoal preserva off:true e os valores guardados');
+eq(run(`sanitizeGoal({def:{mode:'qty',qty:8,cents:0},months:{},off:'sim'})`).off, undefined,
+   'off não-booleano é descartado (só true desativa)');
+run(`state.settings.rasGoal={def:{mode:'qty',qty:2,cents:0},months:{'2026-12':{mode:'qty',qty:4,cents:0}},off:true}`);
+eq(run(`[goalOff(),goalData('2026-12').goal,goalData('2026-12').met]`), [true, 0, false],
+   'desligada: goalData sem meta e sem "meta batida"');
+eq(run(`goalCard('2026-12')`), '', 'desligada: widget da inicial some');
+eq(run(`goalInvite('2026-12')`), '', 'desligada: sem convite no RAS a Receber');
+eq(run(`goalSummary('2026-12')`), 'Meta desativada — toque para reativar', 'resumo discreto da meta desativada');
+eq(run(`goalPanelHtml('2026-12').includes('Não quero meta') && !goalPanelHtml('2026-12').includes('Salvar meta')`), true,
+   'desligada: painel só com a opção de reativar, sem formulário');
+run(`delete state.settings.rasGoal.off`);
+eq(run(`[goalOff(),goalFor('2026-12').qty,goalData('2026-12').goal]`), [false, 4, 4],
+   'desmarcar restaura a meta guardada (inclusive a só-deste-mês)');
+eq(run(`goalPanelHtml('2026-12').includes('Salvar meta') && goalPanelHtml('2026-12').includes('Não quero meta')`), true,
+   'ativa: painel com formulário + opção "Não quero meta"');
 
 /* ---------- filtro da lista: tipo RAS (todos) e período (v8.1) ---------- */
 eq(run(`[typeMatch('ras','ras-todos'),typeMatch('especial','ras-todos'),typeMatch('normal','ras-todos'),typeMatch('curso','ras-todos')]`), [true,true,false,false], 'RAS (todos) junta RAS + RAS Especial, exclui normal/curso');

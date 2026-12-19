@@ -525,3 +525,14 @@ Pedido do Pablo: o efeito no avatar do agente é o reflexo que fica passando sob
 - Vale com avatar escolhido e com emblema padrão (é o botão do banner; a prévia em Configurações > Perfil não tem reflexo). `prefers-reduced-motion`: reflexo desligado (regra explícita + desligamento global existente).
 - Testes: check, puros (asserção nova do shine/toque/reduced-motion), backup completos; `node --check`; servidor local 200. **Sem aparelho real** — Pablo valida no celular (discrição do reflexo nos 5 temas).
 - Roteiro: rodapé 9.7 → inicial: reflexo passa sobre o avatar de tempos em tempos → trocar avatar/tema: reflexo continua → tocar no avatar: Perfil abre igual → movimento reduzido no aparelho: sem reflexo.
+
+## v9.8 — Itens menores da auditoria v9.7 (19/12/2026)
+
+Pablo aprovou corrigir os 3 itens menores da auditoria somente-leitura da v9.7. Versão **9.8**, `?v=82`, cache `plantoes-gcm-v82`. Sem mexer na suspeita dos Valores do RAS/perfil futuro (decisão pendente), precache, `ctb.js` ou CSP.
+
+- **Zona de perigo** (`index.html`): texto não promete mais apagar "foto do perfil" (foto pessoal removida na v9.3) — agora "configurações (incl. avatar escolhido) e cópias internas", que é o que o wipe apaga.
+- **Seletor Horas/Valor da meta** (`js/meta.js`): botões com `aria-pressed` sincronizado no `paint()` (padrão da galeria de avatares); grupo vira `role="group"` (botões de alternância, não radiogroup sem radio). Leitor de tela anuncia o tipo selecionado.
+- **`openGoalConfig`** (`js/rasr.js`): rolagem respeita `prefers-reduced-motion` (`auto` quando reduzido), igual ao `openProfile`.
+- Bônus: classe CSS morta `.hero-photo-img` removida (`css/app.css`).
+- Testes: check, puros (asserção nova dos 3 itens + CSS morto), backup completos; `node --check`; servidor local 200. **Sem aparelho real**.
+- Roteiro: rodapé 9.8 → Backup > Zona de perigo: texto cita avatar, não foto → RAS a Receber > Meta: alternar Horas/Valor (leitor de tela anuncia) → widget Configurações com movimento reduzido: sem rolagem animada.

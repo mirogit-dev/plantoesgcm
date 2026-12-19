@@ -16,7 +16,7 @@ function enterSettings(){
 function leaveSettings(){setCards().forEach(c=>{c.open=false})}
 function renderSettings(){
  const s=state.settings,set=(id,v)=>{$(id).textContent=v};
- set('sumProfile',(s.userName?`Nome de guerra: ${s.userName}`:'Nome de guerra não informado')+(typeof profilePhoto==='function'&&profilePhoto()?' · foto neste aparelho':''));
+ set('sumProfile',(s.userName?`Nome de guerra: ${s.userName}`:'Nome de guerra não informado')+(typeof avatarId==='function'&&avatarId(s.avatar)?' · avatar: '+avatarName(avatarId(s.avatar)):''));
  const tid=currentTheme();document.querySelectorAll('[data-theme-opt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeOpt===tid)));set('sumTheme',`Tema: ${themeInfo(tid).label}`);
  set('sumRest',`Descanso mínimo: ${String(s.restHours).replace('.',',')}h`);
  const own=String(s.holidaysExtra||'').split('\n').filter(l=>l.trim()).length;
@@ -53,7 +53,7 @@ function renderHeader(){
  const eb=$('eyeBtn');if(eb){eb.innerHTML=hide?EYE_OFF:EYE_ON;eb.setAttribute('aria-pressed',String(hide));const l=hide?'Mostrar valores':'Esconder valores';eb.setAttribute('aria-label',l);eb.title=l}
  t.textContent=`${greeting()}, GCM${nm?' '+nm:''}.`;
  if(sub)sub.textContent=`Campos dos Goytacazes · ${ymLabel(nowYM()).toLowerCase()}`;
- if(typeof paintProfilePhoto==='function')paintProfilePhoto();
+ if(typeof paintProfileAvatar==='function')paintProfileAvatar();
  if(!strip)return;
  /* faixa do topo (v9.1): só Previsão do mês + link p/ Vencimentos.
     Dia de pagamento varia (decisão do Pablo): nada de data/dias restantes. */

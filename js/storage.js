@@ -123,7 +123,7 @@ async function restoreCopy(key){
  state={shifts:m.shifts,settings:{...DEFAULTS,...m.settings},fines:m.fines,book:m.book,tro:m.tro};
  unlockSave();save();await writeChain;applyTheme()}
 /* apaga o estado e todas as cópias internas (usado por "Limpar todos os dados") */
-async function wipeAllData(){if(typeof clearProfilePhoto==='function')clearProfilePhoto();try{await writeChain;const ks=(await idbKeys()).filter(k=>k===DB_KEY||k===DB_PREV||(typeof k==='string'&&k.startsWith(SNAP_PREFIX)));await idbDel(ks)}catch(e){}}
+async function wipeAllData(){if(typeof clearLegacyProfilePhoto==='function')clearLegacyProfilePhoto();try{await writeChain;const ks=(await idbKeys()).filter(k=>k===DB_KEY||k===DB_PREV||(typeof k==='string'&&k.startsWith(SNAP_PREFIX)));await idbDel(ks)}catch(e){}}
 
 /* ---------- situação do armazenamento (para a tela de Configurações) ---------- */
 async function storageInfo(){
@@ -135,7 +135,7 @@ async function storageInfo(){
  return r}
 async function askPersist(){try{if(navigator.storage&&navigator.storage.persist)return await navigator.storage.persist()}catch(e){}return false}
 
-function applyTheme(){const t=themeInfo(currentTheme());state.settings.theme=t.id;document.documentElement.dataset.theme=t.id;try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bar}catch(e){}paintEmblem(t.id);if(typeof paintProfilePhoto==='function')paintProfilePhoto()}
+function applyTheme(){const t=themeInfo(currentTheme());state.settings.theme=t.id;document.documentElement.dataset.theme=t.id;try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bar}catch(e){}paintEmblem(t.id);if(typeof paintProfileAvatar==='function')paintProfileAvatar()}
 /* emblema do tema no logo do topo e no splash (v7.1); tema sem art (branco) volta ao SVG original, sem tentar baixar imagem inexistente.
    Se a imagem falhar, o onerror esconde o <img> e o SVG reaparece. */
 function paintEmblem(id){document.querySelectorAll('.logo,.sp-mark').forEach(el=>{const svg=el.querySelector('svg');let img=el.querySelector('img.emblem-img');

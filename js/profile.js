@@ -1,59 +1,53 @@
 'use strict';
-/* ---------- foto do perfil do topo (v9, protótipo aprovado pelo Pablo) ----------
-   A foto mora FORA do estado do app, numa chave própria do localStorage:
-   não entra no backup (exportar/importar não inclui nem apaga), não passa
-   pelo checksum e some no "Limpar todos os dados". Guardada reduzida
-   (quadrado de até 512px, JPEG) para foto de celular não estourar o aparelho.
-   Qualquer falha de armazenamento só gera toast: o app segue sem foto. */
-const PROFILE_PHOTO_KEY='gcm_profile_photo_v1',PROFILE_PHOTO_MAX=512,PROFILE_PHOTO_LIMIT=1500000;
-const validProfilePhoto=v=>typeof v==='string'&&v.length<=PROFILE_PHOTO_LIMIT&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-function profilePhoto(){try{const v=localStorage.getItem(PROFILE_PHOTO_KEY);return validProfilePhoto(v)?v:''}catch(e){return ''}}
-function saveProfilePhoto(v){if(!validProfilePhoto(v))return false;try{localStorage.setItem(PROFILE_PHOTO_KEY,v);return true}catch(e){return false}}
-function clearProfilePhoto(){try{localStorage.removeItem(PROFILE_PHOTO_KEY)}catch(e){}}
-/* recorte quadrado centralizado, reduzido ao máximo (puro, testável) */
-function photoCrop(w,h,max){w=Math.max(1,Math.round(w)||1);h=Math.max(1,Math.round(h)||1);max=max||PROFILE_PHOTO_MAX;
- const size=Math.min(w,h),out=Math.min(size,max);
- return{sx:Math.round((w-size)/2),sy:Math.round((h-size)/2),size,out}}
-async function compressProfilePhoto(file){
- let bmp=null,url='';
- try{
-  if(typeof createImageBitmap==='function'){try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){try{bmp=await createImageBitmap(file)}catch(e2){bmp=null}}}
-  if(!bmp){url=URL.createObjectURL(file);bmp=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url})}
-  const w=bmp.naturalWidth||bmp.width,h=bmp.naturalHeight||bmp.height,c=photoCrop(w,h);
-  const cv=document.createElement('canvas');cv.width=c.out;cv.height=c.out;
-  const cx=cv.getContext('2d');if(!cx)throw Error('canvas indisponível');
-  cx.fillStyle='#fff';cx.fillRect(0,0,c.out,c.out);
-  cx.drawImage(bmp,c.sx,c.sy,c.size,c.size,0,0,c.out,c.out);
-  const blob=await new Promise(res=>cv.toBlob(res,'image/jpeg',.82));
-  if(!blob)throw Error('não foi possível reduzir a foto');
-  return await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result||''));r.onerror=rej;r.readAsDataURL(blob)});
- }finally{if(url)URL.revokeObjectURL(url);if(bmp&&bmp.close)bmp.close()}}
-/* pinta foto (ou emblema do tema) no banner e na prévia de Configurações > Perfil */
-function paintProfilePhoto(){
+/* ---------- avatar do perfil (v9.3, decisão do Pablo 19/12) ----------
+   Perfil é SÓ galeria de avatares prontos (estilo sticker), sem foto pessoal.
+   Tudo de perfil se configura em Configurações > Perfil; o banner só mostra
+   o escolhido. A escolha é um código em settings.avatar: entra no backup,
+   backup antigo sem o campo importa igual e código desconhecido cai no
+   padrão (emblema do tema) sem rejeitar nada. A foto pessoal da v9 foi
+   removida: a chave antiga é limpa ao abrir. */
+const AVATARS=[
+ {g:'Institucionais',items:[
+  ['gcm-homem','Guarda Civil Municipal Homem'],['gcm-mulher','Guarda Civil Municipal Mulher'],
+  ['pmu-homem','Policial Municipal Homem'],['pmu-mulher','Policial Municipal Mulher'],
+  ['romu-homem','ROMU Homem Armado'],['romu-mulher','ROMU Mulher Armada']]},
+ {g:'Grupamentos',items:[
+  ['ronda-escolar','Ronda Escolar'],['transito','Trânsito'],['protecao-social','Proteção Social'],
+  ['canil','Canil K9'],['protecao-ambiental','Proteção Ambiental'],['maria-da-penha','Maria da Penha']]},
+ {g:'Temáticos',items:[
+  ['faca-caveira','Faca na Caveira'],['caveira-romu','Caveira ROMU'],['posto-fixo','Posto Fixo'],
+  ['centro-seguro','Centro + Seguro'],['pistola','Pistola'],['pistola-rosa','Pistola Rosa']]}];
+const AVATAR_IDS=AVATARS.flatMap(x=>x.items.map(i=>i[0]));
+const avatarId=v=>AVATAR_IDS.includes(v)?v:'';
+const avatarName=id=>{for(const x of AVATARS)for(const i of x.items)if(i[0]===id)return i[1];return ''};
+function clearLegacyProfilePhoto(){try{localStorage.removeItem('gcm_profile_photo_v1')}catch(e){}}
+/* pinta o avatar escolhido (ou emblema do tema) no banner e na prévia do Perfil */
+function paintProfileAvatar(){
  if(typeof document==='undefined')return;
- const photo=profilePhoto(),tid=currentTheme(),art=themeInfo(tid).art;
- const fill=(box,imgId)=>{if(!box)return;let img=box.querySelector('img');
-  if(photo){if(!img){img=document.createElement('img');img.alt='';box.appendChild(img)}
-   img.src=photo;img.className='hero-photo-img';box.classList.add('has-photo');return}
-  box.classList.remove('has-photo');
+ const av=avatarId(typeof state!=='undefined'&&state.settings&&state.settings.avatar),tid=currentTheme(),art=themeInfo(tid).art;
+ const fill=box=>{if(!box)return;let img=box.querySelector('img');
+  if(av){if(!img){img=document.createElement('img');img.alt='';box.appendChild(img)}
+   img.src='img/avatares/'+av+'.webp';img.className='hero-avatar-img';box.classList.add('has-avatar');return}
+  box.classList.remove('has-avatar');
   if(art){if(!img){img=document.createElement('img');img.alt='';box.appendChild(img)}
    img.src='img/temas/emblema-'+tid+'.webp';img.className='hero-emblem-img'}
   else if(img)img.remove()};
- fill($('heroPhoto'));fill($('profilePhotoPrev'));
- const rm=$('profilePhotoRemove');if(rm)rm.classList.toggle('hidden',!photo);
+ fill($('heroPhoto'));fill($('profileAvatarPrev'));
+ const grid=$('avatarGrid');
+ if(grid)grid.querySelectorAll('[data-avatar]').forEach(b=>{const on=b.dataset.avatar===av;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  const sum=$('sumProfile');
- if(sum&&typeof state!=='undefined')sum.textContent=(state.settings.userName?`Nome de guerra: ${state.settings.userName}`:'Nome de guerra não informado')+(photo?' · foto neste aparelho':'')}
+ if(sum&&typeof state!=='undefined')sum.textContent=(state.settings.userName?`Nome de guerra: ${state.settings.userName}`:'Nome de guerra não informado')+(av?' · avatar: '+avatarName(av):'')}
+function avatarGridHtml(){
+ const av=avatarId(typeof state!=='undefined'&&state.settings&&state.settings.avatar);
+ return `<button type="button" class="avatar-opt${av?'':' on'}" data-avatar="" aria-pressed="${String(!av)}"><span class="avatar-thumb avatar-default" aria-hidden="true">🛡️</span><small>Padrão do tema</small></button>`+
+  AVATARS.map(x=>`<div class="avatar-group">${esc(x.g)}</div>`+x.items.map(([id,name])=>
+   `<button type="button" class="avatar-opt${id===av?' on':''}" data-avatar="${id}" aria-pressed="${String(id===av)}"><img src="img/avatares/${id}.webp" alt="" loading="lazy" decoding="async"><small>${esc(name)}</small></button>`).join('')).join('')}
 (function(){
+ clearLegacyProfilePhoto();
  if(typeof document==='undefined')return;
- const input=$('profilePhotoFile'),choose=$('profilePhotoChoose'),remove=$('profilePhotoRemove');
- if(choose&&input)choose.onclick=()=>input.click();
- if(remove)remove.onclick=()=>{clearProfilePhoto();paintProfilePhoto();toast('Foto removida. O emblema do tema voltou ao topo.')};
- if(input)input.addEventListener('change',async()=>{
-  const f=input.files&&input.files[0];input.value='';if(!f)return;
-  if(!/^image\//.test(f.type||'')){toast('Escolha um arquivo de imagem.');return}
-  try{
-   const data=await compressProfilePhoto(f);
-   if(!saveProfilePhoto(data)){toast('Não foi possível guardar a foto neste aparelho (armazenamento cheio?). O app segue sem foto.');return}
-   paintProfilePhoto();toast('Foto do perfil salva neste aparelho. Ela não entra no backup.');
-  }catch(e){toast('Não foi possível usar essa foto. Tente outra imagem.')}});
- paintProfilePhoto()})();
+ const grid=$('avatarGrid');
+ if(grid){grid.innerHTML=avatarGridHtml();
+  grid.addEventListener('click',e=>{const b=e.target.closest('[data-avatar]');if(!b)return;
+   state.settings.avatar=avatarId(b.dataset.avatar);if(!save())return;
+   paintProfileAvatar();toast(state.settings.avatar?'Avatar aplicado: '+avatarName(state.settings.avatar)+'.':'Avatar padrão do tema aplicado.')})}
+ paintProfileAvatar()})();

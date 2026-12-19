@@ -39,7 +39,7 @@ function renderBackup(){
  $('bkNow').disabled=!(n+f+bl+tr);fillStorageInfo()}
 function bkConfirmUndo(){if(!confirm('Voltar à versão anterior à última alteração?\n\nO estado atual fica guardado nas cópias internas.'))return;undoLastChange()}
 async function bkClear(){
- if(!confirm('ATENÇÃO: isso apagará todos os plantões, pré-autuações, livro, anotações do Pré TRO, configurações, a foto do perfil e também as cópias internas deste aparelho. Faça um backup antes, se quiser preservá-los. Continuar?'))return;
+ if(!confirm('ATENÇÃO: isso apagará todos os plantões, pré-autuações, livro, anotações do Pré TRO, configurações e também as cópias internas deste aparelho. Faça um backup antes, se quiser preservá-los. Continuar?'))return;
  if(!confirm('Confirmação final: apagar permanentemente os dados?'))return;
  if(typeof pushWipe==='function')await pushWipe();/* desinscreve, avisa o servidor e apaga as chaves gcm_push_* */
  try{localStorage.removeItem(STORE)}catch(e){}

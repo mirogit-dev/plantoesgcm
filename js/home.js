@@ -1,12 +1,61 @@
 'use strict';
 /* ---------- renderização: início ---------- */
-function countdown(x){const n=Date.now();if(n>=x.start&&n<x.end)return `Em andamento · termina às ${fmtTime(x.end)}`;const d=x.start-n;if(d<H)return `Começa em ${Math.max(1,Math.round(d/MIN))} min`;if(d<DAY)return `Começa em ${Math.floor(d/H)}h${pad(Math.floor(d%H/MIN))}`;const days=Math.floor(d/DAY);return `Em ${days} dia${days>1?'s':''}`}
+/* card Próximo Plantão (v9.9, protótipo aprovado pelo Pablo): bloco de data,
+   contador dias/horas/min em faixa própria, EM ANDAMENTO com término e
+   progresso, chips da equipe. Timer único alinhado ao minuto: atualiza só os
+   números/barra, limpa a cada render e para ao sair da inicial. */
+let nextTimer=null;
+function stopNextTimer(){if(nextTimer){clearTimeout(nextTimer);nextTimer=null}}
+function paintNextCount(){
+ const el=document.querySelector('[data-next-count]');if(!el)return;
+ const x={start:+el.dataset.start,end:+el.dataset.end},c=nextCountdown(x,Date.now());
+ if(String(c.running)!==el.dataset.running){renderKpis();return}
+ el.querySelector('[data-nc="d"]').textContent=pad(c.d);
+ el.querySelector('[data-nc="h"]').textContent=pad(c.h);
+ el.querySelector('[data-nc="m"]').textContent=pad(c.m);
+ const bar=el.querySelector('.next-prog>i');if(bar)bar.style.width=c.pct.toFixed(1)+'%';
+ el.setAttribute('aria-label',(c.running?'Em andamento, término em ':'Faltam ')+c.d+' dia(s), '+c.h+' hora(s) e '+c.m+' minuto(s)')}
+function armNextTimer(){
+ stopNextTimer();
+ if(!document.querySelector('[data-next-count]'))return;
+ nextTimer=setTimeout(()=>{nextTimer=null;
+  if(page!=='home')return; /* saiu da inicial: não reagenda (renderKpis rearma na volta) */
+  if(!document.hidden)paintNextCount();
+  armNextTimer()},60000-(Date.now()%60000)+60)}
+function nextCardHtml(up,now){
+ const x=shiftInterval(up),c=nextCountdown(x,now),d=parseDate(up.date);
+ const wd=WD[d.getDay()].toUpperCase(),mon=d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','').toUpperCase();
+ const label=isCurso(up)?'Próximo curso':up.type==='outros'?'Próximo compromisso':'Próximo plantão';
+ const team=cleanTeam(up.team);
+ const teamRow=team.length
+  ?`<div class="next-team">${gcmChips(up.team,up.owner)}<span class="next-team-n">👥 ${team.length} na equipe</span></div>`
+  :`<div class="next-team"><span class="next-team-n">👥 Só você</span></div>`;
+ const box=(k,v,l)=>`<span class="next-cbox"><b data-nc="${k}">${pad(v)}</b><small>${l}</small></span>`;
+ return `<div class="card next-card t-${esc(up.type)}">
+  <div class="next-head"><span aria-hidden="true">📅</span> ${label}</div>
+  <div class="next-body">
+   <div class="next-date" aria-hidden="true"><span class="next-wd">${wd}</span><b>${pad(d.getDate())}</b><span class="next-mon">${esc(mon)}</span></div>
+   <div class="next-info">
+    <div class="next-title">${esc(up.description||TYPES[up.type].label)}</div>
+    <div class="next-badges"><span class="badge t-${esc(up.type)}">${TYPES[up.type].svg}${TYPES[up.type].label}</span>${compBadge(up)}${up.transito&&up.type==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':''}</div>
+    <div class="next-when">🕐 ${up.start} – ${up.end} (${fmtH(x.minutes)})</div>
+    ${up.location?`<div class="next-loc">📍 <span class="loc">${esc(up.location)}</span>${copyBtn(up.location)}</div>`:''}
+   </div>
+   <button class="btn small next-open" data-act="edit" data-id="${esc(up.id)}" aria-label="Abrir ${esc(up.description||TYPES[up.type].label)}">Abrir ›</button>
+  </div>
+  <div class="next-count${c.running?' running':''}" data-next-count data-start="${x.start}" data-end="${x.end}" data-running="${c.running}" role="timer" aria-label="${c.running?'Em andamento, término em':'Faltam'} ${c.d} dia(s), ${c.h} hora(s) e ${c.m} minuto(s)">
+   <div class="next-count-head">${c.running?'<span class="next-live">▶ EM ANDAMENTO</span><span class="next-count-lbl">🏁 Término em</span>':'<span class="next-count-lbl">🕐 Faltam</span>'}</div>
+   <div class="next-boxes">${box('d',c.d,c.d===1?'dia':'dias')}${box('h',c.h,'horas')}${box('m',c.m,'min')}</div>
+   ${c.running?`<div class="next-prog" aria-hidden="true"><i style="width:${c.pct.toFixed(1)}%"></i></div>`:''}
+  </div>
+  ${teamRow}
+ </div>`}
 function renderKpis(){
- const now=Date.now(),up=sortedShifts(state.shifts.filter(s=>isBlocking(s)&&s.status==='Previsto'&&shiftInterval(s).end>now))[0];
+ const now=Date.now(),up=pickNextShift(state.shifts,now);
  let next;
- if(up){const x=shiftInterval(up);next=`<div class="kpi card next t-${esc(up.type)}"><div class="label">${isCurso(up)?'Próximo curso':up.type==='outros'?'Próximo compromisso':'Próximo plantão'}</div><div class="next-title">${esc(up.description||TYPES[up.type].label)} <span class="badge t-${esc(up.type)}">${TYPES[up.type].svg}${TYPES[up.type].label}</span>${compBadge(up)}${up.transito&&up.type==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':''}</div><div class="sub">${cap(fmtDate(up.date,{weekday:'long',day:'2-digit',month:'long'}))} · ${up.start}–${up.end} · ${fmtH(x.minutes)}<br><span class="loc">${esc(up.location||'Local não informado')}</span>${copyBtn(up.location)}</div>${gcmChips(up.team)}<span class="pill">${countdown(x)}</span></div>`}
- else next=`<div class="kpi card next"><div class="label">Próximo plantão</div><div class="next-title">Nenhum plantão previsto</div><div class="sub">Cadastre seus próximos serviços para acompanhá-los aqui.</div><button class="btn small" style="margin-top:10px" data-act="add">${IC('plus')}Cadastrar plantão</button></div>`;
- $('nextCard').innerHTML=next;
+ if(up)next=nextCardHtml(up,now);
+ else next=`<div class="card next-card"><div class="next-head"><span aria-hidden="true">📅</span> Próximo plantão</div><div class="next-empty"><div class="next-title">Nenhum plantão previsto</div><div class="sub">Cadastre seus próximos serviços para acompanhá-los aqui.</div><button class="btn small" style="margin-top:10px" data-act="add">${IC('plus')}Cadastrar plantão</button></div></div>`;
+ $('nextCard').innerHTML=next;armNextTimer();
  const sw=swapCard(),swb=$('swapCard');swb.innerHTML=sw;swb.classList.toggle('hidden',!sw);
  /* Meta de RAS (v8.2): widget só de estatística; função oculta ou sem meta => nada na inicial */
  const g=moduleOn('rasr')?goalWidget():'',box=$('goalCard');box.innerHTML=g;box.classList.toggle('hidden',!g)}

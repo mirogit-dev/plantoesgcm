@@ -55,21 +55,21 @@ function renderHeader(){
  if(sub)sub.textContent=`Campos dos Goytacazes · ${ymLabel(nowYM()).toLowerCase()}`;
  if(typeof paintProfilePhoto==='function')paintProfilePhoto();
  if(!strip)return;
- const pay=nextPayDate(isoDate(new Date()));
- const venc=fmtDate(pay.date),dias=pay.days===0?'hoje':pay.days===1?'amanhã':pay.days+' dias';
- const col=(l,v,cls)=>`<span class="hero-col"><small>${l}</small><b class="${cls||''}">${v}</b></span>`;
+ /* faixa do topo (v9.1): só Previsão do mês + link p/ Vencimentos.
+    Dia de pagamento varia (decisão do Pablo): nada de data/dias restantes. */
+ const faixa=prev=>`<span class="hero-prev"><small>Previsão do mês</small><b class="hero-money">${prev}</b></span><span class="hero-link">Vencimentos <span aria-hidden="true">›</span></span>`;
  if(!moduleOn('pay')){strip.classList.add('hidden');if(m)m.textContent='Sua agenda de plantões, RAS e folgas em um só lugar.';return}
  strip.classList.remove('hidden');
  try{
   const now=nowYM(),st=statement(state.shifts,curPay(),now,now);
   const prev=st.beforeStart?'—':hide?'R$ •••••':fmtBRL(st.net);
-  strip.innerHTML=col('Previsão do mês',prev,'hero-money')+col('Vencimento',venc)+col('Dias restantes',dias);
+  strip.innerHTML=faixa(prev);
   let html='';
   if(st.beforeStart)html=`Seus vencimentos começam em ${esc(monthName(st.start?ymOf(st.start):now))}. Toque na faixa para abrir Vencimentos.`;
   else{const d=st.rasNext.done.cents;
    if(d>0)html=st.rasSplit?`<span class="greet-ras">${IC('car')}RAS de ${monthName(now)}: ${hide?'R$ •••••':fmtBRL(d)} feitos. Até ${fmtDate(st.rasSplit.cut).slice(0,5)} pagos em ${monthName(st.rasNextMonth)}; o restante, em ${monthName(addMonths(st.rasNextMonth,1))}.</span>`:`<span class="greet-ras">${IC('car')}RAS de ${monthName(now)}: ${hide?'R$ •••••':fmtBRL(d)} feitos, pagos em ${monthName(st.rasNextMonth)}.</span>`}
   if(m)m.innerHTML=html;
- }catch(e){strip.innerHTML=col('Previsão do mês','—')+col('Vencimento',venc)+col('Dias restantes',dias);if(m)m.textContent=''}}
+ }catch(e){strip.innerHTML=faixa('—');if(m)m.textContent=''}}
 let nameOpen=false,nameSkipped=false,nameWait=false;
 function askName(){
  if(nameOpen||nameSkipped||state.settings.userName)return;

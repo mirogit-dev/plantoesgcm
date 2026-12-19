@@ -1,5 +1,5 @@
 'use strict';
-/* ---------- foto do perfil + faixa do topo (v9, protótipo aprovado pelo Pablo) ----------
+/* ---------- foto do perfil do topo (v9, protótipo aprovado pelo Pablo) ----------
    A foto mora FORA do estado do app, numa chave própria do localStorage:
    não entra no backup (exportar/importar não inclui nem apaga), não passa
    pelo checksum e some no "Limpar todos os dados". Guardada reduzida
@@ -14,13 +14,6 @@ function clearProfilePhoto(){try{localStorage.removeItem(PROFILE_PHOTO_KEY)}catc
 function photoCrop(w,h,max){w=Math.max(1,Math.round(w)||1);h=Math.max(1,Math.round(h)||1);max=max||PROFILE_PHOTO_MAX;
  const size=Math.min(w,h),out=Math.min(size,max);
  return{sx:Math.round((w-size)/2),sy:Math.round((h-size)/2),size,out}}
-/* vencimento: último dia útil (seg–sex) do mês; se já passou, o do mês seguinte.
-   days = dias corridos até lá (0 = hoje). Puro, testável. */
-function nextPayDate(todayIso){
- const lastBiz=(y,m)=>{const d=new Date(y,m+1,0,12);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()-1);return d};
- const t=parseDate(todayIso);let d=lastBiz(t.getFullYear(),t.getMonth());
- if(isoDate(d)<todayIso)d=lastBiz(t.getFullYear(),t.getMonth()+1);
- return{date:isoDate(d),days:Math.round((d-t)/DAY)}}
 async function compressProfilePhoto(file){
  let bmp=null,url='';
  try{

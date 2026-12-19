@@ -330,5 +330,30 @@ eq(run(`greetDisplayName(null,'branco')`), '', 'nome ausente: sem prefixo solto'
 eq(run(`greetDisplayName('ROMU','romu')`), '', 'nome só o prefixo: sem prefixo solto');
 eq(run(`(()=>{const antes=state.settings.userName;greetDisplayName('GCM Testador','romu');return state.settings.userName===antes})()`), true, 'só exibição: nome salvo não muda');
 
+
+/* ---------- v9.9: card Próximo Plantão (escolha + contador) ---------- */
+eq(run(`(()=>{const now=new Date(2026,11,19,19,0).getTime();
+ const em={id:'em',type:'normal',status:'Previsto',date:'2026-12-19',start:'07:00',end:'07:00'};
+ const prox={id:'prox',type:'ras',status:'Previsto',date:'2026-12-21',start:'07:00',end:'13:00'};
+ const feito={id:'feito',type:'normal',status:'Realizado',date:'2026-12-19',start:'07:00',end:'07:00'};
+ const passou={id:'passou',type:'normal',status:'Previsto',date:'2026-12-18',start:'07:00',end:'19:00'};
+ return[pickNextShift([prox,em,passou],now).id,pickNextShift([prox,feito],now).id,pickNextShift([passou],now)]})()`),
+ ['em','prox',null],'em andamento tem prioridade; realizado/passado fora; vazio = null');
+eq(run(`(()=>{const x=shiftInterval({date:'2026-12-21',start:'07:00',end:'07:00'});
+ const c=nextCountdown(x,new Date(2026,11,19,19,28).getTime());return[c.running,c.d,c.h,c.m]})()`),
+ [false,1,11,32],'contador aguardando: 1 dia, 11h, 32min (protótipo)');
+eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'07:00',end:'07:00'});
+ const c=nextCountdown(x,new Date(2026,11,19,12,33).getTime());return[c.running,c.d,c.h,c.m,Math.round(c.pct)]})()`),
+ [true,0,18,27,23],'em andamento: término em 0d 18h 27min, progresso ~23%');
+eq(run(`(()=>{const x=shiftInterval({date:'2026-12-20',start:'00:30',end:'06:30'});
+ const c=nextCountdown(x,new Date(2026,11,19,23,45).getTime());return[c.d,c.h,c.m]})()`),
+ [0,0,45],'cruzando a meia-noite: faltam 45min');
+eq(run(`(()=>{const x=shiftInterval({date:'2026-12-20',start:'07:00',end:'19:00'});
+ const c=nextCountdown(x,new Date(2026,11,19,7,0).getTime());return[c.d,c.h,c.m]})()`),
+ [1,0,0],'amanhã no mesmo horário: 1 dia exato');
+eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'});
+ const c=nextCountdown(x,new Date(2026,11,19,18,59,30).getTime());return[c.running,c.m]})()`),
+ [false,1],'30s antes: ainda aguardando, 1min (nunca zero antes de começar)');
+
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

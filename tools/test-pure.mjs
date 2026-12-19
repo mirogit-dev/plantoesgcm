@@ -355,5 +355,13 @@ eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'
  const c=nextCountdown(x,new Date(2026,11,19,18,59,30).getTime());return[c.running,c.m]})()`),
  [false,1],'30s antes: ainda aguardando, 1min (nunca zero antes de começar)');
 
+/* v10: card Próximo Plantão compacto/padronizado (print do Pablo 19/12: grande e fora do padrão) */
+{const home=readFileSync(join(ROOT,'js/home.js'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8');
+ eq([home.includes('class="card-head next-head"'),home.includes("IC('timer')"),home.includes('next-chip'),
+     css.includes('.next-card{padding:0'),css.includes('next-cbox'),css.includes('.next-boxes'),
+     css.includes('linear-gradient(100deg,var(--brand)'),css.includes('.next-date{flex:none;width:48px')],
+    [true,true,true,false,false,false,false,true],
+    'v10: cabeçalho padrão .card-head, contador em chips, sem faixa de marca/caixinhas gigantes, data compacta');}
+
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

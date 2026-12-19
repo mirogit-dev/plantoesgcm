@@ -2,7 +2,7 @@
 
 **Base:** branch `notificacoes` @ `cb7f3e1` (v6.8.1). Esta branch (`musegcm`) foi criada a partir dela a pedido do Pablo, **empilhada sobre a `notificacoes`** (ainda fora da `main`), porque a personalização mexe na tela de Configurações em cards que só existe lá. Versão do app após as mudanças: **v6.9** (`?v=52`, cache `plantoes-gcm-v52`).
 
-> **Estado atual (2026-12-18): v8.5 em teste nesta branch** (`?v=69`, cache `plantoes-gcm-v69`) — redesign do RAS a Receber + RAS Especial vira marcador Compulsório do RAS (seção no fim, aguardando teste do Pablo no celular; sem commit/push). Antes: 8.4 "Não quero meta", 8.3 meta no topo, 8.2 meta no RAS a Receber, 8.1 filtro por período, 8 Pré TRO (mergeada na `main`), 6.9 funções opcionais, 7–7.6 temas/ROMU. Testes: `node tools/check.mjs`, `node tools/test-pure.mjs`, `node tools/test-backup.mjs`.
+> **Estado atual (2026-12-19): v8.6 em teste nesta branch** (`?v=70`, cache `plantoes-gcm-v70`) — Meta de RAS em horas + estimativa pelo RAS comum + checklist no topo (seção no fim, aguardando teste do Pablo no celular; sem commit/push). Antes: 8.5 redesign do RAS a Receber + Compulsório, Antes: 8.4 "Não quero meta", 8.3 meta no topo, 8.2 meta no RAS a Receber, 8.1 filtro por período, 8 Pré TRO (mergeada na `main`), 6.9 funções opcionais, 7–7.6 temas/ROMU. Testes: `node tools/check.mjs`, `node tools/test-pure.mjs`, `node tools/test-backup.mjs`.
 
 > **Numeração de versão (regra do Pablo, 2026-12-15):** só X.X — 6.8, 6.9, 7, 7.1 … 7.9, 8. Sem terceiro dígito e sem `.0` no final. As entregas desta branch seguem a regra: funções = **6.9**, temas = **7**, imagens = **7.1**, botão Tema = **7.2**, otimizações = **7.3**.
 
@@ -376,3 +376,19 @@ Ordem: título + descrição curta → seletor de mês → **Meta expansível no
 5. **Estatísticas**: métrica RAS compulsórios e ganho compulsório no período.
 6. **Backup**: exportar e importar (mesclar e substituir) um backup antigo com RAS Especial → entra convertido; Desfazer após importar mantém os marcadores; export novo sem nenhum "especial" (conferir no arquivo, se quiser).
 7. **Temas**: conferir a tela nova e o selo ⭐ nos 5 temas (claro e escuros), sem rolagem horizontal.
+
+## v8.6 — Meta de RAS em horas, estimativa pelo RAS comum, checklist no topo (19/12, print anotado do Pablo)
+
+Sobre a 8.5 publicada. Versão **8.6**, `?v=70`, cache `plantoes-gcm-v70`.
+
+- **Unidade da meta: horas** (pedido 1 do print). Tipo de meta agora é **"Horas de RAS"** ou **"Valor em R$"**. Meta em horas conta horas de RAS realizadas+previstas no mês do serviço (todo RAS: comum, compulsório ⭐ e trânsito). Progresso/anel/widget/resumo fechado em horas ("72h/96h", "Faltam 24h de RAS", ritmo "~Xh de RAS por dia"). Campo de horas inteiro 0–744; branco/0 = sem meta.
+- **Migração**: meta antiga por quantidade (`mode:'qty'`, incl. backup antigo e meta semanal legada ×4) converte assumindo o **RAS comum de 12h**: `hours = qty × 12` (8 RAS → 96h), teto 744h, sem rejeição nova e sem mudar formato/schema/checksum. `sanitizeGoalCfg` aceita `mode:'qty'|'hours'|'money'`; o campo `qty` continua gravado como espelho (`hours ÷ 12`) para uma versão antiga ainda enxergar meta aproximada. Meta "só para este mês" e "Não quero meta" preservam/convertem igual.
+- **Progresso × estimativa** (confirmação do Pablo, 19/12): meta em **valor** progride pelo **valor real recebido** — RAS trânsito pagando mais aproxima/bate a meta mais cedo (ajuste automático, `have = realizado+previsto` reais); meta em **horas** conta horas, independente do valor. Só a **estimativa** de conversão usa o RAS comum.
+- **Estimativa pelo RAS comum** (pedido 2): saiu a média do mês e o fallback 8h×taxa (o "R$ 308,64 por RAS" do print). Toda estimativa usa `rasRate` vigente do perfil do mês (valor/hora comum, sem trânsito): meta em horas ≈ horas×rasRate; meta em valor ≈ valor/rasRate horas; "faltam" idem. Textos: "pelo valor do RAS comum (R$ X/h)".
+- **Layout** (pedido 3): painel do card em grid com respiro (`#rasGoalForm`), aviso em fluxo sem sobrepor, Salvar/Cancelar lado a lado íntegros (flex 1/1, sem corte em mobile estreito).
+- **Checklist no topo** (pedido 4): "Valer só para este mês" e "Não quero meta" agrupados num bloco de configurações no **topo do card aberto**, antes do formulário, mesmo padrão visual de checklist, com textos de apoio. Comportamentos intactos: valer-só-mês só grava ao salvar; Não quero meta efeito imediato (some convite/formulário/widget), desmarcar restaura a meta guardada (agora em horas); estado desativado mostra o bloco no topo com a opção marcada + explicação.
+- Textos atualizados: convite ("por horas de RAS ou por valor em R$"), resumo fechado ("Meta de dezembro: 96h de RAS"), widget/anel/faltam/ritmo em horas; "meta batida" do calendário segue via `goalData().met`.
+
+Testes: check verde; puros **81/81** (migração qty→horas ×12 e teto, formato novo preservado, progresso/faltam em horas, estimativa pela taxa comum com trânsito sem alterar, checklist no topo antes do formulário, meta semanal legada); backup **80/80** (fixtures antigas com meta qty 8 importam convertendo para 96h; round-trip do formato novo); `node --check`; servidor local 200. **Sem aparelho real** — validar no celular do Pablo (card aberto nos 5 temas, botões sem corte).
+
+Roteiro rápido: rodapé 8.6 → RAS a Receber → abrir Meta: checklist no topo; tipo Horas/Valor; digitar 96h e conferir estimativa pelo RAS comum; salvar e ver resumo "96h de RAS", anel e faltam em horas; marcar Não quero meta e desmarcar (meta volta); meta antiga por quantidade aparece convertida ×12.

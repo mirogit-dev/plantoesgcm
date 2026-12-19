@@ -462,3 +462,15 @@ Sobre a 9 publicada. Versão **9.1**, `?v=75`, cache `plantoes-gcm-v75`.
 Testes: check verde (?v=75 42×/42×, cache coerente, 190 ids); puros **108/108** (saíram os 4 do `nextPayDate`, entrou asserção da faixa só com previsão + link); backup **83/83**; `node --check` em todos JS+sw; servidor local 200. **Sem aparelho real** — validar no celular do Pablo (faixa nos 5 temas, toque abre Vencimentos).
 
 Roteiro rápido: rodapé 9.1 → inicial: faixa só com Previsão + "Vencimentos ›" → tocar abre Vencimentos → olho mascara o valor → ocultar Vencimentos nas funções: faixa some.
+
+## v9.2 — Banners dos temas no topo (19/12, arte do ChatGPT)
+
+Sobre a 9.1 publicada. Versão **9.2**, `?v=76`, cache `plantoes-gcm-v76`.
+
+- Pablo gerou no ChatGPT, a partir da especificação da Lume (`plantoes-gcm-banners-temas-especificacao-imagens.md`), um banner horizontal por tema (2172×724, sem texto/brasão, esquerda limpa p/ foto+saudação, desenho à direita). Convertidos para `img/temas/banner-{branco,azul,pmu,verde,romu}.webp`, **1080×360 WebP q80**: branco 9.768 B, azul 12.858 B, pmu 16.000 B, verde 17.736 B, romu 19.538 B (total ~76 KB).
+- Banner do topo usa `--banner-tema` (definido por tema em `css/brand.css`) com véu em gradiente à esquerda p/ a saudação ler; **Branco** com véu claro e texto escuro. Se a imagem faltar, o gradiente da marca (`--grad-brand`) segura o fundo. Troca de tema troca o banner; os 5 entram no precache do SW (offline).
+- Conferência visual com saudação/foto simuladas nos 5: composição e contraste bons, nenhum banner problemático.
+
+Testes: check, puros e backup completos verdes; `node --check`; servidor local 200 incl. as 5 imagens. **Sem aparelho real** — validar no celular do Pablo (banner nos 5 temas, com/sem foto, nome longo).
+
+Roteiro rápido: rodapé 9.2 → inicial nos 5 temas: banner muda com o tema, saudação legível (Branco texto escuro) → com foto e sem foto → offline: banner continua.

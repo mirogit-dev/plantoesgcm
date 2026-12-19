@@ -416,6 +416,9 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 [data-theme="branco"] .hero-greet h1{color:var(--text);-webkit-text-fill-color:var(--text);text-shadow:0 1px 10px #ffffffb3}
 [data-theme="branco"] .hero-sub{color:var(--muted)}
 [data-theme="branco"] .hero-photo{background:#ffffff8c;border-color:#12365f33;box-shadow:0 8px 20px #20304a26}
+button.hero-photo{padding:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.hero-photo:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button.hero-photo:active{transform:scale(.97)}
 .hero-photo{width:76px;height:76px;flex:none;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,#fff 14%,transparent);border:2px solid #ffffff59;box-shadow:0 8px 20px #0005;overflow:hidden}
 .hero-photo>*{grid-area:1/1;min-width:0;min-height:0}
 .hero-photo .hero-shield{font-size:34px;line-height:1}
@@ -456,3 +459,8 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .avatar-opt small{font-size:11.5px;line-height:1.25;text-align:center;color:var(--muted)}
 .avatar-opt.on{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 45%,transparent)}
 .avatar-opt.on small{color:var(--text);font-weight:700}
+
+/* v9.5: destaque breve do card Perfil ao abrir pelo avatar do banner */
+.set-card.flash{animation:setFlash 1.6s ease-out}
+@keyframes setFlash{0%,55%{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 70%,transparent)}100%{box-shadow:var(--shadow)}}
+@media(prefers-reduced-motion:reduce){.set-card.flash{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 70%,transparent)}button.hero-photo:active{transform:none}}

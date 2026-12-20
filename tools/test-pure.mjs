@@ -645,7 +645,7 @@ eq(run(`[
      css.includes('.next-card.is-closed .next-badges{display:none}'),
      css.includes('text-overflow:ellipsis'),
      home.includes("miniNum('d',c.d,'d')"),
-     core.includes("APP_VERSION='13'")],
+     core.includes("APP_VERSION='13.1'")],
     Array(13).fill(true),
     'v12.1: Meta/Proximo fechados em faixa compacta, hidden vencendo display, privacidade/memoria/aria mantidos');}
 
@@ -661,7 +661,7 @@ eq(run(`[
      home.includes("$('alertsCard').classList.toggle('hidden',!total)"),
      home.includes("if(!total){box.innerHTML='';return}"),
      !home.includes('Tudo certo: nenhum conflito'),
-     core.includes("APP_VERSION='13'")],
+     core.includes("APP_VERSION='13.1'")],
     Array(7).fill(true),
     'v12.2: Alertas some sem pendencia/conflito/marcador vencido e aparece com qualquer um');}
 
@@ -677,7 +677,7 @@ eq(run(`[
      home.includes('meta de RAS é o <b>mínimo</b>'),
      meta.includes('Meta mínima em horas'),meta.includes('meta é o mínimo, não o máximo'),
      meta.includes('Planejar RAS continua listando dias livres'),
-     core.includes("APP_VERSION='13'")],
+     core.includes("APP_VERSION='13.1'")],
     Array(9).fill(true),
     'v12.3: Meta abaixo do Proximo; meta minima nao bloqueia Planejar RAS');}
 
@@ -692,7 +692,7 @@ eq(run(`[
      css.includes('gap:var(--home-gap);align-items:start'),
      css.includes('.stack{display:grid;gap:var(--home-gap)}'),
      css.includes('.cols>.stack:has(>#alertsCard.hidden){display:none}'),
-     core.includes("APP_VERSION='13'")],
+     core.includes("APP_VERSION='13.1'")],
     Array(8).fill(true),
     'v12.4: espacamento uniforme 12px entre cards da inicial, sem colar em nenhum estado');}
 
@@ -709,7 +709,7 @@ eq(run(`[
      css.includes('.day{height:62px;overflow:hidden'),
      css.includes('.dots{display:flex;gap:3px;flex-wrap:nowrap'),
      css.includes('.day{height:56px;padding:4px}'),
-     core.includes("APP_VERSION='13'")],
+     core.includes("APP_VERSION='13.1'")],
     Array(9).fill(true),
     'v12.5/v12.9: total de itens do dia, celula menor de altura fixa');}
 
@@ -732,7 +732,7 @@ eq(run(`[
      home.includes("IMGIC('planejar-ras')"),!home.includes('🧭 Planejar'),
      crew.includes("IMGIC('equipe')"),tro.includes("IMGIC('anotar')"),
      idx.includes('img/icones/exportar.webp'),
-     core.includes("APP_VERSION='13'")],
+     core.includes("APP_VERSION='13.1'")],
     Array(24).fill(true),
     'v12.6: 12 icones de acoes (WebP alpha, precache) nos botoes, emoji antigo fora');}
 
@@ -747,7 +747,7 @@ eq(run(`[
      css.includes('min-height:19px'),
      brand.includes('.day .ico .img-ico{width:19px;height:19px'),
      brand.includes('.day .comp-star .img-ico{width:12px'),
-     core.includes("APP_VERSION='13'")],
+     core.includes("APP_VERSION='13.1'")],
     Array(7).fill(true),
     'v12.7/v12.9: calendario voltou menor (56/62px), icone 19px');}
 
@@ -763,7 +763,7 @@ eq(run(`[
      css.includes('.more-alert{color:#fff;background:var(--danger)'),
      home.includes("if(total>1)return"),
      brand.includes('.day .ico .img-ico{width:19px;height:19px'),
-     core.includes("APP_VERSION='13'")],
+     core.includes("APP_VERSION='13.1'")],
     Array(7).fill(true),
     'v12.8/v12.9: sem grupo icone+selo; +N sozinho centralizado');}
 
@@ -780,7 +780,7 @@ eq(run(`[
      css.includes('.day{height:62px;overflow:hidden'),
      css.includes('.more{font-size:14px'),
      idx.includes('<span class="more" aria-hidden="true">+2</span>vários eventos'),
-     core.includes("APP_VERSION='13'")],
+     core.includes("APP_VERSION='13.1'")],
     Array(8).fill(true),
     'v12.9: calendario menor, +N total em destaque (vermelho se conflito), legenda');}
 
@@ -791,12 +791,22 @@ eq(run(`[
       core=readFileSync(join(ROOT,'js/core.js'),'utf8');
  eq([idx.indexOf('id="addOnDay"')<idx.indexOf('id="planMark"'),
      idx.includes('class="btn small primary" id="addOnDay"'),
-     idx.includes('</svg>+ Neste dia</button>'),
+     idx.includes('neste-dia.webp" alt="" aria-hidden="true">+ Neste dia</button>'),
      home.includes('Nenhum evento neste dia. Toque em'),
      home.includes("arr.length+' evento(s)'"),
-     core.includes("APP_VERSION='13'")],
+     core.includes("APP_VERSION='13.1'")],
     Array(6).fill(true),
     'v13: Hoje com + Neste dia primeiro/primario e textos de eventos');}
+
+/* v13.1: icone PNG novo no botao + Neste dia (calendario + verde + estrela) */
+{const idx=readFileSync(join(ROOT,'index.html'),'utf8'),
+      sw=readFileSync(join(ROOT,'sw.js'),'utf8'),
+      core=readFileSync(join(ROOT,'js/core.js'),'utf8');
+ eq([idx.includes('<img class="img-ico" src="img/icones/neste-dia.webp" alt="" aria-hidden="true">+ Neste dia</button>'),
+     sw.includes("'img/icones/neste-dia.webp'"),
+     core.includes("APP_VERSION='13.1'")],
+    Array(3).fill(true),
+    'v13.1: icone neste-dia no botao, precache, versao 13.1');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

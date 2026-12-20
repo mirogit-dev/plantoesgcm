@@ -57,7 +57,7 @@ function nextCardHtml(up,now){
  const label=isCurso(up)?'Próximo curso':up.type==='outros'?'Próximo compromisso':'Próximo plantão';
  const team=cleanTeam(up.team);
  /* v10.2 (Pablo): sem contagem de membros — só os chips da equipe; sem equipe, nenhuma linha */
- const teamRow=team.length?`<div class="next-team"><span class="next-team-lbl">👥 Equipe</span>${gcmChips(up.team,up.owner)}</div>`:'';
+ const teamRow=team.length?`<div class="next-team"><span class="next-team-lbl">${IMGIC('equipe')}Equipe</span>${gcmChips(up.team,up.owner)}</div>`:'';
  const box=(k,v,l)=>`<span class="next-chip"><b data-nc="${k}">${pad(v)}</b> ${l}</span>`;
  /* v11.6: selo do tipo só se o título não diz o tipo; marcadores ficam */
  const typeBadge=titleSaysType(up.description,up.type)?'':`<span class="badge t-${esc(up.type)}">${TYPES[up.type].svg}${TYPES[up.type].label}</span>`;
@@ -83,7 +83,7 @@ function nextCardHtml(up,now){
    <div class="next-boxes">
     <div class="next-box"><span>Horário</span><b>${esc(up.start)}–${esc(up.end)}${overnight?'<small> · dia seguinte</small>':''}</b></div>
     <div class="next-box"><span>Duração</span><b>${fmtH(x.minutes)}</b></div>
-    <div class="next-box next-box-loc"><span>Local</span><b>${up.location?`<span class="loc">${esc(up.location)}</span>${copyBtn(up.location)}`:'<span class="next-noloc">Não informado</span>'}</b></div>
+    <div class="next-box next-box-loc"><span>${IMGIC('local')}Local</span><b>${up.location?`<span class="loc">${esc(up.location)}</span>${copyBtn(up.location)}`:'<span class="next-noloc">Não informado</span>'}</b></div>
    </div>
    <div class="next-count${c.running?' running':''}" ${countAttrs}>
     <div class="next-count-row">${c.running?'<span class="next-live">▶ EM ANDAMENTO</span><span class="next-count-lbl">🏁 Término em</span>':'<span class="next-count-lbl">🕐 Faltam</span>'}<span class="next-count-nums">${box('d',c.d,c.d===1?'dia':'dias')}${box('h',c.h,'h')}${box('m',c.m,'min')}</span></div>
@@ -155,7 +155,7 @@ function renderAlerts(){
     vencidas + conflitos + Possível RAS vencido); vazio some da inicial */
  $('alertsCard').classList.toggle('hidden',!total);
  if(!total){box.innerHTML='';return}
- const pHtml=sortedShifts(pend,true).slice(0,5).map(s=>`<div class="alert info"><strong>Confirmar situação</strong><p>${esc(s.description||TYPES[s.type].label)} · ${fmtDate(s.date)} ${s.start}–${s.end} já terminou e continua como “Previsto”.</p><div class="s-actions"><button class="btn small ok" data-act="done" data-id="${esc(s.id)}">✓ Realizado</button><button class="btn small danger" data-act="notdone" data-id="${esc(s.id)}">Não realizado</button><button class="btn small" data-act="edit" data-id="${esc(s.id)}">Editar</button></div></div>`).join('')+(pend.length>5?`<div class="hint">E mais ${pend.length-5} pendência(s) na lista de plantões.</div>`:'');
+ const pHtml=sortedShifts(pend,true).slice(0,5).map(s=>`<div class="alert info"><strong>Confirmar situação</strong><p>${esc(s.description||TYPES[s.type].label)} · ${fmtDate(s.date)} ${s.start}–${s.end} já terminou e continua como “Previsto”.</p><div class="s-actions"><button class="btn small ok" data-act="done" data-id="${esc(s.id)}">${IMGIC('realizado')}Realizado</button><button class="btn small danger" data-act="notdone" data-id="${esc(s.id)}">Não realizado</button><button class="btn small" data-act="edit" data-id="${esc(s.id)}">${IMGIC('editar')}Editar</button></div></div>`).join('')+(pend.length>5?`<div class="hint">E mais ${pend.length-5} pendência(s) na lista de plantões.</div>`:'');
  const cHtml=conf.slice(0,6).map(c=>{const t=alertText(c);return `<div class="alert"><strong>${esc(t.title)}</strong><p>${esc(t.desc)}</p><div class="s-actions"><button class="btn small" data-act="view" data-id="${esc(c.a.id)}">Ver 1º registro</button><button class="btn small" data-act="view" data-id="${esc(c.b.id)}">Ver 2º registro</button></div></div>`}).join('')+(conf.length>6?`<div class="hint">E mais ${conf.length-6} alerta(s).</div>`:'');
  const mHtml=mkOld.slice(0,4).map(m=>`<div class="alert info"><strong>Possível RAS vencido</strong><p>${fmtDate(m.date)} ${xRange(m.start,m.end)} passou e o marcador continua na agenda. O RAS foi marcado?</p><div class="s-actions"><button class="btn small ok" data-act="mkdo" data-id="${esc(m.id)}">✓ Virar RAS</button><button class="btn small danger" data-act="mkdel" data-id="${esc(m.id)}">Remover</button></div></div>`).join('')+(mkOld.length>4?`<div class="hint">E mais ${mkOld.length-4} marcador(es) vencido(s).</div>`:'');
  box.innerHTML=mHtml+pHtml+cHtml}
@@ -182,11 +182,11 @@ function planDays(dates){const out=new Set();if(!plan.on)return out;
   out.add(ds)}
  return out}
 function renderPlanBar(set,y,m){const box=$('planBar');$('lgPlan').classList.toggle('hidden',!plan.on);
- if(!plan.on){box.innerHTML='<button class="btn small" data-act="plan">🧭 Planejar RAS</button>'+shareBtn();return}
+ if(!plan.on){box.innerHTML='<button class="btn small" data-act="plan">'+IMGIC('planejar-ras')+'Planejar RAS</button>'+shareBtn();return}
  const k=`${y}-${pad(m+1)}`,win=plan.from&&plan.to,n=win?planDays(winDates(plan.from,plan.to)).size:[...set].filter(d=>d.startsWith(k)).length;
- box.innerHTML=`<span class="plan-info">🧭 <b>RAS ${rl(plan.start)}–${rl(plan.end)}</b>${win?` · <b>${fmtShort(plan.from)} a ${fmtShort(plan.to)}</b>`:''} · ${n} dia${n===1?'':'s'} disponíve${n===1?'l':'is'}${win?' no período':' neste mês'}</span><button class="btn small" data-act="plan">Alterar</button><button class="btn small ghost" data-act="planclear">Limpar</button>${shareBtn()}`}
+ box.innerHTML=`<span class="plan-info">${IMGIC('planejar-ras')}<b>RAS ${rl(plan.start)}–${rl(plan.end)}</b>${win?` · <b>${fmtShort(plan.from)} a ${fmtShort(plan.to)}</b>`:''} · ${n} dia${n===1?'':'s'} disponíve${n===1?'l':'is'}${win?' no período':' neste mês'}</span><button class="btn small" data-act="plan">Alterar</button><button class="btn small ghost" data-act="planclear">Limpar</button>${shareBtn()}`}
 function openPlanDialog(){
- const close=openModal(`<div class="modal-head"><h2>🧭 Planejar RAS</h2><button class="icon-btn" id="plClose" aria-label="Fechar">×</button></div>
+ const close=openModal(`<div class="modal-head"><h2>${IMGIC('planejar-ras')}Planejar RAS</h2><button class="icon-btn" id="plClose" aria-label="Fechar">×</button></div>
  <div class="hint" style="margin-bottom:12px">Informe o horário do RAS. A agenda destaca os dias, a partir de hoje, que não conflitam com seus plantões e respeitam o descanso mínimo de ${state.settings.restHours}h.</div>
  <div class="form-layout"><div class="form-group"><label for="plStart">Início</label><input id="plStart" type="time"></div><div class="form-group"><label for="plEnd">Término</label><input id="plEnd" type="time"></div>
  <div class="form-group full"><span class="lbl">Horário rápido</span><div class="seg">${PRESETS.map(p=>`<button type="button" class="chip" data-pre="${p}">${presetLabel(p)}</button>`).join('')}</div></div>

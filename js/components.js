@@ -51,26 +51,26 @@ function shiftCard(s,showDate){
  const badges=typeBadge+compBadge(s)+(s.transito&&t==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':'')+(swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:'')+`<span class="badge ${statusCls}">${esc(s.status)}</span>`;
  const overnight=new Date(x.end-1).getDate()!==parseDate(s.date).getDate();
  const team=cleanTeam(s.team);
- const secondary=[swapped&&!s.swapReturned?`<button class="btn small ok" data-act="swapreturn" data-id="${esc(s.id)}">✓ Marcar devolvida</button>`:'',
-  s.status==='Previsto'&&!ceded?`<button class="btn small ok" data-act="done" data-id="${esc(s.id)}">✓ Realizado</button>`:'',
-  s.status==='Previsto'&&!ceded&&x.end>Date.now()?`<button class="btn small" data-act="ics" data-id="${esc(s.id)}">${IC('alarm')}Exportar .ics</button>`:'',
-  !ceded&&team.length?`<button class="btn small" data-act="crew" data-id="${esc(s.id)}">👥 Guarnição</button>`:'',
-  moduleOn('tro')&&!isAvulso(s)&&!ceded?`<button class="btn small" data-act="tro" data-id="${esc(s.id)}">📝 Anotar ocorrência</button>`:'',
-  `<button class="btn small" data-act="dup" data-id="${esc(s.id)}">Duplicar</button>`].filter(Boolean).join('');
+ const secondary=[swapped&&!s.swapReturned?`<button class="btn small ok" data-act="swapreturn" data-id="${esc(s.id)}">${IMGIC('realizado')}Marcar devolvida</button>`:'',
+  s.status==='Previsto'&&!ceded?`<button class="btn small ok" data-act="done" data-id="${esc(s.id)}">${IMGIC('realizado')}Realizado</button>`:'',
+  s.status==='Previsto'&&!ceded&&x.end>Date.now()?`<button class="btn small" data-act="ics" data-id="${esc(s.id)}">${IMGIC('exportar')}Exportar .ics</button>`:'',
+  !ceded&&team.length?`<button class="btn small" data-act="crew" data-id="${esc(s.id)}">${IMGIC('equipe')}Guarnição</button>`:'',
+  moduleOn('tro')&&!isAvulso(s)&&!ceded?`<button class="btn small" data-act="tro" data-id="${esc(s.id)}">${IMGIC('anotar')}Anotar ocorrência</button>`:'',
+  `<button class="btn small" data-act="dup" data-id="${esc(s.id)}">${IMGIC('duplicar')}Duplicar</button>`].filter(Boolean).join('');
  return `<div class="shift t-${t}${dim}${swapped?' swap-shift':''}${ceded?' swap-ceded':''}">
   <div class="s-head"><div class="s-title">${esc(s.description||TYPES[t].label)}</div><div class="next-badges">${badges}</div></div>
   ${showDate?`<div class="s-meta">${fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}</div>`:''}
   <div class="next-boxes">
    <div class="next-box"><span>Horário</span><b>${esc(s.start)}–${esc(s.end)}${overnight?'<small> · dia seguinte</small>':''}</b></div>
    <div class="next-box"><span>Duração</span><b>${fmtH(x.minutes)}</b></div>
-   <div class="next-box next-box-loc"><span>Local</span><b>${s.location?`<span class="loc">${esc(s.location)}</span>${copyBtn(s.location)}`:'<span class="next-noloc">Não informado</span>'}</b></div>
+   <div class="next-box next-box-loc"><span>${IMGIC('local')}Local</span><b>${s.location?`<span class="loc">${esc(s.location)}</span>${copyBtn(s.location)}`:'<span class="next-noloc">Não informado</span>'}</b></div>
   </div>
   ${rasLine(s)}
-  ${team.length?`<div class="next-team"><span class="next-team-lbl">👥 Equipe</span>${gcmChips(s.team,s.owner)}</div>`:''}
+  ${team.length?`<div class="next-team"><span class="next-team-lbl">${IMGIC('equipe')}Equipe</span>${gcmChips(s.team,s.owner)}</div>`:''}
   ${noteBlock(s)}
-  <div class="s-main-actions"><button class="btn small primary" data-act="view" data-id="${esc(s.id)}">Abrir leitura</button><button class="btn small" data-act="edit" data-id="${esc(s.id)}">Editar</button></div>
+  <div class="s-main-actions"><button class="btn small primary" data-act="view" data-id="${esc(s.id)}">${IMGIC('leitura')}Abrir leitura</button><button class="btn small" data-act="edit" data-id="${esc(s.id)}">${IMGIC('editar')}Editar</button></div>
   ${secondary?`<div class="s-actions s-secondary">${secondary}</div>`:''}
-  <div class="s-danger"><button class="btn small danger ghost" data-act="del" data-id="${esc(s.id)}">Excluir</button></div>
+  <div class="s-danger"><button class="btn small danger ghost" data-act="del" data-id="${esc(s.id)}">${IMGIC('excluir')}Excluir</button></div>
  </div>`}
 
 
@@ -110,14 +110,14 @@ function openShiftView(id){
   </div>
   ${count}
   <div class="sv-rows">
-   ${row('Local',s.location?`📍 <span class="loc">${esc(s.location)}</span>${copyBtn(s.location)}`:'<span class="muted">Local não informado</span>')}
+   ${row('Local',s.location?`${IMGIC('local')}<span class="loc">${esc(s.location)}</span>${copyBtn(s.location)}`:'<span class="muted">Local não informado</span>')}
    ${row('Situação',esc(s.status))}
    ${value}${swap}
   </div>
-  ${team.length?`<div class="sv-sec"><div class="sv-lbl">👥 Equipe</div>${gcmChips(s.team,s.owner)}</div>`:''}
-  <div class="sv-sec"><div class="sv-lbl">📄 Anotações</div><div class="rt-view sv-notes">${notes||'<p class="muted">Nenhuma anotação neste plantão.</p>'}</div></div>
+  ${team.length?`<div class="sv-sec"><div class="sv-lbl">${IMGIC('equipe')}Equipe</div>${gcmChips(s.team,s.owner)}</div>`:''}
+  <div class="sv-sec"><div class="sv-lbl">${IMGIC('anotar')}Anotações</div><div class="rt-view sv-notes">${notes||'<p class="muted">Nenhuma anotação neste plantão.</p>'}</div></div>
  </div>
- <div class="form-actions sv-actions"><button class="btn" id="svCancel">Fechar</button><button class="btn primary" id="svEdit">${IC('edit')}Editar</button></div>`);
+ <div class="form-actions sv-actions"><button class="btn" id="svCancel">Fechar</button><button class="btn primary" id="svEdit">${IMGIC('editar')}Editar</button></div>`);
  $('svClose').onclick=close;$('svCancel').onclick=close;
  $('svEdit').onclick=()=>{close();openShiftForm(id)};
  $('svCancel').focus()}

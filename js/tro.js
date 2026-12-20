@@ -155,7 +155,7 @@ function openTroQuick(shiftId){
  if(!shift){toast('Cadastre um plantão primeiro: a anotação fica sempre ligada a um plantão.');navigate('register');return}
  const e=troBlank(shift);let saved=false;
  const chips=TRO_NAT.map(n=>`<button type="button" class="chip" data-nat="${esc(n)}">${esc(n)}</button>`).join('');
- const close=openModal(`<div class="modal-head"><h2>📝 Anotar ocorrência</h2><button class="icon-btn" id="tqClose" aria-label="Fechar">×</button></div>
+ const close=openModal(`<div class="modal-head"><h2>${IMGIC('anotar')}Anotar ocorrência</h2><button class="icon-btn" id="tqClose" aria-label="Fechar">×</button></div>
  <div class="hint" style="margin-bottom:10px">Anote o essencial para não esquecer. O resto você completa depois, com calma, e passa a limpo no talão. Não substitui o TRO oficial.</div>
  <div class="form-grid">
   <div class="form-group full"><label for="tqShift">Plantão ligado</label><select id="tqShift">${troShiftOpts(shift.id)}</select></div>
@@ -282,7 +282,7 @@ function openTroForm(id){
    else if(a==='destino'){e.destino=e.destino===b.dataset.d?'':b.dataset.d;persist();draw()}
    else if(a==='status'){e.status=b.dataset.s;e.transcribedAt=e.status==='transcrito'?(e.transcribedAt||Date.now()):0;persist();draw()}
    else if(a==='sigla'){const t=$('tfHist');if(t){const s=b.dataset.s+' ';t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');e.historico=t.value;soon();t.focus()}}})};
- const close=openModal(`<div class="modal-head"><h2>📝 Pré TRO — completar</h2><button class="icon-btn" id="tfClose" aria-label="Fechar">×</button></div>
+ const close=openModal(`<div class="modal-head"><h2>${IMGIC('anotar')}Pré TRO — completar</h2><button class="icon-btn" id="tfClose" aria-label="Fechar">×</button></div>
  <div id="troFormBody"></div>
  <div class="form-actions"><button class="btn" type="button" id="tfRead">👁 Ler / transcrever</button><button class="btn primary" type="button" id="tfDone">Pronto</button></div>`);
  draw();

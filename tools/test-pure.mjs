@@ -415,5 +415,17 @@ eq(run(`greetDisplayName('Agente de Teste Comprido','azul')`), 'GCM Agente de Te
     [true,true,true,true,false,true,false,true,true,true],
     'v10.4: avatar 86px celular/92px desktop, banner acompanha, borda 1px --line + sombra padrão sem anel dourado, prévia do Perfil acompanha, shine/toque preservados');}
 
+/* v10.5: página Perfil — Voltar compacto e resumos em linhas (Pablo, print 22:20) */
+{const css=readFileSync(join(ROOT,'css/app.css'),'utf8'),idx=readFileSync(join(ROOT,'index.html'),'utf8'),
+      prof=readFileSync(join(ROOT,'js/profile.js'),'utf8'),thm=readFileSync(join(ROOT,'js/theme.js'),'utf8');
+ eq([idx.includes('class="btn back-btn" id="profileBack"'),idx.includes('Suas customizações em um só lugar.'),
+     idx.includes('<b>👤 Nome e avatar</b>'),idx.includes('<b>👤 Perfil</b>'),
+     css.includes('.profile-head .back-btn{flex:none'),css.includes('white-space:nowrap'),
+     prof.includes('profileSummaryHtml'),prof.includes("sumLine('Nome de guerra'"),prof.includes("sumLine('Avatar'"),
+     prof.includes("sumLine('Tema atual'"),thm.includes('themeSummaryHtml(tid)'),
+     prof.includes('Nome de guerra: ${'),css.includes('#page-profile .sum-line em')],
+    [true,true,true,false,true,true,true,true,true,true,true,false,true],
+    'v10.5: Voltar compacto sem espremer, card Nome e avatar, resumos em linhas com rótulo (nome/avatar/tema atual)');}
+
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

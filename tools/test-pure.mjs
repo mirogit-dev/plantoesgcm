@@ -424,8 +424,19 @@ eq(run(`greetDisplayName('Agente de Teste Comprido','azul')`), 'GCM Agente de Te
      prof.includes('profileSummaryHtml'),prof.includes("sumLine('Nome de guerra'"),prof.includes("sumLine('Avatar'"),
      prof.includes("sumLine('Tema atual'"),thm.includes('themeSummaryHtml(tid)'),
      prof.includes('Nome de guerra: ${'),css.includes('#page-profile .sum-line em')],
-    [true,true,true,false,true,true,true,true,true,true,true,false,true],
+    [true,false,true,false,true,true,true,true,true,true,true,false,true],
     'v10.5: Voltar compacto sem espremer, card Nome e avatar, resumos em linhas com rótulo (nome/avatar/tema atual)');}
+
+/* v10.6: descrições do Perfil em tom descritivo (Pablo) */
+{const css=readFileSync(join(ROOT,'css/app.css'),'utf8'),idx=readFileSync(join(ROOT,'index.html'),'utf8'),
+      prof=readFileSync(join(ROOT,'js/profile.js'),'utf8');
+ eq([idx.includes('Personalizações do usuário: deixe o app com a sua cara.'),
+     prof.includes("sumDesc('Seu nome de guerra e o avatar que aparece na tela inicial.')"),
+     prof.includes("sumDesc('Escolha o tema de cores do aplicativo.')"),
+     prof.includes("sumLine('Nome de guerra'"),prof.includes("sumLine('Tema atual'"),
+     css.includes('#page-profile .sum-desc'),idx.includes('class="btn back-btn" id="profileBack"')],
+    [true,true,true,true,true,true,true],
+    'v10.6: subtítulo Personalizações do usuário, descrições acolhedoras nos cards, resumo atual discreto, Voltar compacto mantido');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

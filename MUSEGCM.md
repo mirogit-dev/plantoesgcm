@@ -787,3 +787,11 @@ Pablo: "o card meta do RAS, quase não minimiza, kkk. Praticamente só esconde u
 - Memória aberto/fechado (`gcm_goal_open_v1`/`gcm_next_open_v1`, fora do backup, padrão aberto), privacidade mascarando nos dois estados, timer da contagem, `aria-expanded`/`aria-controls` e toque no resumo mantidos. Cores só de variáveis dos 5 temas; título/mini com ellipsis p/ não estourar no mobile.
 - Roteiro: rodapé 12.1 → recolher Meta (uma faixa só) e Próximo (uma faixa só) → tela inicial limpa → tocar expande completo → fechar/reabrir app mantém → olho mascara Meta fechada.
 - Testes: check verde (?v=105 42×/42×, cache coerente, 191 ids), puros **164/164** (1 asserção v12.1 nova), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v12.2 — Alertas e pendências só quando há alerta (20/12/2026)
+
+Pablo: "O card Alertas e pendências, pode aparecer só quando tiver um alerta ou pendência. Isso ajudaria a limpar um card vazio da tela inicial." Versão **12.2**, `?v=106`, cache `plantoes-gcm-v106`. Backup intocado — só apresentação.
+
+- **Sem alerta, sem card**: `#alertsCard` nasce `hidden` e `renderAlerts` só o mostra com total > 0. Fontes conferidas (todas as que alimentam o card): pendências vencidas (`ctx.pending`: Previsto terminado), conflitos (`ctx.conf`: `getConflicts`) e Possível RAS vencido (`getMarks` com data passada) — qualquer uma faz o card aparecer como antes, contagem e ações intactas. A mensagem "Tudo certo" saiu (card vazio não existe mais); sem espaço vazio na inicial.
+- Roteiro: rodapé 12.2 → sem pendência, inicial sem card Alertas → criar conflito/pendência → card aparece com contagem → resolver → some de novo.
+- Testes: check verde (?v=106 42×/42×, cache coerente, 192 ids), puros **165/165** (1 asserção v12.2 nova), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

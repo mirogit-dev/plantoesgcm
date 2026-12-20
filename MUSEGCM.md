@@ -972,3 +972,40 @@ Pablo, com print da tela Menu > Vencimentos: organizar a tela, Base de cálculo 
 - **Textos corrigidos** (sem mudar valores/cálculos/posicionamento): "meses calculados integrais" → "integralmente"; "Seu salário mudou, é diferente..." → "Se o seu salário mudou..."; "igual ao líquido acima" ganhou o porquê; "Vale se você realizar todos" → "todos os previstos"; nota do líquido "só com RAS realizados" → "sem os previstos" (o adicional noturno realizado também entra); "Folha fechada antes: RAS feito até" → "A folha fechou antes: o RAS feito até"; "antes do início do exercício"; plurais de verdade no lugar de "previsto(s)"/"plantão(ões)"/"realizado(s)" (tela e métricas de ganhos); "0 desliga" → "0% desliga"; "se recebe integral" → "se você recebe o valor integral"; "qual bate" → "qual das duas opções bate com o valor recebido"; exemplo do toast atualizado (1.234,56); confirmação de excluir vigência mais clara; aviso do rodapé da tela não afirma mais "40 h semanais" nem "22h e 5h" fixos — agora fala da carga/janela configuradas em Meus valores (padrão 22h–5h).
 - Roteiro: rodapé 13.9 → Vencimentos (Base fechada em uma faixa, Líquido logo abaixo) → tocar na Base (abre com ícones, Conferir dentro) → fechar/reabrir o app (lembra o estado) → Composição com ícones por linha → Lançamento manual/Corte do RAS com ícones.
 - Testes: check verde (?v=123, cache coerente, 199 ids, precache dos 10 novos), puros **187/187** (1 asserção v13.9 nova), backup **87/87**, `node --check` em todos JS+sw+tools, render da tela simulado com os valores do print (líquido R$ 2.950,16, RAS R$ 231,48), servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v14 — Vencimentos: Base card de verdade + ícone quebrado (20/12/2026)
+
+Pablo, com print do celular: ícone quebrado no botão Meus valores e a Base
+virando só uma faixa fina "Saiba mais" — ele pediu card Base de Cálculo /
+Configurações de Vencimentos de verdade, expansível no padrão dos cards.
+Versão **14**, `?v=124`, cache `plantoes-gcm-v124`. Backup/cálculos intocados.
+
+- **Diagnóstico**: os 10 ícones da v13.9 existem no repositório e no preview
+  (conferidos um a um, HTTP 200, tamanhos batendo com os arquivos locais) e o
+  caminho/nome/precache estavam certos. O print mostra mistura de versões no
+  aparelho (textos antigos da tela + HTML novo): o celular abriu durante a
+  publicação em lotes e guardou em cache o 404 dos ícones novos / assets
+  antigos, e o `<details>` sem o CSS/JS da mesma versão caiu no rótulo
+  padrão do navegador ("Saiba mais") em faixa fina.
+- **Base de Cálculo card de verdade**: saiu o `<details>/<summary>`; agora é
+  `<section class="card pay-base">` com cabeçalho-botão padrão
+  (`.pay-base-head`: ícone 28px + título 19px + resumo cargo/carga + chip
+  Padrão do cargo/Personalizado + setinha › que gira), padding/borda/raio dos
+  demais cards, fechado limpo em uma faixa de card, aberto completo com
+  caixinhas, primeiro dia, nota e Conferir/Ajustar meus valores.
+  `aria-expanded`/`aria-controls`, corpo com `[hidden]` explícito, memória
+  aberto/fechado fora do backup (`gcm_paybase_open_v1`, padrão fechado) e
+  estado preservado ao trocar de mês.
+- **Ícones versionados**: todos os ícones da tela Vencimentos (botão Meus
+  valores, Base, Composição e os gerados por `PAYIC` em `js/vencimentos.js`)
+  agora vão com `?v=124`, furando o cache HTTP do 404; precache do SW com as
+  URLs versionadas (compartilhados ras/trânsito/horas/previsto/total/
+  vencimentos mantêm também a URL sem versão para as outras telas).
+  `tools/check.mjs` passou a ignorar `?v=` ao conferir existência de imagem.
+- Roteiro: rodapé 14 → Vencimentos (ícone no Meus valores, card Base de
+  cálculo fechado com chip e setinha) → tocar no cabeçalho (abre completo,
+  Conferir dentro) → fechar/reabrir o app (lembra o estado) → Composição e
+  modais com ícones.
+- Testes: check verde (?v=124 uniforme, cache coerente, 200 ids), puros
+  **188/188**, backup **87/87**, `node --check` em todos JS+sw+tools, servidor local 200 incluindo
+  os 16 ícones da tela com `?v=124`. **Sem aparelho real** — Pablo valida.

@@ -449,7 +449,7 @@ eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'
 
 /* v10.1: banner padronizado com os demais cards (Pablo: 'não se comunica com os demais') */
 {const html=readFileSync(join(ROOT,'index.html'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8');
- eq([html.includes('<div class="card home-hero">'),css.includes('.home-hero{display:grid;gap:0;margin-bottom:14px;padding:0;overflow:hidden}'),
+ eq([html.includes('<div class="card home-hero">'),css.includes('.home-hero{display:grid;gap:0;margin-bottom:var(--home-gap);padding:0;overflow:hidden}'),
      css.includes('border-radius:20px'),css.includes('.hero-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:8px 16px 10px;background:transparent;border:0'),
      css.includes('.hero-link{flex:none;display:inline-flex;align-items:center;gap:3px;padding:5px 9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)'),
      css.includes('font-size:clamp(19px,5vw,23px)'),css.includes('min-height:118px'),css.includes('color-mix(in srgb,var(--panel) 42%,transparent)'),
@@ -645,7 +645,7 @@ eq(run(`[
      css.includes('.next-card.is-closed .next-badges{display:none}'),
      css.includes('text-overflow:ellipsis'),
      home.includes("miniNum('d',c.d,'d')"),
-     core.includes("APP_VERSION='12.3'")],
+     core.includes("APP_VERSION='12.4'")],
     Array(13).fill(true),
     'v12.1: Meta/Proximo fechados em faixa compacta, hidden vencendo display, privacidade/memoria/aria mantidos');}
 
@@ -661,7 +661,7 @@ eq(run(`[
      home.includes("$('alertsCard').classList.toggle('hidden',!total)"),
      home.includes("if(!total){box.innerHTML='';return}"),
      !home.includes('Tudo certo: nenhum conflito'),
-     core.includes("APP_VERSION='12.3'")],
+     core.includes("APP_VERSION='12.4'")],
     Array(7).fill(true),
     'v12.2: Alertas some sem pendencia/conflito/marcador vencido e aparece com qualquer um');}
 
@@ -677,9 +677,24 @@ eq(run(`[
      home.includes('meta de RAS é o <b>mínimo</b>'),
      meta.includes('Meta mínima em horas'),meta.includes('meta é o mínimo, não o máximo'),
      meta.includes('Planejar RAS continua listando dias livres'),
-     core.includes("APP_VERSION='12.3'")],
+     core.includes("APP_VERSION='12.4'")],
     Array(9).fill(true),
     'v12.3: Meta abaixo do Proximo; meta minima nao bloqueia Planejar RAS');}
+
+/* v12.4: distancia uniforme entre cards da inicial, sem colar (Pablo:
+   Meta fechado colado no Calendario; diminuir um pouco, nao colar) */
+{const css=readFileSync(join(ROOT,'css/app.css'),'utf8'),
+      core=readFileSync(join(ROOT,'js/core.js'),'utf8');
+ eq([css.includes('--home-gap:12px'),
+     css.includes('.home-hero{display:grid;gap:0;margin-bottom:var(--home-gap)'),
+     css.includes('.home-next{margin-bottom:var(--home-gap)}'),
+     css.includes('.home-goal:not(.hidden),#swapCard:not(.hidden){margin-bottom:var(--home-gap)}'),
+     css.includes('gap:var(--home-gap);align-items:start'),
+     css.includes('.stack{display:grid;gap:var(--home-gap)}'),
+     css.includes('.cols>.stack:has(>#alertsCard.hidden){display:none}'),
+     core.includes("APP_VERSION='12.4'")],
+    Array(8).fill(true),
+    'v12.4: espacamento uniforme 12px entre cards da inicial, sem colar em nenhum estado');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

@@ -1,4 +1,4 @@
-:root,[data-theme="azul"]{color-scheme:dark;--bg:#0B1626;--panel:#12233A;--panel2:#182C48;--text:#E8EEF6;--muted:#93A5BC;--line:#223653;--accent:#5b9bff;--brand:#2F6BC4;--gold:#F0B93A;--normal:#4c8dff;--ras:#a678e8;--compulsorio:#f0993a;--curso:#e0679a;--outros:#8d9bb8;--swap:#2fc4b2;--danger:#ff6b75;--ok:#3fcf9b;--warn:#f0b429;--shadow:0 8px 28px #0003;--r:14px;--scrim:#050d1a85;--card-title:19px;--font-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--font-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root,[data-theme="azul"]{color-scheme:dark;--bg:#0B1626;--panel:#12233A;--panel2:#182C48;--text:#E8EEF6;--muted:#93A5BC;--line:#223653;--accent:#5b9bff;--brand:#2F6BC4;--gold:#F0B93A;--normal:#4c8dff;--ras:#a678e8;--compulsorio:#f0993a;--curso:#e0679a;--outros:#8d9bb8;--swap:#2fc4b2;--danger:#ff6b75;--ok:#3fcf9b;--warn:#f0b429;--shadow:0 8px 28px #0003;--r:14px;--scrim:#050d1a85;--card-title:19px;--home-gap:12px;--font-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--font-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 [data-theme="branco"]{color-scheme:light;--bg:#EEF2F7;--panel:#fff;--panel2:#F4F7FB;--text:#0E1B2C;--muted:#5A6B80;--line:#D6DEE9;--accent:#1A4A86;--brand:#12365F;--gold:#E8A821;--normal:#2f6fe0;--ras:#8a52d6;--compulsorio:#d9770f;--curso:#c2417a;--outros:#5f6f8f;--swap:#12867f;--danger:#d93a49;--ok:#14996a;--warn:#b7791f;--shadow:0 8px 24px #20304a14;--scrim:#0e1b2c6b}
 [data-theme="pmu"]{color-scheme:dark;--bg:#101216;--panel:#1A1D24;--panel2:#22262F;--text:#E8EAEE;--muted:#9AA3B2;--line:#2C313B;--accent:#3B82F6;--brand:#232833;--gold:#C7CDD6;--normal:#6EA8FE;--ras:#C4A1F5;--compulsorio:#FFB454;--curso:#F78FB3;--outros:#A8B3C2;--swap:#2DD4BF;--danger:#FF7A85;--ok:#3ECF8E;--warn:#F5C542;--shadow:0 8px 28px #0006;--scrim:#05070ab3}
 [data-theme="romu"]{color-scheme:dark;--bg:#0A0B0D;--panel:#14161A;--panel2:#1C1F24;--text:#ECEEF1;--muted:#9BA1AB;--line:#2A2E35;--accent:#3FA9F5;--brand:#1B1E24;--gold:#C9CED6;--normal:#6EA8FE;--ras:#C4A1F5;--compulsorio:#FFB454;--curso:#F78FB3;--outros:#A8B3C2;--swap:#2DD4BF;--danger:#FF7A85;--ok:#3ECF8E;--warn:#F5C542;--shadow:0 8px 28px #0008;--scrim:#030405b3}
@@ -34,8 +34,8 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);min-width:0}
 .card h3{font-size:var(--card-title);line-height:1.15;margin:0;min-width:0;overflow-wrap:anywhere}
 .card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
-.stack{display:grid;gap:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--home-gap);align-items:start}
+.stack{display:grid;gap:var(--home-gap)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
 .kpi{grid-column:span 1}.kpi.wide{grid-column:span 2}
 .kpi .label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.1em}
@@ -112,7 +112,10 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
 @media(max-width:420px){.next-box{padding:8px}.next-box b{font-size:13.5px}}
 @media(prefers-reduced-motion:reduce){.next-prog>i,.next-chev{transition:none}}
 .pill{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);font-size:12px;font-weight:700}
-.home-next{margin-bottom:14px}.home-goal:not(.hidden){margin-bottom:14px}.kpi-ring{display:flex;align-items:center;gap:12px}
+/* v12.4: distancia uniforme (12px, antes 14px) entre os cards da inicial,
+   sem colar em nenhum estado: topo/Proximo/Meta/Calendario/Hoje/Alertas.
+   Meta e troca so tem margem quando visiveis (ocultos nao deixam buraco). */
+.home-next{margin-bottom:var(--home-gap)}.home-goal:not(.hidden),#swapCard:not(.hidden){margin-bottom:var(--home-gap)}.kpi-ring{display:flex;align-items:center;gap:12px}
 .ring{width:74px;height:74px;flex:none}
 .ring text{fill:var(--text);font-weight:800}
 .track{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px;display:flex}
@@ -256,7 +259,7 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .modal h2{margin:0;font-family:var(--font-display);font-size:26px;font-weight:700;line-height:1.1}
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
 .footer-note{color:var(--muted);font-size:11.5px;margin-top:22px;text-align:center}
-@media(max-width:900px){.cols{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.wide{grid-column:1/-1}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.cols>.stack:has(>#alertsCard.hidden){display:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.wide{grid-column:1/-1}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
 @media(max-width:560px){.app{padding-top:max(14px,env(safe-area-inset-top))}.greet-msg{font-size:14px}.card{padding:13px;border-radius:14px}.calendar{gap:3px}.day{min-height:50px;padding:4px}.dh{display:none}.month-label{min-width:110px;font-size:13px}.form-layout{grid-template-columns:1fr}.form-group.full{grid-column:auto}.bar-row{grid-template-columns:82px 1fr 48px}.kpi .value{font-size:30px}.btn.hide-sm span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* ---- grupamento: destaque do usuário ---- */
@@ -304,7 +307,7 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 }
 
 /* ---------- v3.5: lembrete de backup, segurança dos dados, cópias internas ---------- */
-.backup-banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:color-mix(in srgb,var(--warn) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));border-radius:14px;padding:11px 13px;margin-bottom:14px}
+.backup-banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:color-mix(in srgb,var(--warn) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));border-radius:14px;padding:11px 13px;margin-bottom:var(--home-gap)}
 .backup-banner .bb-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}
 .backup-banner .bb-text span{color:var(--muted);font-size:12.5px}
 .backup-banner .bb-actions{display:flex;gap:8px;flex:none}
@@ -483,7 +486,7 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
    v10.4 (Pablo, print 21:13): avatar ainda maior (86px celular/92px desktop, banner
    acompanha) e borda no mesmo tom/espessura dos cards (1px var(--line), sombra padrão
    --shadow) — sem o anel dourado que desconectava do restante; shine e toque preservados */
-.home-hero{display:grid;gap:0;margin-bottom:14px;padding:0;overflow:hidden}
+.home-hero{display:grid;gap:0;margin-bottom:var(--home-gap);padding:0;overflow:hidden}
 /* v9.2 — banner do tema (img/temas/banner-<tema>.webp, arte do ChatGPT): véu escuro à
    esquerda p/ saudação ler, desenho à direita; se a imagem faltar, gradiente da marca segura */
 /* v10.8 (Pablo): banners com viatura à direita. v11.4 (Pablo, print anotado 20/12):

@@ -628,6 +628,27 @@ eq(run(`[
     Array(14).fill(true),
     'v12: 8 icones proprios (WebP alpha, precache) em marcadores/legenda/botoes, emoji antigo fora');}
 
+/* v12.1: cards expansíveis fechados de verdade compactos (Pablo: Meta
+   "quase não minimiza" — .gw-details{display:grid} anulava o hidden) */
+{const css=readFileSync(join(ROOT,'css/app.css'),'utf8'),
+      meta=readFileSync(join(ROOT,'js/meta.js'),'utf8'),
+      home=readFileSync(join(ROOT,'js/home.js'),'utf8'),
+      core=readFileSync(join(ROOT,'js/core.js'),'utf8');
+ eq([css.includes('.gw-details[hidden]{display:none}'),
+     css.includes('.next-details[hidden],.next-mini[hidden]{display:none}'),
+     css.includes('.gw.is-closed{padding:9px 12px;gap:0}'),
+     css.includes('.gw-head-closed{align-items:center'),
+     meta.includes('gw-head-closed'),meta.includes('Meta •••'),
+     !meta.includes('da meta</span>'),
+     css.includes('.next-card.is-closed{display:grid'),
+     css.includes('.next-card.is-closed .next-head h3{display:none}'),
+     css.includes('.next-card.is-closed .next-badges{display:none}'),
+     css.includes('text-overflow:ellipsis'),
+     home.includes("miniNum('d',c.d,'d')"),
+     core.includes("APP_VERSION='12.1'")],
+    Array(13).fill(true),
+    'v12.1: Meta/Proximo fechados em faixa compacta, hidden vencendo display, privacidade/memoria/aria mantidos');}
+
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);
 

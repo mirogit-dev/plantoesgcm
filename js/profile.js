@@ -44,6 +44,9 @@ const AVATAR_LEGACY={'gcm-homem':'guarda-municipal-homem','gcm-mulher':'guarda-m
  'protecao-social':'protecao-social-mulher','maria-da-penha':'maria-da-penha-mulher',
  'protecao-ambiental':'meio-ambiente-mulher','canil':'romu-k9-homem','faca-caveira':'faca-na-caveira'};
 const avatarId=v=>AVATAR_IDS.includes(v)?v:(AVATAR_LEGACY[v]||'');
+/* v14.8 (Pablo): quem nunca escolheu usa um avatar da galeria como padrão */
+const AVATAR_DEFAULT='guarda-municipal-homem';
+const avatarEffective=v=>avatarId(v)||AVATAR_DEFAULT;
 const avatarName=id=>{for(const x of AVATARS)for(const i of x.items)if(i[0]===id)return i[1];return ''};
 const avatarCat=id=>{for(const x of AVATARS)if(x.items.some(i=>i[0]===id))return x.g;return ''};
 let avatarTab=null;
@@ -51,7 +54,7 @@ function clearLegacyProfilePhoto(){try{localStorage.removeItem('gcm_profile_phot
 /* pinta o avatar escolhido (ou emblema do tema) no banner e na prévia do Perfil */
 function paintProfileAvatar(){
  if(typeof document==='undefined')return;
- const av=avatarId(typeof state!=='undefined'&&state.settings&&state.settings.avatar),tid=currentTheme(),art=themeInfo(tid).art;
+ const chosen=avatarId(typeof state!=='undefined'&&state.settings&&state.settings.avatar),av=avatarEffective(chosen),tid=currentTheme(),art=themeInfo(tid).art;
  /* um único filho na caixa: avatar OU emblema OU escudo padrão (limpa antes de
     pintar). O HTML nasce com o escudo; acrescentar o <img> sem removê-lo dividia
     a caixa em duas linhas (bug do print do Pablo na v9.3). */
@@ -66,9 +69,9 @@ function paintProfileAvatar(){
  const grid=$('avatarGrid');
  if(grid)grid.querySelectorAll('[data-avatar]').forEach(b=>{const on=b.dataset.avatar===av;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  const pn=$('avatarPrevName'),pc=$('avatarPrevCat'),pd=$('avatarDefault');
- if(pn)pn.textContent=av?avatarName(av):'Padrão do tema';
- if(pc)pc.textContent=av?avatarCat(av):'Emblema do tema escolhido';
- if(pd){pd.classList.toggle('on',!av);pd.setAttribute('aria-pressed',String(!av))}
+ if(pn)pn.textContent=avatarName(av);
+ if(pc)pc.textContent=avatarCat(av)+(chosen?'':' · avatar padrão');
+ if(pd){pd.classList.toggle('on',!chosen);pd.setAttribute('aria-pressed',String(!chosen))}
  document.querySelectorAll('[data-avatar-tab]').forEach(b=>{
   const cur=avatarCat(av)===b.dataset.avatarTab;
   b.classList.toggle('has-current',cur&&avatarTab!==b.dataset.avatarTab)});
@@ -80,10 +83,10 @@ function sumLine(label,value){return `<span class="sum-line"><em>${esc(label)}</
 function sumDesc(text){return `<span class="sum-desc">${esc(text)}</span>`}
 function profileSummaryHtml(){const s=state.settings,av=avatarId(s.avatar);
  return sumDesc('Seu nome de guerra e o avatar que aparece na tela inicial.')+
-  sumLine('Nome de guerra',s.userName||'Não informado')+sumLine('Avatar',av?avatarName(av):'Padrão do tema')}
+  sumLine('Nome de guerra',s.userName||'Não informado')+sumLine('Avatar',avatarName(avatarEffective(av)))}
 function themeSummaryHtml(tid){return sumDesc('Escolha o tema de cores do aplicativo.')+sumLine('Tema atual',themeInfo(tid).label)}
 function avatarGridHtml(){
- const av=avatarId(typeof state!=='undefined'&&state.settings&&state.settings.avatar);
+ const av=avatarEffective(typeof state!=='undefined'&&state.settings&&state.settings.avatar);
  if(!avatarTab||!AVATARS.some(x=>x.g===avatarTab))avatarTab=avatarCat(av)||'Grupamentos';
  const tabs=AVATARS.map(x=>`<button type="button" class="avatar-tab${x.g===avatarTab?' on':''}${avatarCat(av)===x.g&&x.g!==avatarTab?' has-current':''}" data-avatar-tab="${esc(x.g)}" aria-pressed="${String(x.g===avatarTab)}">${esc(x.tab)} <span class="avatar-tab-n">${x.items.length}</span><span class="avatar-tab-dot" aria-hidden="true"></span></button>`).join('');
  const cat=AVATARS.find(x=>x.g===avatarTab);
@@ -114,10 +117,10 @@ function openProfile(){navigate('profile')}
    if(tab){avatarTab=tab.dataset.avatarTab;grid.innerHTML=avatarGridHtml();paintProfileAvatar();return}
    const b=e.target.closest('[data-avatar]');if(!b)return;
    state.settings.avatar=avatarId(b.dataset.avatar);if(!save())return;
-   paintProfileAvatar();toast(state.settings.avatar?'Avatar aplicado: '+avatarName(state.settings.avatar)+'.':'Avatar padrão do tema aplicado.')});
+   paintProfileAvatar();toast('Avatar aplicado: '+avatarName(avatarEffective(state.settings.avatar))+'.')});
   const pd=$('avatarDefault');
   if(pd)pd.addEventListener('click',()=>{state.settings.avatar='';if(!save())return;
-   paintProfileAvatar();toast('Avatar padrão do tema aplicado.')})}
+   paintProfileAvatar();toast('Avatar padrão aplicado: '+avatarName(AVATAR_DEFAULT)+'.')})}
  const hero=$('heroPhoto');if(hero)hero.addEventListener('click',openProfile);
  const back=$('profileBack');if(back)back.onclick=()=>navigate(profileFrom);
  paintProfileAvatar()})();

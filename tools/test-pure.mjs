@@ -368,7 +368,7 @@ eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'
  eq([html.includes('<div class="card home-hero">'),css.includes('.home-hero{display:grid;gap:0;margin-bottom:14px;padding:0;overflow:hidden}'),
      css.includes('border-radius:20px'),css.includes('.hero-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 16px;background:transparent;border:0;border-top:1px solid var(--line)'),
      css.includes('.hero-link{flex:none;display:inline-flex;align-items:center;gap:3px;padding:5px 9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)'),
-     css.includes('font-size:clamp(19px,5vw,23px)'),css.includes('min-height:96px'),css.includes('color-mix(in srgb,var(--panel) 90%,transparent)'),
+     css.includes('font-size:clamp(19px,5vw,23px)'),css.includes('min-height:120px'),css.includes('color-mix(in srgb,var(--panel) 90%,transparent)'),
      css.includes('[data-theme="branco"] .hero-greet h1{color:var(--text)'),css.includes('button.hero-photo::after'),css.includes('.home-hero:has(.hero-strip.hidden) .hero-note')],
     [true,true,false,true,true,true,true,true,true,true,true],
     'v10.1: moldura .card, faixa integrada c/ divisória fina, link = .btn.small, saudação menor, véu do painel, Branco escuro, shine preservado');}
@@ -384,7 +384,7 @@ eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'
      profPage.includes('id="avatarGrid"'),setPage.includes('cardProfile'),setPage.includes('cardTheme'),
      theme.includes('openThemePicker'),prof.includes("navigate('profile')"),prof.includes('profileFrom'),
      home.includes('na equipe'),home.includes('Só você'),css.includes('.next-date{flex:none;width:58px'),
-     css.includes('.hero-photo{width:72px;height:72px'),css.includes('border:3px solid var(--gold)'),
+     css.includes('.hero-photo{width:92px;height:92px'),css.includes('border:1px solid var(--line);box-shadow:var(--shadow)'),
      set.includes("weekday:'long',day:'numeric',month:'long',year:'numeric'"),set.includes('Campos dos Goytacazes · ')],
     [true,true,false,false,true,true,true,false,false,false,true,true,false,false,true,true,true,true,false],
     'v10.2: botão Perfil, sem logo/popup Tema, nome+avatar+tema no Perfil e fora das Configurações, sem contagem de equipe, data larga, avatar maior c/ borda do tema, subtítulo só data por extenso');}
@@ -403,6 +403,17 @@ eq(run(`greetDisplayName('Agente de Teste Comprido','azul')`), 'GCM Agente de Te
      set.includes("].slice(0,30).join('')")],
     [true,true,true,true,true,true,true,true,true],
     'v10.3: Perfil e onboarding com maxlength 20, contador x/20 e recusa ao salvar >20; saneamento de import segue 30 (nome antigo não trunca)');}
+
+/* v10.4: avatar do banner ainda maior, borda no tom dos cards (Pablo, print 21:13:
+   borda dourada desconectava das demais bordas) */
+{const css=readFileSync(join(ROOT,'css/app.css'),'utf8');
+ eq([css.includes('.hero-photo{width:92px;height:92px'),css.includes('border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}'),
+     css.includes('.hero-photo{width:86px;height:86px'),css.includes('.hero-banner{min-height:110px'),
+     css.includes('border:3px solid var(--gold)'),css.includes('.hero-photo.has-avatar{box-shadow:var(--shadow)}'),
+     css.includes('.hero-photo.has-avatar{box-shadow:0 4px'),css.includes('.profile-photo-prev{width:80px;height:80px;background:var(--panel2);border:1px solid var(--line)'),
+     css.includes('button.hero-photo::after'),css.includes('button.hero-photo:focus-visible{outline:3px solid var(--accent)')],
+    [true,true,true,true,false,true,false,true,true,true],
+    'v10.4: avatar 86px celular/92px desktop, banner acompanha, borda 1px --line + sombra padrão sem anel dourado, prévia do Perfil acompanha, shine/toque preservados');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

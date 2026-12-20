@@ -184,3 +184,22 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 #page-rasr .label .img-ico,#page-rasr .rr-g span .img-ico,#page-rasr .rr-pay .img-ico{width:20px;height:20px;vertical-align:-.45em}
 #page-rasr .rr-split-row .img-ico{width:22px;height:22px;margin:0}
 #page-rasr .rr-c-l .img-ico{width:18px;height:18px;vertical-align:-.4em}
+
+/* v13.9: Vencimentos organizada (Pablo) — Base expansível + pacote de ícones */
+#page-pay .label .img-ico,#page-pay .pay-group .img-ico{width:20px;height:20px;vertical-align:-.45em}
+#page-pay .card-head .img-ico{width:22px;height:22px;vertical-align:-.5em}
+.pay-base summary .pb-chip{margin-left:auto;flex:none}
+.pay-base summary::after{margin-left:2px}
+.pay-base .set-body .pb-cargo{margin:2px 0 0}
+.pay-base .set-body .pb-start,.pay-base .set-body .pb-note{margin:0}
+.pb-t span{display:flex;align-items:center;gap:5px}
+.pb-t span .img-ico{width:18px;height:18px;flex:none}
+.pr-t{display:flex;align-items:center;gap:7px;min-width:0}
+.pr-t .img-ico{width:20px;height:20px;flex:none}
+.pay-row .pr-l small{margin-left:27px}
+.pay-group{display:flex;align-items:center;gap:6px}
+#payConfig .img-ico,.pb-btn .img-ico{width:20px;height:20px;vertical-align:-.45em}
+.pay-tools .btn .img-ico{width:18px;height:18px;vertical-align:-.4em}
+.pay-chips .badge .img-ico{width:16px;height:16px;vertical-align:-.35em}
+.modal-head h2 .img-ico{width:24px;height:24px;vertical-align:-.5em}
+@media(max-width:380px){.pay-base summary .pb-chip{display:none}}

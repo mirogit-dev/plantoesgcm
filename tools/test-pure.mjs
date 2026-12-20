@@ -645,7 +645,7 @@ eq(run(`[
      css.includes('.next-card.is-closed .next-badges{display:none}'),
      css.includes('text-overflow:ellipsis'),
      home.includes("miniNum('d',c.d,'d')"),
-     core.includes("APP_VERSION='12.4'")],
+     core.includes("APP_VERSION='12.5'")],
     Array(13).fill(true),
     'v12.1: Meta/Proximo fechados em faixa compacta, hidden vencendo display, privacidade/memoria/aria mantidos');}
 
@@ -661,7 +661,7 @@ eq(run(`[
      home.includes("$('alertsCard').classList.toggle('hidden',!total)"),
      home.includes("if(!total){box.innerHTML='';return}"),
      !home.includes('Tudo certo: nenhum conflito'),
-     core.includes("APP_VERSION='12.4'")],
+     core.includes("APP_VERSION='12.5'")],
     Array(7).fill(true),
     'v12.2: Alertas some sem pendencia/conflito/marcador vencido e aparece com qualquer um');}
 
@@ -677,7 +677,7 @@ eq(run(`[
      home.includes('meta de RAS é o <b>mínimo</b>'),
      meta.includes('Meta mínima em horas'),meta.includes('meta é o mínimo, não o máximo'),
      meta.includes('Planejar RAS continua listando dias livres'),
-     core.includes("APP_VERSION='12.4'")],
+     core.includes("APP_VERSION='12.5'")],
     Array(9).fill(true),
     'v12.3: Meta abaixo do Proximo; meta minima nao bloqueia Planejar RAS');}
 
@@ -692,9 +692,26 @@ eq(run(`[
      css.includes('gap:var(--home-gap);align-items:start'),
      css.includes('.stack{display:grid;gap:var(--home-gap)}'),
      css.includes('.cols>.stack:has(>#alertsCard.hidden){display:none}'),
-     core.includes("APP_VERSION='12.4'")],
+     core.includes("APP_VERSION='12.5'")],
     Array(8).fill(true),
     'v12.4: espacamento uniforme 12px entre cards da inicial, sem colar em nenhum estado');}
+
+/* v12.5: calendario com no maximo 1 icone principal por dia + "+N"
+   (Pablo: varios eventos empilhavam icones e esticavam a celula) */
+{const home=readFileSync(join(ROOT,'js/home.js'),'utf8'),
+      css=readFileSync(join(ROOT,'css/app.css'),'utf8'),
+      core=readFileSync(join(ROOT,'js/core.js'),'utf8');
+ eq([home.includes('function dayIcons(ds,blk,sw,byEnd,mkSet,hasAlert)'),
+     home.includes("if(hasAlert)main="),
+     home.includes('total>1?`<span class="more"'),
+     !home.includes('const lim=3'),
+     !home.includes('class="da"'),
+     css.includes('.day{height:62px;overflow:hidden'),
+     css.includes('.dots{display:flex;gap:3px;flex-wrap:nowrap'),
+     css.includes('.day{height:56px;padding:4px}'),
+     core.includes("APP_VERSION='12.5'")],
+    Array(9).fill(true),
+    'v12.5: 1 icone principal por dia + +N, celula de altura fixa');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

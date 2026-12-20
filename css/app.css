@@ -250,6 +250,8 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .bubbles.open .bubble:active{transform:scale(.97)}
 .bubble .ico{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:#E8EEF6;color:#12365F}
 .bubble .ico svg{width:19px;height:19px}
+/* v13.8: pacote de ícones do menu (Pablo) — sticker PNG no lugar do SVG */
+.bubble .ico .img-ico{width:32px;height:32px;margin:0;vertical-align:middle}
 .bubble[aria-current="page"] .ico{background:#12365F;color:#fff}
 .bubble[aria-current="page"]::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:auto}
 .bubble:focus-visible,.fab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}

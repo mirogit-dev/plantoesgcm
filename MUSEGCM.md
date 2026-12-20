@@ -605,3 +605,13 @@ Pablo testou a v10.3 (print 21:13): "dá para deixar esse avatar ainda maior. So
 - Preservados: shine (inclusive `prefers-reduced-motion`), toque no avatar → Perfil, saudação ROMU/PMU, data por extenso, faixa de previsão.
 - Testes: check, puros (asserção v10.4 nova; v10.1/v10.2 atualizadas p/ altura/borda novas), backup completos; `node --check`; servidor local 200. **Sem aparelho real** — Pablo valida tamanho e conexão da borda nos 5 temas.
 - Roteiro: rodapé 10.4 → inicial: avatar maior, borda no tom dos cards → trocar os 5 temas → tocar no avatar: Perfil abre, prévia no mesmo padrão → nome longo: saudação quebra sem espremer.
+
+## v10.5 — Página Perfil: Voltar compacto e descrições dos cards (19/12/2026)
+
+Pablo testou a v10.4 (print 22:20): "vamos melhorar essas descrições dos cards de expansão. Ajustar o layout do botão voltar que ficou distorcido." Versão **10.5**, `?v=89`, cache `plantoes-gcm-v89`. Backup/cálculos intocados.
+
+- **Voltar compacto**: o botão era espremido pelo título+subtítulo longo e quebrava seta/texto em duas linhas, alto e distorcido. Agora `.back-btn` com `flex:none`, `nowrap`, seta+texto na mesma linha (inline-flex), altura padrão 44px, alinhado ao centro do cabeçalho; subtítulo encurtado para "Suas customizações em um só lugar." no padrão das outras páginas.
+- **Descrições em linhas com rótulo discreto**: card renomeado de "Perfil" (repetia o título da página) para **"👤 Nome e avatar"**, resumo em duas linhas — `NOME DE GUERRA  Agente de Teste` / `AVATAR  Guarda Civil Municipal Homem` (ou "Não informado"/"Padrão do tema"); Aparência mostra `TEMA ATUAL  Branco`. Rótulo pequeno em caixa alta muted, valor legível, chevron alinhado, espaçamento padrão. Valores escapados (`esc`) no HTML do resumo.
+- Preservados: expandir/fechar, salvar nome (limite 20), galeria de avatares, troca de tema, 5 temas, sem overflow mobile.
+- Testes: check verde (?v=89 42×/42×, cache coerente, 188 ids), puros **141/141** (asserção v10.5 nova), backup **84/84**, `node --check` em todos JS+sw, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+- Roteiro: rodapé 10.5 → Perfil: Voltar compacto numa linha → cards fechados com descrições em linhas → expandir Nome e avatar/Aparência e conferir funcionamento → trocar tema e ver "Tema atual" atualizar.

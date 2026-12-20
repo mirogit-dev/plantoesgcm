@@ -1131,3 +1131,13 @@ inteiros com respiro. Versão **14.5** (`?v=129`, cache
 - Testes: check verde, puros 201/201, backup 95/95.
 - Roteiro: rodapé 14.5 → Perfil → 3 colunas, avatares maiores, objetos
   dos Temáticos inteiros.
+
+## v14.6 — Temáticos refeitos pelo Gemini (2026-12-20)
+
+Nos Temáticos da v14.5 o Gemini tinha misturado fundo degradê e cor
+sólida no mesmo avatar; Pablo pediu de novo e ele refez os 13 do zero
+(300×300, fundo uniforme, objeto maior). Versão **14.6** (`?v=130`,
+cache `plantoes-gcm-v130`). Só os 13 WebP dos Temáticos trocam; códigos,
+grade de 3 colunas e backup intocados. Testes: check verde, puros
+201/201, backup 95/95. Roteiro: rodapé 14.6 → Perfil → Temáticos com
+fundo uniforme.

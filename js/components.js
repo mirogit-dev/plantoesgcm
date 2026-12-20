@@ -48,7 +48,7 @@ function shiftCard(s,showDate){
  const x=shiftInterval(s),t=s.type,ceded=isCededShift(s),swapped=isSwapShift(s),dim=(s.status==='Cancelado'||s.status==='Não realizado'||ceded)?' dim':'';
  const statusCls=s.status==='Não realizado'?'s-NR':'s-'+s.status;
  const typeBadge=titleSaysType(s.description,t)?'':`<span class="badge t-${t}">${TYPES[t].svg}${TYPES[t].label}</span>`;
- const badges=typeBadge+(isTreino(s)?`<span class="badge t-treino">${esc(cleanModalidade(s.modalidade))}</span>`:'')+(isMedico(s)?`<span class="badge t-medico">${esc(MEDICO_KINDS[cleanMedKind(s.medKind)])}${s.especialidade?' · '+esc(s.especialidade):''}</span>`:'')+compBadge(s)+(s.transito&&t==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':'')+(swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:'')+`<span class="badge ${statusCls}">${esc(s.status)}</span>`;
+ const badges=typeBadge+(isTreino(s)?`<span class="badge t-treino">${esc(cleanModalidade(s.modalidade))}</span>`:'')+(isMedico(s)?`<span class="badge t-medico">${esc(MEDICO_KINDS[cleanMedKind(s.medKind)])}${s.especialidade?' · '+esc(s.especialidade):''}</span>`:'')+compBadge(s)+(s.transito&&t==='ras'?'<span class="badge b-transito">'+IMGIC('transito')+'Trânsito</span>':'')+(swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:'')+`<span class="badge ${statusCls}">${esc(s.status)}</span>`;
  const overnight=new Date(x.end-1).getDate()!==parseDate(s.date).getDate();
  const team=cleanTeam(s.team);
  const secondary=[swapped&&!s.swapReturned?`<button class="btn small ok" data-act="swapreturn" data-id="${esc(s.id)}">${IMGIC('realizado')}Marcar devolvida</button>`:'',
@@ -94,7 +94,7 @@ function openShiftView(id){
  let value='';
  if(s.type==='ras'&&moduleOn('rasr')&&(s.status==='Realizado'||s.status==='Previsto')){
   const v=rasValue(s,curPay());
-  if(v)value=row('Valor do RAS',`${IC('coin')} ${state.settings.hideValues?'R$ •••••':esc(fmtBRL(v))} <small>${s.status==='Realizado'?'· recebe em '+esc(ymShort(addMonths(ymOf(s.date),1))):'previsto'}</small>`)}
+  if(v)value=row('Valor do RAS',`${IMGIC('valor')} ${state.settings.hideValues?'R$ •••••':esc(fmtBRL(v))} <small>${s.status==='Realizado'?'· recebe em '+esc(ymShort(addMonths(ymOf(s.date),1))):'previsto'}</small>`)}
  const swap=swapped?row('Troca',`${ceded?'Cedido para':'Assumido de'} ${esc(s.swapWith||'colega')}${s.swapReturnDate?' · devolução em '+esc(fmtDate(s.swapReturnDate)):''}${s.swapReturned?' · devolvida ✓':''}`):'';
  const team=cleanTeam(s.team);
  const notes=noteHtml(s);
@@ -103,7 +103,7 @@ function openShiftView(id){
   <div class="next-body">
    <div class="next-date" aria-hidden="true"><span class="next-wd">${wd}</span><b>${pad(d.getDate())}</b><span class="next-mon">${esc(mon)}</span></div>
    <div class="next-info">
-    <div class="next-title-row"><span class="next-title">${esc(s.description||t.label)}</span><span class="badge t-${esc(s.type)}">${t.svg}${t.label}</span>${compBadge(s)}${s.transito&&s.type==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':''}${swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:''}<span class="badge ${statusCls}">${esc(s.status)}</span></div>
+    <div class="next-title-row"><span class="next-title">${esc(s.description||t.label)}</span><span class="badge t-${esc(s.type)}">${t.svg}${t.label}</span>${compBadge(s)}${s.transito&&s.type==='ras'?'<span class="badge b-transito">'+IMGIC('transito')+'Trânsito</span>':''}${swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:''}<span class="badge ${statusCls}">${esc(s.status)}</span></div>
     <div class="next-when">🕐 ${esc(cap(fmtDate(s.date,{weekday:'long',day:'2-digit',month:'long',year:'numeric'})))}</div>
     <div class="next-when">${esc(s.start)} – ${esc(s.end)}${overnight?' do dia seguinte':''} (${fmtH(x.minutes)})</div>
    </div>

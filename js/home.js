@@ -62,7 +62,7 @@ function nextCardHtml(up,now){
  /* v11.6: selo do tipo só se o título não diz o tipo; marcadores ficam */
  const typeBadge=titleSaysType(up.description,up.type)?'':`<span class="badge t-${esc(up.type)}">${TYPES[up.type].svg}${TYPES[up.type].label}</span>`;
  const swapBadge=isSwapShift(up)?`<span class="badge b-swap">${IC('swap')}${isCededShift(up)?'Cedido':'Troca'}${up.swapWith?' · '+esc(up.swapWith):''}</span>`:'';
- const badges=typeBadge+compBadge(up)+(up.transito&&up.type==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':'')+swapBadge;
+ const badges=typeBadge+compBadge(up)+(up.transito&&up.type==='ras'?'<span class="badge b-transito">'+IMGIC('transito')+'Trânsito</span>':'')+swapBadge;
  const overnight=new Date(x.end-1).getDate()!==d.getDate();
  const open=nextOpenPref();
  const countAttrs=`data-next-count data-start="${x.start}" data-end="${x.end}" data-running="${c.running}" role="timer" aria-label="${c.running?'Em andamento, término em':'Faltam'} ${c.d} dia(s), ${c.h} hora(s) e ${c.m} minuto(s)"`;

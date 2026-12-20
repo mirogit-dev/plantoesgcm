@@ -31,7 +31,7 @@ function renderRasr(){
  $('rasHours').innerHTML=`<div class="label">Resumo</div>
  <div class="rr-grid"><div class="rr-g"><span>RAS</span><b>${S.count}</b></div><div class="rr-g"><span>Horas</span><b>${fmtH(S.minutes)}</b></div><div class="rr-g"><span>Valor/hora</span><b>${S.minutes?'≈ '+rrMv(avgH):'—'}</b></div></div>
  <div class="rr-split">${split('done','Realizado',S.d)}${split('plan','Previsto',S.p)}</div>
- <div class="rr-cuts">${cut(IC('star'),'Compulsórios',S.cCount?`${S.cCount} de ${S.count} RAS do mês`:'nenhum neste mês',S.cCount,S.cMinutes,S.cCents)}${cut(IC('light'),'Trânsito',S.tCount?'taxa por hora maior':'nenhum neste mês',S.tCount,S.tMinutes,S.tCents)}</div>
+ <div class="rr-cuts">${cut(IMGIC('compulsorio'),'Compulsórios',S.cCount?`${S.cCount} de ${S.count} RAS do mês`:'nenhum neste mês',S.cCount,S.cMinutes,S.cCents)}${cut(IMGIC('transito'),'Trânsito',S.tCount?'taxa por hora maior':'nenhum neste mês',S.tCount,S.tMinutes,S.tCents)}</div>
  ${(S.cCount&&S.tCount)?'<div class="hint rr-overlap">Um RAS pode ser compulsório e de trânsito ao mesmo tempo: os recortes se sobrepõem e não somam o total.</div>':''}`;
  $('sumGoalRas').textContent=goalSummary(ym);
  const pr=profileFor(pay,ym);
@@ -42,7 +42,7 @@ function renderRasr(){
  const list=state.shifts.filter(s=>s.type==='ras'&&ymOf(s.date)===ym&&(s.status==='Realizado'||s.status==='Previsto')).sort((a,b)=>shiftInterval(a).start-shiftInterval(b).start);
  $('rasListCount').textContent=list.length?`${list.length} RAS`:'';$('rasListCount').style.display=list.length?'':'none';
  $('rasList').innerHTML=list.length?list.map(s=>{const x=shiftInterval(s),v=rasValue(s,pay),done=s.status==='Realizado';
-  return `<button type="button" class="rr-row ${done?'done':'plan'}" data-act="view" data-id="${esc(s.id)}"><div class="rr-d"><b>${esc(fmtDate(s.date,{day:'2-digit',month:'2-digit'}))}</b><small>${esc(fmtDate(s.date,{weekday:'short'}))}</small></div><div class="rr-m"><span>${esc(s.start)}–${esc(s.end)} · ${fmtH(x.minutes)}</span><small>${esc(s.location||'Local não informado')}</small><span class="rr-badges"><span class="badge ${done?'b-rr-done':'b-rr-plan'}">${done?'Realizado':'Previsto'}</span>${compBadge(s)}${s.transito?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':''}</span></div><div class="rr-r"><b>${rrMv(v)}</b></div></button>`}).join('')
+  return `<button type="button" class="rr-row ${done?'done':'plan'}" data-act="view" data-id="${esc(s.id)}"><div class="rr-d"><b>${esc(fmtDate(s.date,{day:'2-digit',month:'2-digit'}))}</b><small>${esc(fmtDate(s.date,{weekday:'short'}))}</small></div><div class="rr-m"><span>${esc(s.start)}–${esc(s.end)} · ${fmtH(x.minutes)}</span><small>${esc(s.location||'Local não informado')}</small><span class="rr-badges"><span class="badge ${done?'b-rr-done':'b-rr-plan'}">${done?'Realizado':'Previsto'}</span>${compBadge(s)}${s.transito?'<span class="badge b-transito">'+IMGIC('transito')+'Trânsito</span>':''}</span></div><div class="rr-r"><b>${rrMv(v)}</b></div></button>`}).join('')
   :'<div class="empty">Nenhum RAS neste mês — os realizados e agendados aparecem aqui.</div>';
  /* comparativo recolhível (details fechado no HTML): tabela compacta dos 3
     meses + uma linha de variação objetiva, sem barras repetindo a tabela */
@@ -71,8 +71,8 @@ $('rasLabel').onclick=()=>{rasYM=nowYM();renderRasr()};
 function mountRasRates(ym){const box=$('rasRatesForm'),card=$('cardRasRates'),pr=profileFor(curPay(),ym);
  box.dataset.ym=ym;
  box.innerHTML=`<div class="form-layout rr-rates-form">
- <div class="form-group"><label for="rrRate">RAS padrão (R$/h)</label><input id="rrRate" type="text" inputmode="decimal" autocomplete="off" value="${moneyInput(pr.rasRate)}"><span class="hint">vale para todo RAS, inclusive o compulsório ⭐</span></div>
- <div class="form-group"><label for="rrTransit">RAS trânsito ${IC('light')} (R$/h)</label><input id="rrTransit" type="text" inputmode="decimal" autocomplete="off" value="${moneyInput(pr.rasTransit)}"><span class="hint">quando marcado “atividade no trânsito”</span></div>
+ <div class="form-group"><label for="rrRate">${IMGIC('ras')}RAS padrão (R$/h)</label><input id="rrRate" type="text" inputmode="decimal" autocomplete="off" value="${moneyInput(pr.rasRate)}"><span class="hint">vale para todo RAS, inclusive o compulsório</span></div>
+ <div class="form-group"><label for="rrTransit">${IMGIC('transito')}RAS trânsito (R$/h)</label><input id="rrTransit" type="text" inputmode="decimal" autocomplete="off" value="${moneyInput(pr.rasTransit)}"><span class="hint">quando marcado “atividade no trânsito”</span></div>
  </div>
  <div class="notice rr-rates-note">Vale a partir de <b>${esc(ymLabel(ym).toLowerCase())}</b>; meses anteriores mantêm os valores deles.</div>
  <div class="form-actions rr-rates-actions"><button class="btn primary" id="rrSave">Salvar valores</button><button class="btn" id="rrCancel">Cancelar</button></div>`;

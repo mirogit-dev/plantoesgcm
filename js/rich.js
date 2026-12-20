@@ -133,7 +133,7 @@ function openReader(id){
  const s=state.shifts.find(v=>v.id===id);if(!s)return;
  const x=shiftInterval(s),t=TYPES[s.type];
  const close=openModal(`<div class="modal-head"><h2>📄 Anotações</h2><button class="icon-btn" id="rdClose" aria-label="Fechar">×</button></div>
- <div class="rd-meta"><div class="s-title">${esc(s.description||t.label)}<span class="badge t-${s.type}">${t.svg}${t.label}</span>${compBadge(s)}${s.transito&&s.type==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':''}</div><div class="s-meta">${esc(fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}))} · ${s.start}–${s.end} · ${esc(s.location||'Local não informado')}</div>${gcmChips(s.team,s.owner)}</div>
+ <div class="rd-meta"><div class="s-title">${esc(s.description||t.label)}<span class="badge t-${s.type}">${t.svg}${t.label}</span>${compBadge(s)}${s.transito&&s.type==='ras'?'<span class="badge b-transito">'+IMGIC('transito')+'Trânsito</span>':''}</div><div class="s-meta">${esc(fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}))} · ${s.start}–${s.end} · ${esc(s.location||'Local não informado')}</div>${gcmChips(s.team,s.owner)}</div>
  <div class="rt-view rd-body">${noteHtml(s)||'<p class="muted">Nenhuma anotação neste plantão.</p>'}</div>
  <div class="form-actions"><button class="btn primary" id="rdPrint">${IC('print')}Imprimir</button><button class="btn" id="rdEdit">${IC('edit')}Editar</button><button class="btn" id="rdCancel">Fechar</button></div>`);
  $('rdClose').onclick=close;$('rdCancel').onclick=close;$('rdPrint').onclick=()=>printOccurrence(s);$('rdEdit').onclick=()=>{close();openShiftForm(id)}}

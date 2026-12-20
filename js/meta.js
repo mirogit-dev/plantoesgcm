@@ -124,8 +124,8 @@ function goalWidget(ym){
  const mini=hide?`<span class="next-mini gw-mini">Meta •••</span>`
   :`<span class="next-mini gw-mini"><b>${pct}%</b>${d.met?' · 🎯 Meta batida':` · faltam <b>${d.money?mvGoal(d.missing):fmtGoalH(d.missing)}</b>`}</span>`;
  const toggle=`<button type="button" class="next-toggle" data-act="goaltoggle" data-goal-toggle aria-expanded="${open}" aria-controls="goalDetails" aria-label="${open?'Recolher':'Expandir'} Meta de RAS" title="${open?'Recolher':'Expandir'}"><span class="next-chev" aria-hidden="true">›</span></button>`;
- const head=open?`<div class="gw-head gw-summary"><div class="gw-title"><span aria-hidden="true">🎯</span><div><b>Meta de RAS</b><small>${esc(mes)} · ${d.money?'Meta mínima financeira':'Meta mínima em horas'}</small></div></div><span class="gw-head-r">${chip}${toggle}</span></div>`
-  :`<div class="gw-head gw-summary gw-head-closed"><div class="gw-title"><span aria-hidden="true">🎯</span><b>Meta de RAS</b></div>${mini}${toggle}</div>`;
+ const head=open?`<div class="gw-head gw-summary"><div class="gw-title">${IMGIC('meta')}<div><b>Meta de RAS</b><small>${esc(mes)} · ${d.money?'Meta mínima financeira':'Meta mínima em horas'}</small></div></div><span class="gw-head-r">${chip}${toggle}</span></div>`
+  :`<div class="gw-head gw-summary gw-head-closed"><div class="gw-title">${IMGIC('meta')}<b>Meta de RAS</b></div>${mini}${toggle}</div>`;
  return `<div class="card gw ${open?'is-open':'is-closed'}">
   ${head}
   <div class="gw-details" id="goalDetails"${open?'':' hidden'}>

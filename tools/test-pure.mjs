@@ -645,9 +645,25 @@ eq(run(`[
      css.includes('.next-card.is-closed .next-badges{display:none}'),
      css.includes('text-overflow:ellipsis'),
      home.includes("miniNum('d',c.d,'d')"),
-     core.includes("APP_VERSION='12.1'")],
+     core.includes("APP_VERSION='12.2'")],
     Array(13).fill(true),
     'v12.1: Meta/Proximo fechados em faixa compacta, hidden vencendo display, privacidade/memoria/aria mantidos');}
+
+/* v12.2: Alertas e pendências só aparece com alerta real (Pablo: limpar
+   card vazio da inicial); fontes = pendências vencidas + conflitos +
+   Possível RAS vencido */
+{const home=readFileSync(join(ROOT,'js/home.js'),'utf8'),
+      html=readFileSync(join(ROOT,'index.html'),'utf8'),
+      core=readFileSync(join(ROOT,'js/core.js'),'utf8');
+ eq([html.includes('<article class="card hidden" id="alertsCard">'),
+     home.includes("const box=$('alertsList'),pend=ctx.pending,conf=ctx.conf"),
+     home.includes("total=pend.length+conf.length+mkOld.length"),
+     home.includes("$('alertsCard').classList.toggle('hidden',!total)"),
+     home.includes("if(!total){box.innerHTML='';return}"),
+     !home.includes('Tudo certo: nenhum conflito'),
+     core.includes("APP_VERSION='12.2'")],
+    Array(7).fill(true),
+    'v12.2: Alertas some sem pendencia/conflito/marcador vencido e aparece com qualquer um');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

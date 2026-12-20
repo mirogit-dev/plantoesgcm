@@ -510,3 +510,15 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 
 /* v10.2 página Perfil: cards empilhados como nas Configurações */
 #page-profile .set-card{margin-bottom:14px}
+
+/* v10.5 página Perfil: Voltar compacto (seta+texto na mesma linha, sem
+   esticar/espremer) e resumos dos cards em linhas com rótulo discreto */
+.profile-head{align-items:center}
+.profile-head .back-btn{flex:none;align-self:center;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;min-height:44px;padding:9px 14px;line-height:1}
+.profile-head-txt{min-width:0}
+.profile-head-txt .muted{font-size:14px}
+#page-profile .set-t{flex:1}
+#page-profile .set-t small{display:flex;flex-direction:column;gap:3px;margin-top:4px;opacity:1}
+#page-profile .sum-line{display:flex;align-items:baseline;gap:8px;min-width:0}
+#page-profile .sum-line em{flex:none;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#page-profile .sum-line span{min-width:0;overflow-wrap:anywhere;color:var(--text)}

@@ -883,3 +883,16 @@ Pablo gerou o ícone no ChatGPT (calendário azul + verde grande + estrela doura
 - Botão **+ Neste dia** do card Hoje usa o ícone no lugar do "+" SVG, texto mantido, decorativo (`alt=""`/`aria-hidden`).
 - Roteiro: rodapé 13.1 → card Hoje com ícone calendário+verde no botão + Neste dia.
 - Testes: check verde (?v=115 42×/42×, cache coerente, 192 ids), puros **174/174** (1 asserção v13.1 nova; v13 atualizada p/ o ícone), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v13.2 — Treino e Médico na agenda (20/12/2026)
+
+Pablo: adicionar Treino e Médico aos tipos da agenda (Plantão Normal, RAS, Curso, Outros), cada categoria com tela de agendamento própria; treino (Musculação, Boxe) não pode bater horário com plantão nem outro evento. Protótipo clicável aprovado por ele antes. Versão **13.2**, `?v=116`, cache `plantoes-gcm-v116`.
+
+- **Tipos novos** `treino`/`medico` no mesmo registro da agenda; são **avulsos** (como Curso/Outros): fora de horas realizadas/previstas, vencimentos, RAS/meta e estatísticas de plantão e da regra de descanso — mas ocupam a agenda (calendário com +N, card Hoje, lista, leitura, Próximo, planejamento de RAS, push de lembretes).
+- **Tela Treino**: modalidade (Musculação/Boxe/Corrida/Luta/Outro), duração rápida (30min–2h), local (academia), **repetir toda semana** (dias da semana + 4/8/12/26 semanas; dia que bate é pulado e avisado), botão **Feito** no card. Descrição padrão "Treino · Modalidade".
+- **Tela Médico**: tipo (Consulta/Exame/Retorno), especialidade, clínica/local, **lembrete** (sem/1h/2h/1 dia antes — vai como antecedência no .ics do app de alarmes). Descrição padrão "Consulta · Especialidade".
+- **Conflito bloqueante**: treino/médico batendo com qualquer evento que bloqueia a agenda **não salva** (sem "salvar mesmo assim"), com aviso no formulário e botão **"Usar próximo livre"** (mesma duração, de 15 em 15 min, até 7 dias — `nextFreeSlot` puro em `js/core.js`). Plantão/RAS seguem com o aviso confirmável de sempre.
+- **Ícones**: arte do Pablo (haltere azul/dourado e cruz branca em círculo verde, numa composição só) recortada no ponto de contato, fundo branco removido (alpha real, defringe), **256×256 WebP q82** em `img/icones/treino.webp` (8.154 B) e `img/icones/medico.webp` (9.964 B), precache; botões de tipo, calendário, legenda (só aparece se houver treino/médico) e selos. Emoji 🏋️/🩺 segue nos textos puros (ICS/compartilhar).
+- **Backup**: formato/schema/checksum intocados; campos `modalidade`/`medKind`/`especialidade`/`remind` sanitizados sem nova rejeição (valor estranho cai no padrão); backup antigo sem os tipos importa igual. Backup novo aberto em versão antiga: ela rejeita o arquivo por tipo desconhecido (degradação aceita, como qualquer tipo novo).
+- Roteiro: rodapé 13.2 → + Neste dia → Treino (modalidade, repetir seg/qua/sex) → tentar treino no horário do plantão (bloqueia e sugere livre) → Médico (consulta/especialidade/lembrete) → calendário/Hoje com ícones → Feito no treino passado.
+- Testes: check verde, puros **180/180**, backup **87/87** (incl. antigo importando e treino/médico ida-e-volta), `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

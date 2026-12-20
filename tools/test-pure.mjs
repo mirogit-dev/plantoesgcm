@@ -597,6 +597,21 @@ eq(run(`[
     [true,true,true,true,true,true,true,true,true,true,true],
     'v11.8: avatar 86->95px celular/92->101px desktop (+10%), banner acompanha, titulo 19px do Meta padrao via --card-title');}
 
+/* v11.9: calendario limpo, card Hoje, renomeacoes, Meta expansivel */
+{const idx=readFileSync(join(ROOT,'index.html'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8'),
+      home=readFileSync(join(ROOT,'js/home.js'),'utf8'),meta=readFileSync(join(ROOT,'js/meta.js'),'utf8'),
+      comp=readFileSync(join(ROOT,'js/components.js'),'utf8'),ev=readFileSync(join(ROOT,'js/events.js'),'utf8'),
+      share=readFileSync(join(ROOT,'js/share.js'),'utf8'),forms=readFileSync(join(ROOT,'js/forms.js'),'utf8');
+ eq([idx.includes('id="todayCard"'),idx.includes('Possível RAS'),idx.includes('Marcação de RAS'),
+     !idx.includes('RAS planejado'),!idx.includes('Agendar RAS'),share.includes('💬 WhatsApp'),
+     home.includes('ms-box done'),home.includes("$('todayTitle')"),css.includes('.today-actions'),
+     css.includes('.ms-box'),comp.includes('Abrir leitura'),comp.includes('s-main-actions'),
+     comp.includes('s-danger'),forms.includes("confirm(`Excluir"),
+     meta.includes('GOAL_OPEN_KEY'),meta.includes('data-goal-toggle'),meta.includes('gw-mini'),
+     ev.includes("act==='goaltoggle'"),css.includes('.gw.is-open .next-chev')],
+    Array(19).fill(true),
+    'v11.9: Hoje separado, WhatsApp/Possivel RAS/Marcacao de RAS, caixinhas, acoes agrupadas, Excluir c/ confirmacao, Meta expansivel c/ pref. local');}
+
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);
 

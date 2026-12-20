@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=93">
-<link rel="stylesheet" href="css/pay.css?v=93">
-<link rel="stylesheet" href="css/book.css?v=93">
-<link rel="stylesheet" href="css/brand.css?v=93">
+<link rel="stylesheet" href="css/app.css?v=94">
+<link rel="stylesheet" href="css/pay.css?v=94">
+<link rel="stylesheet" href="css/book.css?v=94">
+<link rel="stylesheet" href="css/brand.css?v=94">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -234,46 +234,94 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=93"></script>
-<script src="js/icons.js?v=93"></script>
-<script src="js/copy.js?v=93"></script>
-<script src="js/pay.js?v=93"></script>
-<script src="js/storage.js?v=93"></script>
-<script src="js/theme.js?v=93"></script>
-<script src="js/rich.js?v=93"></script>
-<script src="js/components.js?v=93"></script>
-<script src="js/feriados.js?v=93"></script>
-<script src="js/meta.js?v=93"></script>
-<script src="js/home.js?v=93"></script>
-<script src="js/marks.js?v=93"></script>
-<script src="js/rasag.js?v=93"></script>
-<script src="js/crew.js?v=93"></script>
-<script src="js/swapcard.js?v=93"></script>
-<script src="js/cursostats.js?v=93"></script>
-<script src="js/book.js?v=93"></script>
-<script src="js/share.js?v=93"></script>
-<script src="js/list-stats.js?v=93"></script>
-<script src="js/vencimentos.js?v=93"></script>
-<script src="js/rasr.js?v=93"></script>
-<script src="js/render.js?v=93"></script>
-<script src="js/forms.js?v=93"></script>
-<script src="js/profile.js?v=93"></script>
-<script src="js/settings.js?v=93"></script>
-<script src="js/backup.js?v=93"></script>
-<script src="js/backuppage.js?v=93"></script>
-<script src="js/native.js?v=93"></script>
-<script src="js/ics.js?v=93"></script>
-<script src="js/ctb.js?v=93"></script>
-<script src="js/pdf.js?v=93"></script>
-<script src="js/finepdf.js?v=93"></script>
-<script src="js/fines.js?v=93"></script>
-<script src="js/tro.js?v=93"></script>
-<script src="js/push.js?v=93"></script>
-<script src="js/events.js?v=93"></script>
-<script src="js/menu.js?v=93"></script>
-<script src="js/fx.js?v=93"></script>
+<script src="js/core.js?v=94"></script>
+<script src="js/icons.js?v=94"></script>
+<script src="js/copy.js?v=94"></script>
+<script src="js/pay.js?v=94"></script>
+<script src="js/storage.js?v=94"></script>
+<script src="js/theme.js?v=94"></script>
+<script src="js/rich.js?v=94"></script>
+<script src="js/components.js?v=94"></script>
+<script src="js/feriados.js?v=94"></script>
+<script src="js/meta.js?v=94"></script>
+<script src="js/home.js?v=94"></script>
+<script src="js/marks.js?v=94"></script>
+<script src="js/rasag.js?v=94"></script>
+<script src="js/crew.js?v=94"></script>
+<script src="js/swapcard.js?v=94"></script>
+<script src="js/cursostats.js?v=94"></script>
+<script src="js/book.js?v=94"></script>
+<script src="js/share.js?v=94"></script>
+<script src="js/list-stats.js?v=94"></script>
+<script src="js/vencimentos.js?v=94"></script>
+<script src="js/rasr.js?v=94"></script>
+<script src="js/render.js?v=94"></script>
+<script src="js/forms.js?v=94"></script>
+<script src="js/profile.js?v=94"></script>
+<script src="js/settings.js?v=94"></script>
+<script src="js/backup.js?v=94"></script>
+<script src="js/backuppage.js?v=94"></script>
+<script src="js/native.js?v=94"></script>
+<script src="js/ics.js?v=94"></script>
+<script src="js/ctb.js?v=94"></script>
+<script src="js/pdf.js?v=94"></script>
+<script src="js/finepdf.js?v=94"></script>
+<script src="js/fines.js?v=94"></script>
+<script src="js/tro.js?v=94"></script>
+<script src="js/push.js?v=94"></script>
+<script src="js/events.js?v=94"></script>
+<script src="js/menu.js?v=94"></script>
+<script src="js/fx.js?v=94"></script>
 <script>
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+/* Atualização do PWA (v11): checagem ativa na abertura e ao voltar p/ o app
+   (throttle de 5 min) + recarregar UMA vez quando o SW novo assume.
+   Segurança: primeira instalação não recarrega; com modal aberto ou campo
+   sendo editado, NÃO interrompe — avisa com toast tocável e a nova versão
+   entra ao tocar ou na próxima abertura. Nada aqui apaga dados do usuário:
+   só troca o cache de arquivos do app (o SW já fazia isso). */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+ const hadController=!!navigator.serviceWorker.controller;
+ let lastCheck=0,lastPendingToast=0,pendingUpdate=false,reloading=false,userEdited=false;
+ const lastReloadAt=()=>{try{return Number(sessionStorage.getItem('gcm_sw_reload_at'))||0}catch(e){return 0}};
+ const markReload=()=>{try{sessionStorage.setItem('gcm_sw_reload_at',String(Date.now()))}catch(e){}};
+ const doReload=()=>{if(reloading)return;reloading=true;markReload();location.reload()};
+ const busyEditing=()=>{
+   const modal=document.getElementById('modalRoot');
+   if(modal&&modal.innerHTML.trim())return true;
+   if(userEdited)return true;
+   const a=document.activeElement;
+   return !!(a&&a.matches&&a.matches('input,textarea,select,[contenteditable="true"]'))};
+ document.addEventListener('input',e=>{
+   if(e.target&&e.target.matches&&e.target.matches('input,textarea,select,[contenteditable="true"]'))userEdited=true;
+ },true);
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+   const decision=swReloadDecision({hadController,lastReloadAt:lastReloadAt(),now:Date.now(),busy:busyEditing()});
+   if(decision==='reload')doReload();
+   else if(decision==='defer'){
+     pendingUpdate=true;lastPendingToast=Date.now();
+     if(typeof toast==='function')toast('Nova versão disponível.','Atualizar',doReload);
+   }
+ });
+ window.addEventListener('load',()=>{
+   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+     const check=force=>{
+       const now=Date.now();
+       if(!force&&!swUpdateCheckDue(lastCheck,now))return;
+       lastCheck=now;
+       if(reg.update)reg.update().catch(()=>{});
+     };
+     check(true);
+     document.addEventListener('visibilitychange',()=>{
+       if(document.visibilityState!=='visible')return;
+       if(pendingUpdate&&typeof toast==='function'&&swUpdateCheckDue(lastPendingToast,Date.now())){
+         lastPendingToast=Date.now();
+         toast('Nova versão disponível.','Atualizar',doReload);
+       }
+       check(false);
+     });
+   }).catch(()=>{});
+ });
+}
 </script>
 </body>
 </html>

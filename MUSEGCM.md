@@ -864,3 +864,13 @@ Pablo: "Vamos voltar com o calendário no tamanho menor, e quando tiver mais de 
 - **Legenda** ganhou "+2 vários eventos". Grupo ícone+selo da v12.8 removido (sem corte possível: é um elemento só).
 - Roteiro: rodapé 12.9 → calendário menor → dia com 1 plantão mostra escudo → dia com plantão+Marcação mostra "+2" em destaque → dia com conflito e 2+ itens mostra "+N" vermelho → tocar abre tudo no Hoje.
 - Testes: check verde (?v=113, cache coerente, 192 ids), puros **172/172** (1 asserção v12.9 nova; v12/v12.5/v12.7/v12.8 atualizadas p/ o tamanho menor), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v13 — Card Hoje: "+ Neste dia" primeiro e em destaque (20/12/2026)
+
+Pablo: "+ Neste dia" com mais destaque (baseado no botão Abrir Leitura), primeiro botão do card Hoje, e descrição falando de eventos, não só plantões. Versão **13**, `?v=114`, cache `plantoes-gcm-v114`. Backup intocado — só apresentação/textos.
+
+- **Ordem das ações do Hoje**: **+ Neste dia** primeiro, depois Possível RAS e Marcação de RAS (atalho do Planejar RAS segue quando ativo).
+- **Destaque estilo Abrir Leitura**: botão primário (`.btn.primary`, gradiente da marca, texto branco forte), ícone "+" SVG maior e mais grosso.
+- **Textos de eventos**: estado vazio "Nenhum evento neste dia. Toque em "+ Neste dia" para agendar plantão, RAS, curso ou outro evento."; badge do card "N evento(s)"; aria-label do dia no calendário também "evento(s)".
+- Roteiro: rodapé 13 → card Hoje com + Neste dia primeiro em destaque → dia livre mostra texto de eventos → badge "1 evento(s)".
+- Testes: check verde (?v=114 42×/42×, cache coerente, 192 ids), puros **173/173** (1 asserção v13 nova), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

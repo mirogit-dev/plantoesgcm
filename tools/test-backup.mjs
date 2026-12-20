@@ -613,6 +613,65 @@ console.log('\n--- Pré TRO: ida e volta, órfão, malicioso escapado ---');
     st.shifts.some(s=>s.id==='tr2'&&s.modalidade==='Outro'), r.alerts.join(' | '));
 }
 
+/* v14.2: datas/horarios impossiveis (auditoria externa DATA-01/HORA-01) —
+   registro invalido descartado sozinho, backup inteiro NUNCA rejeitado,
+   nada normalizado p/ outro dia/hora */
+{
+  const raw = JSON.parse(fs.readFileSync(path.join(FIX, 'backup-7.2.json'), 'utf8'));
+  delete raw.checksum; /* caminho de backup antigo sem checksum, aceito como sempre */
+  const base = raw.shifts[0];
+  raw.shifts.push(
+    { ...base, id: 'ok_bissexto', date: '2024-02-29', start: '07:00', end: '19:00' },
+    { ...base, id: 'bad_fev31', date: '2026-02-31' },
+    { ...base, id: 'bad_fev29', date: '2025-02-29' },
+    { ...base, id: 'bad_mes13', date: '2026-13-01' },
+    { ...base, id: 'bad_hora', date: '2026-12-20', start: '25:90', end: '99:99' },
+    { ...base, id: 'ok_troca', type: 'normal', swap: true, swapDirection: 'assumed',
+      swapWith: 'Colega', swapReturnDate: '2026-02-31', date: '2026-12-21' });
+  const v = JSON.parse(ev(`JSON.stringify(validateBackup(${JSON.stringify(raw)}))`));
+  check('v14.2: backup com registros impossíveis NÃO é rejeitado; válidos importam (bissexto incluído)',
+    v.shifts.some(x => x.id === 'ok_bissexto' && x.date === '2024-02-29') &&
+    v.shifts.some(x => x.id === 'ok_troca'));
+  check('v14.2: registros impossíveis descartados sem normalizar p/ outro dia/hora',
+    !v.shifts.some(x => ['bad_fev31','bad_fev29','bad_mes13','bad_hora'].includes(x.id)) &&
+    !v.shifts.some(x => x.date === '2026-03-03' && x.id.startsWith('bad')) &&
+    v.meta.dropped === 4, `dropped=${v.meta.dropped}`);
+  check('v14.2: swapReturnDate impossível saneada p/ vazia (campo secundário não derruba o registro)',
+    v.shifts.find(x => x.id === 'ok_troca')?.swapReturnDate === '');
+  check('v14.2: diálogo avisa os descartados (backupMetaLines)',
+    ev(`backupMetaLines(validateBackup(${JSON.stringify(raw)}))`).includes('4 registro(s)'));
+  setState(LOCAL_B());
+  const r = await importRaw(raw, [true]);
+  check('v14.2: mesclar importa os válidos sem alerta de rejeição',
+    r.alerts.length === 0 && getState().shifts.some(x => x.id === 'ok_bissexto'),
+    r.alerts.join(' | '));
+  /* marcadores/agenda/livro/TRO: mesma regra central na leitura/saneamento */
+  ev(`state.settings.rasMarks=[
+        {id:'mk_ok',date:'2024-02-29',start:'07:00',end:'13:00'},
+        {id:'mk_bad_data',date:'2026-02-31',start:'07:00',end:'13:00'},
+        {id:'mk_bad_hora',date:'2026-12-20',start:'25:90',end:'99:99'}];
+      state.settings.rasAgenda=[
+        {id:'ag_ok',date:'2026-12-20',time:'08:00'},
+        {id:'ag_bad',date:'2025-02-29',time:'24:00'}]`);
+  check('v14.2: Possível RAS/Marcação com data/horário impossível fora da leitura, válidos ficam',
+    eq(JSON.parse(ev(`JSON.stringify(getMarks().map(m=>m.id))`)), ['mk_ok']) &&
+    eq(JSON.parse(ev(`JSON.stringify(getAg().map(m=>m.id))`)), ['ag_ok']));
+  const bk = JSON.parse(ev(`JSON.stringify(sanitizeBook([
+    {id:'bk_bad',d1:'2026-02-31',d2:'2026-03-01',topics:[]},
+    {id:'bk_ok',d1:'2024-02-29',t1:'25:90',d2:'2024-03-01',t2:'07:00',sd:'2026-02-31',
+     topics:[{k:'saida',evs:[{name:'Agente',hh:'99:99',dd:'2026-04-31'}]}]}]))`));
+  check('v14.2: Livro — registro de data impossível descartado; hora/data secundárias saneadas',
+    bk.length === 1 && bk[0].id === 'bk_ok' && bk[0].t1 === '07:00' &&
+    bk[0].sd === '2024-03-01' && bk[0].topics[0].evs[0].hh === '' &&
+    bk[0].topics[0].evs[0].dd === '');
+  const tro = JSON.parse(ev(`JSON.stringify(sanitizeTro([
+    {id:'tro1',emissao:'2026-02-31',shiftSnap:{date:'2025-02-29',start:'07:00',end:'19:00',type:'normal'},
+     envolvidos:[{cond:'V',nome:'Alguém',nasc:'2026-13-01'}]}]))`));
+  check('v14.2: Pré TRO — datas impossíveis saneadas p/ vazio/snap nulo, anotação preservada',
+    tro.length === 1 && tro[0].emissao === '' && tro[0].shiftSnap === null &&
+    tro[0].envolvidos[0].nasc === '');
+}
+
 /* ================= resumo ================= */
 const failed = results.filter(r => !r.ok);
 const known = failed.filter(r => r.knownBug);

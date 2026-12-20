@@ -5,7 +5,7 @@
 .bk-ok{color:var(--ok);font-weight:650}
 /* formulário */
 .bk-sec{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--panel2)}
-.bk-sec h3{margin:0;font-size:15px}
+.bk-sec h3{margin:0;font-size:var(--card-title);line-height:1.15;overflow-wrap:anywhere}
 .bk-sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.bk-sh h3{flex:1;min-width:120px}
 .bk-num{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--brand);color:#fff;white-space:nowrap}.bk-num.off{background:var(--muted)}
 .bk-tog{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:500}.bk-tog input{width:auto}

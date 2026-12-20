@@ -33,7 +33,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .seg-btn.on .i,.seg-btn.active .i,.btn.primary .i{color:currentColor}.seg-btn.active{color:#fff}
 .badge .i{width:1.1em;height:1.1em;margin-right:.3em;vertical-align:-.18em}
 .legend .i{margin-right:.1em}
-.card h3{display:flex;align-items:center}.card h3 .i{width:18px;height:18px;margin-right:8px}
+.card h3{display:flex;align-items:center}.card h3 .i{width:22px;height:22px;margin-right:8px}
 .modal h2 .i{width:.85em;height:.85em;margin-right:.35em;vertical-align:-.05em}
 .day .ico{display:inline-flex}.day .ico .i{width:13px;height:13px;margin:0}
 /* estrela do RAS compulsório sobre o ícone do dia (v8.5) */
@@ -135,7 +135,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .set-card summary::marker{content:''}
 .set-card summary::after{content:'›';margin-left:auto;font-size:24px;line-height:1;transition:transform .2s}
 .set-card[open] summary::after{transform:rotate(90deg)}
-.set-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.set-t{display:flex;flex-direction:column;gap:2px;min-width:0}.set-t>b{font-size:var(--card-title);line-height:1.15;overflow-wrap:anywhere}
 .set-t small{font-size:13px;opacity:.75;overflow-wrap:anywhere}
 .set-body{display:flex;flex-direction:column;gap:12px;padding:0 16px 16px}
 .set-body input:not([type=checkbox]),.set-body select,.set-body textarea,.set-body .btn,.set-body .seg-btn{min-height:44px}

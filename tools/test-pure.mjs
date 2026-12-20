@@ -460,17 +460,17 @@ eq(run(`greetDisplayName('Agente de Teste Comprido','azul')`), 'GCM Agente de Te
     [true,true,true,true,true],
     'v10.8/v11.1: véu do tema à esquerda, aliviado à direita p/ viatura aparecer, 5 banners no precache');}
 
-/* v10.9/v11.1: fundo translúcido só atrás do texto; enxuto p/ não esconder a viatura */
+/* v11.2: vidro semi-transparente perceptível atrás do texto, sem esconder a viatura */
 {const css=readFileSync(join(ROOT,'css/app.css'),'utf8');
  eq([css.includes('.hero-greet{min-width:0;flex:0 1 auto;width:fit-content;max-width:min(240px,60%)'),
-     css.includes('background:color-mix(in srgb,var(--panel) 74%,transparent)'),
-     css.includes('border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)'),
-     css.includes('backdrop-filter:blur(14px)'),
+     css.includes('background:linear-gradient(120deg,color-mix(in srgb,var(--panel) 60%,transparent),color-mix(in srgb,var(--panel) 48%,transparent))'),
+     css.includes('border:1px solid color-mix(in srgb,var(--accent) 38%,#ffffff66)'),css.includes('inset 0 1px 0 #ffffff59'),
+     css.includes('backdrop-filter:blur(18px) saturate(1.35)'),
      css.includes('.hero-banner .hero-greet h1{color:var(--text)'),
      css.includes('var(--panel) 92%'),css.includes('max-width:min(224px,58%)'),
-     css.includes('color:color-mix(in srgb,var(--text) 90%,transparent)')],
-    [true,true,true,true,true,true,true,true],
-    'v11.1: pílula enxuta a 74% c/ blur 14px e teto de largura, viatura visível à direita, texto legível');}
+     css.includes('color:color-mix(in srgb,var(--text) 95%,transparent)')],
+    [true,true,true,true,true,true,true,true,true],
+    'v11.2: vidro 60%->48% c/ blur 18px, borda accent e teto de largura, translúcido nos 5 temas, viatura e texto legíveis');}
 
 /* v11: atualização ativa do PWA sem interromper edição nem entrar em loop */
 eq(run(`[SW_UPDATE_CHECK_MS,swUpdateCheckDue(0,1000),swUpdateCheckDue(1000,1000+4*60000),swUpdateCheckDue(1000,1000+5*60000)]`),

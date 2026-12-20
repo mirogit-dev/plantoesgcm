@@ -23,7 +23,13 @@ const AVATARS=[
   ['romu-k9-homem','ROMU K9','ROMU K9 homem'],['romu-k9-mulher','ROMU K9','ROMU K9 mulher']]},
  {g:'Base Operacional',tab:'Base',items:[
   ['guarda-municipal-homem','Guarda Municipal','Guarda Municipal homem'],['guarda-municipal-mulher','Guarda Municipal','Guarda Municipal mulher'],
-  ['policial-municipal-homem','Policial Municipal','Policial Municipal homem'],['policial-municipal-mulher','Policial Municipal','Policial Municipal mulher']]},
+  ['policial-municipal-homem','Policial Municipal','Policial Municipal homem'],['policial-municipal-mulher','Policial Municipal','Policial Municipal mulher'],
+  ['administrativo-homem','Administrativo','Administrativo homem'],['administrativo-mulher','Administrativo','Administrativo mulher'],
+  ['reserva-homem','Reserva','Reserva homem'],['reserva-mulher','Reserva','Reserva mulher'],
+  ['guarita-homem','Guarita','Guarita homem'],['guarita-mulher','Guarita','Guarita mulher'],
+  ['supervisao-homem','Supervisão','Supervisão homem'],['supervisao-mulher','Supervisão','Supervisão mulher'],
+  ['banda-homem','Banda','Banda homem'],['banda-mulher','Banda','Banda mulher'],
+  ['comando-homem','Comando','Comando homem'],['comando-mulher','Comando','Comando mulher']]},
  {g:'Temáticos',tab:'Temáticos',items:[
   ['faca-na-caveira','Faca na Caveira'],['caveira-romu','Caveira ROMU'],
   ['pistola','Pistola'],['pistola-rosa','Pistola Rosa'],['taser','Taser'],['tonfa','Tonfa'],

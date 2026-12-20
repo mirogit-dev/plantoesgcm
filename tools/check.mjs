@@ -55,7 +55,7 @@ try {
   const manifest = JSON.parse(read('manifest.webmanifest'));
   for (const ic of manifest.icons || []) imgRefs.add(ic.src);
 } catch { ok(false, 'manifest.webmanifest é JSON válido'); }
-for (const r of imgRefs) ok(existsSync(join(ROOT, r)), `imagem referenciada existe: ${r}`);
+for (const r of imgRefs) ok(existsSync(join(ROOT, r.split('?')[0])), `imagem referenciada existe: ${r}`);
 
 /* ids duplicados no index */
 const ids = [...index.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);

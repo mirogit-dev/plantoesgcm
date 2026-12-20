@@ -41,11 +41,14 @@ function paintProfileAvatar(){
  if(grid)grid.querySelectorAll('[data-avatar]').forEach(b=>{const on=b.dataset.avatar===av;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  const sum=$('sumProfile');
  if(sum&&typeof state!=='undefined')sum.innerHTML=profileSummaryHtml()}
-/* v10.5: resumo dos cards em linhas com rótulo discreto (Pablo, print 22:20) */
+/* v10.5/v10.6: descrição acolhedora + resumo atual discreto nos cards
+   do Perfil (Pablo: "Personalizações do usuário. Algo mais descritivo.") */
 function sumLine(label,value){return `<span class="sum-line"><em>${esc(label)}</em><span>${esc(value)}</span></span>`}
+function sumDesc(text){return `<span class="sum-desc">${esc(text)}</span>`}
 function profileSummaryHtml(){const s=state.settings,av=avatarId(s.avatar);
- return sumLine('Nome de guerra',s.userName||'Não informado')+sumLine('Avatar',av?avatarName(av):'Padrão do tema')}
-function themeSummaryHtml(tid){return sumLine('Tema atual',themeInfo(tid).label)}
+ return sumDesc('Seu nome de guerra e o avatar que aparece na tela inicial.')+
+  sumLine('Nome de guerra',s.userName||'Não informado')+sumLine('Avatar',av?avatarName(av):'Padrão do tema')}
+function themeSummaryHtml(tid){return sumDesc('Escolha o tema de cores do aplicativo.')+sumLine('Tema atual',themeInfo(tid).label)}
 function avatarGridHtml(){
  const av=avatarId(typeof state!=='undefined'&&state.settings&&state.settings.avatar);
  return `<button type="button" class="avatar-opt${av?'':' on'}" data-avatar="" aria-pressed="${String(!av)}"><span class="avatar-thumb avatar-default" aria-hidden="true">🛡️</span><small>Padrão do tema</small></button>`+

@@ -1154,3 +1154,18 @@ Versão **14.7** (`?v=131`, cache `plantoes-gcm-v131`). Códigos novos
 `comando-*`; backup intocado (código novo entra, antigo importa igual).
 Testes: check verde, puros 201/201, backup 95/95. Roteiro: rodapé 14.7
 → Perfil → aba Base 16 com os 12 novos no fim.
+
+## v14.8 — Avatar padrão da galeria (2026-12-20)
+
+Pedido do Pablo: quem nunca escolheu avatar (novo ou antigo) usa um da
+galeria como padrão, escolha da Lume: **Guarda Municipal homem**
+(`AVATAR_DEFAULT` em `js/profile.js`, o mais neutro, sem amarrar a
+grupamento). `avatarEffective()` devolve o escolhido ou o padrão;
+banner, prévia, resumo, anel de selecionado e aba inicial usam o
+efetivo. Quem já escolheu não muda; botão vira "Avatar padrão" e volta
+para ele (grava vazio, como antes). Backup intocado: sem escolha salva
+o padrão aparece, backup antigo importa igual. Versão **14.8**
+(`?v=132`, cache `plantoes-gcm-v132`). Testes: check verde, puros
+201/201, backup 95/95. Roteiro: rodapé 14.8 → sem avatar escolhido o
+banner mostra o Guarda Municipal → escolher outro troca → Avatar
+padrão volta.

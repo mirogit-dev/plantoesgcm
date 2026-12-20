@@ -227,12 +227,12 @@ eq(run(`typeof profilePhoto`), 'undefined','avatar: foto pessoal removida');
     [true,true],'avatar: caixa com um único filho (avatar OU emblema OU escudo), sem sobreposição');
  eq([css.includes('.hero-photo>*{grid-area:1/1'),css.includes('border:3px solid color-mix(in srgb,var(--gold) 82%,var(--brand))')],
     [true,false],'topo: filho único na grade; borda dourada grossa saiu na v10.1 (padronização)');}
-/* v9.5: avatar do banner abre Configurações > Perfil (Pablo 19/12) */
+/* v9.5/v10.2: avatar do banner abre a página Perfil (Pablo 19/12) */
 {const html=readFileSync(join(ROOT,'index.html'),'utf8'),prof=readFileSync(join(ROOT,'js/profile.js'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8');
  eq([html.includes('<button type="button" class="hero-photo" id="heroPhoto" aria-label="Abrir perfil"'),
-     prof.includes("navigate('settings')"),prof.includes('card.open=true'),prof.includes('card.scrollIntoView'),
+     prof.includes("navigate('profile')"),prof.includes('enterProfile'),prof.includes('profileBack'),
      prof.includes("hero.addEventListener('click',openProfile)"),css.includes('button.hero-photo:focus-visible')],
-    [true,true,true,true,true,true],'avatar tocável: botão Abrir perfil leva ao card Perfil expandido e rolado');}
+    [true,true,true,true,true,true],'avatar tocável: botão Abrir perfil leva à página Perfil (voltar retorna)');}
 /* v9.7: reflexo (shine) varrendo o avatar do banner, sem bloquear toque nem reduced-motion */
 {const css=readFileSync(join(ROOT,'css/app.css'),'utf8'),brand=readFileSync(join(ROOT,'css/brand.css'),'utf8');
  eq([css.includes('button.hero-photo::after'),css.includes('animation:shine 5.5s'),css.includes('pointer-events:none;background:linear-gradient(105deg'),
@@ -359,7 +359,7 @@ eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'
 {const home=readFileSync(join(ROOT,'js/home.js'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8');
  eq([home.includes('class="card-head next-head"'),home.includes("IC('timer')"),home.includes('next-chip'),
      css.includes('.next-card{padding:0'),css.includes('next-cbox'),css.includes('.next-boxes'),
-     css.includes('linear-gradient(100deg,var(--brand)'),css.includes('.next-date{flex:none;width:48px')],
+     css.includes('linear-gradient(100deg,var(--brand)'),css.includes('.next-date{flex:none;width:58px')],
     [true,true,true,false,false,false,false,true],
     'v10: cabeçalho padrão .card-head, contador em chips, sem faixa de marca/caixinhas gigantes, data compacta');}
 
@@ -368,10 +368,26 @@ eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'
  eq([html.includes('<div class="card home-hero">'),css.includes('.home-hero{display:grid;gap:0;margin-bottom:14px;padding:0;overflow:hidden}'),
      css.includes('border-radius:20px'),css.includes('.hero-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 16px;background:transparent;border:0;border-top:1px solid var(--line)'),
      css.includes('.hero-link{flex:none;display:inline-flex;align-items:center;gap:3px;padding:5px 9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)'),
-     css.includes('font-size:clamp(19px,5vw,23px)'),css.includes('min-height:88px'),css.includes('color-mix(in srgb,var(--panel) 80%,transparent)'),
+     css.includes('font-size:clamp(19px,5vw,23px)'),css.includes('min-height:96px'),css.includes('color-mix(in srgb,var(--panel) 90%,transparent)'),
      css.includes('[data-theme="branco"] .hero-greet h1{color:var(--text)'),css.includes('button.hero-photo::after'),css.includes('.home-hero:has(.hero-strip.hidden) .hero-note')],
     [true,true,false,true,true,true,true,true,true,true,true],
     'v10.1: moldura .card, faixa integrada c/ divisória fina, link = .btn.small, saudação menor, véu do painel, Branco escuro, shine preservado');}
+
+/* v10.2: anotações do Pablo (print 21:01) — Perfil concentrado, sem logo, avatar maior */
+{const html=readFileSync(join(ROOT,'index.html'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8'),
+ theme=readFileSync(join(ROOT,'js/theme.js'),'utf8'),prof=readFileSync(join(ROOT,'js/profile.js'),'utf8'),
+ home=readFileSync(join(ROOT,'js/home.js'),'utf8'),set=readFileSync(join(ROOT,'js/settings.js'),'utf8');
+ const profPage=html.slice(html.indexOf('id="page-profile"'),html.indexOf('id="page-settings"'));
+ const setPage=html.slice(html.indexOf('id="page-settings"'),html.indexOf('id="page-backup"'));
+ eq([html.includes('id="profileBtn"'),html.includes('<span>Perfil</span>'),html.includes('id="themeBtn"'),
+     html.includes('<div class="logo"'),profPage.includes('id="cardProfile"'),profPage.includes('id="cardTheme"'),
+     profPage.includes('id="avatarGrid"'),setPage.includes('cardProfile'),setPage.includes('cardTheme'),
+     theme.includes('openThemePicker'),prof.includes("navigate('profile')"),prof.includes('profileFrom'),
+     home.includes('na equipe'),home.includes('Só você'),css.includes('.next-date{flex:none;width:58px'),
+     css.includes('.hero-photo{width:72px;height:72px'),css.includes('border:3px solid var(--gold)'),
+     set.includes("weekday:'long',day:'numeric',month:'long',year:'numeric'"),set.includes('Campos dos Goytacazes · ')],
+    [true,true,false,false,true,true,true,false,false,false,true,true,false,false,true,true,true,true,false],
+    'v10.2: botão Perfil, sem logo/popup Tema, nome+avatar+tema no Perfil e fora das Configurações, sem contagem de equipe, data larga, avatar maior c/ borda do tema, subtítulo só data por extenso');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

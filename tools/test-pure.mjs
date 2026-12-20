@@ -183,6 +183,25 @@ run(`delete state.settings.rasGoal.off;state.settings.hideValues=true`);
 eq(run(`goalWidget('2026-12').includes('R$ •••••')&&!goalWidget('2026-12').includes('216')`), true,
    'esconder valores: widget mascara valores do planejamento');
 run(`state.settings.hideValues=false`);
+
+/* v11.6 (Pablo, 20/12): Próximo Plantão reorganizado no padrão do Meta —
+   título sem selo repetido, caixinhas Horário/Duração/Local, contagem em
+   faixa própria, equipe rotulada sem contagem */
+eq(run(`[titleSaysType('Atividade Normal','normal'),titleSaysType('Plantão Normal','normal'),
+   titleSaysType('POG','ras'),titleSaysType('RAS POG','ras'),titleSaysType('','normal'),
+   titleSaysType('Curso de tiro','curso'),titleSaysType('Tiro','curso'),
+   titleSaysType('Normalmente','normal'),titleSaysType('Brasília','ras')]`),
+   [true,true,false,true,true,true,false,false,false],
+   'v11.6: selo do tipo só quando o título não diz o tipo (palavra inteira)');
+{const home=readFileSync(join(ROOT,'js/home.js'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8');
+ eq([home.includes('class="next-boxes"'),home.includes('<span>Horário</span>'),home.includes('<span>Duração</span>'),
+     home.includes('<span>Local</span>'),home.includes('Não informado'),home.includes('copyBtn(up.location)'),
+     home.includes('titleSaysType(up.description,up.type)'),home.includes('next-when'),home.includes('next-loc'),
+     home.includes('👥 Equipe'),home.includes('data-act="view"'),home.includes('EM ANDAMENTO'),
+     home.includes('next-count-nums'),css.includes('.next-count{margin-top:8px;border:1px solid var(--line)'),
+     css.includes('.next-box>span{display:block'),home.includes('na equipe')],
+    [true,true,true,true,true,true,true,false,false,true,true,true,true,true,true,false],
+    'v11.6: caixinhas Horário/Duração/Local c/ copiar e sem-local discreto, sem data repetida, contagem em faixa, equipe rotulada sem contagem, Abrir/EM ANDAMENTO mantidos')}
 run(`delete state.settings.rasGoal;state.settings.weeklyGoal=2`);
 eq(run(`goalFor('2026-12').hours`), 0, 'meta semanal legada padrão (2) continua sem meta');
 run(`state.settings.weeklyGoal=3`);
@@ -404,10 +423,10 @@ eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'
 /* v10: card Próximo Plantão compacto/padronizado (print do Pablo 19/12: grande e fora do padrão) */
 {const home=readFileSync(join(ROOT,'js/home.js'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8');
  eq([home.includes('class="card-head next-head"'),home.includes("IC('timer')"),home.includes('next-chip'),
-     css.includes('.next-card{padding:0'),css.includes('next-cbox'),css.includes('.next-boxes'),
+     css.includes('.next-card{padding:0'),css.includes('next-cbox'),css.includes('.next-boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'),
      css.includes('linear-gradient(100deg,var(--brand)'),css.includes('.next-date{flex:none;width:58px')],
-    [true,true,true,false,false,false,false,true],
-    'v10: cabeçalho padrão .card-head, contador em chips, sem faixa de marca/caixinhas gigantes, data compacta');}
+    [true,true,true,false,false,true,false,true],
+    'v10/v11.6: cabeçalho padrão .card-head, contador em chips, sem faixa de marca, caixinhas alinhadas tipo Meta, data compacta');}
 
 /* v10.1: banner padronizado com os demais cards (Pablo: 'não se comunica com os demais') */
 {const html=readFileSync(join(ROOT,'index.html'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8');

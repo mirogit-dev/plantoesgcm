@@ -1177,3 +1177,19 @@ agora é branco bem sutil (gradiente só de branco translúcido, opacidade
 .4). Versão **14.9** (`?v=133`, cache `plantoes-gcm-v133`). Testes:
 check verde, puros 201/201, backup 95/95. Roteiro: rodapé 14.9 → tela
 inicial, reflexo branco passando no avatar a cada ~5,5s.
+
+## v15 — Sem piscar Azul Marinho ao atualizar (2026-12-20)
+
+Bug relatado pelo Pablo: ao atualizar a página, ela nascia Azul
+Marinho por instantes e voltava ao tema escolhido. Causa: `:root` do
+CSS trazia as variáveis do azul e o tema salvo só era aplicado depois
+da carga assíncrona (IndexedDB). Correção: `:root` agora é o Branco
+(padrão de quem nunca escolheu) e a escolha ganha espelho rápido em
+`localStorage` (`gcm_theme_v1`, gravado em `applyTheme`), lido por
+script inline no `<head>` antes da primeira pintura. Backup intocado
+(espelho é só visual; a fonte continua settings.theme/themeUser).
+Versão **15** (`?v=134`, cache `plantoes-gcm-v134`). Testes: check
+verde, puros 201/201, backup 95/95. Roteiro: rodapé 15 → escolher um
+tema → atualizar a página algumas vezes: nasce direto no tema, sem
+piscar azul. (Primeira abertura pós-update ainda pode piscar uma vez,
+até o espelho ser gravado.)

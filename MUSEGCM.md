@@ -874,3 +874,12 @@ Pablo: "+ Neste dia" com mais destaque (baseado no botão Abrir Leitura), primei
 - **Textos de eventos**: estado vazio "Nenhum evento neste dia. Toque em "+ Neste dia" para agendar plantão, RAS, curso ou outro evento."; badge do card "N evento(s)"; aria-label do dia no calendário também "evento(s)".
 - Roteiro: rodapé 13 → card Hoje com + Neste dia primeiro em destaque → dia livre mostra texto de eventos → badge "1 evento(s)".
 - Testes: check verde (?v=114 42×/42×, cache coerente, 192 ids), puros **173/173** (1 asserção v13 nova), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v13.1 — Ícone PNG no botão "+ Neste dia" (20/12/2026)
+
+Pablo gerou o ícone no ChatGPT (calendário azul + verde grande + estrela dourada) e pediu para colocar no botão. Versão **13.1**, `?v=115`, cache `plantoes-gcm-v115`. Backup intocado — só apresentação.
+
+- Arte recortada, fundo escuro removido (alpha real, defringe), padronizada **256×256 WebP q82** em `img/icones/neste-dia.webp` (**10.208 bytes**), precache offline; conferida sobre fundo claro/escuro sem halo e legível em 20px.
+- Botão **+ Neste dia** do card Hoje usa o ícone no lugar do "+" SVG, texto mantido, decorativo (`alt=""`/`aria-hidden`).
+- Roteiro: rodapé 13.1 → card Hoje com ícone calendário+verde no botão + Neste dia.
+- Testes: check verde (?v=115 42×/42×, cache coerente, 192 ids), puros **174/174** (1 asserção v13.1 nova; v13 atualizada p/ o ícone), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

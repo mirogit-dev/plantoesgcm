@@ -567,3 +567,37 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .sv-lbl{font-size:11.5px;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
 .sv-notes{font-size:14px}
 .sv-actions .btn{flex:1 1 0;min-height:48px}
+
+/* v11.9 (Pablo): calendário limpo no padrão Meta/Próximo, card Hoje separado
+   (dia selecionado) e Meta de RAS expansível */
+.cal-card .card-head{flex-wrap:wrap}
+.plan-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.plan-bar .btn{justify-content:center;min-height:42px}
+.plan-bar .plan-info{grid-column:1/-1;margin:0}
+.month-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ms-box{border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--panel2);min-width:0}
+.ms-box span{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.ms-box b{display:block;margin-top:2px;font-size:17px;font-variant-numeric:tabular-nums}
+.ms-box.done{background:color-mix(in srgb,var(--ok) 12%,var(--panel));border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
+.ms-box.done span{color:var(--ok)}
+.ms-box.plan{background:color-mix(in srgb,var(--accent) 10%,var(--panel));border-color:color-mix(in srgb,var(--accent) 32%,var(--line))}
+.ms-box.plan span{color:var(--accent)}
+.hol-month{margin:0 0 10px}
+.legend{gap:6px}
+.legend>span{border:1px solid var(--line);border-radius:99px;padding:3px 9px;background:var(--panel2)}
+.today-sub{margin:-4px 0 10px;color:var(--muted);font-size:13.5px;font-weight:650;overflow-wrap:anywhere}
+.today-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.today-actions .btn{justify-content:center;min-height:42px}
+.today-card .hol-chip{margin-bottom:10px}
+.s-head{display:grid;gap:5px;justify-items:start}
+.s-main-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.s-main-actions .btn{justify-content:center;min-height:44px}
+.s-secondary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.s-secondary .btn{justify-content:center}
+.s-danger{display:flex;justify-content:flex-end;border-top:1px dashed var(--line);padding-top:8px}
+.gw-head-r{display:inline-flex;align-items:center;gap:8px;flex:none}
+.gw.is-open .next-chev{transform:rotate(90deg)}
+.gw-summary{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gw-details{display:grid;gap:12px}
+.gw-mini{margin-top:0}
+@media(max-width:420px){.gw-days{display:none}.today-actions,.plan-bar{grid-template-columns:1fr 1fr}}

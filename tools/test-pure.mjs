@@ -438,5 +438,19 @@ eq(run(`greetDisplayName('Agente de Teste Comprido','azul')`), 'GCM Agente de Te
     [true,true,true,true,true,true,true],
     'v10.6: subtítulo Personalizações do usuário, descrições acolhedoras nos cards, resumo atual discreto, Voltar compacto mantido');}
 
+/* v10.7: pop-up de leitura do plantão (Pablo: Abrir não cai direto no editar) */
+{const comp=readFileSync(join(ROOT,'js/components.js'),'utf8'),home=readFileSync(join(ROOT,'js/home.js'),'utf8'),
+      ev=readFileSync(join(ROOT,'js/events.js'),'utf8'),rr=readFileSync(join(ROOT,'js/rasr.js'),'utf8'),
+      css=readFileSync(join(ROOT,'css/app.css'),'utf8');
+ eq([comp.includes('function openShiftView(id)'),comp.includes('id="svCancel">Fechar'),comp.includes('id="svEdit"'),
+     comp.includes("close();openShiftForm(id)"),comp.includes('EM ANDAMENTO'),comp.includes("moduleOn('rasr')"),
+     comp.includes('hideValues'),comp.includes('gcmChips(s.team,s.owner)'),comp.includes('noteHtml(s)'),
+     home.includes('data-act="view" data-id="${esc(up.id)}"'),home.includes('>Ver 1º registro'),
+     home.includes('data-act="view" data-id="${esc(c.a.id)}"'),ev.includes("act==='view')openShiftView(id)"),
+     rr.includes('data-act="view"'),css.includes('.sv-actions .btn{flex:1 1 0;min-height:48px}'),
+     comp.includes('data-act="edit" data-id="${esc(s.id)}">Editar')],
+    [true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true],
+    'v10.7: Abrir/Ver/linha RAS abrem leitura completa (contador, valor c/ olho, equipe, anotações), Fechar/Editar embaixo, Editar explícito segue direto');}
+
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

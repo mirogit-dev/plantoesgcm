@@ -185,13 +185,27 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 #page-rasr .rr-split-row .img-ico{width:22px;height:22px;margin:0}
 #page-rasr .rr-c-l .img-ico{width:18px;height:18px;vertical-align:-.4em}
 
-/* v13.9: Vencimentos organizada (Pablo) — Base expansível + pacote de ícones */
+/* v13.9/v14: Vencimentos organizada (Pablo) — Base é CARD expansível de
+   verdade: cabeçalho-botão padrão (ícone+título+resumo+chip+setinha),
+   padding/borda/raio dos demais cards; sem <details>/<summary> (no aparelho
+   caiu no "Saiba mais" em faixa fina) */
 #page-pay .label .img-ico,#page-pay .pay-group .img-ico{width:20px;height:20px;vertical-align:-.45em}
 #page-pay .card-head .img-ico{width:22px;height:22px;vertical-align:-.5em}
-.pay-base summary .pb-chip{margin-left:auto;flex:none}
-.pay-base summary::after{margin-left:2px}
+.pay-base{padding:0;overflow:hidden}
+.pay-base-head{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:14px 16px;background:transparent;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pay-base-head:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.pay-base-head .set-t{flex:1;min-width:0}
+.pay-base-head .set-t>b{display:flex;align-items:center;gap:8px;font-size:var(--card-title);line-height:1.15}
+.pay-base-head .set-t>b .img-ico{width:28px;height:28px;margin:0;flex:none}
+.pay-base-head .set-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pay-base-head .pb-chip{flex:none;max-width:38%;text-align:center;line-height:1.15}
+.pay-base-head .pb-chev{flex:none;font-size:24px;line-height:1;color:var(--muted);transition:transform .2s}
+.pay-base.is-open .pb-chev{transform:rotate(90deg)}
+.pay-base-body{display:flex;flex-direction:column;gap:12px;padding:2px 16px 16px}
+.pay-base-body[hidden]{display:none}
 .pay-base .set-body .pb-cargo{margin:2px 0 0}
 .pay-base .set-body .pb-start,.pay-base .set-body .pb-note{margin:0}
+@media(prefers-reduced-motion:reduce){.pay-base-head .pb-chev{transition:none}}
 .pb-t span{display:flex;align-items:center;gap:5px}
 .pb-t span .img-ico{width:18px;height:18px;flex:none}
 .pr-t{display:flex;align-items:center;gap:7px;min-width:0}
@@ -202,4 +216,4 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 .pay-tools .btn .img-ico{width:18px;height:18px;vertical-align:-.4em}
 .pay-chips .badge .img-ico{width:16px;height:16px;vertical-align:-.35em}
 .modal-head h2 .img-ico{width:24px;height:24px;vertical-align:-.5em}
-@media(max-width:380px){.pay-base summary .pb-chip{display:none}}
+@media(max-width:380px){.pay-base-head{gap:8px;padding:12px 13px}.pay-base-head .pb-chip{font-size:11px;padding:3px 7px}}

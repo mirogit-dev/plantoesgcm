@@ -624,7 +624,7 @@ eq(run(`[
      !idx.includes('🧭 Possível RAS'),!idx.includes('⏰ Marcação de RAS'),
      home.includes("IMGIC('conflito')"),home.includes("IMGIC('compulsorio')"),home.includes('typeImg'),
      share.includes("IMGIC('whatsapp')"),marks.includes("IMGIC('possivel-ras')"),
-     rasag.includes("IMGIC('marcacao-ras')"),brand.includes('.day .ico .img-ico{width:22px')],
+     rasag.includes("IMGIC('marcacao-ras')"),brand.includes('.day .ico .img-ico{width:19px')],
     Array(14).fill(true),
     'v12: 8 icones proprios (WebP alpha, precache) em marcadores/legenda/botoes, emoji antigo fora');}
 
@@ -645,7 +645,7 @@ eq(run(`[
      css.includes('.next-card.is-closed .next-badges{display:none}'),
      css.includes('text-overflow:ellipsis'),
      home.includes("miniNum('d',c.d,'d')"),
-     core.includes("APP_VERSION='12.8'")],
+     core.includes("APP_VERSION='12.9'")],
     Array(13).fill(true),
     'v12.1: Meta/Proximo fechados em faixa compacta, hidden vencendo display, privacidade/memoria/aria mantidos');}
 
@@ -661,7 +661,7 @@ eq(run(`[
      home.includes("$('alertsCard').classList.toggle('hidden',!total)"),
      home.includes("if(!total){box.innerHTML='';return}"),
      !home.includes('Tudo certo: nenhum conflito'),
-     core.includes("APP_VERSION='12.8'")],
+     core.includes("APP_VERSION='12.9'")],
     Array(7).fill(true),
     'v12.2: Alertas some sem pendencia/conflito/marcador vencido e aparece com qualquer um');}
 
@@ -677,7 +677,7 @@ eq(run(`[
      home.includes('meta de RAS é o <b>mínimo</b>'),
      meta.includes('Meta mínima em horas'),meta.includes('meta é o mínimo, não o máximo'),
      meta.includes('Planejar RAS continua listando dias livres'),
-     core.includes("APP_VERSION='12.8'")],
+     core.includes("APP_VERSION='12.9'")],
     Array(9).fill(true),
     'v12.3: Meta abaixo do Proximo; meta minima nao bloqueia Planejar RAS');}
 
@@ -692,7 +692,7 @@ eq(run(`[
      css.includes('gap:var(--home-gap);align-items:start'),
      css.includes('.stack{display:grid;gap:var(--home-gap)}'),
      css.includes('.cols>.stack:has(>#alertsCard.hidden){display:none}'),
-     core.includes("APP_VERSION='12.8'")],
+     core.includes("APP_VERSION='12.9'")],
     Array(8).fill(true),
     'v12.4: espacamento uniforme 12px entre cards da inicial, sem colar em nenhum estado');}
 
@@ -702,16 +702,16 @@ eq(run(`[
       css=readFileSync(join(ROOT,'css/app.css'),'utf8'),
       core=readFileSync(join(ROOT,'js/core.js'),'utf8');
  eq([home.includes('function dayIcons(ds,blk,sw,byEnd,mkSet,hasAlert)'),
-     home.includes("if(hasAlert)main="),
-     home.includes('class="ico-group"'),
+     home.includes("if(hasAlert)return"),
+     home.includes('const total=shifts.length+outs.length+ag.length+mk.length'),
      !home.includes('const lim=3'),
      !home.includes('class="da"'),
-     css.includes('.day{height:70px;overflow:hidden'),
+     css.includes('.day{height:62px;overflow:hidden'),
      css.includes('.dots{display:flex;gap:3px;flex-wrap:nowrap'),
-     css.includes('.day{height:64px;padding:5px 2px}'),
-     core.includes("APP_VERSION='12.8'")],
+     css.includes('.day{height:56px;padding:4px}'),
+     core.includes("APP_VERSION='12.9'")],
     Array(9).fill(true),
-    'v12.5: 1 icone principal por dia + +N, celula de altura fixa');}
+    'v12.5/v12.9: total de itens do dia, celula menor de altura fixa');}
 
 /* v12.6: 2o pack de icones (acoes) nos botoes do Hoje/lista, Possivel
    RAS, Marcacao, Planejar RAS e Local; emoji antigo fora onde entra */
@@ -732,7 +732,7 @@ eq(run(`[
      home.includes("IMGIC('planejar-ras')"),!home.includes('🧭 Planejar'),
      crew.includes("IMGIC('equipe')"),tro.includes("IMGIC('anotar')"),
      idx.includes('img/icones/exportar.webp'),
-     core.includes("APP_VERSION='12.8'")],
+     core.includes("APP_VERSION='12.9'")],
     Array(24).fill(true),
     'v12.6: 12 icones de acoes (WebP alpha, precache) nos botoes, emoji antigo fora');}
 
@@ -741,15 +741,15 @@ eq(run(`[
 {const css=readFileSync(join(ROOT,'css/app.css'),'utf8'),
       brand=readFileSync(join(ROOT,'css/brand.css'),'utf8'),
       core=readFileSync(join(ROOT,'js/core.js'),'utf8');
- eq([css.includes('.day{height:70px;overflow:hidden'),
-     css.includes('.day{height:64px;padding:5px 2px}'),
-     css.includes('.more{font-size:11px;color:var(--text)'),
-     css.includes('min-height:22px'),
-     brand.includes('.day .ico .img-ico{width:22px;height:22px'),
-     brand.includes('.day .comp-star .img-ico{width:13px'),
-     core.includes("APP_VERSION='12.8'")],
+ eq([css.includes('.day{height:62px;overflow:hidden'),
+     css.includes('.day{height:56px;padding:4px}'),
+     css.includes('.more{font-size:14px;color:var(--text)'),
+     css.includes('min-height:19px'),
+     brand.includes('.day .ico .img-ico{width:19px;height:19px'),
+     brand.includes('.day .comp-star .img-ico{width:12px'),
+     core.includes("APP_VERSION='12.9'")],
     Array(7).fill(true),
-    'v12.7: celula 64px celular/70px desktop, icone 22px, selo +N legivel');}
+    'v12.7/v12.9: calendario voltou menor (56/62px), icone 19px');}
 
 /* v12.8: selo +N sem corte — grupo icone+selo centralizado, selo embaixo
    do icone no celular (Pablo: +N cortado na borda direita da celula) */
@@ -757,15 +757,32 @@ eq(run(`[
       css=readFileSync(join(ROOT,'css/app.css'),'utf8'),
       brand=readFileSync(join(ROOT,'css/brand.css'),'utf8'),
       core=readFileSync(join(ROOT,'js/core.js'),'utf8');
- eq([home.includes('<span class="ico-group">${main}<span class="more"'),
+ eq([!home.includes('ico-group'),
      css.includes('.dots{display:flex;gap:3px;flex-wrap:nowrap;align-items:center;justify-content:center'),
-     css.includes('.ico-group{display:flex;align-items:center;justify-content:center'),
-     css.includes('.ico-group{flex-direction:column;gap:1px}'),
-     css.includes('.day .ico-group .eo{left:-4px;right:auto}'),
-     brand.includes('@media(max-width:560px){.day .ico .img-ico{width:20px;height:20px}}'),
-     core.includes("APP_VERSION='12.8'")],
+     !css.includes('.ico-group'),
+     css.includes('.more-alert{color:#fff;background:var(--danger)'),
+     home.includes("if(total>1)return"),
+     brand.includes('.day .ico .img-ico{width:19px;height:19px'),
+     core.includes("APP_VERSION='12.9'")],
     Array(7).fill(true),
-    'v12.8: icone+selo centralizados, selo embaixo no celular, sem corte');}
+    'v12.8/v12.9: sem grupo icone+selo; +N sozinho centralizado');}
+
+/* v12.9: calendario menor; 2+ itens = icone some, "+N" total em destaque
+   centralizado (vermelho com conflito); 1 item = icone; legenda +N */
+{const home=readFileSync(join(ROOT,'js/home.js'),'utf8'),
+      css=readFileSync(join(ROOT,'css/app.css'),'utf8'),
+      idx=readFileSync(join(ROOT,'index.html'),'utf8'),
+      core=readFileSync(join(ROOT,'js/core.js'),'utf8');
+ eq([home.includes('class="more${hasAlert?\' more-alert\':\'\'}"'),
+     home.includes('>+${total}</span>'),
+     home.includes("if(hasAlert)return"),
+     css.includes('.day{height:56px;padding:4px}'),
+     css.includes('.day{height:62px;overflow:hidden'),
+     css.includes('.more{font-size:14px'),
+     idx.includes('<span class="more" aria-hidden="true">+2</span>vários eventos'),
+     core.includes("APP_VERSION='12.9'")],
+    Array(8).fill(true),
+    'v12.9: calendario menor, +N total em destaque (vermelho se conflito), legenda');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

@@ -46,6 +46,17 @@ function goalData(ym){
   covers:!met&&goal>0&&planned>=missing,pct:goal?Math.min(1,have/goal):0,
   pctPlanned:goal?Math.min(planned,missing)/goal:0}}
 const mvGoal=c=>state.settings.hideValues?'R$ •••••':fmtBRL(c);
+/* v11.3 (Pablo, 20/12): meta em HORAS também mostra os ganhos em R$, discreto.
+   Estimativas (≈) pelo RAS comum do mês; realizado é o valor REAL (trânsito
+   vale mais), sem ≈. Só exibição — cálculo/progresso da meta não mudam. */
+function goalHoursMoney(d){if(d.money||!d.goal)return null;
+ return{goalCents:Math.round(d.goal/60*d.rate),doneCents:d.dc,missingCents:Math.round(d.missing/60*d.rate)}}
+function goalMoneyLine(d){const m=goalHoursMoney(d);if(!m)return '';
+ const parts=[];
+ if(d.rate)parts.push(`Meta ≈ ${mvGoal(m.goalCents)}`);
+ parts.push(`feitos ${mvGoal(m.doneCents)}`);
+ if(d.rate&&!d.met)parts.push(`faltam ≈ ${mvGoal(m.missingCents)}`);
+ return parts.join(' · ')}
 function goalCard(ym){
  ym=ym||nowYM();const d=goalData(ym),mes=ymLabel(ym).split(' ')[0].toLowerCase();
  const head=`<div class="label goal-head">Meta · ${mes}</div>`;
@@ -55,7 +66,7 @@ function goalCard(ym){
  if(d.money){big=Math.round(d.pct*100)+'%';
   txt=(d.met?`<b class="goal-ok">Meta batida 🎯</b>${d.have>d.goal?` (+${mvGoal(d.have-d.goal)})`:''}`:`Faltam <b>${mvGoal(d.missing)}</b> ≈ <b>${d.need}h</b> de RAS`)+cover+`<br>${mvGoal(d.have)} realizados de ${mvGoal(d.goal)}<br>${mvGoal(d.pc)} previsto (só conta quando realizar)`}
  else{big=`${fmtGoalH(d.have)}/${fmtGoalH(d.goal)}`;
-  txt=(d.met?`<b class="goal-ok">Meta batida 🎯</b>${d.have>d.goal?` (+${fmtGoalH(d.have-d.goal)})`:''}`:`Faltam <b>${fmtGoalH(d.missing)}</b> de RAS`)+cover+`<br>${fmtGoalH(d.dMin)} realizadas de ${fmtGoalH(d.goal)} · ${fmtGoalH(d.pMin)} previstas (só contam quando realizar)`+(d.dc?`<br>≈ ${mvGoal(d.dc)} em RAS realizado`:'')}
+  txt=(d.met?`<b class="goal-ok">Meta batida 🎯</b>${d.have>d.goal?` (+${fmtGoalH(d.have-d.goal)})`:''}`:`Faltam <b>${fmtGoalH(d.missing)}</b> de RAS`)+cover+`<br>${fmtGoalH(d.dMin)} realizadas de ${fmtGoalH(d.goal)} · ${fmtGoalH(d.pMin)} previstas (só contam quando realizar)`+`<br><span class="goal-money">${goalMoneyLine(d)}</span>`}
  return `<div class="kpi card goal-card">${head}<div class="kpi-ring">${ring(d.pct,d.met?'var(--ok)':'var(--ras)',big,'meta de RAS no mês')}<div class="sub">${txt}</div></div></div>`}
 
 /* ---------- widget da Meta na tela inicial (v8.8) ----------
@@ -91,6 +102,7 @@ function goalWidget(ym){
    <div class="gw-goal"><span class="gw-goal-l">Meta do mês</span><b class="gw-goal-v">${goalBig}</b>
    <div class="gw-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da meta pelo realizado"><i class="gw-bar-done${d.met?' met':''}" style="width:${pct}%"></i><i class="gw-bar-plan" style="width:${Math.round(d.pctPlanned*100)}%"></i></div>
    <div class="gw-rest"><span class="gw-done">${doneTxt}</span><span>${restTxt}</span></div>${coverHtml}</div></div>
+  ${d.money?'':`<div class="gw-money">${goalMoneyLine(d)}</div>`}
   <div class="gw-chips">
    <div class="gw-chip done"><span>Realizados</span><b>${d.dq} RAS · ${fmtH(d.dMin)}</b></div>
    <div class="gw-chip plan"><span>Previstos</span><b>${d.pq} RAS · ${fmtH(d.pMin)}</b></div>

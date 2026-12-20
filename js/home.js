@@ -126,7 +126,9 @@ function dayIcons(ds,blk,sw,byEnd,mkSet,hasAlert){
  else if(outs.length){const s=outs[0];main=`<span class="ico eo-wrap eo-out" title="Saída do plantão iniciado em ${esc(fmtDate(s.date))} às ${esc(s.start)} · termina hoje às ${esc(s.end)}">${typeImg(s.type)}<i class="eo out">${IC('sai')}</i></span>`}
  else if(ag.length)main=`<span class="ico ag-ico" title="Marcação de RAS às ${esc(ag[0].time)}">${IMGIC('marcacao-ras')}</span>`;
  else main=`<span class="ico mk-ico" title="Possível RAS ${esc(xRange(mk[0].start,mk[0].end))}">${IMGIC('possivel-ras')}</span>`;
- return main+(total>1?`<span class="more" title="+${total-1} outro(s) neste dia — toque para ver tudo no card Hoje">+${total-1}</span>`:'')}
+ /* v12.8 (Pablo): icone+selo juntos num grupo centralizado — lado a lado
+    no desktop, selo embaixo do icone no celular; nada cortado na borda */
+ return total>1?`<span class="ico-group">${main}<span class="more" title="+${total-1} outro(s) neste dia — toque para ver tudo no card Hoje">+${total-1}</span></span>`:main}
 function renderCalendar(){
  planLoad();
  const y=viewDate.getFullYear(),m=viewDate.getMonth();

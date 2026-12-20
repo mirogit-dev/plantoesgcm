@@ -240,6 +240,27 @@ run(`state.settings.rasGoal={def:{mode:'hours',hours:6,cents:0},months:{}}`);
 eq(run(`(()=>{const w=goalWidget('2026-12');return w.includes('Meta batida')&&w.includes('feitos R$ 240,00')&&!w.includes('faltam ≈')})()`), true,
    'v11.3: meta batida mostra feitos reais, sem "faltam"');
 
+/* v11.5 (Pablo, 20/12): olho esconde as informações do card Meta — R$, horas,
+   %, contagens e planejamento; anel/barra zeram; estrutura fica */
+run(`state.settings.rasGoal={def:{mode:'hours',hours:48,cents:0},months:{}};
+     state.shifts=[{id:'p1',type:'ras',transito:true,status:'Realizado',date:'2026-12-05',start:'07:00',end:'13:00'},
+                   {id:'p2',type:'ras',status:'Previsto',date:'2026-12-20',start:'07:00',end:'13:00'}];
+     state.settings.hideValues=true`);
+eq(run(`(()=>{const w=goalWidget('2026-12'),c=goalCard('2026-12');
+   return[w.includes('Meta de RAS')&&w.includes('•••')&&w.includes('R$ •••••')&&w.includes('Planejamento da meta')&&w.includes('Configurações'),
+          !/48h|42h|13%|1 RAS|240|1\.728|7 RAS/.test(w),
+          c.includes('•••')&&!/48h|42h|240/.test(c),
+          goalSummary('2026-12')==='Meta de dezembro: ••• de RAS']})()`), [true,true,true,true],
+   'v11.5: meta em horas oculta — sem horas/%/contagens/R$ no widget, card e resumo');
+run(`state.settings.rasGoal={def:{mode:'money',hours:0,cents:120000},months:{}}`);
+eq(run(`(()=>{const w=goalWidget('2026-12'),c=goalCard('2026-12');
+   return[w.includes('•••')&&!/20%|1 RAS|240|1\.200|6 RAS|5 RAS/.test(w),c.includes('•••')&&!/20%|240|1\.200/.test(c)]})()`), [true,true],
+   'v11.5: meta em R$ oculta — sem %/contagens/valores/planejamento');
+{const ev=readFileSync(join(ROOT,'js/events.js'),'utf8');
+ eq(ev.includes("if(page==='home')renderKpis();else if(page==='rasr')renderRasr()"), true,
+   'v11.5: alternar o olho re-renderiza na hora inicial/RAS a Receber')}
+run(`state.settings.hideValues=false`);
+
 /* v9.3: galeria de avatares, sem foto pessoal */
 eq(run(`[AVATAR_IDS.length,avatarId('canil'),avatarId('desconhecido'),avatarId(''),avatarName('pistola-rosa')]`),
    [18,'canil','','','Pistola Rosa'],'avatar: 18 na galeria, desconhecido cai no padrão');

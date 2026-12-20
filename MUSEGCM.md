@@ -1033,3 +1033,39 @@ do merge. Versão **14.1** (`?v=125`, cache `plantoes-gcm-v125`).
 - Roteiro: rodapé 14.1 → fechar o olho → Vencimentos (tudo `R$ •••••`,
   Base idem) → Estatísticas (ganhos mascarados, gráficos sem barra) →
   abrir Meus valores (formulário legível) → abrir o olho (valores voltam).
+
+## v14.2 — Validadores centrais de data/horário (2026-12-20)
+
+Auditoria externa do ChatGPT (DATA-01, DATA-02, HORA-01), corrigidos antes
+do merge. Versão **14.2** (`?v=126`, cache `plantoes-gcm-v126`). CSP
+Report-Only segue dívida conhecida estacionada (SEC-01, sem mexer); itens
+TEST são homologação manual, não defeitos.
+
+- **Validador central em `js/core.js`**: `isValidISODate` (data precisa
+  existir no calendário — rejeita 2026-02-31, 2025-02-29, 2026-04-31, mês
+  00/13, dia 00; aceita 2024-02-29), `isValidTime` (00:00–23:59; rejeita
+  24:00, 25:90, 99:99) e `isValidYM`. `parseDate` de data impossível vira
+  Invalid Date em vez de normalizar silenciosamente para outro dia.
+- **Aplicado onde havia regex isolada**: backup (plantão e
+  `swapReturnDate`), Possível RAS (`getMarks`), Marcação de RAS (`getAg`),
+  Livro (`sanitizeBook` + eventos), Pré TRO (`troDate`/`troTime`),
+  vencimentos (`sanitizePay`: início, cortes, vigências), planejamento de
+  RAS (`planLoad`), período da lista (`periodRange`), `openDay`, feriados
+  próprios (`parseMeus`: 31/02 nunca; 29/02 anual ok) e formulário de
+  evento (toast de data/horário inválido; cruzar a meia-noite continua
+  válido).
+- **Regra do Pablo preservada**: backup antigo válido importa igual
+  (fixtures 6.6.2/6.8/7.2/malicioso verdes, formato/schema/checksum
+  intocados, nenhuma rejeição nova). Registro com data/horário impossível
+  é **descartado sozinho** e contado em `meta.dropped`, com aviso nos
+  diálogos de verificar/importar — nunca rejeita o backup inteiro e nunca
+  normaliza para outro dia/hora. Campo secundário inválido
+  (`swapReturnDate`, datas do Livro/TRO, início/cortes de vencimentos) é
+  saneado para vazio/padrão. Na carga local (`migrateState`), registro
+  impossível idem descartado.
+- Testes de regressão novos: puros (validadores, `parseDate`,
+  `periodRange`, `sanitizePay`) e backup (descartados contados/aviso,
+  mesclar sem rejeição, marcadores/agenda/Livro/TRO saneados).
+- Roteiro: rodapé 14.2 → importar backup antigo (importa igual) →
+  Possível RAS/Marcação normais → plantão 18h–06h (cruza meia-noite) →
+  Vencimentos/Livro/Pré TRO abrindo normal.

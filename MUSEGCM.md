@@ -775,3 +775,15 @@ Pablo sugeriu redesenhar os ícones da agenda em PNG e gerou o pack no ChatGPT a
 - **Onde entram**: marcadores do calendário (Normal/RAS 19px, estrela do compulsório 12px sobreposta, conflito 15px no canto, Possível RAS e Marcação de RAS), legenda (Normal/RAS/Compulsório/conflito/feriado/Possível RAS), botões WhatsApp/Possível RAS/Marcação de RAS e cabeçalhos/diálogos dos cards Possível RAS e Marcação de RAS — texto ao lado mantido, `alt=""`/`aria-hidden` (decorativos; o texto/título carrega o sentido). Emoji/SVG antigo sai onde o ícone entra; Curso/Outros/Troca/entra/sai seguem no SVG atual (fora do pack).
 - Helper `IMGIC` em `js/icons.js`; CSS `.img-ico` em `css/brand.css`.
 - Roteiro: rodapé 12 → calendário com viatura/escudo/estrela → legenda com ícones → botões WhatsApp/Possível RAS/Marcação de RAS → abrir diálogos → 5 temas (ícones coloridos iguais em todos).
+
+## v12.1 — Cards expansíveis fechados de verdade compactos (20/12/2026)
+
+Pablo: "o card meta do RAS, quase não minimiza, kkk. Praticamente só esconde uma linha. Precisa ver isso. O próximo plantão pode encolher mais também. A idéia é limpar a tela mesmo. Caso precise o usuário toca e expande." Versão **12.1**, `?v=105`, cache `plantoes-gcm-v105`. Backup intocado — só apresentação.
+
+- **Causa do "quase não minimiza"**: `.gw-details{display:grid}` (autor) anulava o atributo `hidden`, então a Meta fechada continuava mostrando anel/caixinhas/planejamento (só somava a linha mini). Mesmo risco no Próximo: `.next-mini{display:flex}` anulava o `hidden` do mini aberto. Correção: `.gw-details[hidden]`, `.next-details[hidden]` e `.next-mini[hidden]` com `display:none`.
+- **Meta de RAS fechada = UMA faixa**: 🎯 + "Meta de RAS" + `% · faltam X` (ou "🎯 Meta batida"; olho: "Meta •••") + setinha, padding 9×12, sem subtítulo, sem chip de dias, sem anel. Aberta: completa como antes (subtítulo/chip/anel/caixinhas/planejamento).
+- **Próximo Plantão fechado = UMA faixa**: data pequena (42px), título 15px com ellipsis (selos somem fechado), contagem curta "🕐 00d 19h 42m" (em andamento "▶ 🏁 …") e setinha na mesma linha, padding 9×12, cabeçalho "Próximo plantão" some fechado. Aberto: completo como antes.
+- **Alturas estimadas (celular)**: Meta fechada ~56px vs aberta ~450px (~12%); Próximo fechado ~68px vs aberto ~350px (~19%). Antes: Meta fechada ≈ aberta + mini (bug) e Próximo fechado ~190px.
+- Memória aberto/fechado (`gcm_goal_open_v1`/`gcm_next_open_v1`, fora do backup, padrão aberto), privacidade mascarando nos dois estados, timer da contagem, `aria-expanded`/`aria-controls` e toque no resumo mantidos. Cores só de variáveis dos 5 temas; título/mini com ellipsis p/ não estourar no mobile.
+- Roteiro: rodapé 12.1 → recolher Meta (uma faixa só) e Próximo (uma faixa só) → tela inicial limpa → tocar expande completo → fechar/reabrir app mantém → olho mascara Meta fechada.
+- Testes: check verde (?v=105 42×/42×, cache coerente, 191 ids), puros **164/164** (1 asserção v12.1 nova), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

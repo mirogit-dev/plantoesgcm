@@ -19,7 +19,7 @@ function rasLine(s){
 
 /* ---------- página ---------- */
 /* v14: ícones de Vencimentos com ?v= p/ furar cache HTTP de 404 da publicação em lotes */
-const PAYIC=n=>`<img class="img-ico" src="img/icones/${n}.webp?v=127" alt="" aria-hidden="true" draggable="false">`;
+const PAYIC=n=>`<img class="img-ico" src="img/icones/${n}.webp?v=128" alt="" aria-hidden="true" draggable="false">`;
 const prow=(ic,l,note,v,cls='')=>`<div class="pay-row ${cls}"><div class="pr-l"><span class="pr-t">${ic?PAYIC(ic):''}${l}</span>${note?`<small>${note}</small>`:''}</div><b class="pr-v">${v}</b></div>`;
 const payPlural=(n,s,p)=>n===1?s:p; /* v13.9: textos sem "(s)"/"(ões)" (plural já existe em backup.js) */
 function baseNote(st){

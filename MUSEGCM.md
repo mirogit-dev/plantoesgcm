@@ -594,3 +594,14 @@ Pedido do Pablo (21:04): com o Perfil concentrado fora das Configurações, o no
 - **Nome antigo >20 preservado**: carga local e importação de backup NÃO truncam nem rejeitam (regra dura) — o saneamento `cleanName` segue com teto de 30, agora por code points. No Perfil o campo mostra o nome atual inteiro, contador acima de 20 em vermelho e aviso para reduzir; salvar só aceita ≤20. Saudação continua exibindo o nome longo inteiro, sem espremer.
 - Testes: check verde (?v=87 42×/42×, cache coerente, 188 ids), puros **139/139** (3 asserções novas: limite/espaços/especiais/emoji, saudação com nome >20, maxlength/contador/recusa), backup **84/84** (caso novo: backup com nome de 24 caracteres valida e importa substituindo, inteiro), `node --check` em todos JS+sw, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
 - Roteiro: rodapé 10.3 → Perfil: digitar nome e ver contador x/20, travar em 20 → salvar nome válido: saudação atualiza → nome antigo >20 (se houver): campo mostra inteiro com aviso, salvar sem reduzir é recusado → onboarding (usuário novo): mesmo limite/contador.
+
+## v10.4 — Avatar do banner maior, borda no tom dos cards (19/12/2026)
+
+Pablo testou a v10.3 (print 21:13): "dá para deixar esse avatar ainda maior. Sobre a borda, ela é dourada nesse tema, quando todas as outras bordas dos cards estão em outro tom. E isso causa uma desconexão." Versão **10.4**, `?v=88`, cache `plantoes-gcm-v88`. Backup/cálculos intocados.
+
+- **Avatar ainda maior**: 68→**86px** no celular (72→**92px** desktop), banner acompanha (`min-height` 92→110px celular, 96→120px desktop) sem espremer saudação/data (nome longo segue quebrando com `overflow-wrap:anywhere`); escudo padrão proporcional (36px).
+- **Borda conectada aos cards**: sai a borda 3px `var(--gold)` e o anel/brilho dourado do `.has-avatar`; entra **1px `var(--line)`** (mesmo tom/espessura das bordas dos cards nos 5 temas) com a sombra padrão `var(--shadow)`. Foco visível do botão passa a `var(--accent)`. O dourado continua só onde é estado/efeito: seleção na galeria de avatares e o shine.
+- **Prévia no Perfil acompanha**: 64→80px, mesma borda 1px `--line` + sombra padrão.
+- Preservados: shine (inclusive `prefers-reduced-motion`), toque no avatar → Perfil, saudação ROMU/PMU, data por extenso, faixa de previsão.
+- Testes: check, puros (asserção v10.4 nova; v10.1/v10.2 atualizadas p/ altura/borda novas), backup completos; `node --check`; servidor local 200. **Sem aparelho real** — Pablo valida tamanho e conexão da borda nos 5 temas.
+- Roteiro: rodapé 10.4 → inicial: avatar maior, borda no tom dos cards → trocar os 5 temas → tocar no avatar: Perfil abre, prévia no mesmo padrão → nome longo: saudação quebra sem espremer.

@@ -805,3 +805,12 @@ Pablo: "vamos mudar a posição do Meta de RAS (card) para baixo do Próximo Pla
 - **Textos de mínimo**: widget "Meta mínima em horas/financeira" e "Meta mínima do mês"; meta batida no widget: "Você passou da meta mínima em X só com o realizado — pode continuar: a meta é o mínimo, não o máximo." (sem passar: "Meta mínima alcançada… pode continuar fazendo RAS"); card RAS a Receber: "Meta mínima batida 🎯 (+X) — pode continuar"; formulário da meta: aviso novo "A meta é o **mínimo** que você quer fazer no mês para melhorar o salário — não é um teto: passar dela é ganho a mais, e o Planejar RAS continua listando dias livres."; convite: "Defina sua meta mínima… (não é um teto)".
 - Roteiro: rodapé 12.3 → Meta logo abaixo do Próximo Plantão → bater a meta → Planejar RAS continua destacando dias livres → textos de meta mínima no widget/formulário.
 - Testes: check verde (?v=107 42×/42×, cache coerente, 192 ids), puros **166/166** (1 asserção v12.3 nova; convite/widget financeiro atualizados p/ "meta mínima"), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v12.4 — Espaçamento uniforme entre cards da inicial (20/12/2026)
+
+Pablo, com print: Meta de RAS fechado colado no card Calendário — "podemos até diminuir a distância entre os cards, mas não colar eles. 🤣" Versão **12.4**, `?v=108`, cache `plantoes-gcm-v108`. Backup intocado — só apresentação.
+
+- **Distância única `--home-gap:12px`** (antes 14px soltos): topo (`.home-hero`), banner de backup, Próximo Plantão (`.home-next`), Meta (`.home-goal` visível), card de troca (`#swapCard` visível — antes sem margem, colaria no Calendário quando aparecesse) e as grades `.cols`/`.stack` (Calendário/Hoje/Alertas) usam a mesma variável — uniforme e um pouco menor, sem colar em nenhum estado (Meta/Próximo abertos/fechados/ocultos; oculto não deixa buraco).
+- **Alertas ausente no celular**: a coluna vazia do Alertas não adiciona mais uma linha de gap (`.cols>.stack:has(>#alertsCard.hidden){display:none}` até 900px).
+- Roteiro: rodapé 12.3 → Meta fechada com distância do Calendário igual à dos demais cards → abrir/fechar Meta e Próximo → sem Alertas, sem espaço sobrando no fim.
+- Testes: check verde (?v=108 42×/42×, cache coerente, 192 ids), puros **167/167** (1 asserção v12.4 nova), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

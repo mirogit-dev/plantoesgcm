@@ -1,11 +1,13 @@
 'use strict';
 /* ---------- renderização: início ---------- */
-/* card Próximo Plantão (v9.9; v10 compacto/padronizado a pedido do Pablo,
-   que achou o card grande e fora do layout dos demais): mesmo .card/.card-head
-   dos vizinhos (Calendário/Meta/Alertas), bloco de data compacto, contador
-   discreto em chips numa linha, EM ANDAMENTO com término e progresso fino,
-   equipe em chips pequenos. Timer único alinhado ao minuto: atualiza só os
-   números/barra, limpa a cada render e para ao sair da inicial. */
+/* card Próximo Plantão (v9.9; v10 compacto/padronizado; v11.6 reorganizado
+   no padrão do Meta de RAS — Pablo sentia as informações espalhadas): mesmo
+   .card/.card-head dos vizinhos, bloco de data + título limpo (selo do tipo
+   só quando o título não diz o tipo; Compulsório/Trânsito/Troca ficam),
+   caixinhas alinhadas Horário/Duração/Local como os chips do Meta, contagem
+   numa faixa própria, equipe rotulada embaixo. Timer único alinhado ao
+   minuto: atualiza só os números/barra, limpa a cada render e para ao sair
+   da inicial. */
 let nextTimer=null;
 function stopNextTimer(){if(nextTimer){clearTimeout(nextTimer);nextTimer=null}}
 function paintNextCount(){
@@ -30,20 +32,29 @@ function nextCardHtml(up,now){
  const label=isCurso(up)?'Próximo curso':up.type==='outros'?'Próximo compromisso':'Próximo plantão';
  const team=cleanTeam(up.team);
  /* v10.2 (Pablo): sem contagem de membros — só os chips da equipe; sem equipe, nenhuma linha */
- const teamRow=team.length?`<div class="next-team">${gcmChips(up.team,up.owner)}</div>`:'';
+ const teamRow=team.length?`<div class="next-team"><span class="next-team-lbl">👥 Equipe</span>${gcmChips(up.team,up.owner)}</div>`:'';
  const box=(k,v,l)=>`<span class="next-chip"><b data-nc="${k}">${pad(v)}</b> ${l}</span>`;
+ /* v11.6: selo do tipo só se o título não diz o tipo; marcadores ficam */
+ const typeBadge=titleSaysType(up.description,up.type)?'':`<span class="badge t-${esc(up.type)}">${TYPES[up.type].svg}${TYPES[up.type].label}</span>`;
+ const swapBadge=isSwapShift(up)?`<span class="badge b-swap">${IC('swap')}${isCededShift(up)?'Cedido':'Troca'}${up.swapWith?' · '+esc(up.swapWith):''}</span>`:'';
+ const badges=typeBadge+compBadge(up)+(up.transito&&up.type==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':'')+swapBadge;
+ const overnight=new Date(x.end-1).getDate()!==d.getDate();
  return `<div class="card next-card t-${esc(up.type)}">
   <div class="card-head next-head"><h3>${IC('timer')}${label}</h3><button class="btn small next-open" data-act="view" data-id="${esc(up.id)}" aria-label="Abrir ${esc(up.description||TYPES[up.type].label)}">Abrir ›</button></div>
   <div class="next-body">
    <div class="next-date" aria-hidden="true"><span class="next-wd">${wd}</span><b>${pad(d.getDate())}</b><span class="next-mon">${esc(mon)}</span></div>
    <div class="next-info">
-    <div class="next-title-row"><span class="next-title">${esc(up.description||TYPES[up.type].label)}</span><span class="badge t-${esc(up.type)}">${TYPES[up.type].svg}${TYPES[up.type].label}</span>${compBadge(up)}${up.transito&&up.type==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':''}</div>
-    <div class="next-when">🕐 ${wd.toLowerCase()} ${pad(d.getDate())}/${pad(d.getMonth()+1)} · ${up.start} – ${up.end} (${fmtH(x.minutes)})</div>
-    ${up.location?`<div class="next-loc">📍 <span class="loc">${esc(up.location)}</span>${copyBtn(up.location)}</div>`:''}
+    <div class="next-title">${esc(up.description||TYPES[up.type].label)}</div>
+    ${badges?`<div class="next-badges">${badges}</div>`:''}
    </div>
   </div>
+  <div class="next-boxes">
+   <div class="next-box"><span>Horário</span><b>${esc(up.start)}–${esc(up.end)}${overnight?'<small> · dia seguinte</small>':''}</b></div>
+   <div class="next-box"><span>Duração</span><b>${fmtH(x.minutes)}</b></div>
+   <div class="next-box next-box-loc"><span>Local</span><b>${up.location?`<span class="loc">${esc(up.location)}</span>${copyBtn(up.location)}`:'<span class="next-noloc">Não informado</span>'}</b></div>
+  </div>
   <div class="next-count${c.running?' running':''}" data-next-count data-start="${x.start}" data-end="${x.end}" data-running="${c.running}" role="timer" aria-label="${c.running?'Em andamento, término em':'Faltam'} ${c.d} dia(s), ${c.h} hora(s) e ${c.m} minuto(s)">
-   <div class="next-count-row">${c.running?'<span class="next-live">▶ EM ANDAMENTO</span><span class="next-count-lbl">🏁 Término em</span>':'<span class="next-count-lbl">🕐 Faltam</span>'}${box('d',c.d,c.d===1?'dia':'dias')}${box('h',c.h,'h')}${box('m',c.m,'min')}</div>
+   <div class="next-count-row">${c.running?'<span class="next-live">▶ EM ANDAMENTO</span><span class="next-count-lbl">🏁 Término em</span>':'<span class="next-count-lbl">🕐 Faltam</span>'}<span class="next-count-nums">${box('d',c.d,c.d===1?'dia':'dias')}${box('h',c.h,'h')}${box('m',c.m,'min')}</span></div>
    ${c.running?`<div class="next-prog" aria-hidden="true"><i style="width:${c.pct.toFixed(1)}%"></i></div>`:''}
   </div>
   ${teamRow}

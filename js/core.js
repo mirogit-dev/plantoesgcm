@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',avatar:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='11.5';
+const SCHEMA_VERSION=2,APP_VERSION='11.6';
 const MIN=60000,H=3600000,DAY=86400000;
 /* atualização do PWA (v11): decisão pura/testável do recarregar automático.
    - primeira instalação (sem controller anterior): nunca recarrega;
@@ -70,6 +70,14 @@ function nextCountdown(x,now){const running=now>=x.start&&now<x.end,target=runni
  const totalMin=Math.max(0,Math.ceil((target-now)/MIN));
  return{running,d:Math.floor(totalMin/1440),h:Math.floor(totalMin%1440/60),m:totalMin%60,
   pct:running?Math.max(0,Math.min(100,(now-x.start)/(x.end-x.start)*100)):0}}
+/* v11.6: título do Próximo Plantão sem selo repetido — se a descrição já diz
+   o tipo ("Atividade Normal", "RAS POG", "Curso de tiro"), o selo do tipo some;
+   título livre ("POG") mantém o selo p/ o tipo continuar visível. */
+function titleSaysType(desc,type){
+ const t=String(desc||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ if(!t.trim())return true; /* sem descrição o título É o rótulo do tipo */
+ const words={normal:['plantao normal','atividade normal','normal'],ras:['ras'],curso:['curso'],outros:['outros','compromisso']}[type]||[];
+ return words.some(w=>new RegExp('(^|[^a-z])'+w+'([^a-z]|$)').test(t))}
 function minutesIn(s,a,b){const x=shiftInterval(s);return Math.max(0,Math.min(x.end,b)-Math.max(x.start,a))/MIN}
 function overlaps(s,a,b){const x=shiftInterval(s);return x.start<b&&x.end>a}
 function dayMap(list,a,b){const m=new Map();for(const s of list){if(!isBlocking(s))continue;const x=shiftInterval(s);let c=Math.max(x.start,a);const end=Math.min(x.end,b);while(c<end){const nd=new Date(c);nd.setHours(24,0,0,0);const nx=Math.min(nd.getTime(),end);const k=isoDate(new Date(c));let e=m.get(k);if(!e){e={r:0,p:0};m.set(k,e)}e[s.status==='Realizado'?'r':'p']+=(nx-c)/MIN;c=nx}}return m}

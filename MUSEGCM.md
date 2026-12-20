@@ -1141,3 +1141,16 @@ cache `plantoes-gcm-v130`). Só os 13 WebP dos Temáticos trocam; códigos,
 grade de 3 colunas e backup intocados. Testes: check verde, puros
 201/201, backup 95/95. Roteiro: rodapé 14.6 → Perfil → Temáticos com
 fundo uniforme.
+
+## v14.7 — Pack 2 na Base Operacional (2026-12-20)
+
+Pack novo gerado pelo ChatGPT a partir do prompt da Lume e recortado
+pelo Gemini em 12 PNG 300×300: Administrativo (prancheta), Reserva
+(grisalho), Guarita (lanterna), Supervisão (headset+HT), Banda
+(trompete) e Comando (quepe de gala), homem e mulher. Entram na aba
+**Base Operacional**, que vai de 4 para 16; galeria total 45 avatares.
+Versão **14.7** (`?v=131`, cache `plantoes-gcm-v131`). Códigos novos
+`administrativo-*`, `reserva-*`, `guarita-*`, `supervisao-*`, `banda-*`,
+`comando-*`; backup intocado (código novo entra, antigo importa igual).
+Testes: check verde, puros 201/201, backup 95/95. Roteiro: rodapé 14.7
+→ Perfil → aba Base 16 com os 12 novos no fim.

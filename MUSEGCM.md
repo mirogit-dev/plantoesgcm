@@ -647,3 +647,13 @@ Pablo: banners "um pouco sem graça"; gerou no ChatGPT 5 artes com silhueta de v
 - Composição simulada (avatar+saudação+data sobre o véu, recorte mobile) conferida nos 5 temas: texto legível, viatura visível à direita.
 - Roteiro: rodapé 10.8 → trocar os 5 temas no Perfil: viatura à direita, saudação/data legíveis, avatar sem competir.
 - Testes: check verde (?v=92 42×/42×, cache coerente, 188 ids), puros **144/144** (asserção v10.8 nova; v10.1 atualizada p/ véu 94%), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v10.9 — Fundo atrás do texto do banner (19/12/2026)
+
+Pablo (print 22:42, tema Branco, saudação sobre a viatura): "ainda está difícil para um humano ler o texto acima do banner. Podemos adicionar um contorno, ou fundo sólido somente no texto? Visando melhorar a leitura?" Versão **10.9**, `?v=93`, cache `plantoes-gcm-v93`. Backup/cálculos intocados.
+
+- **Solução escolhida: fundo sólido translúcido só atrás do texto** (melhor que contorno, que engrossa a fonte e não resolve a data pequena): `.hero-greet` vira pílula na cor do painel do tema a **90%** (`color-mix`), leve `backdrop-filter:blur(6px)`, raio padrão `--r`, borda fina `1px var(--line)`, sombra padrão `--shadow`, padding 10×12 (celular 9×11). Largura só a do texto (`width:fit-content`, teto no espaço ao lado do avatar) — não cobre o avatar nem apaga a viatura à direita; nome longo quebra dentro da pílula e o banner cresce.
+- Texto na cor do tema (`--text`, data a 82%) sem sombra, independente da arte atrás; véu do tema da v10.8 mantido. Regras antigas do Branco (sombra branca/75%) removidas por redundantes.
+- **Contraste calculado** no pior caso (pílula 90% painel sobre pixel branco/preto da arte): saudação e data acima de **8:1** nos 5 temas. Composição mobile simulada (avatar+saudação+data sobre banner+véu+pílula) conferida nos 5 temas: legível em todos, viatura visível à direita.
+- Roteiro: rodapé 10.9 → trocar os 5 temas no Perfil: saudação/data legíveis sobre a pílula, viatura aparecendo à direita, avatar livre → nome longo (20 caracteres) quebra dentro da pílula sem encostar nas bordas.
+- Testes: check verde (?v=93 42×/42×, cache coerente, 188 ids), puros **145/145** (asserção v10.9 nova; v10.1 atualizada p/ seletor novo da saudação), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

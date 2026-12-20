@@ -853,3 +853,14 @@ Pablo, com print do dia 21 selecionado: selo "+N" cortado na borda direita da c�
 - Grade uniforme e altura fixa mantidas (64px celular/70px desktop); 5 temas pelas variáveis.
 - Roteiro: rodapé 12.8 → dia com vários eventos mostra ícone com "+N" inteiro embaixo, centralizado → selecionar o dia sem corte → dia só com plantão continua igual.
 - Testes: check verde (?v=112 42×/42×, cache coerente, 192 ids), puros **171/171** (1 asserção v12.8 nova; v12.5/v12.7 atualizadas), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v12.9 — Calendário menor; 2+ itens = "+N" em destaque (20/12/2026)
+
+Pablo: "Vamos voltar com o calendário no tamanho menor, e quando tiver mais de 1 evento, o ícone 1 some e no lugar dele em destaque fica +2, +3, +4..." Versão **12.9**, `?v=113`, cache `plantoes-gcm-v113`. Backup intocado — só apresentação.
+
+- **Calendário menor de novo**: célula **56px celular / 62px desktop** (como antes da v12.7), ícone 19px, estrela do compulsório 12px, número do dia 12px, legenda 19px.
+- **Dia com 1 item**: ícone dele, como hoje (plantão/RAS com setinha entra, saída, Marcação, Possível RAS). **Dia com 2+ itens**: o ícone some e no lugar, centralizado e em destaque (pílula 14px, borda accent), fica **+N com N = total de itens do dia** (+2, +3, +4...; itens = plantões que entram + saídas + Marcações + Possível RAS). Detalhe completo no card Hoje ao tocar.
+- **Conflito continua visível**: com 2+ itens o selo +N fica **vermelho** (`--danger`, texto branco); com 1 item (ou nenhum) o ícone de conflito segue sendo o principal.
+- **Legenda** ganhou "+2 vários eventos". Grupo ícone+selo da v12.8 removido (sem corte possível: é um elemento só).
+- Roteiro: rodapé 12.9 → calendário menor → dia com 1 plantão mostra escudo → dia com plantão+Marcação mostra "+2" em destaque → dia com conflito e 2+ itens mostra "+N" vermelho → tocar abre tudo no Hoje.
+- Testes: check verde (?v=113, cache coerente, 192 ids), puros **172/172** (1 asserção v12.9 nova; v12/v12.5/v12.7/v12.8 atualizadas p/ o tamanho menor), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

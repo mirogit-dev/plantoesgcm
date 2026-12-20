@@ -138,7 +138,7 @@ eq(run(`goalPanelHtml('2026-12').includes('Salvar meta') && goalPanelHtml('2026-
 /* v8.6: estimativa pelo RAS comum (rasRate), checklist no topo, textos em horas */
 run(`state.settings.rasGoal={def:{mode:'hours',hours:96,cents:0},months:{}}`);
 eq(run(`goalSummary('2026-12')`), 'Meta de dezembro: 96h de RAS', 'resumo fechado em horas');
-eq(run(`goalInvite('2026-12').includes('por horas de RAS')`), true, 'convite fala em horas');
+eq(run(`goalInvite('2026-12').includes('meta mínima')&&goalInvite('2026-12').includes('por horas ou por valor')`), true, 'convite fala em horas');
 eq(run(`(()=>{const h=goalPanelHtml('2026-12');return h.indexOf('gOnly')<h.indexOf('gOff')&&h.indexOf('gOff')<h.indexOf('gMode')&&h.includes('Horas de RAS')&&!h.includes('Quantidade de RAS')})()`), true,
    'checklist agrupado no topo (valer-só-mês + não quero meta) antes do formulário em horas');
 eq(run(`goalData('2026-12').rate`), run(`profileFor(curPay(),'2026-12').rasRate`), 'estimativa usa rasRate do RAS comum');
@@ -161,14 +161,14 @@ run(`state.settings.rasGoal={def:{mode:'money',hours:0,cents:120000},months:{}};
 eq(run(`[goalPlan(goalData('2026-12')).commonCents,goalPlan(goalData('2026-12')).transitCents,goalPlan(goalData('2026-12')).common,goalPlan(goalData('2026-12')).transit]`),
    [6*3600,6*4000,Math.ceil(120000/(6*3600)),Math.ceil(120000/(6*4000))],
    'planejamento meta valor: RAS de 6h comum/trânsito pelas taxas vigentes (6 comuns ou 5 trânsito p/ R$1.200 nas taxas do teste)');
-eq(run(`(()=>{const w=goalWidget('2026-12');return w.includes('Meta financeira')&&w.includes('Planejamento da meta')&&w.includes('6 RAS comuns')&&w.includes('5 RAS trânsito')&&w.includes('Configurações')&&w.includes('duração inicial de 6 horas')&&!w.includes('Ritmo')&&!w.includes('por dia')})()`), true,
+eq(run(`(()=>{const w=goalWidget('2026-12');return w.includes('Meta mínima financeira')&&w.includes('Planejamento da meta')&&w.includes('6 RAS comuns')&&w.includes('5 RAS trânsito')&&w.includes('Configurações')&&w.includes('duração inicial de 6 horas')&&!w.includes('Ritmo')&&!w.includes('por dia')})()`), true,
    'widget financeiro: planejamento 6h + Configurações, sem Ritmo/ritmo por dia');
 run(`state.settings.rasGoal={def:{mode:'hours',hours:96,cents:0},months:{}};
      state.shifts=[{id:'w1',type:'ras',status:'Realizado',date:'2026-12-05',start:'07:00',end:'19:00'},
                    {id:'w2',type:'ras',transito:true,status:'Previsto',date:'2026-12-20',start:'07:00',end:'13:00'}]`);
 eq(run(`[goalPlan(goalData('2026-12')).common,goalPlan(goalData('2026-12')).transit]`), [14,14],
    'v9: planejamento meta horas pelo realizado: faltam 84h = 14 RAS de 6h (previsto não abate)');
-eq(run(`(()=>{const w=goalWidget('2026-12');return w.includes('Meta em horas')&&w.includes('14 RAS comuns')&&w.includes('1 RAS · 12h')&&w.includes('1 RAS · 6h')&&w.includes('18h')})()`), true,
+eq(run(`(()=>{const w=goalWidget('2026-12');return w.includes('Meta mínima em horas')&&w.includes('14 RAS comuns')&&w.includes('1 RAS · 12h')&&w.includes('1 RAS · 6h')&&w.includes('18h')})()`), true,
    'widget horas: chips realizados/previstos/total e equivalente em RAS de 6h');
 run(`state.settings.rasGoal={def:{mode:'hours',hours:12,cents:0},months:{}}`);
 eq(run(`[goalPlan(goalData('2026-12')),goalWidget('2026-12').includes('Meta batida'),goalWidget('2026-12').includes('Planejamento da meta')]`), [null,true,false],
@@ -645,7 +645,7 @@ eq(run(`[
      css.includes('.next-card.is-closed .next-badges{display:none}'),
      css.includes('text-overflow:ellipsis'),
      home.includes("miniNum('d',c.d,'d')"),
-     core.includes("APP_VERSION='12.2'")],
+     core.includes("APP_VERSION='12.3'")],
     Array(13).fill(true),
     'v12.1: Meta/Proximo fechados em faixa compacta, hidden vencendo display, privacidade/memoria/aria mantidos');}
 
@@ -661,9 +661,25 @@ eq(run(`[
      home.includes("$('alertsCard').classList.toggle('hidden',!total)"),
      home.includes("if(!total){box.innerHTML='';return}"),
      !home.includes('Tudo certo: nenhum conflito'),
-     core.includes("APP_VERSION='12.2'")],
+     core.includes("APP_VERSION='12.3'")],
     Array(7).fill(true),
     'v12.2: Alertas some sem pendencia/conflito/marcador vencido e aparece com qualquer um');}
+
+/* v12.3: Meta logo abaixo do Próximo Plantão; meta = mínimo, não teto —
+   Planejar RAS lista dias mesmo com meta batida, textos esclarecem */
+{const home=readFileSync(join(ROOT,'js/home.js'),'utf8'),
+      html=readFileSync(join(ROOT,'index.html'),'utf8'),
+      meta=readFileSync(join(ROOT,'js/meta.js'),'utf8'),
+      core=readFileSync(join(ROOT,'js/core.js'),'utf8');
+ eq([html.indexOf('id="nextCard"')<html.indexOf('id="goalCard"')&&html.indexOf('id="goalCard"')<html.indexOf('cal-card'),
+     html.indexOf('id="goalCard"')<html.indexOf('id="todayCard"')&&html.indexOf('id="todayCard"')<html.indexOf('id="alertsCard"'),
+     !home.includes('metOf(ymOf(ds))'),!home.includes('id="plMet"'),
+     home.includes('meta de RAS é o <b>mínimo</b>'),
+     meta.includes('Meta mínima em horas'),meta.includes('meta é o mínimo, não o máximo'),
+     meta.includes('Planejar RAS continua listando dias livres'),
+     core.includes("APP_VERSION='12.3'")],
+    Array(9).fill(true),
+    'v12.3: Meta abaixo do Proximo; meta minima nao bloqueia Planejar RAS');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

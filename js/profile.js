@@ -40,7 +40,12 @@ function paintProfileAvatar(){
  const grid=$('avatarGrid');
  if(grid)grid.querySelectorAll('[data-avatar]').forEach(b=>{const on=b.dataset.avatar===av;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  const sum=$('sumProfile');
- if(sum&&typeof state!=='undefined')sum.textContent=(state.settings.userName?`Nome de guerra: ${state.settings.userName}`:'Nome de guerra não informado')+(av?' · avatar: '+avatarName(av):'')}
+ if(sum&&typeof state!=='undefined')sum.innerHTML=profileSummaryHtml()}
+/* v10.5: resumo dos cards em linhas com rótulo discreto (Pablo, print 22:20) */
+function sumLine(label,value){return `<span class="sum-line"><em>${esc(label)}</em><span>${esc(value)}</span></span>`}
+function profileSummaryHtml(){const s=state.settings,av=avatarId(s.avatar);
+ return sumLine('Nome de guerra',s.userName||'Não informado')+sumLine('Avatar',av?avatarName(av):'Padrão do tema')}
+function themeSummaryHtml(tid){return sumLine('Tema atual',themeInfo(tid).label)}
 function avatarGridHtml(){
  const av=avatarId(typeof state!=='undefined'&&state.settings&&state.settings.avatar);
  return `<button type="button" class="avatar-opt${av?'':' on'}" data-avatar="" aria-pressed="${String(!av)}"><span class="avatar-thumb avatar-default" aria-hidden="true">🛡️</span><small>Padrão do tema</small></button>`+
@@ -53,11 +58,11 @@ function avatarGridHtml(){
 let profileFrom='home';
 function enterProfile(){if(typeof fillProfile==='function')fillProfile();renderProfile()}
 function renderProfile(){
- const s=state.settings,sum=$('sumProfile'),av=avatarId(s.avatar);
- if(sum)sum.textContent=(s.userName?`Nome de guerra: ${s.userName}`:'Nome de guerra não informado')+(av?' · avatar: '+avatarName(av):'');
+ const sum=$('sumProfile');
+ if(sum)sum.innerHTML=profileSummaryHtml();
  const tid=currentTheme();
  document.querySelectorAll('[data-theme-opt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeOpt===tid)));
- const st=$('sumTheme');if(st)st.textContent=`Tema: ${themeInfo(tid).label}`;
+ const st=$('sumTheme');if(st)st.innerHTML=themeSummaryHtml(tid);
  paintProfileAvatar()}
 function openProfile(){navigate('profile')}
 (function(){

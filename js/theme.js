@@ -18,7 +18,7 @@ function setTheme(id){
  if(!ok)toast('Tema aplicado, mas não foi possível guardar a escolha neste aparelho.');
  const tid=currentTheme();
  document.querySelectorAll('[data-theme-opt]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.themeOpt===tid)));
- const sum=$('sumTheme');if(sum)sum.textContent=`Tema: ${themeInfo(tid).label}`;
+ const sum=$('sumTheme');if(sum)sum.innerHTML=themeSummaryHtml(tid);
  return ok}
 (function(){
  const a=applyTheme;applyTheme=function(){a();renderProfileBtn()};

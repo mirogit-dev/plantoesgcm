@@ -49,6 +49,17 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
    e equipe rotulada; sem faixa de marca nem informação solta/repetida */
 .next-head{margin-bottom:10px}
 .next-head .i{color:var(--accent)}
+/* v11.7 expansível: setinha › igual à dos .set-card (gira 90° aberto),
+   alvo de toque próprio; cabeçalho/resumo tocáveis como um summary */
+.next-toggle{flex:none;width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.next-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.next-chev{font-size:24px;line-height:1;transition:transform .2s}
+.next-card.is-open .next-chev{transform:rotate(90deg)}
+.next-head,.next-summary{cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* fechado: contagem discreta numa linha, sem faixa/caixinhas */
+.next-mini{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:9px;color:var(--muted);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.next-mini b{color:var(--text);font-weight:800}
+.next-actions{display:flex;justify-content:flex-end;margin-top:10px}
 .next-body{display:flex;gap:11px;align-items:center}
 .next-date{flex:none;width:58px;text-align:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel2)}
 .next-wd{display:block;padding:3px 0;background:var(--accent);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.07em}
@@ -83,7 +94,7 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
 .next-empty{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .next-empty .sub{color:var(--muted);font-size:13.5px}
 @media(max-width:420px){.next-box{padding:8px}.next-box b{font-size:13.5px}}
-@media(prefers-reduced-motion:reduce){.next-prog>i{transition:none}}
+@media(prefers-reduced-motion:reduce){.next-prog>i,.next-chev{transition:none}}
 .pill{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);font-size:12px;font-weight:700}
 .home-next{margin-bottom:14px}.kpi-ring{display:flex;align-items:center;gap:12px}
 .ring{width:74px;height:74px;flex:none}

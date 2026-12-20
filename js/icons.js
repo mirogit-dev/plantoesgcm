@@ -5,4 +5,5 @@ const ICONS={"flag": "<path class=\"d\" d=\"M5 4h11l-2 4 2 4H5z\"/><path d=\"M5 
 const IMGIC=(n,c)=>`<img class="img-ico${c?' '+c:''}" src="img/icones/${n}.webp" alt="" aria-hidden="true" draggable="false">`;
 function IC(n,c){const p=ICONS[n];return p?`<svg class="i i-${n}${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`:''}
 /* versão SVG dos tipos (o campo .icon continua emoji para textos puros: alarme, ICS, compartilhar) */
-(function(){const m={normal:'shield',ras:'car',curso:'cap',outros:'flag'};for(const k in m)TYPES[k].svg=IC(m[k],'tc-'+k);TYPES.treino.svg=IMGIC('treino');TYPES.medico.svg=IMGIC('medico') /* v13.2: arte do Pablo (haltere/cruz verde) recortada c/ alpha */})();
+/* v13.4: pacote Novo evento do Pablo (folha 4x3, fundo cinza removido c/ alpha) */
+(function(){for(const k in TYPES)TYPES[k].svg=IMGIC(k)})();

@@ -13,6 +13,9 @@
    expansível"): padrão dos cards expansíveis (Configurações/RAS a Receber)
    — cabeçalho/resumo tocáveis com setinha › que gira, aria-expanded.
    Fechado: só data + título + contagem discreta. Aberto: caixinhas, faixa
+   v12.1 (Pablo: "o próximo plantão pode encolher mais também. A idéia é
+   limpar a tela mesmo"): fechado vira UMA faixa — data pequena, título
+   (ellipsis), contagem curta e setinha na mesma linha, padding enxuto.
    de contagem, equipe e Abrir. A preferência fica em localStorage FORA do
    backup (como o formato das pré-autuações): formato do backup intocado,
    backup antigo importa igual e restaurar não muda o card de surpresa.
@@ -74,7 +77,7 @@ function nextCardHtml(up,now){
      ${badges?`<div class="next-badges">${badges}</div>`:''}
     </div>
    </div>
-   <div class="next-mini${c.running?' running':''}" ${countAttrs}${open?' hidden':''}>${c.running?'<span class="next-live">▶ EM ANDAMENTO</span><span>🏁 Término em</span>':'<span>🕐 Faltam</span>'}${miniNum('d',c.d,c.d===1?'dia':'dias')}${miniNum('h',c.h,'h')}${miniNum('m',c.m,'min')}</div>
+   <div class="next-mini${c.running?' running':''}" ${countAttrs}${open?' hidden':''}>${c.running?'<span class="next-live">▶</span><span aria-hidden="true">🏁</span>':'<span aria-hidden="true">🕐</span>'}${miniNum('d',c.d,'d')}${miniNum('h',c.h,'h')}${miniNum('m',c.m,'min')}</div>
   </div>
   <div class="next-details" id="nextDetails"${open?'':' hidden'}>
    <div class="next-boxes">

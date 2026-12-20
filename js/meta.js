@@ -117,11 +117,17 @@ function goalWidget(ym){
   :d.met?`<div class="gw-plan gw-met"><b>Meta batida 🎯</b><span>${d.have>d.goal?'Você passou da meta em '+(d.money?mvGoal(d.have-d.goal):fmtGoalH(d.have-d.goal))+' só com o realizado.':'Meta alcançada só com o realizado.'}</span></div>`
   :plan?`<div class="gw-plan"><div class="gw-plan-t">Planejamento da meta</div><div class="gw-plan-sub">Para atingir ${d.money?mvGoal(d.goal):fmtGoalH(d.goal)}, faltam aproximadamente:</div><div class="gw-plan-grid"><div class="gw-plan-box common"><b>${plan.common===null?'—':plan.common+' RAS comuns'}</b><span>${mvGoal(plan.commonCents)} cada · 6h</span></div><div class="gw-plan-box transit"><b>${plan.transit===null?'—':plan.transit+' RAS trânsito'}</b><span>${mvGoal(plan.transitCents)} cada · 6h</span></div></div></div>`:'';
  const open=goalOpenPref();
- const mini=hide?`<div class="next-mini gw-mini"><span>🎯 Meta •••</span></div>`
-  :`<div class="next-mini gw-mini"><span><b>${pct}%</b> da meta</span><span>${d.met?'🎯 Meta batida':`faltam <b>${d.money?mvGoal(d.missing):fmtGoalH(d.missing)}</b>`}</span></div>`;
+ /* v12.1 (Pablo: "o card meta do RAS, quase não minimiza"): fechado vira
+    UMA faixa compacta — título + %/faltam + setinha, sem subtítulo, sem
+    chip de dias e sem anel (o anel fica só no aberto). A causa do "quase
+    não minimiza": .gw-details{display:grid} anulava o atributo hidden. */
+ const mini=hide?`<span class="next-mini gw-mini">Meta •••</span>`
+  :`<span class="next-mini gw-mini"><b>${pct}%</b>${d.met?' · 🎯 Meta batida':` · faltam <b>${d.money?mvGoal(d.missing):fmtGoalH(d.missing)}</b>`}</span>`;
+ const toggle=`<button type="button" class="next-toggle" data-act="goaltoggle" data-goal-toggle aria-expanded="${open}" aria-controls="goalDetails" aria-label="${open?'Recolher':'Expandir'} Meta de RAS" title="${open?'Recolher':'Expandir'}"><span class="next-chev" aria-hidden="true">›</span></button>`;
+ const head=open?`<div class="gw-head gw-summary"><div class="gw-title"><span aria-hidden="true">🎯</span><div><b>Meta de RAS</b><small>${esc(mes)} · ${d.money?'Meta financeira':'Meta em horas'}</small></div></div><span class="gw-head-r">${chip}${toggle}</span></div>`
+  :`<div class="gw-head gw-summary gw-head-closed"><div class="gw-title"><span aria-hidden="true">🎯</span><b>Meta de RAS</b></div>${mini}${toggle}</div>`;
  return `<div class="card gw ${open?'is-open':'is-closed'}">
-  <div class="gw-head gw-summary"><div class="gw-title"><span aria-hidden="true">🎯</span><div><b>Meta de RAS</b><small>${esc(mes)} · ${d.money?'Meta financeira':'Meta em horas'}</small></div></div><span class="gw-head-r">${chip}<button type="button" class="next-toggle" data-act="goaltoggle" data-goal-toggle aria-expanded="${open}" aria-controls="goalDetails" aria-label="${open?'Recolher':'Expandir'} Meta de RAS" title="${open?'Recolher':'Expandir'}"><span class="next-chev" aria-hidden="true">›</span></button></span></div>
-  ${open?'':mini}
+  ${head}
   <div class="gw-details" id="goalDetails"${open?'':' hidden'}>
   <div class="gw-main">${ring(hide?0:d.pct,!hide&&d.met?'var(--ok)':'var(--ras)',hide?'•••':pct+'%',hide?'da meta oculta':'da meta')}
    <div class="gw-goal"><span class="gw-goal-l">Meta do mês</span><b class="gw-goal-v">${goalBig}</b>

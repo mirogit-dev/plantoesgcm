@@ -626,3 +626,14 @@ Pablo: "A descrição do perfil. Não gostei da forma como está escrito. Podemo
 - Descrição em `.sum-desc` (muted, 13,5px); valores seguem escapados (`esc`).
 - Roteiro: rodapé 10.6 → Perfil: subtítulo novo, descrições acolhedoras nos dois cards, resumo atual legível, Voltar compacto → expandir e conferir funcionamento.
 - Testes: check verde (?v=90 42×/42×, cache coerente, 188 ids), puros **142/142** (asserção v10.6 nova; v10.5 atualizada p/ subtítulo novo), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida os textos no celular.
+
+## v10.7 — Pop-up de leitura do plantão (19/12/2026)
+
+Pablo (print 22:28): "O botão abrir abre o plantão no formato editar. Gostaria que ao clicar um pop-up, os dados completos do plantão fossem exibidos em um modo leitura polido e respeitando o layout escolhido, abaixo do pop um fechar e aí sim o botão de editar." Versão **10.7**, `?v=91`, cache `plantoes-gcm-v91`. Backup/cálculos intocados.
+
+- **Leitura completa** (`openShiftView` em `js/components.js`, nova ação `data-act="view"`): bloco de data, título/tipo + selos (Compulsório/Trânsito/Troca) + situação, data por extenso, horário/duração (dia seguinte indicado), contador discreto ou **EM ANDAMENTO** com término/progresso, local com copiar, situação, valor do RAS (só com RAS a Receber ativa, respeitando o olho de privacidade), troca/devolução, equipe completa em chips e anotações completas. Layout padrão dos cards/modal, rolagem interna, foco no Fechar, Esc/toque fora/× fecham sem alterar nada.
+- **Abaixo: Fechar e Editar** lado a lado (48px); Editar fecha o pop-up e abre a edição atual.
+- **Onde entrou**: Abrir do Próximo Plantão, Abrir da "Saída do plantão" no dia, "Ver 1º/2º registro" dos conflitos e a linha resumida do RAS a Receber. Botões explícitos "Editar" (cartão do plantão, pendências) seguem diretos para a edição, sem passo extra.
+- XSS escapado (descrição/local/equipe/troca; anotações pelo `noteHtml` saneado de sempre).
+- Roteiro: rodapé 10.7 → Abrir no Próximo Plantão: leitura completa → Fechar/Esc/fora não altera → Editar abre a edição → RAS: valor some com olho fechado e sem a função → linha do RAS a Receber abre a mesma leitura.
+- Testes: check verde (?v=91 42×/42×, cache coerente, 188 ids), puros **143/143** (asserção v10.7 nova), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

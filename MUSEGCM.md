@@ -615,3 +615,14 @@ Pablo testou a v10.4 (print 22:20): "vamos melhorar essas descrições dos cards
 - Preservados: expandir/fechar, salvar nome (limite 20), galeria de avatares, troca de tema, 5 temas, sem overflow mobile.
 - Testes: check verde (?v=89 42×/42×, cache coerente, 188 ids), puros **141/141** (asserção v10.5 nova), backup **84/84**, `node --check` em todos JS+sw, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
 - Roteiro: rodapé 10.5 → Perfil: Voltar compacto numa linha → cards fechados com descrições em linhas → expandir Nome e avatar/Aparência e conferir funcionamento → trocar tema e ver "Tema atual" atualizar.
+
+## v10.6 — Perfil: descrições mais descritivas (19/12/2026)
+
+Pablo: "A descrição do perfil. Não gostei da forma como está escrito. Podemos colocar algo do tipo. Personalizações só usuário. Algo mas descritivo." Versão **10.6**, `?v=90`, cache `plantoes-gcm-v90`. Backup/cálculos intocados; Voltar compacto da v10.5 mantido.
+
+- **Subtítulo da página**: "Personalizações do usuário: deixe o app com a sua cara."
+- **Card Nome e avatar**: descrição "Seu nome de guerra e o avatar que aparece na tela inicial." + resumo atual discreto em linhas (`NOME DE GUERRA …` / `AVATAR …`).
+- **Card Aparência**: descrição "Escolha o tema de cores do aplicativo." + `TEMA ATUAL …`.
+- Descrição em `.sum-desc` (muted, 13,5px); valores seguem escapados (`esc`).
+- Roteiro: rodapé 10.6 → Perfil: subtítulo novo, descrições acolhedoras nos dois cards, resumo atual legível, Voltar compacto → expandir e conferir funcionamento.
+- Testes: check verde (?v=90 42×/42×, cache coerente, 188 ids), puros **142/142** (asserção v10.6 nova; v10.5 atualizada p/ subtítulo novo), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida os textos no celular.

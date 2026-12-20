@@ -7,18 +7,40 @@
    caixinhas alinhadas Horário/Duração/Local como os chips do Meta, contagem
    numa faixa própria, equipe rotulada embaixo. Timer único alinhado ao
    minuto: atualiza só os números/barra, limpa a cada render e para ao sair
-   da inicial. */
+   da inicial.
+   v11.7 (Pablo: "podemos tornar esse card expansível? Para ajudar a limpar
+   a tela inicial? Temos que adicionar algo que indique que ele é
+   expansível"): padrão dos cards expansíveis (Configurações/RAS a Receber)
+   — cabeçalho/resumo tocáveis com setinha › que gira, aria-expanded.
+   Fechado: só data + título + contagem discreta. Aberto: caixinhas, faixa
+   de contagem, equipe e Abrir. A preferência fica em localStorage FORA do
+   backup (como o formato das pré-autuações): formato do backup intocado,
+   backup antigo importa igual e restaurar não muda o card de surpresa.
+   Padrão inicial ABERTO (quem já usa não perde nada de vista; fecha quem
+   quer limpar a inicial) — só o '0' explícito fecha. */
+const NEXT_OPEN_KEY='gcm_next_open_v1';
+function nextOpenPref(){try{return localStorage.getItem(NEXT_OPEN_KEY)!=='0'}catch(e){return true}}
+function toggleNextCard(btn){
+ const card=btn&&btn.closest?btn.closest('.next-card'):document.querySelector('.next-card');
+ const open=!(card&&card.classList.contains('is-open'));
+ try{localStorage.setItem(NEXT_OPEN_KEY,open?'1':'0')}catch(e){}
+ const hadFocus=btn&&document.activeElement===btn;
+ renderKpis();
+ if(hadFocus){const t=document.querySelector('[data-next-toggle]');if(t)t.focus({preventScroll:true})}}
 let nextTimer=null;
 function stopNextTimer(){if(nextTimer){clearTimeout(nextTimer);nextTimer=null}}
 function paintNextCount(){
- const el=document.querySelector('[data-next-count]');if(!el)return;
- const x={start:+el.dataset.start,end:+el.dataset.end},c=nextCountdown(x,Date.now());
+ /* v11.7: dois mostradores (mini fechado + faixa aberta), um oculto —
+    o timer atualiza os dois, fechado ou aberto */
+ const els=document.querySelectorAll('[data-next-count]');if(!els.length)return;
+ const el=els[0],x={start:+el.dataset.start,end:+el.dataset.end},c=nextCountdown(x,Date.now());
  if(String(c.running)!==el.dataset.running){renderKpis();return}
- el.querySelector('[data-nc="d"]').textContent=pad(c.d);
- el.querySelector('[data-nc="h"]').textContent=pad(c.h);
- el.querySelector('[data-nc="m"]').textContent=pad(c.m);
- const bar=el.querySelector('.next-prog>i');if(bar)bar.style.width=c.pct.toFixed(1)+'%';
- el.setAttribute('aria-label',(c.running?'Em andamento, término em ':'Faltam ')+c.d+' dia(s), '+c.h+' hora(s) e '+c.m+' minuto(s)')}
+ els.forEach(n=>{
+  n.querySelector('[data-nc="d"]').textContent=pad(c.d);
+  n.querySelector('[data-nc="h"]').textContent=pad(c.h);
+  n.querySelector('[data-nc="m"]').textContent=pad(c.m);
+  const bar=n.querySelector('.next-prog>i');if(bar)bar.style.width=c.pct.toFixed(1)+'%';
+  n.setAttribute('aria-label',(c.running?'Em andamento, término em ':'Faltam ')+c.d+' dia(s), '+c.h+' hora(s) e '+c.m+' minuto(s)')})}
 function armNextTimer(){
  stopNextTimer();
  if(!document.querySelector('[data-next-count]'))return;
@@ -39,30 +61,41 @@ function nextCardHtml(up,now){
  const swapBadge=isSwapShift(up)?`<span class="badge b-swap">${IC('swap')}${isCededShift(up)?'Cedido':'Troca'}${up.swapWith?' · '+esc(up.swapWith):''}</span>`:'';
  const badges=typeBadge+compBadge(up)+(up.transito&&up.type==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':'')+swapBadge;
  const overnight=new Date(x.end-1).getDate()!==d.getDate();
- return `<div class="card next-card t-${esc(up.type)}">
-  <div class="card-head next-head"><h3>${IC('timer')}${label}</h3><button class="btn small next-open" data-act="view" data-id="${esc(up.id)}" aria-label="Abrir ${esc(up.description||TYPES[up.type].label)}">Abrir ›</button></div>
-  <div class="next-body">
-   <div class="next-date" aria-hidden="true"><span class="next-wd">${wd}</span><b>${pad(d.getDate())}</b><span class="next-mon">${esc(mon)}</span></div>
-   <div class="next-info">
-    <div class="next-title">${esc(up.description||TYPES[up.type].label)}</div>
-    ${badges?`<div class="next-badges">${badges}</div>`:''}
+ const open=nextOpenPref();
+ const countAttrs=`data-next-count data-start="${x.start}" data-end="${x.end}" data-running="${c.running}" role="timer" aria-label="${c.running?'Em andamento, término em':'Faltam'} ${c.d} dia(s), ${c.h} hora(s) e ${c.m} minuto(s)"`;
+ const miniNum=(k,v,l)=>`<span><b data-nc="${k}">${pad(v)}</b> ${l}</span>`;
+ return `<div class="card next-card t-${esc(up.type)} ${open?'is-open':'is-closed'}">
+  <div class="card-head next-head"><h3>${IC('timer')}${label}</h3><button type="button" class="next-toggle" data-act="nexttoggle" data-next-toggle aria-expanded="${open}" aria-controls="nextDetails" aria-label="${open?'Recolher':'Expandir'} detalhes: ${esc(up.description||TYPES[up.type].label)}" title="${open?'Recolher':'Expandir'}"><span class="next-chev" aria-hidden="true">›</span></button></div>
+  <div class="next-summary" data-next-summary>
+   <div class="next-body">
+    <div class="next-date" aria-hidden="true"><span class="next-wd">${wd}</span><b>${pad(d.getDate())}</b><span class="next-mon">${esc(mon)}</span></div>
+    <div class="next-info">
+     <div class="next-title">${esc(up.description||TYPES[up.type].label)}</div>
+     ${badges?`<div class="next-badges">${badges}</div>`:''}
+    </div>
    </div>
+   <div class="next-mini${c.running?' running':''}" ${countAttrs}${open?' hidden':''}>${c.running?'<span class="next-live">▶ EM ANDAMENTO</span><span>🏁 Término em</span>':'<span>🕐 Faltam</span>'}${miniNum('d',c.d,c.d===1?'dia':'dias')}${miniNum('h',c.h,'h')}${miniNum('m',c.m,'min')}</div>
   </div>
-  <div class="next-boxes">
-   <div class="next-box"><span>Horário</span><b>${esc(up.start)}–${esc(up.end)}${overnight?'<small> · dia seguinte</small>':''}</b></div>
-   <div class="next-box"><span>Duração</span><b>${fmtH(x.minutes)}</b></div>
-   <div class="next-box next-box-loc"><span>Local</span><b>${up.location?`<span class="loc">${esc(up.location)}</span>${copyBtn(up.location)}`:'<span class="next-noloc">Não informado</span>'}</b></div>
+  <div class="next-details" id="nextDetails"${open?'':' hidden'}>
+   <div class="next-boxes">
+    <div class="next-box"><span>Horário</span><b>${esc(up.start)}–${esc(up.end)}${overnight?'<small> · dia seguinte</small>':''}</b></div>
+    <div class="next-box"><span>Duração</span><b>${fmtH(x.minutes)}</b></div>
+    <div class="next-box next-box-loc"><span>Local</span><b>${up.location?`<span class="loc">${esc(up.location)}</span>${copyBtn(up.location)}`:'<span class="next-noloc">Não informado</span>'}</b></div>
+   </div>
+   <div class="next-count${c.running?' running':''}" ${countAttrs}>
+    <div class="next-count-row">${c.running?'<span class="next-live">▶ EM ANDAMENTO</span><span class="next-count-lbl">🏁 Término em</span>':'<span class="next-count-lbl">🕐 Faltam</span>'}<span class="next-count-nums">${box('d',c.d,c.d===1?'dia':'dias')}${box('h',c.h,'h')}${box('m',c.m,'min')}</span></div>
+    ${c.running?`<div class="next-prog" aria-hidden="true"><i style="width:${c.pct.toFixed(1)}%"></i></div>`:''}
+   </div>
+   ${teamRow}
+   <div class="next-actions"><button class="btn small next-open" data-act="view" data-id="${esc(up.id)}" aria-label="Abrir ${esc(up.description||TYPES[up.type].label)}">Abrir ›</button></div>
   </div>
-  <div class="next-count${c.running?' running':''}" data-next-count data-start="${x.start}" data-end="${x.end}" data-running="${c.running}" role="timer" aria-label="${c.running?'Em andamento, término em':'Faltam'} ${c.d} dia(s), ${c.h} hora(s) e ${c.m} minuto(s)">
-   <div class="next-count-row">${c.running?'<span class="next-live">▶ EM ANDAMENTO</span><span class="next-count-lbl">🏁 Término em</span>':'<span class="next-count-lbl">🕐 Faltam</span>'}<span class="next-count-nums">${box('d',c.d,c.d===1?'dia':'dias')}${box('h',c.h,'h')}${box('m',c.m,'min')}</span></div>
-   ${c.running?`<div class="next-prog" aria-hidden="true"><i style="width:${c.pct.toFixed(1)}%"></i></div>`:''}
-  </div>
-  ${teamRow}
  </div>`}
 function renderKpis(){
  const now=Date.now(),up=pickNextShift(state.shifts,now);
  let next;
  if(up)next=nextCardHtml(up,now);
+ /* v11.7: sem próximo plantão não há detalhe p/ expandir — sem setinha
+    falsa, Cadastrar continua visível */
  else next=`<div class="card next-card"><div class="card-head next-head"><h3>${IC('timer')}Próximo plantão</h3></div><div class="next-empty"><div><div class="next-title">Nenhum plantão previsto</div><div class="sub">Cadastre seus próximos serviços para acompanhá-los aqui.</div></div><button class="btn small" data-act="add">${IC('plus')}Cadastrar plantão</button></div></div>`;
  $('nextCard').innerHTML=next;armNextTimer();
  const sw=swapCard(),swb=$('swapCard');swb.innerHTML=sw;swb.classList.toggle('hidden',!sw);

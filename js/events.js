@@ -38,7 +38,14 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='mkdo')markToRas(id);
  else if(act==='planuse')openShiftForm(null,selectedDate,{type:'ras',start:plan.start,end:plan.end,status:'Previsto'});
  else if(act==='goalconfig')openGoalConfig();
+ else if(act==='nexttoggle')toggleNextCard(b);
  else if(act==='add')openShiftForm(null,selectedDate)});
+/* v11.7: tocar no cabeçalho/resumo do Próximo Plantão também expande/recolhe
+   (padrão summary dos cards expansíveis); botões internos (setinha, Abrir,
+   copiar local) ficam de fora p/ não alternar duas vezes nem por engano */
+$('nextCard').addEventListener('click',e=>{
+ if(e.target.closest('button,a,[data-act]'))return;
+ if(e.target.closest('.next-head,.next-summary'))toggleNextCard(document.querySelector('[data-next-toggle]'))});
 let tSearch;$('listSearch').addEventListener('input',()=>{clearTimeout(tSearch);tSearch=setTimeout(renderList,120)});
 $('listType').onchange=renderList;$('listStatus').onchange=renderList;
 $('listPeriod').onchange=()=>{$('listPeriodDates').classList.toggle('hidden',$('listPeriod').value!=='custom');renderList()};

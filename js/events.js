@@ -1,7 +1,9 @@
 'use strict';
 /* ---------- eventos ---------- */
 /* navegação pelo menu flutuante: ver js/menu.js */
-$('eyeBtn').onclick=()=>{state.settings.hideValues=!state.settings.hideValues;save();renderHeader()};
+/* v11.5: olho atualiza na hora o topo e o card Meta (inicial/RAS a Receber);
+   renderRasr não remonta formulário aberto do mesmo mês, digitação fica */
+$('eyeBtn').onclick=()=>{state.settings.hideValues=!state.settings.hideValues;save();renderHeader();if(page==='home')renderKpis();else if(page==='rasr')renderRasr()};
 $('heroStrip').addEventListener('click',()=>navigate('pay'));$('newShiftBtn').onclick=()=>openShiftForm(null,selectedDate);$('addOnDay').onclick=()=>openShiftForm(null,selectedDate);
 $('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};
 $('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};

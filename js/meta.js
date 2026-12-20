@@ -91,6 +91,18 @@ function goalPlan(d){ /* puro: quantos RAS de 6h faltam, comum ou trânsito */
   transit:transitCents>0?Math.ceil(d.missing/transitCents):null};
  const n=Math.ceil(d.missing/(GOAL_BLOCK_HOURS*60));
  return{commonCents,transitCents,common:n,transit:n}}
+/* v11.9 (Pablo): Meta de RAS expansível igual ao Próximo Plantão — setinha,
+   fechado só essencial, aberto completo; preferência local FORA do backup,
+   padrão aberto. Privacidade mascara nos dois estados (v11.5). */
+const GOAL_OPEN_KEY='gcm_goal_open_v1';
+function goalOpenPref(){try{return localStorage.getItem(GOAL_OPEN_KEY)!=='0'}catch(e){return true}}
+function toggleGoalCard(btn){
+ const card=btn&&btn.closest?btn.closest('.gw'):document.querySelector('.gw');
+ const open=!(card&&card.classList.contains('is-open'));
+ try{localStorage.setItem(GOAL_OPEN_KEY,open?'1':'0')}catch(e){}
+ const hadFocus=btn&&document.activeElement===btn;
+ renderKpis();
+ if(hadFocus){const el=document.querySelector('[data-goal-toggle]');if(el)el.focus({preventScroll:true})}}
 function goalWidget(ym){
  ym=ym||nowYM();const d=goalData(ym);if(!d.goal)return '';
  const mes=cap(ymLabel(ym).split(' ')[0]),hide=goalHide(),pct=hide?0:Math.round(d.pct*100);
@@ -104,8 +116,13 @@ function goalWidget(ym){
  const planHtml=hide?`<div class="gw-plan"><div class="gw-plan-t">Planejamento da meta</div><div class="gw-plan-sub">Para atingir ${d.money?mvGoal(d.goal):mhGoal(d.goal)}, faltam aproximadamente:</div><div class="gw-plan-grid"><div class="gw-plan-box common"><b>••• RAS comuns</b><span>${mvGoal(plan?plan.commonCents:0)} cada · •••</span></div><div class="gw-plan-box transit"><b>••• RAS trânsito</b><span>${mvGoal(plan?plan.transitCents:0)} cada · •••</span></div></div></div>`
   :d.met?`<div class="gw-plan gw-met"><b>Meta batida 🎯</b><span>${d.have>d.goal?'Você passou da meta em '+(d.money?mvGoal(d.have-d.goal):fmtGoalH(d.have-d.goal))+' só com o realizado.':'Meta alcançada só com o realizado.'}</span></div>`
   :plan?`<div class="gw-plan"><div class="gw-plan-t">Planejamento da meta</div><div class="gw-plan-sub">Para atingir ${d.money?mvGoal(d.goal):fmtGoalH(d.goal)}, faltam aproximadamente:</div><div class="gw-plan-grid"><div class="gw-plan-box common"><b>${plan.common===null?'—':plan.common+' RAS comuns'}</b><span>${mvGoal(plan.commonCents)} cada · 6h</span></div><div class="gw-plan-box transit"><b>${plan.transit===null?'—':plan.transit+' RAS trânsito'}</b><span>${mvGoal(plan.transitCents)} cada · 6h</span></div></div></div>`:'';
- return `<div class="card gw">
-  <div class="gw-head"><div class="gw-title"><span aria-hidden="true">🎯</span><div><b>Meta de RAS</b><small>${esc(mes)} · ${d.money?'Meta financeira':'Meta em horas'}</small></div></div>${chip}</div>
+ const open=goalOpenPref();
+ const mini=hide?`<div class="next-mini gw-mini"><span>🎯 Meta •••</span></div>`
+  :`<div class="next-mini gw-mini"><span><b>${pct}%</b> da meta</span><span>${d.met?'🎯 Meta batida':`faltam <b>${d.money?mvGoal(d.missing):fmtGoalH(d.missing)}</b>`}</span></div>`;
+ return `<div class="card gw ${open?'is-open':'is-closed'}">
+  <div class="gw-head gw-summary"><div class="gw-title"><span aria-hidden="true">🎯</span><div><b>Meta de RAS</b><small>${esc(mes)} · ${d.money?'Meta financeira':'Meta em horas'}</small></div></div><span class="gw-head-r">${chip}<button type="button" class="next-toggle" data-act="goaltoggle" data-goal-toggle aria-expanded="${open}" aria-controls="goalDetails" aria-label="${open?'Recolher':'Expandir'} Meta de RAS" title="${open?'Recolher':'Expandir'}"><span class="next-chev" aria-hidden="true">›</span></button></span></div>
+  ${open?'':mini}
+  <div class="gw-details" id="goalDetails"${open?'':' hidden'}>
   <div class="gw-main">${ring(hide?0:d.pct,!hide&&d.met?'var(--ok)':'var(--ras)',hide?'•••':pct+'%',hide?'da meta oculta':'da meta')}
    <div class="gw-goal"><span class="gw-goal-l">Meta do mês</span><b class="gw-goal-v">${goalBig}</b>
    <div class="gw-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${hide?'Progresso da meta oculto':'Progresso da meta pelo realizado'}"><i class="gw-bar-done${d.met?' met':''}" style="width:${pct}%"></i><i class="gw-bar-plan" style="width:${hide?0:Math.round(d.pctPlanned*100)}%"></i></div>
@@ -117,6 +134,7 @@ function goalWidget(ym){
    <div class="gw-chip total"><span>Total previsto</span><b>${totalTxt}</b></div></div>
   ${planHtml}
   <div class="gw-foot"><span>ⓘ Cada RAS tem duração inicial de 6 horas.</span><button type="button" class="gw-cfg" data-act="goalconfig">⚙️ Configurações</button></div>
+  </div>
  </div>`}
 /* checklist de configurações no TOPO do card aberto (v8.6, pedido do Pablo):
    "Valer só para este mês" + "Não quero meta" agrupados, padrão das Configurações */

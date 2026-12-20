@@ -65,6 +65,6 @@ function saveShift(e,getType,close){e.preventDefault();
  toast(wasEdit?'Plantão atualizado.':news.length>1?`${news.length} plantões cadastrados.`:'Plantão cadastrado.')}
 
 /* ---------- ações ---------- */
-function deleteShift(id){const i=state.shifts.findIndex(x=>x.id===id);if(i<0)return;const s=state.shifts[i];state.shifts=state.shifts.filter(x=>x.id!==id);if(save()){renderAll();toast('Plantão excluído.','Desfazer',()=>{state.shifts.push(s);save();renderAll();toast('Exclusão desfeita.')})}else state.shifts.splice(i,0,s)}
+function deleteShift(id){const i=state.shifts.findIndex(x=>x.id===id);if(i<0)return;const s=state.shifts[i];if(!confirm(`Excluir “${s.description||TYPES[s.type].label}” de ${fmtDate(s.date)} (${s.start}–${s.end})?`))return;state.shifts=state.shifts.filter(x=>x.id!==id);if(save()){renderAll();toast('Plantão excluído.','Desfazer',()=>{state.shifts.push(s);save();renderAll();toast('Exclusão desfeita.')})}else state.shifts.splice(i,0,s)}
 function setStatus(id,status){const s=state.shifts.find(x=>x.id===id);if(!s)return;const old=s.status;s.status=status;if(save()){renderAll();toast(`Marcado como ${status.toLowerCase()}.`,'Desfazer',()=>{s.status=old;save();renderAll()})}}
 

@@ -39,6 +39,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='planuse')openShiftForm(null,selectedDate,{type:'ras',start:plan.start,end:plan.end,status:'Previsto'});
  else if(act==='goalconfig')openGoalConfig();
  else if(act==='nexttoggle')toggleNextCard(b);
+ else if(act==='goaltoggle')toggleGoalCard(b);
  else if(act==='add')openShiftForm(null,selectedDate)});
 /* v11.7: tocar no cabeçalho/resumo do Próximo Plantão também expande/recolhe
    (padrão summary dos cards expansíveis); botões internos (setinha, Abrir,
@@ -70,3 +71,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
    stateLoaded ligado em finally — exceção de render não trava Configurações/Tema/push na sessão. */
 loadState().catch(()=>{}).then(()=>{try{renderAll()}catch(e){console.error('renderAll:',e)}finally{stateLoaded=true}
  if(page==='settings')enterSettings();openDay(new URLSearchParams(location.search).get('dia'));pushStart()});
+
+/* v11.9: tocar no cabeçalho da Meta também expande/recolhe (padrão summary) */
+$('goalCard').addEventListener('click',e=>{
+ if(e.target.closest('button,a,[data-act]'))return;
+ if(e.target.closest('.gw-summary'))toggleGoalCard(document.querySelector('[data-goal-toggle]'))});

@@ -41,9 +41,37 @@ function hbars(rows,empty){if(!rows.length||rows.every(r=>!r.v))return `<div cla
 /* selo do RAS compulsório (v8.5): estrela na cor do antigo RAS Especial */
 const compBadge=s=>isCompulsorio(s)?'<span class="badge b-compulsorio">'+IC('star')+'Compulsório</span>':'';
 function shiftCard(s,showDate){
+ /* v11.9 (Pablo): dia organizado como o Próximo Plantão — título sem selo
+    repetido, caixinhas Horário/Duração/Local, equipe rotulada, ações
+    agrupadas (Abrir leitura/Editar principais, secundárias discretas,
+    Excluir separado c/ confirmação em deleteShift). Vale p/ Hoje e lista. */
  const x=shiftInterval(s),t=s.type,ceded=isCededShift(s),swapped=isSwapShift(s),dim=(s.status==='Cancelado'||s.status==='Não realizado'||ceded)?' dim':'';
  const statusCls=s.status==='Não realizado'?'s-NR':'s-'+s.status;
- return `<div class="shift t-${t}${dim}${swapped?' swap-shift':''}${ceded?' swap-ceded':''}"><div class="s-main"><div class="s-time"><b>${s.start}</b><span>${s.end}${s.end<=s.start?'<sup class="nd">+1</sup>':''}</span></div><div class="s-body"><div class="s-title">${esc(s.description||TYPES[t].label)}<span class="badge t-${t}">${TYPES[t].svg}${TYPES[t].label}</span>${compBadge(s)}${s.transito&&t==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':''}${swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:''}<span class="badge ${statusCls}">${esc(s.status)}</span></div><div class="s-meta">${showDate?fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})+' · ':''}${fmtH(x.minutes)}${x.end-x.start>0&&new Date(x.end).getDate()!==new Date(x.start).getDate()?' · termina no dia seguinte':''} · <span class="loc">${esc(s.location||'Local não informado')}</span>${copyBtn(s.location)}</div>${rasLine(s)}${gcmChips(s.team,s.owner)}${noteBlock(s)}</div></div><div class="s-actions">${swapped&&!s.swapReturned?`<button class="btn small ok" data-act="swapreturn" data-id="${esc(s.id)}">✓ Marcar devolvida</button>`:''}${s.status==='Previsto'&&!ceded?`<button class="btn small ok" data-act="done" data-id="${esc(s.id)}">✓ Realizado</button>`:''}${s.status==='Previsto'&&!ceded&&x.end>Date.now()?`<button class="btn small" data-act="ics" data-id="${esc(s.id)}">${IC('alarm')}Exportar .ics</button>`:''}${!ceded&&cleanTeam(s.team).length?`<button class="btn small" data-act="crew" data-id="${esc(s.id)}">👥 Guarnição</button>`:''}${moduleOn('tro')&&!isAvulso(s)&&!ceded?`<button class="btn small" data-act="tro" data-id="${esc(s.id)}">📝 Anotar ocorrência</button>`:''}<button class="btn small" data-act="edit" data-id="${esc(s.id)}">Editar</button><button class="btn small" data-act="dup" data-id="${esc(s.id)}">Duplicar</button><button class="btn small danger" data-act="del" data-id="${esc(s.id)}">Excluir</button></div></div>`}
+ const typeBadge=titleSaysType(s.description,t)?'':`<span class="badge t-${t}">${TYPES[t].svg}${TYPES[t].label}</span>`;
+ const badges=typeBadge+compBadge(s)+(s.transito&&t==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':'')+(swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:'')+`<span class="badge ${statusCls}">${esc(s.status)}</span>`;
+ const overnight=new Date(x.end-1).getDate()!==parseDate(s.date).getDate();
+ const team=cleanTeam(s.team);
+ const secondary=[swapped&&!s.swapReturned?`<button class="btn small ok" data-act="swapreturn" data-id="${esc(s.id)}">✓ Marcar devolvida</button>`:'',
+  s.status==='Previsto'&&!ceded?`<button class="btn small ok" data-act="done" data-id="${esc(s.id)}">✓ Realizado</button>`:'',
+  s.status==='Previsto'&&!ceded&&x.end>Date.now()?`<button class="btn small" data-act="ics" data-id="${esc(s.id)}">${IC('alarm')}Exportar .ics</button>`:'',
+  !ceded&&team.length?`<button class="btn small" data-act="crew" data-id="${esc(s.id)}">👥 Guarnição</button>`:'',
+  moduleOn('tro')&&!isAvulso(s)&&!ceded?`<button class="btn small" data-act="tro" data-id="${esc(s.id)}">📝 Anotar ocorrência</button>`:'',
+  `<button class="btn small" data-act="dup" data-id="${esc(s.id)}">Duplicar</button>`].filter(Boolean).join('');
+ return `<div class="shift t-${t}${dim}${swapped?' swap-shift':''}${ceded?' swap-ceded':''}">
+  <div class="s-head"><div class="s-title">${esc(s.description||TYPES[t].label)}</div><div class="next-badges">${badges}</div></div>
+  ${showDate?`<div class="s-meta">${fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}</div>`:''}
+  <div class="next-boxes">
+   <div class="next-box"><span>Horário</span><b>${esc(s.start)}–${esc(s.end)}${overnight?'<small> · dia seguinte</small>':''}</b></div>
+   <div class="next-box"><span>Duração</span><b>${fmtH(x.minutes)}</b></div>
+   <div class="next-box next-box-loc"><span>Local</span><b>${s.location?`<span class="loc">${esc(s.location)}</span>${copyBtn(s.location)}`:'<span class="next-noloc">Não informado</span>'}</b></div>
+  </div>
+  ${rasLine(s)}
+  ${team.length?`<div class="next-team"><span class="next-team-lbl">👥 Equipe</span>${gcmChips(s.team,s.owner)}</div>`:''}
+  ${noteBlock(s)}
+  <div class="s-main-actions"><button class="btn small primary" data-act="view" data-id="${esc(s.id)}">Abrir leitura</button><button class="btn small" data-act="edit" data-id="${esc(s.id)}">Editar</button></div>
+  ${secondary?`<div class="s-actions s-secondary">${secondary}</div>`:''}
+  <div class="s-danger"><button class="btn small danger ghost" data-act="del" data-id="${esc(s.id)}">Excluir</button></div>
+ </div>`}
 
 
 /* ---------- pop-up de leitura do plantão (v10.7, pedido do Pablo) ----------

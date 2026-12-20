@@ -571,3 +571,17 @@ Pablo aprovou o card Próximo Plantão da v10 e pediu o mesmo tratamento no bann
 - Preservados: avatar tocável → Configurações > Perfil, shine, saudação ROMU/PMU, olho de privacidade, faixa oculta sem Vencimentos, 5 temas legíveis.
 - Testes: check, puros (asserção v9.4 da borda grossa invertida + asserção nova da padronização), backup completos; `node --check`; servidor local 200. **Sem aparelho real** — Pablo valida no celular.
 - Roteiro: rodapé 10.1 → inicial: banner na mesma moldura dos cards e mais baixo → faixa integrada, Vencimentos › abre Vencimentos → tocar no avatar abre o Perfil → 5 temas (Branco texto escuro) → ocultar Vencimentos nas funções: faixa some e o card fecha limpo.
+
+## v10.2 — Anotações do Pablo: Perfil concentrado, sem logo (19/12/2026)
+
+Pablo mandou print anotado (21:01) com 6 pedidos. Versão **10.2**, `?v=86`, cache `plantoes-gcm-v86`. Backup/cálculos intocados; avatar continua no backup e tema salvo como hoje.
+
+- **Avatar maior e borda do tema**: avatar do banner 56→68px no celular (72px desktop), borda 3px sólida `var(--gold)` (acento de cada tema); banner um pouco mais alto (92/96px). Shine preservado.
+- **Logo do topo removido**: sai o emblema à esquerda de "Plantões GCM / Campos dos Goytacazes" para não competir com o avatar (`paintEmblem` agora só pinta o splash).
+- **Botão Tema vira Perfil**: nova página **Perfil** concentrando todas as customizações — nome de guerra, galeria de avatares e seletor de tema (card Aparência). Cards Perfil/Aparência saíram das Configurações (restante intacto) e o popup Tema foi removido (`openThemePicker`/`themeBtn` fora; `setTheme` segue fonte única). Botão Perfil do topo e toque no avatar do banner abrem a mesma página; **Voltar** retorna à página anterior (inicial no uso normal). Onboarding aponta para Perfil.
+- **Sem contagem de equipe**: sai o chip "N na equipe" do Próximo Plantão; ficam só os chips dos membros. Sem equipe, nenhuma linha (sai também o "Só você").
+- **Bloco de data mais largo**: 48→58px, dia 26px.
+- **Subtítulo do banner só com a data por extenso** ("Sábado, 19 de dezembro de 2026"; cidade já aparece no topo), véu do painel reforçado (90%→28%) e subtítulo mais forte (13px/600) para ler nos 5 temas.
+- Preservados: shine, saudação ROMU/PMU, olho de privacidade, faixa de previsão, contador ao vivo, 5 temas.
+- Testes: check verde (?v=86 42×/42×, cache coerente, 186 ids), puros **136/136** (asserção v10.2 nova + v9.5/v10/v10.1 atualizadas), backup **83/83**, `node --check` em todos JS+sw, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+- Roteiro: rodapé 10.2 → topo sem logo, botão Perfil → Perfil: nome/avatar/tema em um lugar, Voltar à inicial → tocar no avatar abre o mesmo Perfil → Configurações sem Perfil/Aparência → banner: avatar maior, data por extenso legível nos 5 temas → Próximo Plantão: data mais larga, equipe sem contagem.

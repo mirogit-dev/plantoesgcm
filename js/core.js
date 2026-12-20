@@ -1,8 +1,20 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',avatar:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='10.9';
+const SCHEMA_VERSION=2,APP_VERSION='11';
 const MIN=60000,H=3600000,DAY=86400000;
+/* atualização do PWA (v11): decisão pura/testável do recarregar automático.
+   - primeira instalação (sem controller anterior): nunca recarrega;
+   - modal/formulário em edição (busy): adia e avisa (toast tocável);
+   - anti-loop: não recarrega de novo nos 60s seguintes a uma recarga por update;
+   - checagem ativa (reg.update) no máximo a cada 5 min ao voltar p/ o app. */
+const SW_UPDATE_CHECK_MS=5*MIN,SW_RELOAD_GUARD_MS=MIN;
+function swUpdateCheckDue(last,now){return !last||now-last>=SW_UPDATE_CHECK_MS}
+function swReloadDecision(o){
+ if(!o||!o.hadController)return 'ignore';
+ if(o.busy)return 'defer';
+ if(o.lastReloadAt&&o.now-o.lastReloadAt<SW_RELOAD_GUARD_MS)return 'defer';
+ return 'reload'}
 /* Tipos de cadastro (v8.5): Plantão Normal, RAS, Curso e Outros. O antigo tipo
    'especial' (RAS Especial) virou o marcador booleano `compulsorio` do RAS —
    ver migrateShiftType abaixo. settings.includeSpecial é legado ignorado desde

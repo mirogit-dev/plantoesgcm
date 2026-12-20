@@ -2,7 +2,7 @@
 /* ---------- compartilhar disponibilidade (WhatsApp, só celular) ---------- */
 const IS_PHONE=(()=>{try{return matchMedia('(hover: none) and (pointer: coarse)').matches&&Math.min(screen.width,screen.height)<=600}catch(e){return false}})();
 const sh={p:'week',s:'',e:''};let shText='';
-const shareBtn=()=>IS_PHONE?'<button class="btn small" data-act="share">💬 WhatsApp</button>':'';
+const shareBtn=()=>IS_PHONE?`<button class="btn small" data-act="share">${IMGIC('whatsapp')}WhatsApp</button>`:'';
 function sharePeriod(){const n=new Date();n.setHours(0,0,0,0);let a,b,title;const dm=d=>fmtDate(isoDate(d),{day:'2-digit',month:'2-digit'}),last=b=>{const l=new Date(b);l.setDate(l.getDate()-1);return l};
  if(sh.p==='week'||sh.p==='nextweek'){a=startOfWeek(n);if(sh.p==='nextweek')a.setDate(a.getDate()+7);b=new Date(a);b.setDate(b.getDate()+7);title=`Semana de ${dm(a)} a ${dm(last(b))}`}
  else if(sh.p==='month'||sh.p==='nextmonth'){const k=sh.p==='month'?0:1;a=new Date(n.getFullYear(),n.getMonth()+k,1);b=new Date(n.getFullYear(),n.getMonth()+k+1,1);title=cap(a.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}
@@ -29,12 +29,12 @@ function shRender(){const r=buildShareText(),pv=$('shPrev'),go=$('shGo');$('shCu
  document.querySelectorAll('#shSeg .seg-btn').forEach(b=>b.classList.toggle('on',b.dataset.p===sh.p));
  if(r.err){pv.textContent=r.err;go.disabled=true;shText=''}else{pv.textContent=r.text;go.disabled=false;shText=r.text}}
 function openShareDialog(){
- const close=openModal(`<div class="modal-head"><h2>💬 WhatsApp — compartilhar agenda</h2><button class="icon-btn" id="shClose" aria-label="Fechar">×</button></div>
+ const close=openModal(`<div class="modal-head"><h2>${IMGIC('whatsapp')}WhatsApp — compartilhar agenda</h2><button class="icon-btn" id="shClose" aria-label="Fechar">×</button></div>
  <div class="hint" style="margin-bottom:12px">Envia só a <b>disponibilidade</b> (livre, parcial ou ocupado), sem tipo de serviço, local ou observações. Considera os dias a partir de hoje.</div>
  <div class="seg" id="shSeg" role="radiogroup" aria-label="Período">${[['week','Esta semana'],['nextweek','Próxima semana'],['month','Este mês'],['nextmonth','Próximo mês'],['custom','Personalizado']].map(([k,l])=>`<button type="button" class="seg-btn" data-p="${k}">${l}</button>`).join('')}</div>
  <div class="form-layout hidden" id="shCustom" style="margin-top:12px"><div class="form-group"><label for="shStart">De</label><input id="shStart" type="date"></div><div class="form-group"><label for="shEnd">Até</label><input id="shEnd" type="date"></div></div>
  <div style="margin-top:14px"><div class="lbl" style="font-weight:650;font-size:13px;margin-bottom:6px">Prévia da mensagem</div><pre class="share-prev" id="shPrev"></pre></div>
- <div class="form-actions"><button class="btn primary" id="shGo">💬 Enviar pelo WhatsApp</button><button class="btn" id="shCancel">Cancelar</button></div>`);
+ <div class="form-actions"><button class="btn primary" id="shGo">${IMGIC('whatsapp')}Enviar pelo WhatsApp</button><button class="btn" id="shCancel">Cancelar</button></div>`);
  $('shStart').value=sh.s;$('shEnd').value=sh.e;
  $('shSeg').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){sh.p=b.dataset.p;shRender()}});
  $('shStart').addEventListener('input',()=>{sh.s=$('shStart').value;shRender()});$('shEnd').addEventListener('input',()=>{sh.e=$('shEnd').value;shRender()});

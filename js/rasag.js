@@ -10,11 +10,11 @@ const agOn=ds=>getAg().filter(m=>m.date===ds).sort((a,b)=>a.time<b.time?-1:1);
 const agMs=m=>{const [y,mo,d]=m.date.split('-').map(Number),[h,mi]=m.time.split(':').map(Number);return new Date(y,mo-1,d,h,mi).getTime()};
 const agAlarm=m=>fmtTime(agMs(m)-AG_LEAD*MIN);
 function agCard(m){const past=agMs(m)<=Date.now();
- return `<div class="ag-card"><div class="ag-h">${IC('agras')}<b>Marcação de RAS</b><span class="badge">${m.time}</span>${past?'<span class="badge warn">passou</span>':''}</div><div class="ag-s">Alarme às ${agAlarm(m)} (${AG_LEAD} min antes).</div><div class="hint">É só um lembrete: não é plantão e não entra em horas, estatísticas nem intervalos.</div><div class="s-actions">${past?'':`<button class="btn small" data-act="agics" data-id="${esc(m.id)}">Enviar ao app de alarmes</button>`}<button class="btn small" data-act="agedit" data-id="${esc(m.id)}">Editar</button><button class="btn small danger" data-act="agdel" data-id="${esc(m.id)}">Remover</button></div></div>`}
+ return `<div class="ag-card"><div class="ag-h">${IMGIC('marcacao-ras')}<b>Marcação de RAS</b><span class="badge">${m.time}</span>${past?'<span class="badge warn">passou</span>':''}</div><div class="ag-s">Alarme às ${agAlarm(m)} (${AG_LEAD} min antes).</div><div class="hint">É só um lembrete: não é plantão e não entra em horas, estatísticas nem intervalos.</div><div class="s-actions">${past?'':`<button class="btn small" data-act="agics" data-id="${esc(m.id)}">Enviar ao app de alarmes</button>`}<button class="btn small" data-act="agedit" data-id="${esc(m.id)}">Editar</button><button class="btn small danger" data-act="agdel" data-id="${esc(m.id)}">Remover</button></div></div>`}
 function openAgDialog(ds,id){
  const ex=id?getAg().find(m=>m.id===id):null;
  const d0=ex||{date:ds||isoDate(new Date()),time:'08:00'};
- const close=openModal(`<div class="modal-head"><h2>⏰ Marcação de RAS</h2><button class="icon-btn" id="agClose" aria-label="Fechar">×</button></div>
+ const close=openModal(`<div class="modal-head"><h2>${IMGIC('marcacao-ras')}Marcação de RAS</h2><button class="icon-btn" id="agClose" aria-label="Fechar">×</button></div>
  <div class="hint" style="margin-bottom:12px">Marque o dia e a hora em que você vai entrar no sistema para marcar seus dias de RAS. Ao enviar ao app de alarmes, ele toca ${AG_LEAD} minutos antes.</div>
  <div class="form-layout"><div class="form-group"><label for="agDate">Dia</label><input id="agDate" type="date"></div><div class="form-group"><label for="agTime">Horário</label><input id="agTime" type="time"></div>
  <div class="form-group full"><div class="hint" id="agInfo" aria-live="polite"></div></div></div>

@@ -436,20 +436,22 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .top-actions{display:flex;gap:8px;flex:none}
 /* v10.1: banner padronizado com os demais cards (Pablo: 'não se comunica com os demais'):
    a moldura é o próprio .card (borda fina --line, raio --r, sombra padrão, fundo panel do
-   brand.css) sem padding e com overflow hidden recortando banner+faixa; dourado só no
-   anel do avatar/detalhes, sem a borda grossa de 3px da v9.4 */
+   brand.css) sem padding e com overflow hidden recortando banner+faixa.
+   v10.4 (Pablo, print 21:13): avatar ainda maior (86px celular/92px desktop, banner
+   acompanha) e borda no mesmo tom/espessura dos cards (1px var(--line), sombra padrão
+   --shadow) — sem o anel dourado que desconectava do restante; shine e toque preservados */
 .home-hero{display:grid;gap:0;margin-bottom:14px;padding:0;overflow:hidden}
 /* v9.2 — banner do tema (img/temas/banner-<tema>.webp, arte do ChatGPT): véu escuro à
    esquerda p/ saudação ler, desenho à direita; se a imagem faltar, gradiente da marca segura */
 /* véu da cor do painel (mais discreto que o preto da v9.2): a arte do tema aparece à
    direita e some atrás da saudação; no Branco o painel é branco e o texto fica escuro */
-.hero-banner{position:relative;display:flex;align-items:center;gap:12px;min-height:96px;padding:14px 16px;color:var(--text);overflow:hidden;background-color:var(--panel);background-image:linear-gradient(100deg,color-mix(in srgb,var(--panel) 90%,transparent) 0%,color-mix(in srgb,var(--panel) 68%,transparent) 55%,color-mix(in srgb,var(--panel) 28%,transparent) 86%),var(--banner-tema),var(--grad-brand);background-size:auto,cover,auto;background-position:center,center,center;background-repeat:no-repeat}
+.hero-banner{position:relative;display:flex;align-items:center;gap:12px;min-height:120px;padding:14px 16px;color:var(--text);overflow:hidden;background-color:var(--panel);background-image:linear-gradient(100deg,color-mix(in srgb,var(--panel) 90%,transparent) 0%,color-mix(in srgb,var(--panel) 68%,transparent) 55%,color-mix(in srgb,var(--panel) 28%,transparent) 86%),var(--banner-tema),var(--grad-brand);background-size:auto,cover,auto;background-position:center,center,center;background-repeat:no-repeat}
 [data-theme="branco"] .hero-banner{color:var(--text)}
 [data-theme="branco"] .hero-greet h1{color:var(--text);-webkit-text-fill-color:var(--text);text-shadow:0 1px 10px #ffffffb3}
 [data-theme="branco"] .hero-sub{color:color-mix(in srgb,var(--text) 75%,transparent)}
-[data-theme="branco"] .hero-photo{background:#ffffff8c;box-shadow:0 4px 12px #20304a1f}
+[data-theme="branco"] .hero-photo{background:#ffffff8c;box-shadow:var(--shadow)}
 button.hero-photo{padding:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button.hero-photo:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button.hero-photo:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 button.hero-photo:active{transform:scale(.97)}
 /* v9.7: reflexo varrendo o avatar do banner (o shine que era do logo, pedido do Pablo):
    faixa de luz inclinada recortada pelo quadrado arredondado (overflow:hidden da caixa),
@@ -457,9 +459,9 @@ button.hero-photo:active{transform:scale(.97)}
    últimos 30% do ciclo), sem bloquear o toque; vale p/ avatar escolhido e emblema padrão */
 button.hero-photo{position:relative}
 button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,#ffffff40 38%,color-mix(in srgb,var(--gold-soft,#ffe08a) 55%,#ffffff) 50%,#ffffff40 62%,transparent 100%);opacity:.55;transform:translateX(-140%) skewX(-18deg);animation:shine 5.5s ease-in-out infinite}
-.hero-photo{width:72px;height:72px;flex:none;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,#fff 14%,transparent);border:3px solid var(--gold);box-shadow:0 4px 12px #0004;overflow:hidden}
+.hero-photo{width:92px;height:92px;flex:none;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,#fff 14%,transparent);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
 .hero-photo>*{grid-area:1/1;min-width:0;min-height:0}
-.hero-photo .hero-shield{font-size:28px;line-height:1}
+.hero-photo .hero-shield{font-size:36px;line-height:1}
 .hero-photo img{width:100%;height:100%;display:block}
 .hero-photo .hero-emblem-img{object-fit:contain;padding:5px;box-sizing:border-box;filter:drop-shadow(0 4px 10px #0006)}
 .hero-greet{min-width:0;flex:1}
@@ -479,10 +481,10 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .home-hero:has(.hero-strip.hidden) .hero-note{padding-top:10px}
 .hero-note:empty{display:none}
 .profile-photo-row{display:flex;gap:14px;align-items:flex-start}
-.profile-photo-prev{width:64px;height:64px;background:var(--panel2);border-color:var(--gold);box-shadow:none}
+.profile-photo-prev{width:80px;height:80px;background:var(--panel2);border:1px solid var(--line);box-shadow:var(--shadow)}
 .profile-photo-txt{display:grid;gap:8px;min-width:0;flex:1}
 .profile-photo-txt .form-actions{margin:0;flex-wrap:wrap}
-@media(max-width:420px){.hero-banner{min-height:92px;padding:12px 14px;gap:12px}.hero-photo{width:68px;height:68px;border-radius:14px}.hero-greet h1{font-size:clamp(18px,5.2vw,21px)}.hero-sub{font-size:12px}.hero-strip{padding:9px 14px;gap:10px}.hero-prev b{font-size:17px}.hero-note{padding:0 14px 11px}}
+@media(max-width:420px){.hero-banner{min-height:110px;padding:12px 14px;gap:12px}.hero-photo{width:86px;height:86px;border-radius:var(--r)}.hero-greet h1{font-size:clamp(18px,5.2vw,21px)}.hero-sub{font-size:12px}.hero-strip{padding:9px 14px;gap:10px}.hero-prev b{font-size:17px}.hero-note{padding:0 14px 11px}}
 /* v9 — barra da meta: realizado (principal) + previsto (segmento claro) */
 .gw-bar{display:flex}
 .gw-bar i{border-radius:0}
@@ -490,8 +492,8 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .gw-bar .gw-bar-done.met{background:var(--ok)}
 .gw-bar .gw-bar-plan{background:color-mix(in srgb,var(--ras) 38%,transparent)}
 .gw-cover{font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--ras) 10%,var(--panel));border:1px dashed color-mix(in srgb,var(--ras) 45%,var(--line));border-radius:10px;padding:7px 10px}
-/* v9.3 galeria de avatares (Configurações > Perfil) + efeito no avatar do banner */
-.hero-photo.has-avatar{box-shadow:0 4px 12px #0004,0 0 0 2px color-mix(in srgb,var(--gold) 45%,transparent),0 0 12px color-mix(in srgb,var(--gold) 28%,transparent)}
+/* v9.3 galeria de avatares (hoje página Perfil); avatar do banner sem anel dourado (v10.4) */
+.hero-photo.has-avatar{box-shadow:var(--shadow)}
 .hero-photo .hero-avatar-img{object-fit:cover;object-position:center}
 .avatar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:14px}
 .avatar-group{grid-column:1/-1;font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-top:6px}

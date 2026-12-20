@@ -42,9 +42,11 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
 .kpi .value{font-family:var(--font-display);font-size:34px;font-weight:700;line-height:1.1;letter-spacing:0;margin-top:4px}
 .kpi .sub{font-size:12px;color:var(--muted);margin-top:2px}
 .next-title{font-size:16px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
-/* card Próximo Plantão (v10 compacto/padronizado): usa o .card (padding 16,
-   raio --r) e o .card-head (ícone+título 15px) dos cards vizinhos da inicial
-   (Calendário/Meta/Alertas) — sem faixa de marca, sem caixinhas gigantes */
+/* card Próximo Plantão (v10 compacto/padronizado; v11.6 reorganizado no
+   padrão do Meta de RAS): usa o .card (padding 16, raio --r) e o .card-head
+   (ícone+título 15px) dos vizinhos — data+título limpo, caixinhas alinhadas
+   Horário/Duração/Local como os .gw-chip do Meta, contagem em faixa própria
+   e equipe rotulada; sem faixa de marca nem informação solta/repetida */
 .next-head{margin-bottom:10px}
 .next-head .i{color:var(--accent)}
 .next-body{display:flex;gap:11px;align-items:center}
@@ -52,24 +54,35 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
 .next-wd{display:block;padding:3px 0;background:var(--accent);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.07em}
 .next-date b{display:block;font-family:var(--font-display);font-size:26px;line-height:1.05;padding-top:2px;font-variant-numeric:tabular-nums}
 .next-mon{display:block;padding-bottom:3px;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.07em}
-.next-info{flex:1;min-width:0}
-.next-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
-.next-when{margin-top:3px;font-size:13.5px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
-.next-loc{color:var(--muted);font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}
+.next-info{flex:1;min-width:0;display:grid;gap:5px;justify-items:start}
+.next-badges{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
+.next-boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.next-box{border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0;background:var(--panel2)}
+.next-box>span{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.next-box b{display:block;margin-top:3px;font-size:15px;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.next-box b small{font-size:11.5px;font-weight:650;color:var(--muted)}
+.next-box-loc b{display:flex;align-items:flex-start;gap:4px}
+.next-box-loc .loc{min-width:0;overflow-wrap:anywhere}
+.next-box-loc .cp-btn{flex:none;margin:-3px -4px 0 0}
+.next-noloc{color:var(--muted);font-weight:650;font-size:13px}
 .next-open{flex:none}
-.next-count{margin-top:10px}
-.next-count-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
-.next-count-lbl{font-weight:700;color:var(--muted);font-size:13px;margin-right:2px}
+.next-count{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--panel2)}
+.next-count.running{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 8%,var(--panel))}
+.next-count-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 8px}
+.next-count-lbl{font-weight:700;color:var(--muted);font-size:13px}
+.next-count-nums{display:inline-flex;flex-wrap:wrap;gap:5px}
 .next-live{padding:2px 9px;border-radius:99px;background:var(--ok);color:#fff;font-size:11px;font-weight:850;letter-spacing:.04em;white-space:nowrap}
-.next-chip{display:inline-flex;align-items:baseline;gap:3px;padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+.next-chip{display:inline-flex;align-items:baseline;gap:3px;padding:3px 9px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
 .next-chip b{color:var(--text);font-size:14px;font-weight:800}
 .next-count.running .next-chip{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
 .next-prog{height:5px;margin-top:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .next-prog>i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .6s ease}
-.next-team{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:9px}
+.next-team{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+.next-team-lbl{font-size:12px;font-weight:700;color:var(--muted)}
 .next-team .gcm-list{margin-top:0}
 .next-empty{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .next-empty .sub{color:var(--muted);font-size:13.5px}
+@media(max-width:420px){.next-box{padding:8px}.next-box b{font-size:13.5px}}
 @media(prefers-reduced-motion:reduce){.next-prog>i{transition:none}}
 .pill{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);font-size:12px;font-weight:700}
 .home-next{margin-bottom:14px}.kpi-ring{display:flex;align-items:center;gap:12px}

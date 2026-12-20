@@ -19,18 +19,18 @@ function renderRasr(){
  /* resumo financeiro: total em destaque, realizado verde × previsto roxo lado
     a lado com a quantidade, previsão de pagamento secundária (sem repetir o
     mês nos títulos internos — ele já está no seletor) */
- $('rasHero').innerHTML=`<div class="label">Total a receber</div><div class="pay-big">${rrMv(S.cents)}</div><div class="pay-sub"><span>Realizado + previsto</span><span class="pill rr-pill">${tag}</span></div>
- <div class="rr-tiles"><div class="rr-tile done"><div class="label">Realizado</div><div class="rr-v">${rrMv(S.d.cents)}</div><div class="sub">${S.d.count} RAS</div></div><div class="rr-tile plan"><div class="label">Previsto</div><div class="rr-v">${rrMv(S.p.cents)}</div><div class="sub">${S.p.count} RAS</div></div></div>
- <div class="rr-pay">Previsão de pagamento: contracheque de <b>${ymLabel(addMonths(ym,1))}</b>${S.p.count?' · o previsto só entra se for realizado':''}.</div>`;
+ $('rasHero').innerHTML=`<div class="label">${IMGIC('total')}Total a receber</div><div class="pay-big">${rrMv(S.cents)}</div><div class="pay-sub"><span>Realizado + previsto</span><span class="pill rr-pill">${tag}</span></div>
+ <div class="rr-tiles"><div class="rr-tile done"><div class="label">${IMGIC('realizado')}Realizado</div><div class="rr-v">${rrMv(S.d.cents)}</div><div class="sub">${S.d.count} RAS</div></div><div class="rr-tile plan"><div class="label">${IMGIC('previsto')}Previsto</div><div class="rr-v">${rrMv(S.p.cents)}</div><div class="sub">${S.p.count} RAS</div></div></div>
+ <div class="rr-pay">${IMGIC('pagamento')}Previsão de pagamento: contracheque de <b>${ymLabel(addMonths(ym,1))}</b>${S.p.count?' · o previsto só entra se for realizado':''}.</div>`;
  /* resumo consolidado (substitui o card de horas fragmentado): grade
     RAS · Horas · Valor/hora, linha realizado/previsto e os recortes
     Compulsórios e Trânsito com quantidade, horas, valor e contexto */
  const avgH=S.minutes?Math.round(S.cents/(S.minutes/60)):0;
- const split=(cls,l,b)=>`<div class="rr-split-row ${cls}"><span class="rr-dot" aria-hidden="true"></span><span class="rr-split-l">${l}</span><span>${b.count} RAS</span><strong>${fmtH(b.minutes)}</strong></div>`;
+ const split=(cls,ico,l,b)=>`<div class="rr-split-row ${cls}">${IMGIC(ico)}<span class="rr-split-l">${l}</span><span>${b.count} RAS</span><strong>${fmtH(b.minutes)}</strong></div>`;
  const cut=(ico,l,ctx,n,mins,cents)=>`<div class="rr-cut"><div class="rr-cut-l"><b>${ico}${l}</b><small>${ctx}</small></div><div class="rr-cut-v"><span>${n} RAS · ${fmtH(mins)}</span><strong>${rrMv(cents)}</strong></div></div>`;
  $('rasHours').innerHTML=`<div class="label">Resumo</div>
- <div class="rr-grid"><div class="rr-g"><span>RAS</span><b>${S.count}</b></div><div class="rr-g"><span>Horas</span><b>${fmtH(S.minutes)}</b></div><div class="rr-g"><span>Valor/hora</span><b>${S.minutes?'≈ '+rrMv(avgH):'—'}</b></div></div>
- <div class="rr-split">${split('done','Realizado',S.d)}${split('plan','Previsto',S.p)}</div>
+ <div class="rr-grid"><div class="rr-g"><span>${IMGIC('ras')}RAS</span><b>${S.count}</b></div><div class="rr-g"><span>${IMGIC('horas')}Horas</span><b>${fmtH(S.minutes)}</b></div><div class="rr-g"><span>${IMGIC('valor')}Valor/hora</span><b>${S.minutes?'≈ '+rrMv(avgH):'—'}</b></div></div>
+ <div class="rr-split">${split('done','realizado','Realizado',S.d)}${split('plan','previsto','Previsto',S.p)}</div>
  <div class="rr-cuts">${cut(IMGIC('compulsorio'),'Compulsórios',S.cCount?`${S.cCount} de ${S.count} RAS do mês`:'nenhum neste mês',S.cCount,S.cMinutes,S.cCents)}${cut(IMGIC('transito'),'Trânsito',S.tCount?'taxa por hora maior':'nenhum neste mês',S.tCount,S.tMinutes,S.tCents)}</div>
  ${(S.cCount&&S.tCount)?'<div class="hint rr-overlap">Um RAS pode ser compulsório e de trânsito ao mesmo tempo: os recortes se sobrepõem e não somam o total.</div>':''}`;
  $('sumGoalRas').textContent=goalSummary(ym);
@@ -49,7 +49,7 @@ function renderRasr(){
  const A=rasStats(addMonths(ym,-1)),B=S,C=rasStats(addMonths(ym,1)),cols=[A,B,C];
  const row=(l,f)=>`<div class="rr-c-row"><span class="rr-c-l">${l}</span>${cols.map((c,i)=>`<span class="${i===1?'cur':''}">${f(c)}</span>`).join('')}</div>`;
  $('rasCmp').innerHTML=`<div class="rr-c-row rr-c-h"><span class="rr-c-l"></span>${cols.map((c,i)=>`<span class="${i===1?'cur':''}">${ymYY(c.ym)}${i===1?'<small>selecionado</small>':''}</span>`).join('')}</div>`+
-  row('Total',c=>rrMv(c.cents))+row('Realizado',c=>rrMv(c.d.cents))+row('Previsto',c=>rrMv(c.p.cents))+row('Horas',c=>fmtH(c.minutes))+row('RAS',c=>String(c.count))+
+  row(IMGIC('total')+'Total',c=>rrMv(c.cents))+row(IMGIC('realizado')+'Realizado',c=>rrMv(c.d.cents))+row(IMGIC('previsto')+'Previsto',c=>rrMv(c.p.cents))+row(IMGIC('horas')+'Horas',c=>fmtH(c.minutes))+row(IMGIC('ras')+'RAS',c=>String(c.count))+
   `<p class="rr-var-line">${esc(rasVariationText(A.ym,A.cents,B.ym,B.cents,state.settings.hideValues))}</p>`}
 function mountGoalForm(ym){const box=$('rasGoalForm'),card=$('cardGoalRas');box.dataset.ym=ym;box.innerHTML=goalPanelHtml(ym);
  bindGoalPanel(ym,{done:()=>{card.open=false;toast('Meta de RAS salva.')},cancel:()=>{card.open=false},
@@ -75,7 +75,7 @@ function mountRasRates(ym){const box=$('rasRatesForm'),card=$('cardRasRates'),pr
  <div class="form-group"><label for="rrTransit">${IMGIC('transito')}RAS trânsito (R$/h)</label><input id="rrTransit" type="text" inputmode="decimal" autocomplete="off" value="${moneyInput(pr.rasTransit)}"><span class="hint">quando marcado “atividade no trânsito”</span></div>
  </div>
  <div class="notice rr-rates-note">Vale a partir de <b>${esc(ymLabel(ym).toLowerCase())}</b>; meses anteriores mantêm os valores deles.</div>
- <div class="form-actions rr-rates-actions"><button class="btn primary" id="rrSave">Salvar valores</button><button class="btn" id="rrCancel">Cancelar</button></div>`;
+ <div class="form-actions rr-rates-actions"><button class="btn primary" id="rrSave">${IMGIC('cofrinho')}Salvar valores</button><button class="btn" id="rrCancel">Cancelar</button></div>`;
  $('rrCancel').onclick=()=>{card.open=false};
  $('rrSave').onclick=()=>{const rate=parseMoney($('rrRate').value),tr=parseMoney($('rrTransit').value);
   if(rate===null||tr===null||rate>1e9||tr>1e9){toast('Confira os valores: use apenas números, ex.: 38,58.');return}

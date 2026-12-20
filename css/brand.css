@@ -218,10 +218,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 /* v12: ícones próprios da agenda */
 .img-ico{width:1.4em;height:1.4em;object-fit:contain;vertical-align:-.38em;margin-right:.35em;flex:none}
-.day .ico .img-ico{width:19px;height:19px;margin:0;vertical-align:middle}
-.day .comp-star .img-ico{width:12px;height:12px}
+.day .ico .img-ico{width:22px;height:22px;margin:0;vertical-align:middle}
+.day .comp-star .img-ico{width:13px;height:13px}
 .day .da .img-ico{width:15px;height:15px;margin:0}
-.legend .img-ico{width:19px;height:19px;margin:0;vertical-align:middle}
+.legend .img-ico{width:20px;height:20px;margin:0;vertical-align:middle}
 .btn .img-ico{width:20px;height:20px;vertical-align:-.45em}
 .mk-h .img-ico,.ag-h .img-ico{width:22px;height:22px;vertical-align:-.5em}
 /* v12.6: 2o pack (acoes) nos botoes do Hoje/lista e rotulos */

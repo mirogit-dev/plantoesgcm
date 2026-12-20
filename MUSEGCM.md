@@ -1101,3 +1101,18 @@ separar as categorias para a seleção não virar página gigante. Versão
   escolher avatar de cada aba (banner muda na hora) → Padrão do tema →
   importar backup antigo (avatar antigo equivalente entra, aposentado
   cai no padrão).
+
+## v14.4 — Correção de layout da galeria (2026-12-20)
+
+Print do Pablo no celular: abas gigantes em duas linhas e tiles em
+retrato cortando os Temáticos. Causa: `aspect-ratio:1` inválido (o certo
+é `1/1`), a imagem voltava ao tamanho natural. Versão **14.4**
+(`?v=128`, cache `plantoes-gcm-v128`).
+
+- Tiles quadrados de verdade (`aspect-ratio:1/1`), Temáticos inteiros.
+- Abas compactas numa linha só (fonte menor, sem quebra).
+- Celular e Peteca recortados em quadrado central da folha original,
+  sem esticar fundo nas laterais.
+- Testes: check verde, puros 201/201, backup 95/95.
+- Roteiro: rodapé 14.4 → Perfil → abas numa linha, tiles quadrados,
+  Temáticos sem corte nas laterais.

@@ -688,3 +688,14 @@ Pablo (print 23:33, tema Branco): "Estranho, faltou o translúcido, ou semi tran
 - Composição mobile simulada nos 5 temas: vidro perceptível, viatura visível à direita, texto legível em todos.
 - Roteiro: rodapé 11.2 → trocar os 5 temas no Perfil: balão semi-transparente (dá p/ ver o banner através), saudação/data legíveis, viatura aparecendo.
 - Testes: check verde (?v=96 42×/42×, cache coerente, 188 ids), puros **148/148** (asserção v11.2 no lugar da v11.1), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v11.3 — Ganhos em R$ discretos na meta em horas (20/12/2026)
+
+Pablo (print 08:33, meta 48h com 6h realizadas): "quando a meta é em horas valores em R$ não são mostrados. E precisamos mostrar, mesmo que de forma discreta... Eu não sei quanto vale a meta inteira, nesse exemplo, 48h. Não sei em R$ quanto eu já fiz". Escolheu implementar direto na `musegcm`. Versão **11.3**, `?v=97`, cache `plantoes-gcm-v97`. Backup/cálculo/progresso intocados — só exibição.
+
+- **Linha discreta** (muted 12,5px) no widget Meta de RAS da inicial (faixa própria de largura total, entre o anel/barra e os chips) e no card Meta do RAS a Receber, só quando a meta é em **horas**: `Meta ≈ R$ 1.851,84 · feitos R$ 231,48 · faltam ≈ R$ 1.620,36` (exemplo do print: 48h/6h/42h à taxa comum dele).
+- **Estimativas com ≈** pelo RAS comum do mês (`goalHoursMoney` puro em `js/meta.js`: meta inteira = horas × `rasRate`, falta = horas restantes × `rasRate`); **feitos sem ≈**, pelo valor real realizado (`dc` — trânsito vale mais e aparece maior). Meta batida: sem "faltam". Taxa comum zerada: só os feitos reais. Meta em R$, sem meta, "Não quero meta" e função oculta inalterados.
+- **Olho de privacidade** mascara os três valores (`mvGoal`).
+- Sem navegador headless nesta máquina p/ screenshot: altura conferida por estimativa de largura (linha de largura total cabe em 1 linha a 390px; +~26px no widget), cores só de variáveis dos 5 temas. Pablo valida no celular.
+- Roteiro: rodapé 11.3 → meta em horas: linha com total ≈/feitos/faltam ≈ na inicial e no RAS a Receber → olho fecha e mascara os três → meta em R$ sem linha duplicada.
+- Testes: check verde (?v=97 42×/42×, cache coerente, 188 ids), puros **154/154** (6 asserções v11.3 novas: valores 48h/6h/42h, widget+card, trânsito real maior, máscara, meta em R$ inalterada, batida sem faltam), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real**.

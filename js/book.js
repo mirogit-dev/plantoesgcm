@@ -8,7 +8,6 @@ const bkTitle=t=>t.k==='saida'?((t.evs||[]).length>1?'Saídas de Armamentos Não
 const BK_PRE='Participo-vos este signatário que';
 const BK_CITY='Campos dos Goytacazes';
 /* ---------- cadastro do posto (v6.6): materiais, armamentos, sprays numerados e agentes ---------- */
-const BK_TM=/^([01]\d|2[0-3]):[0-5]\d$/;
 const bkW=v=>{const n=Number(String(v==null?'':v).replace(',','.'));return v!==''&&v!=null&&n>0&&n<=99999?Math.round(n*10)/10:''};
 const bkNum=v=>String(v==null?'':v).replace(/[^A-Za-z0-9-]/g,'').slice(0,8);
 const bkQ=v=>Math.max(0,Math.min(999,Math.round(Number(v))||0));
@@ -25,11 +24,11 @@ const bkAgent=name=>{const k=bkStr(name,60).toLowerCase().replace(/^(gcm|avcm)\s
 const bkRole=r=>r==='AVCM'?'AVCM':'GCM';
 const bkStr=(v,n)=>String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,n);
 function sanitizeBook(arr){
- if(!Array.isArray(arr))return[];const seen=new Set(),out=[],dt=/^\d{4}-\d{2}-\d{2}$/,tm=/^([01]\d|2[0-3]):[0-5]\d$/;
- for(const e of arr){if(!e||typeof e!=='object'||!dt.test(e.d1)||!dt.test(e.d2))continue;
+ if(!Array.isArray(arr))return[];const seen=new Set(),out=[];
+ for(const e of arr){if(!e||typeof e!=='object'||!isValidISODate(e.d1)||!isValidISODate(e.d2))continue;
   let id=typeof e.id==='string'&&e.id?e.id:uid();if(seen.has(id))id=uid();seen.add(id);
   const topics=(Array.isArray(e.topics)?e.topics:[]).slice(0,60).map(t=>{if(!t||!BK_KINDS[t.k])return null;
-   const bkSanEv=ev=>({role:bkRole(ev&&ev.role),name:bkStr(ev&&ev.name,60),mat:bkStr(ev&&ev.mat,12),hh:ev&&BK_TM.test(ev.hh)?ev.hh:'',dd:ev&&/^\d{4}-\d{2}-\d{2}$/.test(ev.dd)?ev.dd:'',items:(Array.isArray(ev&&ev.items)?ev.items:[]).slice(0,20).map(i=>({q:bkQ(i&&i.q),n:bkStr(i&&i.n,60)})).filter(i=>i.n&&i.q>0),sprays:(Array.isArray(ev&&ev.sprays)?ev.sprays:[]).slice(0,30).map(z=>({num:bkNum(z&&z.num),w:bkW(z&&z.w)})).filter(z=>z.num),ok:!!(ev&&ev.ok)});
+   const bkSanEv=ev=>({role:bkRole(ev&&ev.role),name:bkStr(ev&&ev.name,60),mat:bkStr(ev&&ev.mat,12),hh:ev&&isValidTime(ev.hh)?ev.hh:'',dd:ev&&isValidISODate(ev.dd)?ev.dd:'',items:(Array.isArray(ev&&ev.items)?ev.items:[]).slice(0,20).map(i=>({q:bkQ(i&&i.q),n:bkStr(i&&i.n,60)})).filter(i=>i.n&&i.q>0),sprays:(Array.isArray(ev&&ev.sprays)?ev.sprays:[]).slice(0,30).map(z=>({num:bkNum(z&&z.num),w:bkW(z&&z.w)})).filter(z=>z.num),ok:!!(ev&&ev.ok)});
    const o={k:t.k,n:Math.max(0,Math.min(99999,Math.round(Number(t.n))||0)),done:!!t.done};
    if(t.k==='assuncao'||t.k==='passagem'){o.role=bkRole(t.role);o.name=bkStr(t.name,60)}
    else if(t.k==='materiais')o.items=(Array.isArray(t.items)?t.items:[]).slice(0,40).map(i=>({q:Math.max(0,Math.min(999,Math.round(Number(i&&i.q))||0)),n:bkStr(i&&i.n,60)})).filter(i=>i.n);
@@ -38,7 +37,7 @@ function sanitizeBook(arr){
    else if(t.k==='saida'||t.k==='entrada')o.evs=(Array.isArray(t.evs)?t.evs:[]).slice(0,20).map(bkSanEv).filter(ev=>ev.name);
    else o.body=String(t.body==null?'':t.body).replace(/\s+/g,' ').trim().slice(0,3000);
    return o}).filter(Boolean);
-  out.push({id,ts:Number(e.ts)>0?Number(e.ts):Date.now(),post:bkStr(e.post,40)||'CESEC',d1:e.d1,t1:tm.test(e.t1)?e.t1:'07:00',d2:e.d2,t2:tm.test(e.t2)?e.t2:'07:00',sd:dt.test(e.sd)?e.sd:e.d2,signer:bkStr(e.signer,60),topics})}
+  out.push({id,ts:Number(e.ts)>0?Number(e.ts):Date.now(),post:bkStr(e.post,40)||'CESEC',d1:e.d1,t1:isValidTime(e.t1)?e.t1:'07:00',d2:e.d2,t2:isValidTime(e.t2)?e.t2:'07:00',sd:isValidISODate(e.sd)?e.sd:e.d2,signer:bkStr(e.signer,60),topics})}
  return out}
 const mergeBook=(a,b)=>{const ids=new Set((a||[]).map(e=>e.id));return[...(a||[]),...(b||[]).filter(e=>!ids.has(e.id))]};
 
@@ -129,7 +128,7 @@ const bkArmSprays=f=>f.arm.sprays.map(z=>({num:bkNum(z.num),w:bkW(z.w)})).filter
 const bkArmItems=f=>f.arm.items.map(i=>i.sp?{sp:1}:{q:bkQ(i.q),n:bkStr(i.n,60)}).filter(i=>i.sp||i.n);
 const bkArmPlain=f=>f.arm.items.map((i,idx)=>({i,idx})).filter(x=>!x.i.sp&&bkStr(x.i.n,60));
 function bkEvOf(f,ev){const spr=bkArmSprays(f);
- return{role:ev.role,name:bkStr(ev.name,60),mat:bkStr(ev.mat,12),hh:BK_TM.test(ev.hh||'')?ev.hh:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(ev.dd||'')?ev.dd:'',items:bkArmPlain(f).map(x=>({n:bkStr(x.i.n,60),q:bkQ((ev.q||[])[x.idx])})).filter(i=>i.q>0),
+ return{role:ev.role,name:bkStr(ev.name,60),mat:bkStr(ev.mat,12),hh:isValidTime(ev.hh)?ev.hh:'',dd:isValidISODate(ev.dd)?ev.dd:'',items:bkArmPlain(f).map(x=>({n:bkStr(x.i.n,60),q:bkQ((ev.q||[])[x.idx])})).filter(i=>i.q>0),
   sprays:spr.filter(z=>ev.sp&&ev.sp[z.num]&&ev.sp[z.num].on).map(z=>{const st=ev.sp[z.num];return{num:z.num,w:bkW(st.w!==undefined?st.w:z.w)}}),ok:false}}
 function bkSaidaW(f){const m={};const spr=bkArmSprays(f);spr.forEach(z=>m[z.num]=z.w);if(f.saida.on)f.saida.evs.forEach(ev=>bkEvOf(f,ev).sprays.forEach(z=>{m[z.num]=z.w}));return m}
 function bkTopicsOf(f){ /* lista ordenada de tópicos a partir do formulário */

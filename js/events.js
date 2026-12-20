@@ -66,7 +66,7 @@ $('basisSeg').addEventListener('click',e=>{const b=e.target.closest('[data-b]');
 setInterval(()=>{if(document.hidden)return;renderHeader();if(page==='home'&&!closeModalFn){renderKpis()}},60000);
 
 /* toque na notificação: abre a agenda no dia do evento */
-function openDay(ds){if(!/^\d{4}-\d{2}-\d{2}$/.test(ds||''))return;selectedDate=ds;viewDate=parseDate(ds);viewDate.setDate(1);viewDate.setHours(12);navigate('home')}
+function openDay(ds){if(!isValidISODate(ds))return;selectedDate=ds;viewDate=parseDate(ds);viewDate.setDate(1);viewDate.setHours(12);navigate('home')}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='abrir-dia')openDay(e.data.date)});
 /* Abertura (E1): render mesmo se o load falhar (a trava saveBlocked protege os dados) e
    stateLoaded ligado em finally — exceção de render não trava Configurações/Tema/push na sessão. */

@@ -165,8 +165,7 @@ function renderAlerts(){
 const plan={on:false,start:'07:00',end:'15:00',includeMet:false,from:'',to:''};
 let planTouched=false;
 function planLoad(){if(planTouched)return;const p=state.settings.rasPlan;if(!p||typeof p!=='object')return;planTouched=true;
- const tm=/^\d{2}:\d{2}$/,dt=/^\d{4}-\d{2}-\d{2}$/;
- if(tm.test(p.start))plan.start=p.start;if(tm.test(p.end))plan.end=p.end;plan.includeMet=!!p.includeMet;plan.from=dt.test(p.from)?p.from:'';plan.to=dt.test(p.to)?p.to:'';plan.on=!!p.on;
+ if(isValidTime(p.start))plan.start=p.start;if(isValidTime(p.end))plan.end=p.end;plan.includeMet=!!p.includeMet;plan.from=isValidISODate(p.from)?p.from:'';plan.to=isValidISODate(p.to)?p.to:'';plan.on=!!p.on;
  if(plan.to&&plan.to<isoDate(new Date())){plan.on=false;plan.from='';plan.to=''}}
 function planSave(){planTouched=true;state.settings.rasPlan={on:plan.on,start:plan.start,end:plan.end,includeMet:plan.includeMet,from:plan.from,to:plan.to};save()}
 const fmtShort=ds=>ds.slice(8)+'/'+ds.slice(5,7);

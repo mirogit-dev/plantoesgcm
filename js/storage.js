@@ -40,7 +40,13 @@ function migrateState(src){
  if(from>SCHEMA_VERSION)throw Error('Dados criados por uma versão mais nova do app.');
  /* v8.5: 'especial' antigo vira RAS + compulsorio já na carga (vale p/ estado
     local, cópias internas e Desfazer, que passam todos por aqui) */
- let s={shifts:src.shifts.map(migrateShiftType),settings:{...src.settings},fines:sanitizeFines(src.fines),book:sanitizeBook(src.book),tro:sanitizeTro(src.tro)};
+ /* v14.2: registro local com data/horário impossível (só entrava por backup
+    antigo) é descartado na carga em vez de normalizar p/ outro dia; a data
+    de devolução da troca inválida só é limpa (campo secundário) */
+ let s={shifts:src.shifts.map(migrateShiftType)
+   .filter(x=>x&&typeof x==='object'&&isValidISODate(x.date)&&isValidTime(x.start)&&isValidTime(x.end))
+   .map(x=>x.swapReturnDate&&!isValidISODate(x.swapReturnDate)?{...x,swapReturnDate:''}:x),
+  settings:{...src.settings},fines:sanitizeFines(src.fines),book:sanitizeBook(src.book),tro:sanitizeTro(src.tro)};
  if(s.settings.modules!==undefined)s.settings.modules=sanitizeModules(s.settings.modules);
  s.settings.theme=s.settings.themeUser?themeId(s.settings.theme):'branco';/* migração de tema: light->branco, dark->azul; sem escolha, Branco */
  for(let v=from+1;v<=SCHEMA_VERSION;v++)if(MIGRATIONS[v])s=MIGRATIONS[v](s);

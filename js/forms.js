@@ -121,7 +121,7 @@ function openShiftForm(id=null,initialDate=null,preset=null){
 function saveShift(e,getType,close){e.preventDefault();
  if(noteEd.length()>RICH_MAX){toast(`As Anotações passaram de ${RICH_MAX} caracteres. Reduza o texto para salvar.`);return}
  const note=noteEd.get(),editing=editingId?state.shifts.find(v=>v.id===editingId):null,me=cleanName(editing?(editing.owner||state.settings.userName):state.settings.userName),team=AVULSO_TYPES.includes(getType())?[]:cleanTeam([...(me?[me]:[]),...parseTeam($('fTeam').value)]);
- const base={type:getType(),date:$('fDate').value,start:$('fStart').value,end:$('fEnd').value,location:$('fLocation').value.trim(),description:$('fDesc').value.trim(),status:$('fStatus').value,notes:note.text,notesRich:note.html,team:team,transito:getType()==='ras'&&$('fTransito').checked,compulsorio:getType()==='ras'&&$('fCompulsorio').checked,swap:getType()==='normal'&&$('fSwap').checked,swapDirection:getType()==='normal'&&$('fSwap').checked?$('fSwapDirection').value:'',swapWith:getType()==='normal'&&$('fSwap').checked?$('fSwapWith').value.trim():'',swapReturnDate:getType()==='normal'&&$('fSwap').checked?$('fSwapReturn').value:'',swapReturned:!!(editing&&editing.swapReturned),
+ const base={type:getType(),date:$('fDate').value,start:$('fStart').value,end:$('fEnd').value,location:$('fLocation').value.trim(),description:$('fDesc').value.trim(),status:$('fStatus').value,notes:note.text,notesRich:note.html,team:team,transito:getType()==='ras'&&$('fTransito').checked,compulsorio:getType()==='ras'&&$('fCompulsorio').checked,swap:getType()==='normal'&&$('fSwap').checked,swapDirection:getType()==='normal'&&$('fSwap').checked?$('fSwapDirection').value:'',swapWith:getType()==='normal'&&$('fSwap').checked?$('fSwapWith').value.trim():'',swapReturnDate:getType()==='normal'&&$('fSwap').checked&&isValidISODate($('fSwapReturn').value)?$('fSwapReturn').value:'',swapReturned:!!(editing&&editing.swapReturned),
   modalidade:getType()==='treino'?cleanModalidade($('fModalidade').value):undefined,
   medKind:getType()==='medico'?cleanMedKind($('fMedKind').value):undefined,
   especialidade:getType()==='medico'?$('fEspecialidade').value.trim().slice(0,60):undefined,
@@ -129,6 +129,7 @@ function saveShift(e,getType,close){e.preventDefault();
  if(base.swap&&!base.swapWith){toast('Informe o nome do colega envolvido na troca.');$('fSwapWith').focus();return}
  if(base.swap&&base.swapDirection==='ceded'&&base.status==='Realizado'){toast('Um plantão cedido não pode ser marcado como realizado por você.');return}
  if(!base.date||!base.start||!base.end){toast('Preencha data e horários.');return}
+ if(!isValidISODate(base.date)||!isValidTime(base.start)||!isValidTime(base.end)){toast('Data ou horário inválido: confira o dia e os horários (00:00 a 23:59).');return}
  if(!base.description&&base.type==='treino')base.description=base.modalidade==='Outro'?'Treino':'Treino · '+base.modalidade;
  if(!base.description&&base.type==='medico')base.description=MEDICO_KINDS[base.medKind]+(base.especialidade?' · '+base.especialidade:'');
  const x=shiftInterval(base);if(!(x.minutes>0)||x.minutes>1440){toast('A duração deve ser maior que zero e não passar de 24 horas.');return}

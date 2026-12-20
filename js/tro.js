@@ -15,8 +15,8 @@ const TRO_COND={V:'Vítima',A:'Autor',T:'Testemunha',S:'Solicitante'};
 const TRO_NAT=['Dano ao patrimônio público','Perturbação do sossego','Veículo abandonado','Apoio a outro órgão','Abordagem','Acidente de trânsito','Fiscalização','Outra ocorrência'];
 const troCut=(v,n)=>String(v==null?'':v).replace(/[ \t]+/g,' ').trim().slice(0,n);
 const troTxt=(v,n)=>String(v==null?'':v).slice(0,n);
-const troDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';
-const troTime=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||'')?v:'';
+const troDate=v=>isValidISODate(v)?v:'';
+const troTime=v=>isValidTime(v)?v:'';
 function troSnap(s){return s?{date:s.date,start:s.start,end:s.end,type:s.type==='especial'?'ras':s.type,...(isCompulsorio(s)||s.type==='especial'?{compulsorio:true}:{}),location:troCut(s.location,120),description:troCut(s.description,120)}:null}
 function sanitizeTroPerson(p){if(!p||typeof p!=='object')return null;
  return{cond:TRO_COND[p.cond]?p.cond:'V',nome:troCut(p.nome,120),sexo:['M','F'].includes(p.sexo)?p.sexo:'',nasc:troDate(p.nasc),

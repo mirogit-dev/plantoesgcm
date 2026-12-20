@@ -10,7 +10,7 @@ const PAY_DEF={base:247108,riskPct:20,food:40000,rasRate:3858,rasTransit:4050,pr
 const PAY_OLD_DEF={base:228200,riskPct:20,food:40000,rasRate:3880,rasTransit:4050,prevPct:14,vtPct:0,consig:0,other:0};
 function defaultPay(){return{start:'',comm:true,weekly:40,profiles:[{from:'2000-01',...PAY_DEF}]}}
 const payIsDefault=pr=>Object.keys(PAY_DEF).every(k=>Number(pr[k])===PAY_DEF[k]);
-const isYM=s=>typeof s==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+const isYM=isValidYM;/* validador central em core.js (v14.2) */
 function ymOf(dateStr){return String(dateStr).slice(0,7)}
 function addMonths(ym,n){let [y,m]=ym.split('-').map(Number);const t=y*12+(m-1)+n;return `${Math.floor(t/12)}-${String(t%12+1).padStart(2,'0')}`}
 function ymLast(ym){return `${ym}-${String(daysInMonth(ym)).padStart(2,'0')}`}
@@ -29,8 +29,8 @@ function sanitizePay(p){
  /* quem nunca alterou os valores antigos de fábrica passa a usar o padrão atualizado */
  for(const o of out)if(o.from==='2000-01'&&Object.keys(PAY_OLD_DEF).every(k=>o[k]===PAY_OLD_DEF[k]))Object.assign(o,PAY_DEF);
  out.sort((a,b)=>a.from<b.from?-1:1);
- const st=typeof p.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.start)&&!isNaN(new Date(p.start+'T12:00:00'))?p.start:'';
- const wk=Math.round(Number(p.weekly));const cortes={};if(p.cortes&&typeof p.cortes==='object')for(const k of Object.keys(p.cortes)){const v=p.cortes[k];if(isYM(k)&&typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&ymOf(v)===addMonths(k,-1)&&v<ymLast(ymOf(v)))cortes[k]=v}
+ const st=isValidISODate(p.start)?p.start:'';
+ const wk=Math.round(Number(p.weekly));const cortes={};if(p.cortes&&typeof p.cortes==='object')for(const k of Object.keys(p.cortes)){const v=p.cortes[k];if(isYM(k)&&isValidISODate(v)&&ymOf(v)===addMonths(k,-1)&&v<ymLast(ymOf(v)))cortes[k]=v}
  const extras=[];if(Array.isArray(p.extras))for(const x of p.extras){if(!x||typeof x.id!=='string'||!isYM(x.ym))continue;const c=Math.round(Number(x.cents));if(!Number.isFinite(c)||c<=0||c>1e9)continue;extras.push({id:x.id.slice(0,40),ym:x.ym,kind:x.kind==='desc'?'desc':'prov',label:String(x.label||'').trim().slice(0,80)||'Lançamento',cents:c})}
  const o2={start:st,comm:p.comm!==false,weekly:wk>=10&&wk<=60?wk:40,profiles:out.length?out:d.profiles};if(Object.keys(cortes).length)o2.cortes=cortes;if(extras.length)o2.extras=extras;return o2}
 function profileFor(pay,ym){const ps=pay.profiles;let cur=ps[0];for(const r of ps){if(r.from<=ym)cur=r;else break}return cur}

@@ -5,7 +5,7 @@
 const AG_LEAD=5,AG_TIPO='Marcação de RAS';
 ICONS.agras='<circle class="d" cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="7"/><path d="M12 9.6V13l2.4 1.4M4.5 5.5L7.4 3M19.5 5.5L16.6 3"/>';
 function getAg(){const a=Array.isArray(state.settings.rasAgenda)?state.settings.rasAgenda:[];
- return a.filter(m=>m&&typeof m.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(m.date)&&/^\d{2}:\d{2}$/.test(m.time))}
+ return a.filter(m=>m&&typeof m.id==='string'&&isValidISODate(m.date)&&isValidTime(m.time))}
 const agOn=ds=>getAg().filter(m=>m.date===ds).sort((a,b)=>a.time<b.time?-1:1);
 const agMs=m=>{const [y,mo,d]=m.date.split('-').map(Number),[h,mi]=m.time.split(':').map(Number);return new Date(y,mo-1,d,h,mi).getTime()};
 const agAlarm=m=>fmtTime(agMs(m)-AG_LEAD*MIN);

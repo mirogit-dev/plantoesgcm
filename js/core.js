@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',avatar:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='14.1';
+const SCHEMA_VERSION=2,APP_VERSION='14.2';
 const MIN=60000,H=3600000,DAY=86400000;
 /* atualização do PWA (v11): decisão pura/testável do recarregar automático.
    - primeira instalação (sem controller anterior): nunca recarrega;
@@ -56,7 +56,24 @@ let editingId=null,toastTimer=null,lastRecs=[],closeModalFn=null,ctx={conf:[],pe
 function pad(n){return String(n).padStart(2,'0')}
 function uid(){return 's_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9)}
 function isoDate(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
-function parseDate(s){const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d,12)}
+/* validadores centrais de data/horário (v14.2, auditoria externa DATA-01/
+   DATA-02/HORA-01): regex sozinha aceita 2026-02-31 e 25:90, e o construtor
+   Date NORMALIZA o impossível p/ outro dia/hora em vez de rejeitar. Aqui a
+   data precisa existir no calendário (bissexto incluído) e o horário precisa
+   estar no relógio (00:00–23:59; cruzar a meia-noite continua válido no
+   cálculo de intervalo). Única regra p/ backup, marcadores, livro, TRO,
+   vencimentos e formulários — nada de regex isolada por módulo. */
+function isValidISODate(v){
+ if(typeof v!=='string')return false;
+ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!m)return false;
+ const y=+m[1],mo=+m[2],d=+m[3];
+ if(mo<1||mo>12||d<1||d>31)return false;
+ const dt=new Date(2000,mo-1,d,12);dt.setFullYear(y);/* setFullYear: ano 0000–0099 sem cair em 19xx */
+ return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d}
+function isValidTime(v){return typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)}
+function isValidYM(v){return typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(v)}
+/* data impossível NÃO normaliza p/ outro dia: vira Invalid Date (sinaliza) */
+function parseDate(s){if(!isValidISODate(s))return new Date(NaN);const [y,m,d]=s.split('-').map(Number);const dt=new Date(2000,m-1,d,12);dt.setFullYear(y);return dt}
 function fmtDate(s,o){return parseDate(s).toLocaleDateString('pt-BR',o||{day:'2-digit',month:'2-digit',year:'numeric'})}
 function fmtTime(ms){return new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 function fmtDT(ms){return new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
@@ -149,7 +166,7 @@ function typeMatch(shiftType,filter){return !filter||shiftType===filter}
 /* período por data de INÍCIO do plantão (mesma base do agrupamento por mês), limites inclusivos.
    Retorna {from,to} em ISO (null = aberto) ou null = sem filtro de período. */
 function periodRange(preset,de,ate,todayIso){
- const ok=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
+ const ok=s=>isValidISODate(s);
  if(preset==='mes'||preset==='mes-passado'){const [y,m]=todayIso.split('-').map(Number);const d=new Date(y,m-1-(preset==='mes-passado'?1:0),1);const last=new Date(d.getFullYear(),d.getMonth()+1,0);return{from:isoDate(d),to:isoDate(last)}}
  if(preset==='custom'){let from=ok(de)?de:null,to=ok(ate)?ate:null;if(from&&to&&to<from){const t=from;from=to;to=t}return(from||to)?{from,to}:null}
  return null}

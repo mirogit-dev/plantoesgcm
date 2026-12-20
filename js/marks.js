@@ -8,7 +8,7 @@ ICONS.sai='<path d="M4 5v14M9 12h11M16 8l4 4-4 4"/>';
 const xl=t=>t.endsWith(':00')?t.slice(0,2):t;
 const xRange=(a,b)=>`${xl(a)}x${xl(b)}`;
 function getMarks(){const a=Array.isArray(state.settings.rasMarks)?state.settings.rasMarks:[];
- return a.filter(m=>m&&typeof m.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(m.date)&&/^\d{2}:\d{2}$/.test(m.start)&&/^\d{2}:\d{2}$/.test(m.end))}
+ return a.filter(m=>m&&typeof m.id==='string'&&isValidISODate(m.date)&&isValidTime(m.start)&&isValidTime(m.end))}
 const marksOn=ds=>getMarks().filter(m=>m.date===ds).sort((a,b)=>a.start<b.start?-1:1);
 function mergeMarks(a,b){const out=[],ids=new Set();for(const m of [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])]){if(m&&m.id&&!ids.has(m.id)){ids.add(m.id);out.push(m)}}return out}
 function markMinutes(m){return shiftInterval({date:m.date,start:m.start,end:m.end}).minutes}

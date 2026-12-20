@@ -471,5 +471,30 @@ eq(run(`greetDisplayName('Agente de Teste Comprido','azul')`), 'GCM Agente de Te
     [true,true,true,true,true,true],
     'v10.9: pílula do painel a 90% atrás de saudação+data, largura do texto, véu mantido, viatura visível');}
 
+/* v11: atualização ativa do PWA sem interromper edição nem entrar em loop */
+eq(run(`[SW_UPDATE_CHECK_MS,swUpdateCheckDue(0,1000),swUpdateCheckDue(1000,1000+4*60000),swUpdateCheckDue(1000,1000+5*60000)]`),
+   [300000,true,false,true],
+   'v11: reg.update na abertura e ao voltar, no máximo a cada 5 min');
+eq(run(`[
+  swReloadDecision({hadController:false,lastReloadAt:0,now:100000,busy:false}),
+  swReloadDecision({hadController:true,lastReloadAt:0,now:100000,busy:false}),
+  swReloadDecision({hadController:true,lastReloadAt:0,now:100000,busy:true}),
+  swReloadDecision({hadController:true,lastReloadAt:90000,now:100000,busy:false}),
+  swReloadDecision({hadController:true,lastReloadAt:30000,now:100000,busy:false})
+]`),
+   ['ignore','reload','defer','defer','reload'],
+   'v11: 1ª instalação não recarrega; edição adia; anti-loop de 60s; depois recarrega');
+{const idx=readFileSync(join(ROOT,'index.html'),'utf8'),sw=readFileSync(join(ROOT,'sw.js'),'utf8');
+ eq([idx.includes("register('sw.js',{updateViaCache:'none'})"),idx.includes('reg.update()'),
+     idx.includes("addEventListener('visibilitychange'"),idx.includes("addEventListener('controllerchange'"),
+     idx.includes('hadController=!!navigator.serviceWorker.controller'),
+     idx.includes("sessionStorage.getItem('gcm_sw_reload_at')"),
+     idx.includes("toast('Nova versão disponível.','Atualizar',doReload)"),
+     idx.includes("document.getElementById('modalRoot')"),idx.includes('userEdited=true'),
+     sw.includes('self.skipWaiting()'),sw.includes('self.clients.claim()'),
+     sw.includes("req.mode==='navigate'"),sw.includes("addEventListener('push'")],
+    [true,true,true,true,true,true,true,true,true,true,true,true,true],
+    'v11: updateViaCache none, checagem ativa c/ throttle, recarga única segura, toast se editando, skipWaiting/claim/offline/push intactos');}
+
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

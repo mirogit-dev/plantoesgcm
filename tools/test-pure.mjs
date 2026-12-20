@@ -368,7 +368,7 @@ eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'
  eq([html.includes('<div class="card home-hero">'),css.includes('.home-hero{display:grid;gap:0;margin-bottom:14px;padding:0;overflow:hidden}'),
      css.includes('border-radius:20px'),css.includes('.hero-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 16px;background:transparent;border:0;border-top:1px solid var(--line)'),
      css.includes('.hero-link{flex:none;display:inline-flex;align-items:center;gap:3px;padding:5px 9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)'),
-     css.includes('font-size:clamp(19px,5vw,23px)'),css.includes('min-height:120px'),css.includes('color-mix(in srgb,var(--panel) 90%,transparent)'),
+     css.includes('font-size:clamp(19px,5vw,23px)'),css.includes('min-height:120px'),css.includes('color-mix(in srgb,var(--panel) 94%,transparent)'),
      css.includes('[data-theme="branco"] .hero-greet h1{color:var(--text)'),css.includes('button.hero-photo::after'),css.includes('.home-hero:has(.hero-strip.hidden) .hero-note')],
     [true,true,false,true,true,true,true,true,true,true,true],
     'v10.1: moldura .card, faixa integrada c/ divisória fina, link = .btn.small, saudação menor, véu do painel, Branco escuro, shine preservado');}
@@ -451,6 +451,14 @@ eq(run(`greetDisplayName('Agente de Teste Comprido','azul')`), 'GCM Agente de Te
      comp.includes('data-act="edit" data-id="${esc(s.id)}">Editar')],
     [true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true],
     'v10.7: Abrir/Ver/linha RAS abrem leitura completa (contador, valor c/ olho, equipe, anotações), Fechar/Editar embaixo, Editar explícito segue direto');}
+
+/* v10.8: banners com viatura + véu reforçado do tema p/ texto legível */
+{const css=readFileSync(join(ROOT,'css/app.css'),'utf8'),sw=readFileSync(join(ROOT,'sw.js'),'utf8');
+ eq([css.includes('var(--panel) 94%'),css.includes('var(--panel) 84%'),css.includes('var(--panel) 20%'),
+     css.includes('background-position:center,right center,center'),
+     ['branco','azul','pmu','verde','romu'].every(t=>sw.includes(`img/temas/banner-${t}.webp`))],
+    [true,true,true,true,true],
+    'v10.8: véu do tema reforçado à esquerda/centro, viatura à direita, 5 banners no precache');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

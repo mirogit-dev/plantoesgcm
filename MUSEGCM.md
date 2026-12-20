@@ -814,3 +814,12 @@ Pablo, com print: Meta de RAS fechado colado no card Calendário — "podemos at
 - **Alertas ausente no celular**: a coluna vazia do Alertas não adiciona mais uma linha de gap (`.cols>.stack:has(>#alertsCard.hidden){display:none}` até 900px).
 - Roteiro: rodapé 12.3 → Meta fechada com distância do Calendário igual à dos demais cards → abrir/fechar Meta e Próximo → sem Alertas, sem espaço sobrando no fim.
 - Testes: check verde (?v=108 42×/42×, cache coerente, 192 ids), puros **167/167** (1 asserção v12.4 nova), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v12.5 — Calendário: 1 ícone principal por dia + "+N" (20/12/2026)
+
+Pablo, com print: dia com vários eventos empilhava ícones e esticava a célula/linha — "Pode os limitar a um ícone para cada dia do calendário, até porque se o usuário clicar no dia, vai aparecer tudo certinho no card hoje. Ou podemos fazer um segundo ícone que não bugue, para mostrar ao usuário que tem mais coisa agendada naquele dia." Versão **12.5**, `?v=109`, cache `plantoes-gcm-v109`. Backup intocado — só apresentação.
+
+- **Um ícone principal + indicador discreto**: cada dia mostra no máximo 1 ícone e, havendo mais eventos/marcações, um selo **+N** ao lado (N = demais itens do dia). Prioridade do principal: **conflito > plantão/RAS que entra** (compulsório, RAS, Normal, demais tipos, troca/cedido) **> saída de plantão > Marcação de RAS > Possível RAS**. O ícone de conflito saiu do canto (`.da`) e virou o principal quando há conflito. Legenda continua explicando cada ícone; detalhe completo no card Hoje ao tocar no dia.
+- **Altura uniforme**: célula com altura fixa (62px desktop, 56px celular) e `overflow:hidden`; `.dots` sem quebra de linha — nenhuma quantidade de eventos estica a célula/linha.
+- Roteiro: rodapé 12.5 → dia com plantão + Marcação + Possível RAS mostra 1 ícone + "+2", linha igual às demais → tocar no dia → tudo no card Hoje → dia com conflito mostra o alerta como ícone principal.
+- Testes: check verde (?v=109 42×/42×, cache coerente, 192 ids), puros **168/168** (1 asserção v12.5 nova), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

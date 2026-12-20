@@ -215,6 +215,31 @@ eq(run(`(()=>{const d=goalData('2026-12');return[d.have,d.missing,d.met,d.covers
 eq(run(`goalPanelHtml('2026-12').includes('só o realizado conclui a meta')`), true,
    'v9: aviso do formulário diz que só o realizado conclui');
 
+/* v11.3 (Pablo, 20/12): meta em horas mostra ganhos em R$ discretos —
+   estimativas (≈) pelo RAS comum, realizado pelo valor real (trânsito +) */
+run(`state.settings.rasGoal={def:{mode:'hours',hours:48,cents:0},months:{}};
+     state.shifts=[{id:'m1',type:'ras',status:'Realizado',date:'2026-12-05',start:'07:00',end:'13:00'}]`);
+eq(run(`goalHoursMoney(goalData('2026-12'))`), {goalCents:48*3600,doneCents:6*3600,missingCents:42*3600},
+   'v11.3: 48h ≈ meta inteira pelo RAS comum, 6h feitos reais, faltam 42h estimadas');
+eq(run(`(()=>{const w=goalWidget('2026-12'),c=goalCard('2026-12');
+   return[w.includes('gw-money')&&w.includes('Meta ≈ R$ 1.728,00')&&w.includes('feitos R$ 216,00')&&w.includes('faltam ≈ R$ 1.512,00'),
+          c.includes('goal-money')&&c.includes('Meta ≈ R$ 1.728,00')&&c.includes('feitos R$ 216,00')]})()`), [true,true],
+   'v11.3: widget e card mostram total estimado, feitos reais (sem ≈) e falta estimada');
+run(`state.shifts=[{id:'m2',type:'ras',transito:true,status:'Realizado',date:'2026-12-05',start:'07:00',end:'13:00'}]`);
+eq(run(`[goalHoursMoney(goalData('2026-12')).doneCents,goalWidget('2026-12').includes('feitos R$ 240,00')]`),
+   [6*4000,true], 'v11.3: feitos pelo valor real — trânsito (taxa maior) aparece maior, estimativas seguem no comum');
+run(`state.settings.hideValues=true`);
+eq(run(`(()=>{const w=goalWidget('2026-12'),c=goalCard('2026-12');
+   return[w.includes('Meta ≈ R$ •••••')&&w.includes('feitos R$ •••••')&&!w.includes('1.728')&&!w.includes('240'),
+          c.includes('feitos R$ •••••')&&!c.includes('1.728')]})()`), [true,true],
+   'v11.3: olho de privacidade mascara todos os valores da linha');
+run(`state.settings.hideValues=false;state.settings.rasGoal={def:{mode:'money',hours:0,cents:120000},months:{}}`);
+eq(run(`[goalHoursMoney(goalData('2026-12')),goalWidget('2026-12').includes('gw-money'),goalCard('2026-12').includes('goal-money')]`),
+   [null,false,false], 'v11.3: meta em R$ inalterada, sem linha duplicada');
+run(`state.settings.rasGoal={def:{mode:'hours',hours:6,cents:0},months:{}}`);
+eq(run(`(()=>{const w=goalWidget('2026-12');return w.includes('Meta batida')&&w.includes('feitos R$ 240,00')&&!w.includes('faltam ≈')})()`), true,
+   'v11.3: meta batida mostra feitos reais, sem "faltam"');
+
 /* v9.3: galeria de avatares, sem foto pessoal */
 eq(run(`[AVATAR_IDS.length,avatarId('canil'),avatarId('desconhecido'),avatarId(''),avatarName('pistola-rosa')]`),
    [18,'canil','','','Pistola Rosa'],'avatar: 18 na galeria, desconhecido cai no padrão');

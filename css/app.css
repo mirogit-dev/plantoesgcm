@@ -628,3 +628,15 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .gw-head-closed .gw-title>span{font-size:20px}
 .gw-head-closed .gw-title b{white-space:nowrap}
 @media(max-width:420px){.gw-days{display:none}.today-actions,.plan-bar{grid-template-columns:1fr 1fr}}
+
+/* v13.3 página Novo/Editar evento (era popup): cabeçalho como Perfil,
+   campos em cards por seção e Salvar/Cancelar fixos no fim da tela */
+.ev-head{align-items:center}
+.ev-head .back-btn{flex:none;align-self:center;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;min-height:44px;padding:9px 14px;line-height:1}
+.ev-head-txt{min-width:0}
+.ev-head-txt h2:focus{outline:none}
+.ev-head-txt .muted{font-size:14px}
+#page-event .ev-card{margin-bottom:14px}
+#page-event #fTypeSeg .seg-btn{min-height:48px;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;font-size:14px}
+#page-event .ev-actions{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;margin-top:0;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+#page-event .ev-actions .btn{flex:1 1 0;min-height:48px}

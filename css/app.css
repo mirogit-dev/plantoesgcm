@@ -553,15 +553,15 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .hero-photo.has-avatar{box-shadow:var(--shadow)}
 .hero-photo .hero-avatar-img{object-fit:cover;object-position:center}
 .avatar-grid{margin-top:14px}
-.avatar-tabs{display:flex;gap:8px;margin-bottom:12px}
-.avatar-tab{position:relative;flex:1;padding:9px 6px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;font:inherit;font-size:13.5px;font-weight:700}
+.avatar-tabs{display:flex;gap:6px;margin-bottom:12px}
+.avatar-tab{position:relative;flex:1;padding:8px 4px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap}
 .avatar-tab-n{font-weight:400;opacity:.75}
 .avatar-tab.on{border-color:var(--gold);color:var(--text);background:color-mix(in srgb,var(--gold) 14%,var(--panel2))}
 .avatar-tab-dot{display:none;position:absolute;top:6px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .avatar-tab.has-current .avatar-tab-dot{display:block}
 .avatar-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .avatar-opt{position:relative;display:grid;gap:6px;justify-items:center;padding:8px 6px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font:inherit}
-.avatar-opt img{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;display:block;background:var(--panel)}
+.avatar-opt img{width:100%;height:auto;aspect-ratio:1/1;border-radius:12px;object-fit:cover;display:block;background:var(--panel)}
 .avatar-opt small{font-size:11.5px;line-height:1.25;text-align:center;color:var(--muted)}
 .avatar-opt.on{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 45%,transparent)}
 .avatar-opt.on::after{content:"✓";position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1a1405;font-size:13px;font-weight:800;display:grid;place-items:center}

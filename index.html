@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=106">
-<link rel="stylesheet" href="css/pay.css?v=106">
-<link rel="stylesheet" href="css/book.css?v=106">
-<link rel="stylesheet" href="css/brand.css?v=106">
+<link rel="stylesheet" href="css/app.css?v=107">
+<link rel="stylesheet" href="css/pay.css?v=107">
+<link rel="stylesheet" href="css/book.css?v=107">
+<link rel="stylesheet" href="css/brand.css?v=107">
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
 <body>
@@ -44,6 +44,7 @@
   </div>
   <div id="backupBanner" class="backup-banner hidden" role="status"></div>
   <div class="home-next" id="nextCard"></div>
+  <div id="goalCard" class="home-goal hidden"></div>
   <div id="swapCard" class="hidden"></div>
   <div class="cols">
    <div class="stack">
@@ -64,7 +65,6 @@
     </article>
    </div>
     <div class="stack">
-      <div id="goalCard" class="hidden"></div>
       <article class="card hidden" id="alertsCard">
         <div class="card-head"><h3><svg class="i i-warn tc-warn" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M12 4l9 16H3z"/><path d="M12 4l9 16H3zM12 10v4M12 17.2v.01"/></svg>Alertas e pendências</h3><span id="alertCount" class="badge">0</span></div>
         <div id="alertsList" class="alerts"></div>
@@ -242,44 +242,44 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=106"></script>
-<script src="js/icons.js?v=106"></script>
-<script src="js/copy.js?v=106"></script>
-<script src="js/pay.js?v=106"></script>
-<script src="js/storage.js?v=106"></script>
-<script src="js/theme.js?v=106"></script>
-<script src="js/rich.js?v=106"></script>
-<script src="js/components.js?v=106"></script>
-<script src="js/feriados.js?v=106"></script>
-<script src="js/meta.js?v=106"></script>
-<script src="js/home.js?v=106"></script>
-<script src="js/marks.js?v=106"></script>
-<script src="js/rasag.js?v=106"></script>
-<script src="js/crew.js?v=106"></script>
-<script src="js/swapcard.js?v=106"></script>
-<script src="js/cursostats.js?v=106"></script>
-<script src="js/book.js?v=106"></script>
-<script src="js/share.js?v=106"></script>
-<script src="js/list-stats.js?v=106"></script>
-<script src="js/vencimentos.js?v=106"></script>
-<script src="js/rasr.js?v=106"></script>
-<script src="js/render.js?v=106"></script>
-<script src="js/forms.js?v=106"></script>
-<script src="js/profile.js?v=106"></script>
-<script src="js/settings.js?v=106"></script>
-<script src="js/backup.js?v=106"></script>
-<script src="js/backuppage.js?v=106"></script>
-<script src="js/native.js?v=106"></script>
-<script src="js/ics.js?v=106"></script>
-<script src="js/ctb.js?v=106"></script>
-<script src="js/pdf.js?v=106"></script>
-<script src="js/finepdf.js?v=106"></script>
-<script src="js/fines.js?v=106"></script>
-<script src="js/tro.js?v=106"></script>
-<script src="js/push.js?v=106"></script>
-<script src="js/events.js?v=106"></script>
-<script src="js/menu.js?v=106"></script>
-<script src="js/fx.js?v=106"></script>
+<script src="js/core.js?v=107"></script>
+<script src="js/icons.js?v=107"></script>
+<script src="js/copy.js?v=107"></script>
+<script src="js/pay.js?v=107"></script>
+<script src="js/storage.js?v=107"></script>
+<script src="js/theme.js?v=107"></script>
+<script src="js/rich.js?v=107"></script>
+<script src="js/components.js?v=107"></script>
+<script src="js/feriados.js?v=107"></script>
+<script src="js/meta.js?v=107"></script>
+<script src="js/home.js?v=107"></script>
+<script src="js/marks.js?v=107"></script>
+<script src="js/rasag.js?v=107"></script>
+<script src="js/crew.js?v=107"></script>
+<script src="js/swapcard.js?v=107"></script>
+<script src="js/cursostats.js?v=107"></script>
+<script src="js/book.js?v=107"></script>
+<script src="js/share.js?v=107"></script>
+<script src="js/list-stats.js?v=107"></script>
+<script src="js/vencimentos.js?v=107"></script>
+<script src="js/rasr.js?v=107"></script>
+<script src="js/render.js?v=107"></script>
+<script src="js/forms.js?v=107"></script>
+<script src="js/profile.js?v=107"></script>
+<script src="js/settings.js?v=107"></script>
+<script src="js/backup.js?v=107"></script>
+<script src="js/backuppage.js?v=107"></script>
+<script src="js/native.js?v=107"></script>
+<script src="js/ics.js?v=107"></script>
+<script src="js/ctb.js?v=107"></script>
+<script src="js/pdf.js?v=107"></script>
+<script src="js/finepdf.js?v=107"></script>
+<script src="js/fines.js?v=107"></script>
+<script src="js/tro.js?v=107"></script>
+<script src="js/push.js?v=107"></script>
+<script src="js/events.js?v=107"></script>
+<script src="js/menu.js?v=107"></script>
+<script src="js/fx.js?v=107"></script>
 <script>
 /* Atualização do PWA (v11): checagem ativa na abertura e ao voltar p/ o app
    (throttle de 5 min) + recarregar UMA vez quando o SW novo assume.

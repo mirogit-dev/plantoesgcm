@@ -1169,3 +1169,11 @@ o padrão aparece, backup antigo importa igual. Versão **14.8**
 201/201, backup 95/95. Roteiro: rodapé 14.8 → sem avatar escolhido o
 banner mostra o Guarda Municipal → escolher outro troca → Avatar
 padrão volta.
+
+## v14.9 — Reflexo do avatar branco e sutil (2026-12-20)
+
+Pedido do Pablo: o shine que varre o avatar do banner era dourado;
+agora é branco bem sutil (gradiente só de branco translúcido, opacidade
+.4). Versão **14.9** (`?v=133`, cache `plantoes-gcm-v133`). Testes:
+check verde, puros 201/201, backup 95/95. Roteiro: rodapé 14.9 → tela
+inicial, reflexo branco passando no avatar a cada ~5,5s.

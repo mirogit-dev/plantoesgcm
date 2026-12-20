@@ -108,27 +108,25 @@ function renderKpis(){
 /* ícones do dia: marcador de Possível RAS, plantões que ENTRAM neste dia (seta →|) e plantões que SAEM neste dia (|→) */
 const typeImg=t=>t==='normal'?IMGIC('normal'):t==='ras'?IMGIC('ras'):TYPES[t].svg;
 function dayIcons(ds,blk,sw,byEnd,mkSet,hasAlert){
- /* v12.5 (Pablo): no maximo 1 icone principal por dia + "+N" discreto —
-    varios eventos empilhavam icones e esticavam a celula/linha; o detalhe
-    completo aparece no card Hoje ao tocar no dia. Prioridade do principal:
-    conflito > plantao/RAS que entra (compulsorio, RAS, normal, demais,
-    troca/cedido) > saida de plantao > Marcacao de RAS > Possivel RAS. */
+ /* v12.9 (Pablo): calendario menor de novo; dia com 1 item mostra o
+    icone dele, dia com 2+ itens o icone some e no lugar, em destaque e
+    centralizado, fica "+N" (N = total de itens do dia: +2, +3, +4...).
+    Conflito: com 2+ itens o selo fica vermelho; com 1 item (ou nenhum)
+    o icone de conflito continua sendo o principal. Detalhe completo
+    no card Hoje ao tocar no dia. */
  const ag=agOn(ds),mk=marksOn(ds),outs=byEnd.get(ds)||[];
  const shifts=sortedShifts([...blk,...sw.filter(isCededShift)]);
  const rank=s=>isCompulsorio(s)?0:s.type==='ras'?1:s.type==='normal'?2:3;
  shifts.sort((a,b)=>rank(a)-rank(b));
- const total=(hasAlert?1:0)+shifts.length+outs.length+ag.length+mk.length;
- if(!total)return'';
- let main='';
- if(hasAlert)main=`<span class="ico" title="Conflito neste dia">${IMGIC('conflito')}</span>`;
- else if(shifts.length){const s=shifts[0],ov=!isCededShift(s)&&isoDate(new Date(shiftInterval(s).end-1))!==s.date;
-  main=`<span class="ico${isCededShift(s)?' swap-day-ceded':''}${ov?' eo-wrap':''}" title="${esc(isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):TYPES[s.type].label+(isCompulsorio(s)?' compulsório':'')+(s.transito&&s.type==='ras'?' · trânsito':''))}${ov?' · entra às '+esc(s.start)+' e sai '+esc(s.end)+' do dia seguinte':''}">${isSwapShift(s)?IC('swap'):typeImg(s.type)}${isCompulsorio(s)?`<i class="comp-star" aria-hidden="true">${IMGIC('compulsorio')}</i>`:''}${ov?`<i class="eo in">${IC('entra')}</i>`:''}</span>`}
- else if(outs.length){const s=outs[0];main=`<span class="ico eo-wrap eo-out" title="Saída do plantão iniciado em ${esc(fmtDate(s.date))} às ${esc(s.start)} · termina hoje às ${esc(s.end)}">${typeImg(s.type)}<i class="eo out">${IC('sai')}</i></span>`}
- else if(ag.length)main=`<span class="ico ag-ico" title="Marcação de RAS às ${esc(ag[0].time)}">${IMGIC('marcacao-ras')}</span>`;
- else main=`<span class="ico mk-ico" title="Possível RAS ${esc(xRange(mk[0].start,mk[0].end))}">${IMGIC('possivel-ras')}</span>`;
- /* v12.8 (Pablo): icone+selo juntos num grupo centralizado — lado a lado
-    no desktop, selo embaixo do icone no celular; nada cortado na borda */
- return total>1?`<span class="ico-group">${main}<span class="more" title="+${total-1} outro(s) neste dia — toque para ver tudo no card Hoje">+${total-1}</span></span>`:main}
+ const total=shifts.length+outs.length+ag.length+mk.length;
+ if(total>1)return `<span class="more${hasAlert?' more-alert':''}" title="${total} itens neste dia${hasAlert?' (com conflito)':''} — toque para ver tudo no card Hoje">+${total}</span>`;
+ if(!total&&!hasAlert)return'';
+ if(hasAlert)return `<span class="ico" title="Conflito neste dia">${IMGIC('conflito')}</span>`;
+ if(shifts.length){const s=shifts[0],ov=!isCededShift(s)&&isoDate(new Date(shiftInterval(s).end-1))!==s.date;
+  return `<span class="ico${isCededShift(s)?' swap-day-ceded':''}${ov?' eo-wrap':''}" title="${esc(isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):TYPES[s.type].label+(isCompulsorio(s)?' compulsório':'')+(s.transito&&s.type==='ras'?' · trânsito':''))}${ov?' · entra às '+esc(s.start)+' e sai '+esc(s.end)+' do dia seguinte':''}">${isSwapShift(s)?IC('swap'):typeImg(s.type)}${isCompulsorio(s)?`<i class="comp-star" aria-hidden="true">${IMGIC('compulsorio')}</i>`:''}${ov?`<i class="eo in">${IC('entra')}</i>`:''}</span>`}
+ if(outs.length){const s=outs[0];return `<span class="ico eo-wrap eo-out" title="Saída do plantão iniciado em ${esc(fmtDate(s.date))} às ${esc(s.start)} · termina hoje às ${esc(s.end)}">${typeImg(s.type)}<i class="eo out">${IC('sai')}</i></span>`}
+ if(ag.length)return `<span class="ico ag-ico" title="Marcação de RAS às ${esc(ag[0].time)}">${IMGIC('marcacao-ras')}</span>`;
+ return `<span class="ico mk-ico" title="Possível RAS ${esc(xRange(mk[0].start,mk[0].end))}">${IMGIC('possivel-ras')}</span>`}
 function renderCalendar(){
  planLoad();
  const y=viewDate.getFullYear(),m=viewDate.getMonth();

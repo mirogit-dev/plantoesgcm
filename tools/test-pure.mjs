@@ -99,7 +99,7 @@ eq([gd.have, gd.planned, gd.missing, gd.met], [480, 480, 960, false], 'v9: meta 
 run(`state.settings.includeSpecial=false;
      state.shifts.push(migrateShiftType({id:'e1',type:'especial',status:'Realizado',date:'2026-12-06',start:'07:00',end:'15:00',location:'Praça',transito:true}),
                        {id:'n1',type:'normal',status:'Realizado',date:'2026-12-07',start:'07:00',end:'15:00'})`);
-eq(run(`Object.keys(TYPES)`), ['normal','ras','curso','outros','treino','medico'], 'tipos de cadastro sem especial: normal/RAS/curso/outros/treino/medico');
+eq(run(`Object.keys(TYPES)`), ['normal','ras','curso','treino','medico','outros'], 'tipos de cadastro sem especial: normal/RAS/curso/treino/medico/outros (ordem do Pablo v13.7)');
 eq(run(`state.shifts.find(s=>s.id==='e1')`),
    {id:'e1',type:'ras',status:'Realizado',date:'2026-12-06',start:'07:00',end:'15:00',location:'Praça',transito:true,compulsorio:true},
    'migração especial -> ras + compulsorio preserva campos e trânsito');
@@ -645,7 +645,7 @@ eq(run(`[
      css.includes('.next-card.is-closed .next-badges{display:none}'),
      css.includes('text-overflow:ellipsis'),
      home.includes("miniNum('d',c.d,'d')"),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(13).fill(true),
     'v12.1: Meta/Proximo fechados em faixa compacta, hidden vencendo display, privacidade/memoria/aria mantidos');}
 
@@ -661,7 +661,7 @@ eq(run(`[
      home.includes("$('alertsCard').classList.toggle('hidden',!total)"),
      home.includes("if(!total){box.innerHTML='';return}"),
      !home.includes('Tudo certo: nenhum conflito'),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(7).fill(true),
     'v12.2: Alertas some sem pendencia/conflito/marcador vencido e aparece com qualquer um');}
 
@@ -677,7 +677,7 @@ eq(run(`[
      home.includes('meta de RAS é o <b>mínimo</b>'),
      meta.includes('Meta mínima em horas'),meta.includes('meta é o mínimo, não o máximo'),
      meta.includes('Planejar RAS continua listando dias livres'),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(9).fill(true),
     'v12.3: Meta abaixo do Proximo; meta minima nao bloqueia Planejar RAS');}
 
@@ -692,7 +692,7 @@ eq(run(`[
      css.includes('gap:var(--home-gap);align-items:start'),
      css.includes('.stack{display:grid;gap:var(--home-gap)}'),
      css.includes('.cols>.stack:has(>#alertsCard.hidden){display:none}'),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(8).fill(true),
     'v12.4: espacamento uniforme 12px entre cards da inicial, sem colar em nenhum estado');}
 
@@ -709,7 +709,7 @@ eq(run(`[
      css.includes('.day{height:62px;overflow:hidden'),
      css.includes('.dots{display:flex;gap:3px;flex-wrap:nowrap'),
      css.includes('.day{height:56px;padding:4px}'),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(9).fill(true),
     'v12.5/v12.9: total de itens do dia, celula menor de altura fixa');}
 
@@ -732,7 +732,7 @@ eq(run(`[
      home.includes("IMGIC('planejar-ras')"),!home.includes('🧭 Planejar'),
      crew.includes("IMGIC('equipe')"),tro.includes("IMGIC('anotar')"),
      idx.includes('img/icones/exportar.webp'),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(24).fill(true),
     'v12.6: 12 icones de acoes (WebP alpha, precache) nos botoes, emoji antigo fora');}
 
@@ -747,7 +747,7 @@ eq(run(`[
      css.includes('min-height:19px'),
      brand.includes('.day .ico .img-ico{width:19px;height:19px'),
      brand.includes('.day .comp-star .img-ico{width:12px'),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(7).fill(true),
     'v12.7/v12.9: calendario voltou menor (56/62px), icone 19px');}
 
@@ -763,7 +763,7 @@ eq(run(`[
      css.includes('.more-alert{color:#fff;background:var(--danger)'),
      home.includes("if(total>1)return"),
      brand.includes('.day .ico .img-ico{width:19px;height:19px'),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(7).fill(true),
     'v12.8/v12.9: sem grupo icone+selo; +N sozinho centralizado');}
 
@@ -780,7 +780,7 @@ eq(run(`[
      css.includes('.day{height:62px;overflow:hidden'),
      css.includes('.more{font-size:14px'),
      idx.includes('<span class="more" aria-hidden="true">+2</span>vários eventos'),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(8).fill(true),
     'v12.9: calendario menor, +N total em destaque (vermelho se conflito), legenda');}
 
@@ -794,7 +794,7 @@ eq(run(`[
      idx.includes('neste-dia.webp" alt="" aria-hidden="true">+ Neste dia</button>'),
      home.includes('Nenhum evento neste dia. Toque em'),
      home.includes("arr.length+' evento(s)'"),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(6).fill(true),
     'v13: Hoje com + Neste dia primeiro/primario e textos de eventos');}
 
@@ -804,7 +804,7 @@ eq(run(`[
       core=readFileSync(join(ROOT,'js/core.js'),'utf8');
  eq([idx.includes('<img class="img-ico" src="img/icones/neste-dia.webp" alt="" aria-hidden="true">+ Neste dia</button>'),
      sw.includes("'img/icones/neste-dia.webp'"),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(3).fill(true),
     'v13.1: icone neste-dia no botao, precache, versao 13.2');}
 
@@ -833,7 +833,7 @@ eq(run(`repeatDates('2026-12-21',[1,3,5],2)`),
      forms.includes('id="fRepeatBox"'),forms.includes('data-free='),
      forms.includes('NÃO salva'),idx.includes('id="lgTreino"'),idx.includes('id="lgMedico"'),
      idx.includes('<option value="treino">Treino</option>'),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(9).fill(true),
     'v13.2: telas treino/medico, repetir, bloqueio+sugestao, legenda e filtro');}
 
@@ -853,7 +853,7 @@ eq(run(`repeatDates('2026-12-21',[1,3,5],2)`),
      forms.includes('Local e descrição'),forms.includes('ev-actions'),
      render.includes("page==='event'"),render.includes('eventFormDirty()'),
      css.includes('#page-event .ev-actions{position:sticky'),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(16).fill(true),
     'v13.3: Novo evento pagina propria c/ Voltar, cards e confirmacao ao sair');}
 
@@ -874,7 +874,7 @@ eq(run(`repeatDates('2026-12-21',[1,3,5],2)`),
      forms.includes("IMGIC('salvar')"),
      idx.includes('img/icones/curso.webp'),idx.includes('img/icones/outros.webp'),
      novos.every(n=>sw.includes(`img/icones/${n}.webp`)),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(11).fill(true),
     'v13.4: icones Novo evento nos tipos/troca/secoes/Salvar + precache');}
 
@@ -894,7 +894,7 @@ eq(run(`repeatDates('2026-12-21',[1,3,5],2)`),
      !forms.includes('fPresetBox'),forms.includes('Guarnição'),
      !forms.includes('Grupamento'),css.includes('#fDurSeg .chip.active'),
      css.includes('#fDurSeg .chip.suggested'),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(16).fill(true),
     'v13.5: inicio 07:00, duracao rapida +6/+8/+12/+24h, termino editavel, Guarnicao');}
 
@@ -911,9 +911,27 @@ eq(run(`repeatDates('2026-12-21',[1,3,5],2)`),
      forms.includes("hide?'R$ •••••'"),forms.includes("$('fTransito').addEventListener('change',preview)"),
      idx.includes('img/icones/meta.webp'),idx.includes('img/icones/valor.webp'),
      meta.includes("IMGIC('meta')"),novos.every(n=>sw.includes(`img/icones/${n}.webp`)),
-     core.includes("APP_VERSION='13.6'")],
+     core.includes("APP_VERSION='13.7'")],
     Array(13).fill(true),
     'v13.6: RAS compulsorio/transito com icone e efeito, valor estimado, precache');}
+
+/* v13.7: ordem das categorias + pacote de icones RAS a Receber + respiro Valores */
+{const idx=readFileSync(join(ROOT,'index.html'),'utf8'),
+      sw=readFileSync(join(ROOT,'sw.js'),'utf8'),
+      rasr=readFileSync(join(ROOT,'js/rasr.js'),'utf8'),
+      css=readFileSync(join(ROOT,'css/app.css'),'utf8'),
+      core=readFileSync(join(ROOT,'js/core.js'),'utf8');
+ const novos=['total','previsto','horas','comparativo','pagamento','cofrinho'];
+ eq([core.indexOf("treino:{")<core.indexOf("outros:{"),
+     rasr.includes("IMGIC('total')"),rasr.includes("IMGIC('realizado')"),
+     rasr.includes("IMGIC('previsto')"),rasr.includes("IMGIC('horas')"),
+     rasr.includes("IMGIC('valor')"),rasr.includes("IMGIC('pagamento')"),
+     rasr.includes("IMGIC('cofrinho')"),idx.includes('img/icones/comparativo.webp'),
+     novos.every(n=>sw.includes(`img/icones/${n}.webp`)&&existsSync(join(ROOT,'img/icones/'+n+'.webp'))),
+     css.includes('#cardRasRates .rr-rates-actions{display:flex;gap:8px;margin-top:14px}'),
+     core.includes("APP_VERSION='13.7'")],
+    Array(12).fill(true),
+    'v13.7: ordem Normal/RAS/Curso/Treino/Medico/Outros, icones RAS a Receber, respiro Valores');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

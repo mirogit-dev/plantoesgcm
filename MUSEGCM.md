@@ -699,3 +699,13 @@ Pablo (print 08:33, meta 48h com 6h realizadas): "quando a meta é em horas valo
 - Sem navegador headless nesta máquina p/ screenshot: altura conferida por estimativa de largura (linha de largura total cabe em 1 linha a 390px; +~26px no widget), cores só de variáveis dos 5 temas. Pablo valida no celular.
 - Roteiro: rodapé 11.3 → meta em horas: linha com total ≈/feitos/faltam ≈ na inicial e no RAS a Receber → olho fecha e mascara os três → meta em R$ sem linha duplicada.
 - Testes: check verde (?v=97 42×/42×, cache coerente, 188 ids), puros **154/154** (6 asserções v11.3 novas: valores 48h/6h/42h, widget+card, trânsito real maior, máscara, meta em R$ inalterada, batida sem faltam), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real**.
+
+## v11.4 — Saudação abaixo do banner, banner livre (20/12/2026)
+
+Pablo (print anotado 08:46): "e se a gente mudar a saudação de lugar, trazer ela para baixo dando mais visibilidade ao banner." Escolheu implementar direto na `musegcm`. Versão **11.4**, `?v=98`, cache `plantoes-gcm-v98`. Backup intocado.
+
+- **Banner livre no topo do card**: só o avatar à esquerda (86px celular/92px desktop, tocável p/ Perfil, brilho/shine mantido) e a viatura inteira visível à direita — sem balão de texto por cima (a pílula de vidro v10.9-v11.2 saiu). Véu leve só atrás do avatar: painel **42% → 16% (30%) → 0% (52%)**, antes 92/70/40/10. Banner um pouco mais baixo (celular 110→102px, desktop 120→108px) p/ a primeira dobra não crescer demais.
+- **Saudação + data por extenso abaixo do banner**, em texto normal do tema (`--text`/`--muted`, sem pílula, sem branco/sombra sobre arte — regra antiga do `brand.css` corrigida), integrada à faixa Previsão do mês + Vencimentos › (divisória fina da faixa saiu, o bloco é um só) e à linha RAS do mês. ROMU/PMU na saudação, nome longo até 20 caracteres quebra sem espremer, olho de privacidade e Vencimentos oculta inalterados.
+- Composição mobile simulada (banner real recorte cover ancorado à direita + véu novo + avatar + saudação/data/faixa) conferida nos 5 temas: viatura inteira visível, avatar à esquerda sem estranheza mesmo sem a saudação ao lado, texto legível em todos. **Sem aparelho real** — Pablo valida no celular.
+- Roteiro: rodapé 11.4 → banner livre com viatura inteira, saudação/data abaixo → tocar avatar abre Perfil → trocar os 5 temas → olho mascara a Previsão → ocultar Vencimentos fecha a faixa sem quebrar o bloco.
+- Testes: check verde (?v=98 42×/42×, cache coerente, 188 ids), puros **154/154** (asserção v11.4 no lugar da v11.2; v10.1/v10.4/v10.8 atualizadas), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real**.

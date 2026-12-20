@@ -678,3 +678,13 @@ Pablo (print 23:26, tema Branco): "o fundo branco, do balão do texto esconde qu
 - **Contraste calculado** no pior ponto (borda direita da pílula: véu ~35% + pílula 74% ≈ 83% de painel sobre pixel extremo da arte): saudação **7,6-11,7:1**, data **6,5-9,3:1** nos 5 temas. Composição mobile simulada (avatar+saudação+data sobre banner+véu+pílula) conferida nos 5 temas: texto legível, traseira da viatura visível à direita.
 - Roteiro: rodapé 11.1 → trocar os 5 temas no Perfil: viatura aparecendo, saudação/data legíveis → nome longo não cobre o banner.
 - Testes: check verde (?v=95 42×/42×, cache coerente, 188 ids), puros **148/148** (asserção v11.1 no lugar da v10.9; v10.1/v10.8 atualizadas p/ véu novo), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v11.2 — Balão do banner semi-transparente de verdade (19/12/2026)
+
+Pablo (print 23:33, tema Branco): "Estranho, faltou o translúcido, ou semi transparente". Causa: painel a 74% sobre banner claro lia como branco sólido e o blur não aparecia. Versão **11.2**, `?v=96`, cache `plantoes-gcm-v96`. Backup intocado.
+
+- **Vidro perceptível nos 5 temas**: gradiente do painel **60% → 48%** (antes 74% chapado) + `backdrop-filter:blur(18px) saturate(1.35)`, borda fina com tom do accent (`color-mix(accent 38%, #ffffff66)`), brilho interno no topo (`inset 0 1px 0 #ffffff59`) e sombra padrão — a viatura e as linhas do banner aparecem através do balão e à direita (teto de largura da v11.1 mantido).
+- **Leitura segurada**: véu do meio reforçado de 35% p/ **40%** (92/70/40/10), data com texto a 95% e sombra discreta na cor do painel na saudação/data. Contraste no pior ponto (borda direita: véu 40% + vidro 48% ≈ 69% de painel sobre pixel extremo da arte): saudação **4,7-7,9:1**, data **4,3-6,9:1** nos 5 temas; na arte real atrás do balão (clara no Branco, escura nos demais) fica bem acima disso.
+- Composição mobile simulada nos 5 temas: vidro perceptível, viatura visível à direita, texto legível em todos.
+- Roteiro: rodapé 11.2 → trocar os 5 temas no Perfil: balão semi-transparente (dá p/ ver o banner através), saudação/data legíveis, viatura aparecendo.
+- Testes: check verde (?v=96 42×/42×, cache coerente, 188 ids), puros **148/148** (asserção v11.2 no lugar da v11.1), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

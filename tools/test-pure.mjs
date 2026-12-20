@@ -391,12 +391,12 @@ eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'
 /* v10.1: banner padronizado com os demais cards (Pablo: 'não se comunica com os demais') */
 {const html=readFileSync(join(ROOT,'index.html'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8');
  eq([html.includes('<div class="card home-hero">'),css.includes('.home-hero{display:grid;gap:0;margin-bottom:14px;padding:0;overflow:hidden}'),
-     css.includes('border-radius:20px'),css.includes('.hero-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 16px;background:transparent;border:0;border-top:1px solid var(--line)'),
+     css.includes('border-radius:20px'),css.includes('.hero-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:8px 16px 10px;background:transparent;border:0'),
      css.includes('.hero-link{flex:none;display:inline-flex;align-items:center;gap:3px;padding:5px 9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)'),
-     css.includes('font-size:clamp(18px,4.6vw,22px)'),css.includes('min-height:120px'),css.includes('color-mix(in srgb,var(--panel) 92%,transparent)'),
-     css.includes('.hero-banner .hero-greet h1{color:var(--text)'),css.includes('button.hero-photo::after'),css.includes('.home-hero:has(.hero-strip.hidden) .hero-note')],
+     css.includes('font-size:clamp(19px,5vw,23px)'),css.includes('min-height:108px'),css.includes('color-mix(in srgb,var(--panel) 42%,transparent)'),
+     css.includes('.hero-greet h1{color:var(--text)'),css.includes('button.hero-photo::after'),css.includes('.home-hero:has(.hero-strip.hidden) .hero-note')],
     [true,true,false,true,true,true,true,true,true,true,true],
-    'v10.1: moldura .card, faixa integrada c/ divisória fina, link = .btn.small, saudação menor, véu do painel, Branco escuro, shine preservado');}
+    'v10.1/v11.4: moldura .card, faixa integrada, link = .btn.small, saudacao abaixo do banner, veu leve so atras do avatar, shine preservado');}
 
 /* v10.2: anotações do Pablo (print 21:01) — Perfil concentrado, sem logo, avatar maior */
 {const html=readFileSync(join(ROOT,'index.html'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8'),
@@ -433,7 +433,7 @@ eq(run(`greetDisplayName('Agente de Teste Comprido','azul')`), 'GCM Agente de Te
    borda dourada desconectava das demais bordas) */
 {const css=readFileSync(join(ROOT,'css/app.css'),'utf8');
  eq([css.includes('.hero-photo{width:92px;height:92px'),css.includes('border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}'),
-     css.includes('.hero-photo{width:86px;height:86px'),css.includes('.hero-banner{min-height:110px'),
+     css.includes('.hero-photo{width:86px;height:86px'),css.includes('.hero-banner{min-height:102px'),
      css.includes('border:3px solid var(--gold)'),css.includes('.hero-photo.has-avatar{box-shadow:var(--shadow)}'),
      css.includes('.hero-photo.has-avatar{box-shadow:0 4px'),css.includes('.profile-photo-prev{width:80px;height:80px;background:var(--panel2);border:1px solid var(--line)'),
      css.includes('button.hero-photo::after'),css.includes('button.hero-photo:focus-visible{outline:3px solid var(--accent)')],
@@ -477,25 +477,29 @@ eq(run(`greetDisplayName('Agente de Teste Comprido','azul')`), 'GCM Agente de Te
     [true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true],
     'v10.7: Abrir/Ver/linha RAS abrem leitura completa (contador, valor c/ olho, equipe, anotações), Fechar/Editar embaixo, Editar explícito segue direto');}
 
-/* v10.8: banners com viatura + véu reforçado do tema p/ texto legível */
+/* v10.8: banners com viatura; v11.4: veu leve so atras do avatar, viatura livre */
 {const css=readFileSync(join(ROOT,'css/app.css'),'utf8'),sw=readFileSync(join(ROOT,'sw.js'),'utf8');
- eq([css.includes('var(--panel) 92%'),css.includes('var(--panel) 70%'),css.includes('var(--panel) 10%'),
+ eq([css.includes('var(--panel) 42%'),css.includes('var(--panel) 16%'),css.includes('var(--panel) 0%,transparent) 52%'),
+     css.includes('var(--panel) 92%'),
      css.includes('background-position:center,right center,center'),
      ['branco','azul','pmu','verde','romu'].every(t=>sw.includes(`img/temas/banner-${t}.webp`))],
-    [true,true,true,true,true],
-    'v10.8/v11.1: véu do tema à esquerda, aliviado à direita p/ viatura aparecer, 5 banners no precache');}
+    [true,true,true,false,true,true],
+    'v10.8/v11.4: veu leve so atras do avatar (42%->0%), sem veu pesado sobre a viatura, 5 banners no precache');}
 
-/* v11.2: vidro semi-transparente perceptível atrás do texto, sem esconder a viatura */
-{const css=readFileSync(join(ROOT,'css/app.css'),'utf8');
- eq([css.includes('.hero-greet{min-width:0;flex:0 1 auto;width:fit-content;max-width:min(240px,60%)'),
-     css.includes('background:linear-gradient(120deg,color-mix(in srgb,var(--panel) 60%,transparent),color-mix(in srgb,var(--panel) 48%,transparent))'),
-     css.includes('border:1px solid color-mix(in srgb,var(--accent) 38%,#ffffff66)'),css.includes('inset 0 1px 0 #ffffff59'),
-     css.includes('backdrop-filter:blur(18px) saturate(1.35)'),
-     css.includes('.hero-banner .hero-greet h1{color:var(--text)'),
-     css.includes('var(--panel) 92%'),css.includes('max-width:min(224px,58%)'),
-     css.includes('color:color-mix(in srgb,var(--text) 95%,transparent)')],
-    [true,true,true,true,true,true,true,true,true],
-    'v11.2: vidro 60%->48% c/ blur 18px, borda accent e teto de largura, translúcido nos 5 temas, viatura e texto legíveis');}
+/* v11.4: saudacao abaixo do banner (Pablo, print anotado) - banner livre, sem balao */
+{const css=readFileSync(join(ROOT,'css/app.css'),'utf8'),brand=readFileSync(join(ROOT,'css/brand.css'),'utf8'),
+      html=readFileSync(join(ROOT,'index.html'),'utf8');
+ const banner=html.slice(html.indexOf('id="heroBanner"'),html.indexOf('class="hero-greet"'));
+ eq([banner.includes('id="heroPhoto"'),banner.includes('id="greetTitle"'),banner.includes('id="heroSub"'),
+     html.indexOf('class="hero-greet"')>html.indexOf('id="heroBanner"'),
+     html.indexOf('class="hero-greet"')<html.indexOf('id="heroStrip"'),
+     css.includes('.hero-greet{min-width:0;padding:11px 16px 2px}'),
+     css.includes('backdrop-filter:blur(18px)'),css.includes('max-width:min(224px,58%)'),
+     css.includes('.hero-sub{margin:2px 0 0;color:var(--muted)'),
+     brand.includes('.hero-greet h1{color:var(--text)'),brand.includes('.hero-greet h1{color:#fff'),
+     css.includes('button.hero-photo::after'),css.includes('.hero-photo{width:86px;height:86px')],
+    [true,false,false,true,true,true,false,false,true,true,false,true,true],
+    'v11.4: banner so com avatar tocavel+shine, saudacao/data abaixo em texto do tema sem pilula de vidro, antes da faixa Previsao/Vencimentos');}
 
 /* v11: atualização ativa do PWA sem interromper edição nem entrar em loop */
 eq(run(`[SW_UPDATE_CHECK_MS,swUpdateCheckDue(0,1000),swUpdateCheckDue(1000,1000+4*60000),swUpdateCheckDue(1000,1000+5*60000)]`),

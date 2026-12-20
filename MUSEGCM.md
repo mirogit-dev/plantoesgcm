@@ -843,3 +843,13 @@ Pablo, com print: selo "+2" escondido na célula — "Será que é possível aum
 - **Selo "+N" legível**: fonte 10→**11,5px**, cor `--muted`→`--text`, padding 1×5→2×6, borda com tom do accent — aparece sem sobrepor borda/seleção; linha dos ícones `min-height` 19→22px.
 - Roteiro: rodapé 12.7 → dia com "+2" legível ao lado do ícone → grade uniforme → 5 temas.
 - Testes: check verde (?v=111 42×/42×, cache coerente, 192 ids), puros **170/170** (1 asserção v12.7 nova; v12.5/v12.6 atualizadas p/ os novos tamanhos), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v12.8 — Calendário: selo "+N" sem corte (20/12/2026)
+
+Pablo, com print do dia 21 selecionado: selo "+N" cortado na borda direita da célula — "Aumentou, mais ainda está com erro. Se complicar demais, podemos tentar uma nova abordagem." Versão **12.8**, `?v=112`, cache `plantoes-gcm-v112`. Backup intocado — só apresentação.
+
+- **Nova abordagem**: ícone principal + selo "+N" viram um grupo (`.ico-group`) centralizado na célula — lado a lado no desktop e **selo embaixo do ícone no celular** (célula de ~46px não comporta 22px + selo lado a lado). Linha dos ícones centralizada (`.dots` com `justify-content:center`), padding lateral da célula 5→2px no celular, ícone 22→20px no celular e selo um pouco mais compacto — nada encosta na borda/seleção.
+- **Setinhas entra/sai** passam para o canto inferior esquerdo quando há selo (`.ico-group .eo`), sem sobrepor o "+N"; estrela do compulsório segue no canto superior direito, dentro da célula.
+- Grade uniforme e altura fixa mantidas (64px celular/70px desktop); 5 temas pelas variáveis.
+- Roteiro: rodapé 12.8 → dia com vários eventos mostra ícone com "+N" inteiro embaixo, centralizado → selecionar o dia sem corte → dia só com plantão continua igual.
+- Testes: check verde (?v=112 42×/42×, cache coerente, 192 ids), puros **171/171** (1 asserção v12.8 nova; v12.5/v12.7 atualizadas), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

@@ -29,9 +29,8 @@ function nextCardHtml(up,now){
  const wd=WD[d.getDay()].toUpperCase(),mon=d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','').toUpperCase();
  const label=isCurso(up)?'Próximo curso':up.type==='outros'?'Próximo compromisso':'Próximo plantão';
  const team=cleanTeam(up.team);
- const teamRow=team.length
-  ?`<div class="next-team">${gcmChips(up.team,up.owner)}<span class="next-team-n">👥 ${team.length} na equipe</span></div>`
-  :`<div class="next-team"><span class="next-team-n">👥 Só você</span></div>`;
+ /* v10.2 (Pablo): sem contagem de membros — só os chips da equipe; sem equipe, nenhuma linha */
+ const teamRow=team.length?`<div class="next-team">${gcmChips(up.team,up.owner)}</div>`:'';
  const box=(k,v,l)=>`<span class="next-chip"><b data-nc="${k}">${pad(v)}</b> ${l}</span>`;
  return `<div class="card next-card t-${esc(up.type)}">
   <div class="card-head next-head"><h3>${IC('timer')}${label}</h3><button class="btn small next-open" data-act="edit" data-id="${esc(up.id)}" aria-label="Abrir ${esc(up.description||TYPES[up.type].label)}">Abrir ›</button></div>

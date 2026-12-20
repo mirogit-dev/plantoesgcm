@@ -1,7 +1,8 @@
 'use strict';
 /* ---------- avatar do perfil (v9.3, decisão do Pablo 19/12) ----------
    Perfil é SÓ galeria de avatares prontos (estilo sticker), sem foto pessoal.
-   Tudo de perfil se configura em Configurações > Perfil; o banner só mostra
+   Tudo de perfil (nome, avatar e tema) se configura na página Perfil
+   (botão Perfil do topo ou toque no avatar); o banner só mostra
    o escolhido. A escolha é um código em settings.avatar: entra no backup,
    backup antigo sem o campo importa igual e código desconhecido cai no
    padrão (emblema do tema) sem rejeitar nada. A foto pessoal da v9 foi
@@ -45,21 +46,20 @@ function avatarGridHtml(){
  return `<button type="button" class="avatar-opt${av?'':' on'}" data-avatar="" aria-pressed="${String(!av)}"><span class="avatar-thumb avatar-default" aria-hidden="true">🛡️</span><small>Padrão do tema</small></button>`+
   AVATARS.map(x=>`<div class="avatar-group">${esc(x.g)}</div>`+x.items.map(([id,name])=>
    `<button type="button" class="avatar-opt${id===av?' on':''}" data-avatar="${id}" aria-pressed="${String(id===av)}"><img src="img/avatares/${id}.webp" alt="" loading="lazy" decoding="async"><small>${esc(name)}</small></button>`).join('')).join('')}
-/* v9.5 (Pablo 19/12): tocar no avatar do banner abre Configurações > Perfil,
-   card expandido, rolado até ele e com destaque breve. Vale com avatar
-   escolhido ou emblema padrão; a faixa de Vencimentos segue separada. */
-function openProfile(){
- navigate('settings');
- const card=$('cardProfile');if(!card)return;
- document.querySelectorAll('#page-settings details').forEach(c=>{if(c!==card)c.open=false});
- card.open=true;
- const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- requestAnimationFrame(()=>{
-  card.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
-  card.classList.remove('flash');void card.offsetWidth;card.classList.add('flash');
-  setTimeout(()=>card.classList.remove('flash'),1700);
-  const sum=card.querySelector('summary');if(sum)try{sum.focus({preventScroll:true})}catch(e){}
- })}
+/* v9.5/v10.2 (Pablo): tocar no avatar do banner ou no botão Perfil do topo
+   abre a página Perfil (nome, avatar e tema concentrados; saiu das
+   Configurações e o popup Tema foi removido). Voltar retorna à página
+   anterior (inicial, no uso normal). */
+let profileFrom='home';
+function enterProfile(){if(typeof fillProfile==='function')fillProfile();renderProfile()}
+function renderProfile(){
+ const s=state.settings,sum=$('sumProfile'),av=avatarId(s.avatar);
+ if(sum)sum.textContent=(s.userName?`Nome de guerra: ${s.userName}`:'Nome de guerra não informado')+(av?' · avatar: '+avatarName(av):'');
+ const tid=currentTheme();
+ document.querySelectorAll('[data-theme-opt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeOpt===tid)));
+ const st=$('sumTheme');if(st)st.textContent=`Tema: ${themeInfo(tid).label}`;
+ paintProfileAvatar()}
+function openProfile(){navigate('profile')}
 (function(){
  clearLegacyProfilePhoto();
  if(typeof document==='undefined')return;
@@ -69,4 +69,5 @@ function openProfile(){
    state.settings.avatar=avatarId(b.dataset.avatar);if(!save())return;
    paintProfileAvatar();toast(state.settings.avatar?'Avatar aplicado: '+avatarName(state.settings.avatar)+'.':'Avatar padrão do tema aplicado.')})}
  const hero=$('heroPhoto');if(hero)hero.addEventListener('click',openProfile);
+ const back=$('profileBack');if(back)back.onclick=()=>navigate(profileFrom);
  paintProfileAvatar()})();

@@ -11,13 +11,11 @@ const fillRest=()=>{$('setRest').value=state.settings.restHours};
 const fillModules=()=>{const cfg=modulesCfg();MODULES.forEach(m=>{const el=$('setMod_'+m.k);if(el)el.checked=cfg[m.k]})};
 const fillHolidays=()=>{$('setHol').checked=state.settings.showHolidays!==false;$('setHolX').value=state.settings.holidaysExtra||''};
 function enterSettings(){
- fillProfile();fillRest();fillHolidays();fillModules();fillNotify();
+ fillRest();fillHolidays();fillModules();fillNotify();
  if(notifyCfg().on)pushSync().then(()=>paintNotify())}
 function leaveSettings(){setCards().forEach(c=>{c.open=false})}
 function renderSettings(){
  const s=state.settings,set=(id,v)=>{$(id).textContent=v};
- set('sumProfile',(s.userName?`Nome de guerra: ${s.userName}`:'Nome de guerra não informado')+(typeof avatarId==='function'&&avatarId(s.avatar)?' · avatar: '+avatarName(avatarId(s.avatar)):''));
- const tid=currentTheme();document.querySelectorAll('[data-theme-opt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeOpt===tid)));set('sumTheme',`Tema: ${themeInfo(tid).label}`);
  set('sumRest',`Descanso mínimo: ${String(s.restHours).replace('.',',')}h`);
  const own=String(s.holidaysExtra||'').split('\n').filter(l=>l.trim()).length;
  set('sumHolidays',`${s.showHolidays===false?'Ocultos no calendário':'Aparecem no calendário'}${own?` · ${own} seu(s)`:''}`);
@@ -26,7 +24,7 @@ function renderSettings(){
  paintNotify()}
 (function(){
  $('setBack').onclick=()=>navigate(settingsFrom);
- document.querySelectorAll('[data-theme-opt]').forEach(b=>b.onclick=()=>{if(setTheme(b.dataset.themeOpt))renderSettings()}); /* setTheme (js/theme.js) já guarda ready, salva e sincroniza */
+ document.querySelectorAll('[data-theme-opt]').forEach(b=>b.onclick=()=>{if(setTheme(b.dataset.themeOpt))renderProfile()}); /* setTheme (js/theme.js) já guarda ready, salva e sincroniza */
  const saved=(fill)=>{if(save()){fill();renderAll();toast('Configurações salvas.')}};
  $('saveProfile').onclick=()=>{if(!ready())return;const nm=cleanName($('setName').value);if(!nm){toast('Informe o nome de guerra.');return}state.settings.userName=nm;saved(fillProfile)};
  $('saveRest').onclick=()=>{if(!ready())return;const v=$('setRest').value,rest=Number(v);if(v.trim()===''||!Number.isFinite(rest)||rest<0||rest>48){toast('Confira o descanso (0–48 horas).');return}state.settings.restHours=rest;saved(fillRest)};
@@ -52,7 +50,7 @@ function renderHeader(){
  const nm=state.settings.userName,hide=!!state.settings.hideValues;
  const eb=$('eyeBtn');if(eb){eb.innerHTML=hide?EYE_OFF:EYE_ON;eb.setAttribute('aria-pressed',String(hide));const l=hide?'Mostrar valores':'Esconder valores';eb.setAttribute('aria-label',l);eb.title=l}
  const disp=greetDisplayName(nm,currentTheme());t.textContent=`${greeting()}${disp?', '+disp:''}.`;
- if(sub)sub.textContent=`Campos dos Goytacazes · ${ymLabel(nowYM()).toLowerCase()}`;
+ if(sub)sub.textContent=cap(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})); /* v10.2: cidade já está no topo; subtítulo é só a data por extenso */
  if(typeof paintProfileAvatar==='function')paintProfileAvatar();
  if(!strip)return;
  /* faixa do topo (v9.1): só Previsão do mês + link p/ Vencimentos.
@@ -80,8 +78,8 @@ function askName(){
   return}
  nameOpen=true;
  const checks=MODULES.map(m=>`<label class="set-check"><input id="obMod_${m.k}" type="checkbox" checked><span><b>${m.label}</b><br><small class="mod-desc">${m.desc}</small></span></label>`).join('');
- const close=openModal(`<div class="modal-head"><h2>👋 Bem-vindo(a) ao Plantões GCM!</h2></div><form id="nameForm" novalidate><div class="form-group"><label for="nameIn">Qual é o seu nome de guerra?</label><input id="nameIn" type="text" maxlength="30" autocomplete="off" placeholder="Ex.: Silva"><span class="hint" id="nameHint">Aparece na saudação do topo do app. Você pode mudar depois em Configurações.</span></div><div class="form-group"><label>Quais funções você quer usar?</label><span class="hint">Agenda, Plantões, Backup e Configurações ficam sempre. Desmarque o que não for usar: some do menu, sem apagar nada, e dá para reativar depois em Configurações → Funções do aplicativo.</span>${checks}</div><div class="form-actions"><button class="btn" type="button" id="nameSkip">Agora não</button><button class="btn primary" type="submit">Começar</button></div></form>`,true);
- $('nameSkip').onclick=()=>{nameOpen=false;nameSkipped=true;close();toast('Sem problema: tudo fica ativo. Personalize quando quiser em Configurações.')};
+ const close=openModal(`<div class="modal-head"><h2>👋 Bem-vindo(a) ao Plantões GCM!</h2></div><form id="nameForm" novalidate><div class="form-group"><label for="nameIn">Qual é o seu nome de guerra?</label><input id="nameIn" type="text" maxlength="30" autocomplete="off" placeholder="Ex.: Silva"><span class="hint" id="nameHint">Aparece na saudação do topo do app. Você pode mudar depois em Perfil.</span></div><div class="form-group"><label>Quais funções você quer usar?</label><span class="hint">Agenda, Plantões, Backup e Configurações ficam sempre. Desmarque o que não for usar: some do menu, sem apagar nada, e dá para reativar depois em Configurações → Funções do aplicativo.</span>${checks}</div><div class="form-actions"><button class="btn" type="button" id="nameSkip">Agora não</button><button class="btn primary" type="submit">Começar</button></div></form>`,true);
+ $('nameSkip').onclick=()=>{nameOpen=false;nameSkipped=true;close();toast('Sem problema: tudo fica ativo. Personalize quando quiser em Perfil e Configurações.')};
  $('nameForm').addEventListener('submit',e=>{e.preventDefault();const n=cleanName($('nameIn').value);
   if(!n){$('nameHint').textContent='Informe o seu nome de guerra para continuar.';$('nameHint').className='hint err';$('nameIn').focus();return}
   const mods={};MODULES.forEach(m=>{mods[m.k]=$('obMod_'+m.k).checked});

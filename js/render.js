@@ -28,12 +28,13 @@ function renderAll(){
  else if(page==='rasr')blk(renderRasr);
  else if(page==='backup')blk(renderBackup);
  else if(page==='settings')blk(renderSettings);
+ else if(page==='profile')blk(renderProfile);
  else blk(renderStats);
  blk(renderFooter);blk(renderHeader);blk(renderFineBadge);blk(renderTroBadge);
  /* onboarding só com a gravação destravada: antes do load (ou com dados ilegíveis) o estado vazio
     em memória não é "usuário novo" e o modal não pode abrir nem gravar por cima */
  if(!saveBlocked&&!state.settings.userName&&!nameOpen&&!state.shifts.length&&!(state.fines||[]).length&&!(state.book||[]).length&&!(state.tro||[]).length)setTimeout(askName,0)}
-function navigate(p){if(!moduleOn(p))p='home';const from=page;if(from==='settings'&&p!=='settings')leaveSettings();page=p;if(p==='settings'&&from!=='settings'){settingsFrom=from;enterSettings()}document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.bubble[data-page]').forEach(b=>{if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});renderAll();window.scrollTo({top:0})}
+function navigate(p){if(!moduleOn(p))p='home';const from=page;if(from==='settings'&&p!=='settings')leaveSettings();page=p;if(p==='settings'&&from!=='settings'){settingsFrom=from;enterSettings()}if(p==='profile'&&from!=='profile'){profileFrom=from;enterProfile()}document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.bubble[data-page]').forEach(b=>{if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});renderAll();window.scrollTo({top:0})}
 
 /* ---------- modal ---------- */
 function openModal(html,lock){const prev=document.activeElement;$('modalRoot').innerHTML=`<div class="modal-backdrop" id="mb"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;const close=()=>{$('modalRoot').innerHTML='';closeModalFn=null;if(prev&&prev.focus)try{prev.focus()}catch(e){}};closeModalFn=lock?null:close;$('mb').addEventListener('mousedown',e=>{if(!lock&&e.target.id==='mb')close()});return close}

@@ -8,6 +8,7 @@ $('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalen
 $('calendar').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;selectedDate=b.dataset.day;const d=parseDate(selectedDate);if(d.getMonth()!==viewDate.getMonth()){viewDate=new Date(d.getFullYear(),d.getMonth(),1,12)}renderCalendar()});
 document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act;
  if(act==='edit')openShiftForm(id);
+ else if(act==='view')openShiftView(id);
  else if(act==='dup'){const s=state.shifts.find(x=>x.id===id);if(s)openShiftForm(null,s.date,{...s,status:'Previsto',notes:'',notesRich:''})}
  else if(act==='del')deleteShift(id);
  else if(act==='read')openReader(id);

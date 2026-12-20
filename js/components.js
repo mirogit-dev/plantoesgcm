@@ -45,3 +45,51 @@ function shiftCard(s,showDate){
  const statusCls=s.status==='Não realizado'?'s-NR':'s-'+s.status;
  return `<div class="shift t-${t}${dim}${swapped?' swap-shift':''}${ceded?' swap-ceded':''}"><div class="s-main"><div class="s-time"><b>${s.start}</b><span>${s.end}${s.end<=s.start?'<sup class="nd">+1</sup>':''}</span></div><div class="s-body"><div class="s-title">${esc(s.description||TYPES[t].label)}<span class="badge t-${t}">${TYPES[t].svg}${TYPES[t].label}</span>${compBadge(s)}${s.transito&&t==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':''}${swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:''}<span class="badge ${statusCls}">${esc(s.status)}</span></div><div class="s-meta">${showDate?fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})+' · ':''}${fmtH(x.minutes)}${x.end-x.start>0&&new Date(x.end).getDate()!==new Date(x.start).getDate()?' · termina no dia seguinte':''} · <span class="loc">${esc(s.location||'Local não informado')}</span>${copyBtn(s.location)}</div>${rasLine(s)}${gcmChips(s.team,s.owner)}${noteBlock(s)}</div></div><div class="s-actions">${swapped&&!s.swapReturned?`<button class="btn small ok" data-act="swapreturn" data-id="${esc(s.id)}">✓ Marcar devolvida</button>`:''}${s.status==='Previsto'&&!ceded?`<button class="btn small ok" data-act="done" data-id="${esc(s.id)}">✓ Realizado</button>`:''}${s.status==='Previsto'&&!ceded&&x.end>Date.now()?`<button class="btn small" data-act="ics" data-id="${esc(s.id)}">${IC('alarm')}Exportar .ics</button>`:''}${!ceded&&cleanTeam(s.team).length?`<button class="btn small" data-act="crew" data-id="${esc(s.id)}">👥 Guarnição</button>`:''}${moduleOn('tro')&&!isAvulso(s)&&!ceded?`<button class="btn small" data-act="tro" data-id="${esc(s.id)}">📝 Anotar ocorrência</button>`:''}<button class="btn small" data-act="edit" data-id="${esc(s.id)}">Editar</button><button class="btn small" data-act="dup" data-id="${esc(s.id)}">Duplicar</button><button class="btn small danger" data-act="del" data-id="${esc(s.id)}">Excluir</button></div></div>`}
 
+
+/* ---------- pop-up de leitura do plantão (v10.7, pedido do Pablo) ----------
+   "Abrir" não cai direto no editar: mostra os dados completos em modo
+   leitura polido, no layout padrão dos cards; abaixo, Fechar e Editar.
+   Editar fecha o pop-up e abre a edição atual. */
+function openShiftView(id){
+ const s0=state.shifts.find(v=>v.id===id);if(!s0)return;
+ const s=migrateShiftType(s0),x=shiftInterval(s),t=TYPES[s.type],now=Date.now();
+ const d=parseDate(s.date),wd=WD[d.getDay()].toUpperCase(),
+  mon=d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','').toUpperCase();
+ const statusCls=s.status==='Não realizado'?'s-NR':'s-'+s.status;
+ const swapped=isSwapShift(s),ceded=isCededShift(s);
+ const endDay=new Date(x.end),overnight=endDay.getDate()!==d.getDate()||endDay.getMonth()!==d.getMonth();
+ const row=(l,v)=>v?`<div class="sv-row"><span>${l}</span><b>${v}</b></div>`:'';
+ let count='';
+ if(s.status==='Previsto'&&x.end>now){const c=nextCountdown(x,now);
+  const box=(v,l)=>`<span class="next-chip"><b>${pad(v)}</b> ${l}</span>`;
+  count=`<div class="next-count${c.running?' running':''}" role="timer" aria-label="${c.running?'Em andamento, término em':'Faltam'} ${c.d} dia(s), ${c.h} hora(s) e ${c.m} minuto(s)"><div class="next-count-row">${c.running?'<span class="next-live">▶ EM ANDAMENTO</span><span class="next-count-lbl">🏁 Término em</span>':'<span class="next-count-lbl">🕐 Faltam</span>'}${box(c.d,c.d===1?'dia':'dias')}${box(c.h,'h')}${box(c.m,'min')}</div>${c.running?`<div class="next-prog" aria-hidden="true"><i style="width:${c.pct.toFixed(1)}%"></i></div>`:''}</div>`}
+ let value='';
+ if(s.type==='ras'&&moduleOn('rasr')&&(s.status==='Realizado'||s.status==='Previsto')){
+  const v=rasValue(s,curPay());
+  if(v)value=row('Valor do RAS',`${IC('coin')} ${state.settings.hideValues?'R$ •••••':esc(fmtBRL(v))} <small>${s.status==='Realizado'?'· recebe em '+esc(ymShort(addMonths(ymOf(s.date),1))):'previsto'}</small>`)}
+ const swap=swapped?row('Troca',`${ceded?'Cedido para':'Assumido de'} ${esc(s.swapWith||'colega')}${s.swapReturnDate?' · devolução em '+esc(fmtDate(s.swapReturnDate)):''}${s.swapReturned?' · devolvida ✓':''}`):'';
+ const team=cleanTeam(s.team);
+ const notes=noteHtml(s);
+ const close=openModal(`<div class="modal-head"><h2>${IC('timer')}${s.type==='curso'?'Curso':s.type==='outros'?'Compromisso':'Plantão'}</h2><button class="icon-btn" id="svClose" aria-label="Fechar">×</button></div>
+ <div class="sv-body">
+  <div class="next-body">
+   <div class="next-date" aria-hidden="true"><span class="next-wd">${wd}</span><b>${pad(d.getDate())}</b><span class="next-mon">${esc(mon)}</span></div>
+   <div class="next-info">
+    <div class="next-title-row"><span class="next-title">${esc(s.description||t.label)}</span><span class="badge t-${esc(s.type)}">${t.svg}${t.label}</span>${compBadge(s)}${s.transito&&s.type==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':''}${swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:''}<span class="badge ${statusCls}">${esc(s.status)}</span></div>
+    <div class="next-when">🕐 ${esc(cap(fmtDate(s.date,{weekday:'long',day:'2-digit',month:'long',year:'numeric'})))}</div>
+    <div class="next-when">${esc(s.start)} – ${esc(s.end)}${overnight?' do dia seguinte':''} (${fmtH(x.minutes)})</div>
+   </div>
+  </div>
+  ${count}
+  <div class="sv-rows">
+   ${row('Local',s.location?`📍 <span class="loc">${esc(s.location)}</span>${copyBtn(s.location)}`:'<span class="muted">Local não informado</span>')}
+   ${row('Situação',esc(s.status))}
+   ${value}${swap}
+  </div>
+  ${team.length?`<div class="sv-sec"><div class="sv-lbl">👥 Equipe</div>${gcmChips(s.team,s.owner)}</div>`:''}
+  <div class="sv-sec"><div class="sv-lbl">📄 Anotações</div><div class="rt-view sv-notes">${notes||'<p class="muted">Nenhuma anotação neste plantão.</p>'}</div></div>
+ </div>
+ <div class="form-actions sv-actions"><button class="btn" id="svCancel">Fechar</button><button class="btn primary" id="svEdit">${IC('edit')}Editar</button></div>`);
+ $('svClose').onclick=close;$('svCancel').onclick=close;
+ $('svEdit').onclick=()=>{close();openShiftForm(id)};
+ $('svCancel').focus()}

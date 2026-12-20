@@ -397,6 +397,23 @@ console.log('\n--- regra dura: nenhuma rejeição nova, checksum/schema intactos
     `romu=${vRomu.settings.theme} desconhecido=${vX.settings.theme}`);
 }
 
+/* v10.3: backup com nome de guerra >20 (antigo) importa inteiro, sem rejeição nem truncamento */
+{
+  const raw72 = JSON.parse(fs.readFileSync(path.join(FIX, 'backup-7.2.json'), 'utf8'));
+  const nomeLongo = 'Agente de Teste Comprido'; /* 24 caracteres: acima do limite de edição (20) */
+  const comNome = JSON.parse(JSON.stringify(raw72));
+  comNome.settings.userName = nomeLongo;
+  comNome.checksum = ev(`sumOf(${JSON.stringify(comNome.shifts)},${JSON.stringify(comNome.settings)},${JSON.stringify(comNome.fines)},${JSON.stringify(comNome.book)})`);
+  const vNome = JSON.parse(ev(`JSON.stringify(validateBackup(${JSON.stringify(comNome)}))`));
+  setState(LOCAL_A());
+  const rNome = await importRaw(comNome, [false, true]); /* substituir: adota o nome do arquivo */
+  const stNome = getState();
+  check('v10.3: backup com nome de guerra de 24 caracteres importa inteiro (sem rejeitar/truncar p/ 20)',
+    vNome.settings.userName === nomeLongo && rNome.alerts.length === 0 &&
+    stNome.settings.userName === nomeLongo,
+    `validado=${vNome.settings.userName} importado=${stNome.settings.userName} alertas=${rNome.alerts.join(' | ')}`);
+}
+
 /* ================= Desfazer (restoreCopy com IDB mockado) ================= */
 console.log('\n--- Desfazer após importar (restoreCopy / cópia anterior) ---');
 {

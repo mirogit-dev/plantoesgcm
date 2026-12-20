@@ -389,5 +389,20 @@ eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'
     [true,true,false,false,true,true,true,false,false,false,true,true,false,false,true,true,true,true,false],
     'v10.2: botão Perfil, sem logo/popup Tema, nome+avatar+tema no Perfil e fora das Configurações, sem contagem de equipe, data larga, avatar maior c/ borda do tema, subtítulo só data por extenso');}
 
+/* v10.3: nome de guerra no máximo 20 (Pablo, por segurança) — só ao editar */
+eq(run(`[NAME_MAX,nameLen('Agente de Teste'),nameLen('A B!'),nameLen('🚓🚓'),warNameTooLong('12345678901234567890'),warNameTooLong('123456789012345678901'),warNameTooLong('🚓'.repeat(20)),warNameTooLong('🚓'.repeat(21))]` ),
+   [20,15,4,2,false,true,false,true],
+   'v10.3: limite 20 contando espaços/especiais, por code points (emoji conta 1)');
+eq(run(`greetDisplayName('Agente de Teste Comprido','azul')`), 'GCM Agente de Teste Comprido',
+   'v10.3: saudação com nome antigo >20 continua inteira (sem truncar)');
+{const html=readFileSync(join(ROOT,'index.html'),'utf8'),set=readFileSync(join(ROOT,'js/settings.js'),'utf8');
+ eq([html.includes('id="setName" type="text" maxlength="20"'),html.includes('id="setNameCount"'),
+     set.includes('id="nameIn" type="text" maxlength="20"'),set.includes('id="nameCount"'),
+     set.includes('warNameTooLong(nm)'),set.includes('warNameTooLong(n)'),
+     set.includes('paintNameCount'),set.includes('Seu nome atual passa de 20 caracteres'),
+     set.includes("].slice(0,30).join('')")],
+    [true,true,true,true,true,true,true,true,true],
+    'v10.3: Perfil e onboarding com maxlength 20, contador x/20 e recusa ao salvar >20; saneamento de import segue 30 (nome antigo não trunca)');}
+
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

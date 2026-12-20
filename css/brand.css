@@ -224,3 +224,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .legend .img-ico{width:19px;height:19px;margin:0;vertical-align:middle}
 .btn .img-ico{width:20px;height:20px;vertical-align:-.45em}
 .mk-h .img-ico,.ag-h .img-ico{width:22px;height:22px;vertical-align:-.5em}
+/* v12.6: 2o pack (acoes) nos botoes do Hoje/lista e rotulos */
+.next-box>span .img-ico{width:16px;height:16px;vertical-align:-.35em;margin-right:.25em}
+.next-team-lbl .img-ico,.sv-lbl .img-ico{width:18px;height:18px;vertical-align:-.4em}
+.modal-head h2 .img-ico{width:24px;height:24px;vertical-align:-.45em}

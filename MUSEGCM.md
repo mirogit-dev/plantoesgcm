@@ -667,3 +667,14 @@ Pablo: a v10.9 demorou a aparecer no celular mesmo com F5 (cache do SW) e pergun
 - **Preservados**: `skipWaiting` + `clients.claim` + limpeza de caches antigos no `sw.js`, navegação network-first com teto de 2,8s e fallback offline, assets versionados cache-first e push intacto. O `sw.js` só mudou o nome do cache e o `?v=` do precache.
 - Roteiro: rodapé 11 → publicar uma versão seguinte e abrir o app: atualiza sozinho sem F5 → com um formulário/modal aberto: aparece o toast e nada é interrompido → tocar Atualizar recarrega; ignorar mantém a edição e a nova versão entra na próxima abertura → offline continua abrindo.
 - Testes: check verde (?v=94 42×/42×, cache coerente, 188 ids), puros **148/148** (3 asserções v11 novas: throttle de 5 min; decisão ignore/reload/defer/anti-loop; fiação no index + skipWaiting/claim/offline/push), backup **84/84**, `node --check` em todos JS+sw+tools e no script inline do index, servidor local 200. **Sem aparelho real** — Pablo valida no celular (a prova real é a próxima versão entrar sozinha).
+
+## v11.1 — Balão do banner enxuto, viatura de volta (19/12/2026)
+
+Pablo (print 23:26, tema Branco): "o fundo branco, do balão do texto esconde quase que totalmente o banner, a viatura, será que temos uma solução para isso?" A pílula da v10.9 estava larga demais e opaca (90%). Versão **11.1**, `?v=95`, cache `plantoes-gcm-v95`. Backup intocado.
+
+- **Pílula só do tamanho do texto**: teto de largura `min(240px,60%)` — celular `min(224px,58%)` — padding 8×10, saudação 1-2px menor (celular até 20px, data 11,5px). Nome longo (20 caracteres) quebra dentro da pílula sem cobrir o banner todo.
+- **Mais translúcida com blur forte**: fundo do painel a **74%** (antes 90%) + `backdrop-filter:blur(14px) saturate(1.15)`; data com texto a 90% (antes 82%) p/ segurar a leitura.
+- **Véu aliviado à direita**: 92% → 70% (38%) → 35% (62%) → 10% (antes 94/84/52/20), viatura aparece à direita e através da pílula.
+- **Contraste calculado** no pior ponto (borda direita da pílula: véu ~35% + pílula 74% ≈ 83% de painel sobre pixel extremo da arte): saudação **7,6-11,7:1**, data **6,5-9,3:1** nos 5 temas. Composição mobile simulada (avatar+saudação+data sobre banner+véu+pílula) conferida nos 5 temas: texto legível, traseira da viatura visível à direita.
+- Roteiro: rodapé 11.1 → trocar os 5 temas no Perfil: viatura aparecendo, saudação/data legíveis → nome longo não cobre o banner.
+- Testes: check verde (?v=95 42×/42×, cache coerente, 188 ids), puros **148/148** (asserção v11.1 no lugar da v10.9; v10.1/v10.8 atualizadas p/ véu novo), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

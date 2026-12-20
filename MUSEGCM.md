@@ -709,3 +709,13 @@ Pablo (print anotado 08:46): "e se a gente mudar a saudação de lugar, trazer e
 - Composição mobile simulada (banner real recorte cover ancorado à direita + véu novo + avatar + saudação/data/faixa) conferida nos 5 temas: viatura inteira visível, avatar à esquerda sem estranheza mesmo sem a saudação ao lado, texto legível em todos. **Sem aparelho real** — Pablo valida no celular.
 - Roteiro: rodapé 11.4 → banner livre com viatura inteira, saudação/data abaixo → tocar avatar abre Perfil → trocar os 5 temas → olho mascara a Previsão → ocultar Vencimentos fecha a faixa sem quebrar o bloco.
 - Testes: check verde (?v=98 42×/42×, cache coerente, 188 ids), puros **154/154** (asserção v11.4 no lugar da v11.2; v10.1/v10.4/v10.8 atualizadas), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real**.
+
+## v11.5 — Olho de privacidade esconde o card Meta de RAS (20/12/2026)
+
+Pablo aprovou o topo da v11.4 ("Ficou bom lume!") e pediu: "Adiciona o botão de privacidade para esconder as informando card da meta do RAS da tela inicial também". Versão **11.5**, `?v=99`, cache `plantoes-gcm-v99`. Backup intocado (estado `hideValues` já existia e persiste como antes).
+
+- Antes o olho mascarava só os R$ (`mvGoal`, incl. linha v11.3) e nem re-renderizava o widget (só `renderHeader`). Agora, com valores ocultos, o widget Meta da inicial e o card Meta do RAS a Receber escondem também **horas da meta/realizadas/restantes/previstas, %, contagens de RAS (chips), total previsto, planejamento (quantos RAS comuns/trânsito e valor de cada)** e o estado "meta batida/cobre" — tudo `•••`/`R$ •••••`, coerente com o resto do app. Anel e barra zeram p/ não vazar o progresso (inclusive `aria-label`/`aria-valuenow`).
+- Estrutura do card fica (não some, layout não quebra); seguem visíveis só título/mês/tipo de meta, dias restantes, a regra genérica "Cada RAS tem duração inicial de 6 horas" e o link Configurações. Resumo fechado do card no RAS a Receber idem: "Meta de dezembro: ••• de RAS" (em R$ já era `R$ •••••`). Formulário aberto de configuração não é mascarado (é edição do próprio usuário).
+- Alternar o olho atualiza na hora: além do topo, re-renderiza a inicial (`renderKpis`) ou o RAS a Receber (`renderRasr`, que não remonta formulário aberto do mesmo mês — digitação preservada).
+- Roteiro: rodapé 11.5 → olho fecha: card Meta todo ••• na inicial e no RAS a Receber → olho abre: valores voltam na hora → meta em horas e em R$.
+- Testes: check verde (?v=99 42×/42×, cache coerente, 188 ids), puros **157/157** (3 asserções v11.5 novas: horas oculta sem vazamento, R$ oculta, fiação do olho), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real**.

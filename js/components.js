@@ -48,11 +48,11 @@ function shiftCard(s,showDate){
  const x=shiftInterval(s),t=s.type,ceded=isCededShift(s),swapped=isSwapShift(s),dim=(s.status==='Cancelado'||s.status==='Não realizado'||ceded)?' dim':'';
  const statusCls=s.status==='Não realizado'?'s-NR':'s-'+s.status;
  const typeBadge=titleSaysType(s.description,t)?'':`<span class="badge t-${t}">${TYPES[t].svg}${TYPES[t].label}</span>`;
- const badges=typeBadge+compBadge(s)+(s.transito&&t==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':'')+(swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:'')+`<span class="badge ${statusCls}">${esc(s.status)}</span>`;
+ const badges=typeBadge+(isTreino(s)?`<span class="badge t-treino">${esc(cleanModalidade(s.modalidade))}</span>`:'')+(isMedico(s)?`<span class="badge t-medico">${esc(MEDICO_KINDS[cleanMedKind(s.medKind)])}${s.especialidade?' · '+esc(s.especialidade):''}</span>`:'')+compBadge(s)+(s.transito&&t==='ras'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':'')+(swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:'')+`<span class="badge ${statusCls}">${esc(s.status)}</span>`;
  const overnight=new Date(x.end-1).getDate()!==parseDate(s.date).getDate();
  const team=cleanTeam(s.team);
  const secondary=[swapped&&!s.swapReturned?`<button class="btn small ok" data-act="swapreturn" data-id="${esc(s.id)}">${IMGIC('realizado')}Marcar devolvida</button>`:'',
-  s.status==='Previsto'&&!ceded?`<button class="btn small ok" data-act="done" data-id="${esc(s.id)}">${IMGIC('realizado')}Realizado</button>`:'',
+  s.status==='Previsto'&&!ceded?`<button class="btn small ok" data-act="done" data-id="${esc(s.id)}">${IMGIC('realizado')}${isTreino(s)?'Feito':'Realizado'}</button>`:'',
   s.status==='Previsto'&&!ceded&&x.end>Date.now()?`<button class="btn small" data-act="ics" data-id="${esc(s.id)}">${IMGIC('exportar')}Exportar .ics</button>`:'',
   !ceded&&team.length?`<button class="btn small" data-act="crew" data-id="${esc(s.id)}">${IMGIC('equipe')}Guarnição</button>`:'',
   moduleOn('tro')&&!isAvulso(s)&&!ceded?`<button class="btn small" data-act="tro" data-id="${esc(s.id)}">${IMGIC('anotar')}Anotar ocorrência</button>`:'',
@@ -98,7 +98,7 @@ function openShiftView(id){
  const swap=swapped?row('Troca',`${ceded?'Cedido para':'Assumido de'} ${esc(s.swapWith||'colega')}${s.swapReturnDate?' · devolução em '+esc(fmtDate(s.swapReturnDate)):''}${s.swapReturned?' · devolvida ✓':''}`):'';
  const team=cleanTeam(s.team);
  const notes=noteHtml(s);
- const close=openModal(`<div class="modal-head"><h2>${IC('timer')}${s.type==='curso'?'Curso':s.type==='outros'?'Compromisso':'Plantão'}</h2><button class="icon-btn" id="svClose" aria-label="Fechar">×</button></div>
+ const close=openModal(`<div class="modal-head"><h2>${IC('timer')}${s.type==='curso'?'Curso':s.type==='outros'?'Compromisso':t.label}</h2><button class="icon-btn" id="svClose" aria-label="Fechar">×</button></div>
  <div class="sv-body">
   <div class="next-body">
    <div class="next-date" aria-hidden="true"><span class="next-wd">${wd}</span><b>${pad(d.getDate())}</b><span class="next-mon">${esc(mon)}</span></div>
@@ -111,11 +111,13 @@ function openShiftView(id){
   ${count}
   <div class="sv-rows">
    ${row('Local',s.location?`${IMGIC('local')}<span class="loc">${esc(s.location)}</span>${copyBtn(s.location)}`:'<span class="muted">Local não informado</span>')}
+   ${isTreino(s)?row('Modalidade',esc(cleanModalidade(s.modalidade))):''}
+   ${isMedico(s)?row('Tipo',esc(MEDICO_KINDS[cleanMedKind(s.medKind)]))+row('Especialidade',esc(s.especialidade||''))+row('Lembrete',esc(remindLabel(s.remind))):''}
    ${row('Situação',esc(s.status))}
    ${value}${swap}
   </div>
   ${team.length?`<div class="sv-sec"><div class="sv-lbl">${IMGIC('equipe')}Equipe</div>${gcmChips(s.team,s.owner)}</div>`:''}
-  <div class="sv-sec"><div class="sv-lbl">${IMGIC('anotar')}Anotações</div><div class="rt-view sv-notes">${notes||'<p class="muted">Nenhuma anotação neste plantão.</p>'}</div></div>
+  <div class="sv-sec"><div class="sv-lbl">${IMGIC('anotar')}Anotações</div><div class="rt-view sv-notes">${notes||'<p class="muted">Nenhuma anotação neste registro.</p>'}</div></div>
  </div>
  <div class="form-actions sv-actions"><button class="btn" id="svCancel">Fechar</button><button class="btn primary" id="svEdit">${IMGIC('editar')}Editar</button></div>`);
  $('svClose').onclick=close;$('svCancel').onclick=close;

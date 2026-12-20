@@ -6,7 +6,7 @@ function renderSwapBalance(){
  const row=s=>`<div class="swap-balance-row"><span>🔁 ${esc(s.swapWith||'Colega')} · ${fmtDate(s.date)}${s.swapReturnDate?' · devolução '+fmtDate(s.swapReturnDate):''}</span><button class="btn small ok" data-act="swapreturn" data-id="${esc(s.id)}">Marcar devolvida</button></div>`;
  $('swapBalance').innerHTML=xs.length?`<div class="swap-balance"><div class="card-head"><h3>🔁 Saldo de trocas</h3><span class="badge">${open.length} em aberto</span></div><div class="swap-balance-cols"><div><b>Devem a você (${owed.length})</b>${owed.length?owed.map(row).join(''):'<div class="muted">Nenhuma</div>'}</div><div><b>Você deve (${iOwe.length})</b>${iOwe.length?iOwe.map(row).join(''):'<div class="muted">Nenhuma</div>'}</div></div></div>`:'';
 }
-const LIST_TYPE_LABEL={'ras':'RAS','normal':'Plantão Normal','curso':'Curso','outros':'Outros'};
+const LIST_TYPE_LABEL={'ras':'RAS','normal':'Plantão Normal','curso':'Curso','outros':'Outros','treino':'Treino','medico':'Médico'};
 function listPeriodRange(){return periodRange($('listPeriod').value,$('listFrom').value,$('listTo').value,isoDate(new Date()))}
 function renderListChips(q,type,status,range){
  const chips=[];
@@ -20,13 +20,13 @@ function renderList(){renderSwapBalance();
  const q=$('listSearch').value.trim().toLowerCase(),type=$('listType').value,status=$('listStatus').value,range=listPeriodRange();
  const active=renderListChips(q,type,status,range);
  const arr=sortedShifts(state.shifts,true).filter(s=>(!q||`${s.location} ${s.description} ${s.notes} ${s.swapWith||''}`.toLowerCase().includes(q))&&typeMatch(s.type,type)&&(!status||s.status===status)&&inPeriod(s.date,range)&&(!swapOnly||swapPending(s)));
- if(range){const mins=st=>arr.filter(s=>!isCededShift(s)&&s.status===st).reduce((n,s)=>n+shiftInterval(s).minutes,0);const done=mins('Realizado'),planned=mins('Previsto');
+ if(range){const mins=st=>arr.filter(s=>!isCededShift(s)&&!isAvulso(s)&&s.status===st).reduce((n,s)=>n+shiftInterval(s).minutes,0);const done=mins('Realizado'),planned=mins('Previsto');
   $('listSummary').innerHTML=`<div class="period-summary"><b>${arr.length} plantão(ões) no período</b>${done?` · ${fmtH(done)} realizadas`:''}${planned?` · ${fmtH(planned)} previstas`:''}</div>`}
  else $('listSummary').innerHTML='';
  const ban=swapOnly?`<div class="sw-filter"><span>🤝 Mostrando só as trocas pendentes de devolução</span><button class="btn small" data-act="swapall">Ver todos os plantões ✕</button></div>`:'';
  if(!arr.length){$('allShifts').innerHTML=ban+(swapOnly?'<div class="empty">Nenhuma troca pendente. Tudo devolvido! 🤝</div>':active?'<div class="empty">Nenhum plantão com estes filtros. Ajuste o período ou toque em “Limpar filtros”.</div>':'<div class="empty">Nenhum plantão encontrado. Use “Novo plantão” para cadastrar um serviço.</div>');return}
  const groups=new Map();for(const s of arr){const k=s.date.slice(0,7);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s)}
- let html='';for(const [k,list] of groups){const mins=list.filter(s=>!isCededShift(s)&&s.status==='Realizado').reduce((n,s)=>n+shiftInterval(s).minutes,0);html+=`<div class="month-head"><div>${cap(parseDate(k+'-01').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}</div><span>${list.length} plantão(ões) · ${fmtH(mins)} realizadas</span></div><div class="shift-list">${list.map(s=>shiftCard(s,true)).join('')}</div>`}
+ let html='';for(const [k,list] of groups){const mins=list.filter(s=>!isCededShift(s)&&!isAvulso(s)&&s.status==='Realizado').reduce((n,s)=>n+shiftInterval(s).minutes,0);html+=`<div class="month-head"><div>${cap(parseDate(k+'-01').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}</div><span>${list.length} plantão(ões) · ${fmtH(mins)} realizadas</span></div><div class="shift-list">${list.map(s=>shiftCard(s,true)).join('')}</div>`}
  $('allShifts').innerHTML=ban+html}
 
 /* ---------- estatísticas ---------- */
@@ -51,7 +51,7 @@ function renderStats(){
  else{const mm=new Map();dm.forEach((e,k)=>{const mk=k.slice(0,7);const o=mm.get(mk)||{r:0,p:0};o.r+=e.r;o.p+=e.p;mm.set(mk,o)});const ks=[...mm.keys()].sort();if(ks.length){let [y,m]=ks[0].split('-').map(Number);const [ye,me]=ks[ks.length-1].split('-').map(Number);while(y<ye||(y===ye&&m<=me)){const k=`${y}-${pad(m)}`,e=mm.get(k)||{r:0,p:0},lb=parseDate(k+'-01').toLocaleDateString('pt-BR',{month:'short'}).replace('.','');bk.push({label:cap(lb),r:e.r,p:e.p,tip:cap(parseDate(k+'-01').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))});m++;if(m>12){m=1;y++}}}$('trendTitle').textContent='Horas por mês'}
  $('trendChart').innerHTML=bk.length&&bk.some(b=>b.r+b.p>0)?barsSvg(bk,{every:bk.length>14?5:0,aria:'Horas no período'}):'<div class="empty">Sem horas registradas neste período.</div>';
  // categoria
- const rows=Object.keys(TYPES).filter(t=>t!=='curso'&&t!=='outros').map(t=>({l:TYPES[t].label,h:TYPES[t].svg+esc(TYPES[t].label),v:sum(list.filter(s=>s.type===t)),c:TYPES[t].color})),tot=rows.reduce((n,r)=>n+r.v,0);
+ const rows=Object.keys(TYPES).filter(t=>!AVULSO_TYPES.includes(t)).map(t=>({l:TYPES[t].label,h:TYPES[t].svg+esc(TYPES[t].label),v:sum(list.filter(s=>s.type===t)),c:TYPES[t].color})),tot=rows.reduce((n,r)=>n+r.v,0);
  $('typeChart').innerHTML=donut(rows,[fmtH(tot),'no período']);
  // situação
  $('statusChart').innerHTML=hbars(STATUSES.map(st=>({l:st,v:sum(arr.filter(s=>s.status===st)),c:STATUS_COLOR[st]})),'Sem registros neste período.');

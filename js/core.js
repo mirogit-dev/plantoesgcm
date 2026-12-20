@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',avatar:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='13.1';
+const SCHEMA_VERSION=2,APP_VERSION='13.2';
 const MIN=60000,H=3600000,DAY=86400000;
 /* atualização do PWA (v11): decisão pura/testável do recarregar automático.
    - primeira instalação (sem controller anterior): nunca recarrega;
@@ -15,14 +15,30 @@ function swReloadDecision(o){
  if(o.busy)return 'defer';
  if(o.lastReloadAt&&o.now-o.lastReloadAt<SW_RELOAD_GUARD_MS)return 'defer';
  return 'reload'}
-/* Tipos de cadastro (v8.5): Plantão Normal, RAS, Curso e Outros. O antigo tipo
+/* Tipos de cadastro (v8.5; Treino e Médico na v13.2, ideia do Pablo):
+   Plantão Normal, RAS, Curso, Outros, Treino e Médico. O antigo tipo
    'especial' (RAS Especial) virou o marcador booleano `compulsorio` do RAS —
    ver migrateShiftType abaixo. settings.includeSpecial é legado ignorado desde
    a v8.2 e só continua no estado/backup por compatibilidade. */
-const TYPES={normal:{label:'Plantão Normal',icon:'🛡️',color:'var(--normal)'},ras:{label:'RAS',icon:'🚓',color:'var(--ras)'},curso:{label:'Curso',icon:'🎓',color:'var(--curso)'},outros:{label:'Outros',icon:'📌',color:'var(--outros)'}};
+const TYPES={normal:{label:'Plantão Normal',icon:'🛡️',color:'var(--normal)'},ras:{label:'RAS',icon:'🚓',color:'var(--ras)'},curso:{label:'Curso',icon:'🎓',color:'var(--curso)'},outros:{label:'Outros',icon:'📌',color:'var(--outros)'},treino:{label:'Treino',icon:'🏋️',color:'var(--treino)'},medico:{label:'Médico',icon:'🩺',color:'var(--medico)'}};
 const isCurso=s=>!!s&&s.type==='curso';
-/* curso e outros são compromissos avulsos: fora de horas, vencimentos, estatísticas de plantão e regra de descanso */
-const isAvulso=s=>!!s&&(s.type==='curso'||s.type==='outros');
+/* curso, outros, treino e médico são compromissos avulsos: fora de horas,
+   vencimentos, meta, estatísticas de plantão e regra de descanso — mas
+   ocupam a agenda (calendário, Hoje, conflito e planejamento de RAS) */
+const AVULSO_TYPES=['curso','outros','treino','medico'];
+const isAvulso=s=>!!s&&AVULSO_TYPES.includes(s.type);
+const isTreino=s=>!!s&&s.type==='treino';
+const isMedico=s=>!!s&&s.type==='medico';
+/* Treino e Médico (v13.2): campos próprios, sanitizados sem rejeitar nada —
+   valor estranho de backup/carga cai no padrão, backup antigo (sem os
+   campos) importa igual. Ícones PNG do Pablo em img/icones/treino.webp e medico.webp. */
+const TREINO_MODALIDADES=['Musculação','Boxe','Corrida','Luta','Outro'];
+const cleanModalidade=v=>TREINO_MODALIDADES.includes(v)?v:'Outro';
+const MEDICO_KINDS={consulta:'Consulta',exame:'Exame',retorno:'Retorno'};
+const cleanMedKind=v=>MEDICO_KINDS[v]?v:'consulta';
+const MEDICO_LEMBRETES=[0,60,120,1440]; /* minutos antes; 0 = sem lembrete próprio */
+const cleanRemind=v=>MEDICO_LEMBRETES.includes(Number(v))?Number(v):1440;
+const remindLabel=v=>({0:'Sem lembrete',60:'1 hora antes',120:'2 horas antes',1440:'1 dia antes'})[cleanRemind(v)];
 const PRESETS=['07:00-19:00','07:00-07:00','07:00-13:00','13:00-19:00','18:00-00:00','00:00-06:00'];
 const presetLabel=p=>{const [a,b]=p.split('-');return p.replace(/:00/g,'h').replace('-','–')+(a===b?' · 24h':'')};
 const STATUSES=['Previsto','Realizado','Cancelado','Não realizado'];
@@ -76,10 +92,40 @@ function nextCountdown(x,now){const running=now>=x.start&&now<x.end,target=runni
 function titleSaysType(desc,type){
  const t=String(desc||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  if(!t.trim())return true; /* sem descrição o título É o rótulo do tipo */
- const words={normal:['plantao normal','atividade normal','normal'],ras:['ras'],curso:['curso'],outros:['outros','compromisso']}[type]||[];
+ const words={normal:['plantao normal','atividade normal','normal'],ras:['ras'],curso:['curso'],outros:['outros','compromisso'],treino:['treino','musculacao','boxe','corrida','luta'],medico:['medico','consulta','exame','retorno']}[type]||[];
  return words.some(w=>new RegExp('(^|[^a-z])'+w+'([^a-z]|$)').test(t))}
 function minutesIn(s,a,b){const x=shiftInterval(s);return Math.max(0,Math.min(x.end,b)-Math.max(x.start,a))/MIN}
 function overlaps(s,a,b){const x=shiftInterval(s);return x.start<b&&x.end>a}
+/* conflito de horário (v13.2): registros que bloqueiam a agenda e batem com
+   o candidato. Treino/Médico NÃO podem bater com nenhum evento — o
+   formulário bloqueia o salvar (plantão/RAS seguem com o aviso confirmável
+   de sempre) e sugere o próximo horário livre. */
+function overlapConflicts(list,cand,excludeId){
+ const x=shiftInterval(cand);
+ return (list||[]).filter(s=>s.id!==excludeId&&isBlocking(s)&&overlaps(s,x.start,x.end))}
+const hmOf=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+/* próximo horário livre p/ a mesma duração, de 15 em 15 min, até 7 dias;
+   null se não couber (agenda cheia). Puro/testável. */
+function nextFreeSlot(list,cand,excludeId){
+ const x=shiftInterval(cand),dur=x.end-x.start;
+ if(!(dur>0))return null;
+ const busy=(list||[]).filter(s=>s.id!==excludeId&&isBlocking(s)).map(shiftInterval);
+ for(let t=x.start;t<x.start+7*DAY;t+=15*MIN){
+  if(!busy.some(b=>t<b.end&&t+dur>b.start))
+   return{date:isoDate(new Date(t)),start:hmOf(t),end:hmOf(t+dur)}}
+ return null}
+/* repetição semanal do treino (v13.2): datas seguintes à inicial, nos dias
+   da semana marcados, dentro de `weeks` semanas a partir da inicial.
+   A ocorrência inicial é o próprio registro; aqui vão só as seguintes. */
+function repeatDates(dateIso,weekdays,weeks){
+ const days=[...new Set((weekdays||[]).map(Number).filter(d=>d>=0&&d<=6))];
+ const w=Math.max(1,Math.min(26,Number(weeks)||1)),out=[];
+ if(!days.length)return out;
+ const base=parseDate(dateIso);
+ for(let off=1;off<w*7&&out.length<80;off++){
+  const d=new Date(base);d.setDate(base.getDate()+off);
+  if(days.includes(d.getDay()))out.push(isoDate(d))}
+ return out}
 function dayMap(list,a,b){const m=new Map();for(const s of list){if(!isBlocking(s))continue;const x=shiftInterval(s);let c=Math.max(x.start,a);const end=Math.min(x.end,b);while(c<end){const nd=new Date(c);nd.setHours(24,0,0,0);const nx=Math.min(nd.getTime(),end);const k=isoDate(new Date(c));let e=m.get(k);if(!e){e={r:0,p:0};m.set(k,e)}e[s.status==='Realizado'?'r':'p']+=(nx-c)/MIN;c=nx}}return m}
 /* ---------- RAS compulsório (v8.5): marcador, não tipo ----------
    `compulsorio:true` só existe em plantão RAS, é independente de `transito`

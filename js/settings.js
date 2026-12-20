@@ -6,7 +6,10 @@ let settingsFrom='home';
 /* antes de os dados carregarem, salvar poderia sobrescrevê-los com os padrões */
 const ready=()=>{if(!stateLoaded)toast('Aguarde o app carregar.');return stateLoaded};
 const setCards=()=>[...document.querySelectorAll('#page-settings details')];
-const fillProfile=()=>{$('setName').value=state.settings.userName||''};
+const paintNameCount=()=>{const el=$('setName'),c=$('setNameCount'),h=$('setNameHint');if(!el||!c)return;
+ const n=nameLen(el.value),over=n>NAME_MAX;c.textContent=`${n}/${NAME_MAX}`;c.className='hint name-count'+(over?' err':'');
+ if(h){h.textContent=over?'Seu nome atual passa de 20 caracteres. Reduza para até 20 para salvar a alteração.':'Aparece na saudação. Máximo de 20 caracteres. Não altera os plantões já cadastrados.';h.className='hint'+(over?' err':'')}};
+const fillProfile=()=>{$('setName').value=state.settings.userName||'';paintNameCount()};
 const fillRest=()=>{$('setRest').value=state.settings.restHours};
 const fillModules=()=>{const cfg=modulesCfg();MODULES.forEach(m=>{const el=$('setMod_'+m.k);if(el)el.checked=cfg[m.k]})};
 const fillHolidays=()=>{$('setHol').checked=state.settings.showHolidays!==false;$('setHolX').value=state.settings.holidaysExtra||''};
@@ -26,7 +29,10 @@ function renderSettings(){
  $('setBack').onclick=()=>navigate(settingsFrom);
  document.querySelectorAll('[data-theme-opt]').forEach(b=>b.onclick=()=>{if(setTheme(b.dataset.themeOpt))renderProfile()}); /* setTheme (js/theme.js) já guarda ready, salva e sincroniza */
  const saved=(fill)=>{if(save()){fill();renderAll();toast('Configurações salvas.')}};
- $('saveProfile').onclick=()=>{if(!ready())return;const nm=cleanName($('setName').value);if(!nm){toast('Informe o nome de guerra.');return}state.settings.userName=nm;saved(fillProfile)};
+ $('setName').addEventListener('input',paintNameCount);
+ $('saveProfile').onclick=()=>{if(!ready())return;const nm=cleanName($('setName').value);if(!nm){toast('Informe o nome de guerra.');return}
+  if(warNameTooLong(nm)){paintNameCount();toast('Nome de guerra com no máximo 20 caracteres.');$('setName').focus();return}
+  state.settings.userName=nm;saved(fillProfile)};
  $('saveRest').onclick=()=>{if(!ready())return;const v=$('setRest').value,rest=Number(v);if(v.trim()===''||!Number.isFinite(rest)||rest<0||rest>48){toast('Confira o descanso (0–48 horas).');return}state.settings.restHours=rest;saved(fillRest)};
  MODULES.forEach(m=>{const el=$('setMod_'+m.k);if(!el)return;el.onchange=()=>{if(!ready()){fillModules();return}
   state.settings.modules={...modulesCfg(),[m.k]:el.checked};
@@ -34,7 +40,7 @@ function renderSettings(){
  $('saveHolidays').onclick=()=>{if(!ready())return;state.settings.showHolidays=$('setHol').checked;state.settings.holidaysExtra=$('setHolX').value.slice(0,2000);saved(fillHolidays)};
 })();
 /* ---------- identificação do usuário e grupamento ---------- */
-function cleanName(s){return String(s==null?'':s).replace(/\s+/g,' ').trim().replace(/^gcm\s+/i,'').trim().slice(0,30)}
+function cleanName(s){return [...String(s==null?'':s).replace(/\s+/g,' ').trim().replace(/^gcm\s+/i,'').trim()].slice(0,30).join('')} /* teto de saneamento (30, por code points): nome antigo >20 importa/carrega inteiro; o limite de 20 é só ao editar (NAME_MAX) */
 function cleanTeam(a){const seen=new Set(),out=[];(Array.isArray(a)?a:[]).forEach(n=>{const c=cleanName(n),k=c.toLowerCase();if(c&&!seen.has(k)){seen.add(k);out.push(c)}});return out.slice(0,12)}
 const parseTeam=str=>cleanTeam(String(str||'').split(/[,;]+/));
 /* é o usuário? compara com o nome atual e com o dono do plantão (o nome pode ter sido trocado depois) */
@@ -78,10 +84,12 @@ function askName(){
   return}
  nameOpen=true;
  const checks=MODULES.map(m=>`<label class="set-check"><input id="obMod_${m.k}" type="checkbox" checked><span><b>${m.label}</b><br><small class="mod-desc">${m.desc}</small></span></label>`).join('');
- const close=openModal(`<div class="modal-head"><h2>👋 Bem-vindo(a) ao Plantões GCM!</h2></div><form id="nameForm" novalidate><div class="form-group"><label for="nameIn">Qual é o seu nome de guerra?</label><input id="nameIn" type="text" maxlength="30" autocomplete="off" placeholder="Ex.: Silva"><span class="hint" id="nameHint">Aparece na saudação do topo do app. Você pode mudar depois em Perfil.</span></div><div class="form-group"><label>Quais funções você quer usar?</label><span class="hint">Agenda, Plantões, Backup e Configurações ficam sempre. Desmarque o que não for usar: some do menu, sem apagar nada, e dá para reativar depois em Configurações → Funções do aplicativo.</span>${checks}</div><div class="form-actions"><button class="btn" type="button" id="nameSkip">Agora não</button><button class="btn primary" type="submit">Começar</button></div></form>`,true);
+ const close=openModal(`<div class="modal-head"><h2>👋 Bem-vindo(a) ao Plantões GCM!</h2></div><form id="nameForm" novalidate><div class="form-group"><label for="nameIn">Qual é o seu nome de guerra?</label><input id="nameIn" type="text" maxlength="20" autocomplete="off" placeholder="Ex.: Silva"><span class="name-meta"><span class="hint" id="nameHint">Aparece na saudação do topo do app. Máximo de 20 caracteres. Você pode mudar depois em Perfil.</span><span class="hint name-count" id="nameCount" aria-live="polite">0/20</span></span></div><div class="form-group"><label>Quais funções você quer usar?</label><span class="hint">Agenda, Plantões, Backup e Configurações ficam sempre. Desmarque o que não for usar: some do menu, sem apagar nada, e dá para reativar depois em Configurações → Funções do aplicativo.</span>${checks}</div><div class="form-actions"><button class="btn" type="button" id="nameSkip">Agora não</button><button class="btn primary" type="submit">Começar</button></div></form>`,true);
  $('nameSkip').onclick=()=>{nameOpen=false;nameSkipped=true;close();toast('Sem problema: tudo fica ativo. Personalize quando quiser em Perfil e Configurações.')};
+ $('nameIn').addEventListener('input',()=>{const n=nameLen($('nameIn').value),c=$('nameCount');if(c){c.textContent=`${n}/${NAME_MAX}`;c.className='hint name-count'+(n>NAME_MAX?' err':'')}});
  $('nameForm').addEventListener('submit',e=>{e.preventDefault();const n=cleanName($('nameIn').value);
   if(!n){$('nameHint').textContent='Informe o seu nome de guerra para continuar.';$('nameHint').className='hint err';$('nameIn').focus();return}
+  if(warNameTooLong(n)){$('nameHint').textContent='Nome de guerra com no máximo 20 caracteres.';$('nameHint').className='hint err';$('nameIn').focus();return}
   const mods={};MODULES.forEach(m=>{mods[m.k]=$('obMod_'+m.k).checked});
   const prevName=state.settings.userName,prevMods=state.settings.modules;
   state.settings.userName=n;state.settings.modules=mods;

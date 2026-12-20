@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',avatar:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='10.2';
+const SCHEMA_VERSION=2,APP_VERSION='10.3';
 const MIN=60000,H=3600000,DAY=86400000;
 /* Tipos de cadastro (v8.5): Plantão Normal, RAS, Curso e Outros. O antigo tipo
    'especial' (RAS Especial) virou o marcador booleano `compulsorio` do RAS —
@@ -35,6 +35,13 @@ function fmtDT(ms){return new Date(ms).toLocaleString('pt-BR',{day:'2-digit',mon
 function fmtH(min){min=Math.max(0,Math.round(min));const h=Math.floor(min/60),m=min%60;return m?`${h}h${pad(m)}`:`${h}h`}
 function shortH(min){const h=min/60;return (Number.isInteger(h)?h:h.toFixed(1).replace('.',','))+'h'}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+/* nome de guerra (v10.3, pedido do Pablo): no máximo 20 caracteres contando
+   espaços e especiais, por code points (emoji não quebra nem conta dobrado).
+   O limite vale ao EDITAR (Perfil/onboarding); nome antigo maior que 20 vindo
+   de backup/carga NÃO é truncado nem rejeitado — só não salva edição >20. */
+const NAME_MAX=20;
+function nameLen(s){return [...String(s==null?'':s)].length}
+function warNameTooLong(s){return nameLen(s)>NAME_MAX}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function startOfWeek(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x}
 const ivCache=new Map();

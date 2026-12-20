@@ -589,6 +589,30 @@ console.log('\n--- Pré TRO: ida e volta, órfão, malicioso escapado ---');
   check('avatar: código desconhecido exporta como padrão, sem rejeitar', exp2.settings.avatar === '');
 }
 
+/* v13.2: Treino e Medico no backup; antigo sem os tipos importa igual */
+{
+  const raw72 = JSON.parse(fs.readFileSync(path.join(FIX, 'backup-7.2.json'), 'utf8'));
+  setState(LOCAL_A());
+  const rOld = await importRaw(raw72, [false, true]);
+  check('treino/medico: backup antigo sem os tipos importa igual', rOld.alerts.length === 0, rOld.alerts.join(' | '));
+  ev(`state.shifts.push(
+    {id:'tr1',type:'treino',modalidade:'Boxe',status:'Previsto',date:'2026-12-22',start:'18:00',end:'19:00',location:'CT',description:'Treino · Boxe',notes:'',team:[]},
+    {id:'md1',type:'medico',medKind:'exame',especialidade:'Cardiologia',remind:120,status:'Previsto',date:'2026-12-23',start:'09:00',end:'09:45',location:'Clínica',description:'Exame · Cardiologia',notes:'',team:[]},
+    {id:'tr2',type:'treino',modalidade:'inventada',status:'Previsto',date:'2026-12-24',start:'18:00',end:'19:00',location:'',description:'',notes:'',team:[]})`);
+  const exported = JSON.parse(ev(`JSON.stringify(buildBackup(${Date.parse('2026-12-20T18:00:00.000Z')}))`));
+  check('treino/medico: exportacao leva tipos e campos proprios',
+    exported.shifts.some(s=>s.type==='treino'&&s.modalidade==='Boxe') &&
+    exported.shifts.some(s=>s.type==='medico'&&s.medKind==='exame'&&s.remind===120));
+  setState(LOCAL_B());
+  const r = await importRaw(exported, [false, true]);
+  const st = getState();
+  check('treino/medico: reimportar mantem campos; modalidade estranha sanitiza sem rejeitar',
+    r.alerts.length === 0 &&
+    st.shifts.some(s=>s.id==='tr1'&&s.modalidade==='Boxe') &&
+    st.shifts.some(s=>s.id==='md1'&&s.especialidade==='Cardiologia'&&s.remind===120) &&
+    st.shifts.some(s=>s.id==='tr2'&&s.modalidade==='Outro'), r.alerts.join(' | '));
+}
+
 /* ================= resumo ================= */
 const failed = results.filter(r => !r.ok);
 const known = failed.filter(r => r.knownBug);

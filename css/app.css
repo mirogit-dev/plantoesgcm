@@ -428,8 +428,8 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 #cardRasRates .set-body{border-top:1px solid var(--line);padding-top:14px;gap:14px}
 #cardRasRates .rr-rates-form{gap:14px}
 #cardRasRates .rr-rates-form input{min-height:52px;font-size:16px;border-radius:12px}
-#cardRasRates .rr-rates-note{margin:0}
-#cardRasRates .rr-rates-actions{display:flex;gap:8px}
+#cardRasRates .rr-rates-note{margin:14px 0 0}
+#cardRasRates .rr-rates-actions{display:flex;gap:8px;margin-top:14px}
 #cardRasRates .rr-rates-actions .btn{flex:1;min-height:48px}
 
 /* v8.8 — widget da Meta na inicial (protótipo filtrado, sem Ritmo; só variáveis de tema) */

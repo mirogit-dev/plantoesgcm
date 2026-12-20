@@ -58,7 +58,7 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 .rr-g span{font-size:12px;color:var(--muted);font-weight:650}
 .rr-g b{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .rr-split{margin-top:10px;border-top:1px solid var(--line)}
-.rr-split-row{display:grid;grid-template-columns:10px 1fr auto auto;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+.rr-split-row{display:grid;grid-template-columns:22px 1fr auto auto;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
 .rr-dot{width:10px;height:10px;border-radius:50%;background:var(--ok)}
 .rr-split-row.plan .rr-dot{background:var(--ras)}
 .rr-split-l{font-weight:650;min-width:0}
@@ -79,7 +79,7 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 .badge.b-rr-done{color:var(--ok)}.badge.b-rr-plan{color:var(--ras)}
 .rr-r{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rr-row.plan .rr-r b{color:var(--ras)}.rr-row.done .rr-r b{color:var(--ok)}
-.rr-c-row{display:grid;grid-template-columns:76px repeat(3,minmax(0,1fr));gap:4px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums;text-align:right;align-items:center}
+.rr-c-row{display:grid;grid-template-columns:98px repeat(3,minmax(0,1fr));gap:4px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums;text-align:right;align-items:center}
 .rr-c-row>span{min-width:0;overflow-wrap:anywhere}
 .rr-c-row .rr-c-l{text-align:left;color:var(--muted);font-weight:650}
 .rr-c-row .cur{font-weight:750;color:var(--text);background:var(--panel2);border-radius:8px;padding:3px 6px}
@@ -87,7 +87,7 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 .rr-var-line{margin:12px 0 2px;font-size:14px;font-weight:600}
 .rr-note{font-size:12.5px}
 #page-rasr .nav-card .icon-btn{width:44px;height:44px;flex:none}
-@media(max-width:380px){.rr-c-row{grid-template-columns:62px repeat(3,minmax(0,1fr));font-size:12px}.rr-g b{font-size:20px}.rr-tile .rr-v{font-size:21px}}
+@media(max-width:380px){.rr-c-row{grid-template-columns:86px repeat(3,minmax(0,1fr));font-size:12px}.rr-g b{font-size:20px}.rr-tile .rr-v{font-size:21px}}
 
 /* v4.6 · menu Backup */
 .bubble[data-page="backup"]{--c:#0E8F8F}
@@ -179,3 +179,8 @@ input[type=month]{width:100%;border:1px solid var(--line);background:var(--panel
 
 /* v6.3: estatísticas de cursos */
 .cs-row{margin:8px 0}.cs-top{display:flex;justify-content:space-between;gap:10px;font-size:14px}.cs-top span{color:var(--muted);white-space:nowrap}.cs-bar{height:8px;border-radius:99px;background:var(--panel2);margin-top:4px;overflow:hidden}.cs-bar i{display:block;height:100%;border-radius:99px;background:var(--curso)}
+
+/* v13.7: pacote de ícones RAS a Receber (Pablo) */
+#page-rasr .label .img-ico,#page-rasr .rr-g span .img-ico,#page-rasr .rr-pay .img-ico{width:20px;height:20px;vertical-align:-.45em}
+#page-rasr .rr-split-row .img-ico{width:22px;height:22px;margin:0}
+#page-rasr .rr-c-l .img-ico{width:18px;height:18px;vertical-align:-.4em}

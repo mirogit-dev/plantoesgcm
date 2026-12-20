@@ -48,9 +48,9 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
 .next-head{margin-bottom:10px}
 .next-head .i{color:var(--accent)}
 .next-body{display:flex;gap:11px;align-items:center}
-.next-date{flex:none;width:48px;text-align:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel2)}
-.next-wd{display:block;padding:2px 0;background:var(--accent);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.07em}
-.next-date b{display:block;font-family:var(--font-display);font-size:24px;line-height:1.05;padding-top:2px;font-variant-numeric:tabular-nums}
+.next-date{flex:none;width:58px;text-align:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel2)}
+.next-wd{display:block;padding:3px 0;background:var(--accent);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.07em}
+.next-date b{display:block;font-family:var(--font-display);font-size:26px;line-height:1.05;padding-top:2px;font-variant-numeric:tabular-nums}
 .next-mon{display:block;padding-bottom:3px;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.07em}
 .next-info{flex:1;min-width:0}
 .next-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
@@ -68,7 +68,6 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
 .next-prog>i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .6s ease}
 .next-team{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:9px}
 .next-team .gcm-list{margin-top:0}
-.next-team-n{flex:none;padding:2px 9px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 .next-empty{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .next-empty .sub{color:var(--muted);font-size:13.5px}
 @media(prefers-reduced-motion:reduce){.next-prog>i{transition:none}}
@@ -443,10 +442,10 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
    esquerda p/ saudação ler, desenho à direita; se a imagem faltar, gradiente da marca segura */
 /* véu da cor do painel (mais discreto que o preto da v9.2): a arte do tema aparece à
    direita e some atrás da saudação; no Branco o painel é branco e o texto fica escuro */
-.hero-banner{position:relative;display:flex;align-items:center;gap:12px;min-height:88px;padding:14px 16px;color:var(--text);overflow:hidden;background-color:var(--panel);background-image:linear-gradient(100deg,color-mix(in srgb,var(--panel) 80%,transparent) 0%,color-mix(in srgb,var(--panel) 58%,transparent) 52%,color-mix(in srgb,var(--panel) 20%,transparent) 84%),var(--banner-tema),var(--grad-brand);background-size:auto,cover,auto;background-position:center,center,center;background-repeat:no-repeat}
+.hero-banner{position:relative;display:flex;align-items:center;gap:12px;min-height:96px;padding:14px 16px;color:var(--text);overflow:hidden;background-color:var(--panel);background-image:linear-gradient(100deg,color-mix(in srgb,var(--panel) 90%,transparent) 0%,color-mix(in srgb,var(--panel) 68%,transparent) 55%,color-mix(in srgb,var(--panel) 28%,transparent) 86%),var(--banner-tema),var(--grad-brand);background-size:auto,cover,auto;background-position:center,center,center;background-repeat:no-repeat}
 [data-theme="branco"] .hero-banner{color:var(--text)}
 [data-theme="branco"] .hero-greet h1{color:var(--text);-webkit-text-fill-color:var(--text);text-shadow:0 1px 10px #ffffffb3}
-[data-theme="branco"] .hero-sub{color:var(--muted)}
+[data-theme="branco"] .hero-sub{color:color-mix(in srgb,var(--text) 75%,transparent)}
 [data-theme="branco"] .hero-photo{background:#ffffff8c;box-shadow:0 4px 12px #20304a1f}
 button.hero-photo{padding:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.hero-photo:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -457,7 +456,7 @@ button.hero-photo:active{transform:scale(.97)}
    últimos 30% do ciclo), sem bloquear o toque; vale p/ avatar escolhido e emblema padrão */
 button.hero-photo{position:relative}
 button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,#ffffff40 38%,color-mix(in srgb,var(--gold-soft,#ffe08a) 55%,#ffffff) 50%,#ffffff40 62%,transparent 100%);opacity:.55;transform:translateX(-140%) skewX(-18deg);animation:shine 5.5s ease-in-out infinite}
-.hero-photo{width:60px;height:60px;flex:none;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,#fff 14%,transparent);border:2px solid color-mix(in srgb,var(--gold) 65%,transparent);box-shadow:0 4px 12px #0004;overflow:hidden}
+.hero-photo{width:72px;height:72px;flex:none;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,#fff 14%,transparent);border:3px solid var(--gold);box-shadow:0 4px 12px #0004;overflow:hidden}
 .hero-photo>*{grid-area:1/1;min-width:0;min-height:0}
 .hero-photo .hero-shield{font-size:28px;line-height:1}
 .hero-photo img{width:100%;height:100%;display:block}
@@ -465,7 +464,7 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .hero-greet{min-width:0;flex:1}
 /* saudação no tamanho dos títulos dos cards, com destaque de fonte display/peso */
 .hero-greet h1{color:#fff;font-size:clamp(19px,5vw,23px);line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}
-.hero-sub{margin:3px 0 0;color:color-mix(in srgb,var(--text) 78%,transparent);font-size:12.5px;overflow-wrap:anywhere}
+.hero-sub{margin:3px 0 0;color:color-mix(in srgb,var(--text) 88%,transparent);font-size:13px;font-weight:600;overflow-wrap:anywhere}
 .hero-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 16px;background:transparent;border:0;border-top:1px solid var(--line);text-align:left;cursor:pointer}
 .hero-strip:focus-visible{outline-offset:-3px}
 .hero-prev{display:flex;flex-direction:column;gap:1px;min-width:0}
@@ -479,10 +478,10 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .home-hero:has(.hero-strip.hidden) .hero-note{padding-top:10px}
 .hero-note:empty{display:none}
 .profile-photo-row{display:flex;gap:14px;align-items:flex-start}
-.profile-photo-prev{background:var(--panel2);border-color:var(--line);box-shadow:none}
+.profile-photo-prev{width:64px;height:64px;background:var(--panel2);border-color:var(--gold);box-shadow:none}
 .profile-photo-txt{display:grid;gap:8px;min-width:0;flex:1}
 .profile-photo-txt .form-actions{margin:0;flex-wrap:wrap}
-@media(max-width:420px){.hero-banner{min-height:80px;padding:12px 14px;gap:11px}.hero-photo{width:56px;height:56px;border-radius:12px}.hero-greet h1{font-size:clamp(18px,5.2vw,21px)}.hero-sub{font-size:12px}.hero-strip{padding:9px 14px;gap:10px}.hero-prev b{font-size:17px}.hero-note{padding:0 14px 11px}}
+@media(max-width:420px){.hero-banner{min-height:92px;padding:12px 14px;gap:12px}.hero-photo{width:68px;height:68px;border-radius:14px}.hero-greet h1{font-size:clamp(18px,5.2vw,21px)}.hero-sub{font-size:12px}.hero-strip{padding:9px 14px;gap:10px}.hero-prev b{font-size:17px}.hero-note{padding:0 14px 11px}}
 /* v9 — barra da meta: realizado (principal) + previsto (segmento claro) */
 .gw-bar{display:flex}
 .gw-bar i{border-radius:0}
@@ -505,3 +504,6 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .set-card.flash{animation:setFlash 1.6s ease-out}
 @keyframes setFlash{0%,55%{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 70%,transparent)}100%{box-shadow:var(--shadow)}}
 @media(prefers-reduced-motion:reduce){.set-card.flash{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 70%,transparent)}button.hero-photo:active{transform:none}button.hero-photo::after{display:none}}
+
+/* v10.2 página Perfil: cards empilhados como nas Configurações */
+#page-profile .set-card{margin-bottom:14px}

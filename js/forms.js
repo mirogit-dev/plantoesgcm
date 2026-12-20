@@ -34,29 +34,41 @@ function openShiftForm(id=null,initialDate=null,preset=null){
  <section class="card ev-card"><div class="card-head"><h3>${IMGIC('calendario')}Quando</h3></div><div class="form-layout">
  <div class="form-group"><label for="fDate">Data de início *</label><input id="fDate" type="date" required></div>
  <div class="form-group"><label for="fStatus">Situação *</label><select id="fStatus">${STATUSES.map(x=>`<option>${x}</option>`).join('')}</select></div>
- <div class="form-group full" id="fPresetBox"><span class="lbl">${IMGIC('horario')}Horário rápido</span><div class="seg">${PRESETS.map(p=>`<button type="button" class="chip" data-pre="${p}">${presetLabel(p)}</button>`).join('')}</div></div>
- <div class="form-group full hidden" id="fDurBox"><span class="lbl">Duração</span><div class="seg" id="fDurSeg"></div></div>
  <div class="form-group"><label for="fStart">Início *</label><input id="fStart" type="time" required></div>
- <div class="form-group"><label for="fEnd">Término *</label><input id="fEnd" type="time" required></div>
+ <div class="form-group full" id="fDurBox"><span class="lbl">${IMGIC('horario')}Duração rápida</span><div class="seg" id="fDurSeg"></div><span class="hint">Somada ao início, define o término automaticamente. RAS costuma durar 6h; plantão normal, 12h ou 24h.</span></div>
+ <div class="form-group"><label for="fEnd">Término *</label><input id="fEnd" type="time" required><span class="hint">Editável para evento atípico (ex.: RAS das 9h às 15h).</span></div>
  <div class="form-group full"><div class="hint" id="durationPreview" aria-live="polite"></div></div>
  </div></section>
  <section class="card ev-card"><div class="card-head"><h3>${IMGIC('local')}Local e descrição</h3></div><div class="form-layout">
  <div class="form-group"><label for="fLocation" id="lblLocation">Local</label><input id="fLocation" type="text" maxlength="120" placeholder="Ex.: Praça São Salvador" list="locList" autocomplete="off"><datalist id="locList">${[...new Set(state.shifts.map(x=>x.location).filter(Boolean))].slice(0,30).map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
  <div class="form-group"><label for="fDesc" id="lblDesc">Ordem de Serviço</label><input id="fDesc" type="text" maxlength="160" placeholder="Patrulhamento, Escolar, Trânsito, Outros"></div>
- <div class="form-group full" id="fTeamBox"><label for="fTeam">${IMGIC('equipe')}Grupamento</label><input id="fTeam" type="text" maxlength="200" placeholder="Ex.: Silva, Souza, Lima" autocomplete="off"><span class="hint">${me?'Você já está incluído automaticamente. ':''}Informe os outros GCMs do plantão, separados por vírgula. Opcional.</span><div class="gcm-list" id="teamPrev"></div></div>
+ <div class="form-group full" id="fTeamBox"><label for="fTeam">${IMGIC('equipe')}Guarnição</label><input id="fTeam" type="text" maxlength="200" placeholder="Ex.: Silva, Souza, Lima" autocomplete="off"><span class="hint">${me?'Você já está incluído automaticamente. ':''}Informe os outros GCMs do plantão, separados por vírgula. Opcional.</span><div class="gcm-list" id="teamPrev"></div></div>
  </div></section>
  <section class="card ev-card"><div class="card-head"><h3>Anotações</h3></div><div class="form-layout">
  <div class="form-group full"><div class="rt-head"><span class="lbl">Anotações</span><button type="button" class="btn small" id="fNotePrint">${IC('print')}Imprimir</button></div>${richEditorHtml('fNotes')}</div>
  </div></section><div class="form-actions ev-actions"><button class="btn" type="button" id="cancelModal">Cancelar</button><button class="btn primary" type="submit">${IMGIC('salvar')}${s?'Salvar alterações':'Salvar'}</button></div></form>`;
  navigate('event');
- $('fStatus').value=data.status;$('fTransito').checked=!!data.transito;$('fCompulsorio').checked=!!data.compulsorio;$('fSwap').checked=!!data.swap;$('fSwapDirection').value=data.swapDirection||'assumed';$('fSwapWith').value=data.swapWith||'';$('fSwapReturn').value=data.swapReturnDate||'';$('fDate').value=data.date;$('fStart').value=data.start;$('fEnd').value=data.end;$('fLocation').value=data.location||'';$('fDesc').value=data.description||'';$('fTeam').value=teamOthers(cleanTeam(data.team).join(', ')).join(', ');$('fModalidade').value=cleanModalidade(data.modalidade);$('fMedKind').value=cleanMedKind(data.medKind);$('fEspecialidade').value=data.especialidade||'';$('fRemind').value=String(cleanRemind(data.remind));const tp=()=>{$('teamPrev').innerHTML=cleanTeam([...(me?[me]:[]),...teamOthers($('fTeam').value)]).map(n=>gcmChip(n,me)).join(' ')};$('fTeam').addEventListener('input',tp);tp();
+ $('fStatus').value=data.status;$('fTransito').checked=!!data.transito;$('fCompulsorio').checked=!!data.compulsorio;$('fSwap').checked=!!data.swap;$('fSwapDirection').value=data.swapDirection||'assumed';$('fSwapWith').value=data.swapWith||'';$('fSwapReturn').value=data.swapReturnDate||'';$('fDate').value=data.date;$('fStart').value=data.start||'07:00';$('fEnd').value=data.end||'19:00';$('fLocation').value=data.location||'';$('fDesc').value=data.description||'';$('fTeam').value=teamOthers(cleanTeam(data.team).join(', ')).join(', ');$('fModalidade').value=cleanModalidade(data.modalidade);$('fMedKind').value=cleanMedKind(data.medKind);$('fEspecialidade').value=data.especialidade||'';$('fRemind').value=String(cleanRemind(data.remind));const tp=()=>{$('teamPrev').innerHTML=cleanTeam([...(me?[me]:[]),...teamOthers($('fTeam').value)]).map(n=>gcmChip(n,me)).join(' ')};$('fTeam').addEventListener('input',tp);tp();
  noteEd=initRichEditor('fNotes',data.notesRich||textToRich(data.notes));
  $('fNotePrint').onclick=()=>{const d=$('fDate').value,a=$('fStart').value,z=$('fEnd').value;if(!d||!a||!z){toast('Preencha data e horários para imprimir.');return}const r=noteEd.get();printOccurrence({type:curType,date:d,start:a,end:z,location:$('fLocation').value.trim(),description:$('fDesc').value.trim(),status:$('fStatus').value,transito:curType==='ras'&&$('fTransito').checked,compulsorio:curType==='ras'&&$('fCompulsorio').checked,team:AVULSO_TYPES.includes(curType)?[]:cleanTeam([...(me?[me]:[]),...teamOthers($('fTeam').value)]),owner:me||undefined,notes:r.text,notesRich:r.html})};
+ /* v13.5 (Pablo): Início (padrão 07:00) -> duração rápida somada ao
+    início (+6/+8/+12/+24h; treino/médico mantêm durações curtas) ->
+    Término editável p/ atípico. Editar o início recalcula se a rápida
+    estiver ativa; editar o término na mão desativa a rápida sem travar. */
+ const durOptions=t=>t==='treino'?[30,45,60,90,120]:t==='medico'?[30,45,60,90]:[360,480,720,1440];
+ const durSuggested=t=>t==='ras'?[360]:t==='normal'?[720,1440]:t==='treino'||t==='medico'?[60]:[];
+ let quickDur=null;
+ {const mins=(data.date&&data.start&&data.end)?shiftInterval({date:data.date,start:data.start,end:data.end}).minutes:0;
+  if(durOptions(curType).includes(mins))quickDur=mins}
+ const paintDur=()=>{document.querySelectorAll('#fDurSeg [data-dur]').forEach(b=>{const m=Number(b.dataset.dur),on=m===quickDur;
+   b.classList.toggle('active',on);b.classList.toggle('suggested',durSuggested(curType).includes(m));b.setAttribute('aria-pressed',on)})};
+ const applyDur=m=>{quickDur=m;const d=$('fDate').value,st=$('fStart').value;
+   if(d&&st)$('fEnd').value=hmOf(shiftInterval({date:d,start:st,end:st}).start+m*MIN);paintDur()};
+ const renderDur=()=>{$('fDurSeg').innerHTML=durOptions(curType).map(m=>`<button type="button" class="chip" data-dur="${m}" aria-pressed="false">${m>=360?'+'+(m/60)+'h':fmtH(m)}</button>`).join('');paintDur()};
  const updateSwap=()=>{$('fSwapBox').classList.toggle('hidden',curType!=='normal');if(curType!=='normal')$('fSwap').checked=false;$('fSwapDetails').classList.toggle('hidden',curType!=='normal'||!$('fSwap').checked)};$('fSwap').addEventListener('change',updateSwap);const setType=t=>{curType=t;const cu=AVULSO_TYPES.includes(t),co=t==='outros',tr=t==='treino',md=t==='medico';
   $('fTransitoBox').classList.toggle('hidden',t!=='ras');$('fCompulsorioBox').classList.toggle('hidden',t!=='ras');$('fTeamBox').classList.toggle('hidden',cu);
   $('fTreinoBox').classList.toggle('hidden',!tr);$('fRepeatBox').classList.toggle('hidden',!tr||!!s);$('fMedicoBox').classList.toggle('hidden',!md);
-  $('fPresetBox').classList.toggle('hidden',tr||md);$('fDurBox').classList.toggle('hidden',!(tr||md));
-  if(tr||md)$('fDurSeg').innerHTML=(tr?[30,45,60,90,120]:[30,45,60,90]).map(m=>`<button type="button" class="chip" data-dur="${m}">${fmtH(m)}</button>`).join('');
+  renderDur();
   if(cu){$('fTransito').checked=false;$('fCompulsorio').checked=false}
   $('lblDesc').textContent=co||tr||md?'Descrição (opcional)':cu?'Nome do curso':'Ordem de Serviço';
   $('fDesc').placeholder=tr?'Ex.: treino de perna, sparring…':md?'Ex.: levar exames, jejum de 8h…':co?'Ex.: reunião, compromisso…':cu?'Ex.: Curso de Formação, Capacitação…':'Patrulhamento, Escolar, Trânsito, Outros';
@@ -65,11 +77,18 @@ function openShiftForm(id=null,initialDate=null,preset=null){
   const nr=[...$('fStatus').options].find(o=>o.value==='Não realizado'||o.text==='Não realizado');
   if(nr){const noNR=t==='curso'||t==='outros';nr.disabled=noNR;nr.hidden=noNR;if(noNR&&$('fStatus').value==='Não realizado')$('fStatus').value='Realizado'}
   updateSwap();document.querySelectorAll('#fTypeSeg .seg-btn').forEach(b=>{const on=b.dataset.v===t;b.classList.toggle('active',on);b.setAttribute('aria-checked',on)})};setType(curType);
- $('fTypeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&b.dataset.v!==curType){eventDirty=true;setType(b.dataset.v);preview()}});
- $('shiftForm').addEventListener('click',e=>{if(e.target.closest('[data-pre],[data-dur],[data-wd],[data-free]'))eventDirty=true;const b=e.target.closest('[data-pre]');if(b){const [a,z]=b.dataset.pre.split('-');$('fStart').value=a;$('fEnd').value=z;preview();return}
-  const d=e.target.closest('[data-dur]');if(d&&$('fDate').value&&$('fStart').value){const x=shiftInterval({date:$('fDate').value,start:$('fStart').value,end:$('fStart').value});$('fEnd').value=hmOf(x.start+Number(d.dataset.dur)*MIN);preview();return}
+ $('fTypeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&b.dataset.v!==curType){eventDirty=true;const prev=curType;setType(b.dataset.v);
+  /* rápida ativa acompanha o padrão do tipo (plantão 12/24h <-> RAS 6h);
+     +8h escolhido na mão e término manual (quickDur null) não são mexidos */
+  if(quickDur!==null){if(prev==='normal'&&curType==='ras'&&(quickDur===720||quickDur===1440))applyDur(360);
+   else if(prev==='ras'&&curType==='normal'&&quickDur===360)applyDur(720);
+   else if(!durOptions(curType).includes(quickDur))applyDur(durSuggested(curType)[0]||360);
+   else applyDur(quickDur)}
+  preview()}});
+ $('shiftForm').addEventListener('click',e=>{if(e.target.closest('[data-dur],[data-wd],[data-free]'))eventDirty=true;
+  const d=e.target.closest('[data-dur]');if(d){applyDur(Number(d.dataset.dur));preview();return}
   const w=e.target.closest('[data-wd]');if(w){const on=w.classList.toggle('active');w.setAttribute('aria-pressed',on);return}
-  const f=e.target.closest('[data-free]');if(f){const [fd,fs,fe]=f.dataset.free.split('|');$('fDate').value=fd;$('fStart').value=fs;$('fEnd').value=fe;preview()}});
+  const f=e.target.closest('[data-free]');if(f){const [fd,fs,fe]=f.dataset.free.split('|');$('fDate').value=fd;$('fStart').value=fs;$('fEnd').value=fe;const mins=shiftInterval({date:fd,start:fs,end:fe}).minutes;quickDur=durOptions(curType).includes(mins)?mins:null;paintDur();preview()}});
  $('fRepeat').addEventListener('change',()=>$('fRepeatDetails').classList.toggle('hidden',!$('fRepeat').checked));
  $('eventBack').onclick=cancel;$('cancelModal').onclick=cancel;
  /* digitação não salva: qualquer input/change/clique de ajuste marca sujo;
@@ -91,6 +110,8 @@ function openShiftForm(id=null,initialDate=null,preset=null){
     box.innerHTML=esc(msg)+' · ⛔ Bate com '+esc(ov.map(o=>o.description||TYPES[o.type].label).join(', '))+' — '+(curType==='treino'?'treino':'médico')+' não pode bater com plantão nem outro evento.'+(free?` <button type="button" class="chip" data-free="${free.date}|${free.start}|${free.end}">Usar próximo livre: ${esc(fmtDate(free.date,{weekday:'short',day:'2-digit',month:'2-digit'}))} ${free.start}–${free.end}</button>`:' Sem horário livre nos próximos 7 dias.');
     return}}
   box.textContent=msg};
+ $('fStart').addEventListener('input',()=>{if(quickDur!==null)applyDur(quickDur)});
+ $('fEnd').addEventListener('input',()=>{if(quickDur!==null){quickDur=null;paintDur()}});
  ['fDate','fStart','fEnd','fStatus','fSwap','fSwapDirection'].forEach(i=>$(i).addEventListener('input',preview));$('fSwap').addEventListener('change',preview);preview();
  $('shiftForm').addEventListener('submit',e=>saveShift(e,()=>curType,close));
  const ttl=$('eventTitle');if(ttl)ttl.focus({preventScroll:true})}

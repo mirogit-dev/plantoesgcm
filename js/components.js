@@ -66,7 +66,7 @@ function shiftCard(s,showDate){
    <div class="next-box next-box-loc"><span>${IMGIC('local')}Local</span><b>${s.location?`<span class="loc">${esc(s.location)}</span>${copyBtn(s.location)}`:'<span class="next-noloc">Não informado</span>'}</b></div>
   </div>
   ${rasLine(s)}
-  ${team.length?`<div class="next-team"><span class="next-team-lbl">${IMGIC('equipe')}Equipe</span>${gcmChips(s.team,s.owner)}</div>`:''}
+  ${team.length?`<div class="next-team"><span class="next-team-lbl">${IMGIC('equipe')}Guarnição</span>${gcmChips(s.team,s.owner)}</div>`:''}
   ${noteBlock(s)}
   <div class="s-main-actions"><button class="btn small primary" data-act="view" data-id="${esc(s.id)}">${IMGIC('leitura')}Abrir leitura</button><button class="btn small" data-act="edit" data-id="${esc(s.id)}">${IMGIC('editar')}Editar</button></div>
   ${secondary?`<div class="s-actions s-secondary">${secondary}</div>`:''}
@@ -116,7 +116,7 @@ function openShiftView(id){
    ${row('Situação',esc(s.status))}
    ${value}${swap}
   </div>
-  ${team.length?`<div class="sv-sec"><div class="sv-lbl">${IMGIC('equipe')}Equipe</div>${gcmChips(s.team,s.owner)}</div>`:''}
+  ${team.length?`<div class="sv-sec"><div class="sv-lbl">${IMGIC('equipe')}Guarnição</div>${gcmChips(s.team,s.owner)}</div>`:''}
   <div class="sv-sec"><div class="sv-lbl">${IMGIC('anotar')}Anotações</div><div class="rt-view sv-notes">${notes||'<p class="muted">Nenhuma anotação neste registro.</p>'}</div></div>
  </div>
  <div class="form-actions sv-actions"><button class="btn" id="svCancel">Fechar</button><button class="btn primary" id="svEdit">${IMGIC('editar')}Editar</button></div>`);

@@ -46,7 +46,7 @@ const parseTeam=str=>cleanTeam(String(str||'').split(/[,;]+/));
 /* é o usuário? compara com o nome atual e com o dono do plantão (o nome pode ter sido trocado depois) */
 const isMe=(n,owner)=>{const k=String(n).toLowerCase();return !!k&&(k===String(state.settings.userName||'').toLowerCase()||k===String(owner||'').toLowerCase())};
 const gcmChip=(n,owner)=>isMe(n,owner)?`<span class="gcm me" title="Você">★ GCM ${esc(n)}</span>`:`<span class="gcm">GCM ${esc(n)}</span>`;
-const gcmChips=(team,owner)=>{const t=cleanTeam(team).sort((a,b)=>isMe(b,owner)-isMe(a,owner));return t.length?`<div class="gcm-list" aria-label="Grupamento">${t.map(n=>gcmChip(n,owner)).join(' ')}</div>`:''};
+const gcmChips=(team,owner)=>{const t=cleanTeam(team).sort((a,b)=>isMe(b,owner)-isMe(a,owner));return t.length?`<div class="gcm-list" aria-label="Guarnição">${t.map(n=>gcmChip(n,owner)).join(' ')}</div>`:''};
 function monthName(ym){const [y,m]=ym.split('-').map(Number);return new Date(y,m-1,1,12).toLocaleDateString('pt-BR',{month:'long'})}
 function greeting(){const h=new Date().getHours();return h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite'}
 const EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',

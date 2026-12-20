@@ -119,7 +119,7 @@ function printSheet(s){
  const me=s.owner||state.settings.userName,x=shiftInterval(s),t=TYPES[s.type],team=cleanTeam(s.team),html=noteHtml(s);
  const row=(l,v)=>v?`<div class="pr-row"><span>${l}</span><b>${esc(v)}</b></div>`:'';
  return `<div class="pr-head"><div><h1>Anotações</h1><div class="pr-sub">Guarda Civil Municipal · Campos dos Goytacazes</div></div><div class="pr-by">${me?`GCM ${esc(me)}`:''}</div></div>
- <div class="pr-grid">${row('Data',cap(fmtDate(s.date,{weekday:'long',day:'2-digit',month:'long',year:'numeric'})))}${row('Horário',`${s.start} às ${s.end} (${fmtH(x.minutes)})`)}${row('Tipo',t.label+(isCompulsorio(s)?' compulsório ⭐':'')+(s.transito&&s.type==='ras'?' · Trânsito':''))}${row('Situação',s.status)}${row('Local',s.location)}${row('Descrição',s.description)}${row('Grupamento',team.map(n=>'GCM '+n).join(', '))}</div>
+ <div class="pr-grid">${row('Data',cap(fmtDate(s.date,{weekday:'long',day:'2-digit',month:'long',year:'numeric'})))}${row('Horário',`${s.start} às ${s.end} (${fmtH(x.minutes)})`)}${row('Tipo',t.label+(isCompulsorio(s)?' compulsório ⭐':'')+(s.transito&&s.type==='ras'?' · Trânsito':''))}${row('Situação',s.status)}${row('Local',s.location)}${row('Descrição',s.description)}${row('Guarnição',team.map(n=>'GCM '+n).join(', '))}</div>
  <div class="pr-body rt-view">${html||'<p><i>Sem anotações.</i></p>'}</div>
  <div class="pr-sign"><div></div><span>${me?`GCM ${esc(me)}`:'Assinatura'}</span></div>
  <div class="pr-foot">Emitido em ${new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>`}

@@ -57,7 +57,7 @@ function nextCardHtml(up,now){
  const label=isCurso(up)?'Próximo curso':up.type==='outros'?'Próximo compromisso':up.type==='treino'?'Próximo treino':up.type==='medico'?'Próximo médico':'Próximo plantão';
  const team=cleanTeam(up.team);
  /* v10.2 (Pablo): sem contagem de membros — só os chips da equipe; sem equipe, nenhuma linha */
- const teamRow=team.length?`<div class="next-team"><span class="next-team-lbl">${IMGIC('equipe')}Equipe</span>${gcmChips(up.team,up.owner)}</div>`:'';
+ const teamRow=team.length?`<div class="next-team"><span class="next-team-lbl">${IMGIC('equipe')}Guarnição</span>${gcmChips(up.team,up.owner)}</div>`:'';
  const box=(k,v,l)=>`<span class="next-chip"><b data-nc="${k}">${pad(v)}</b> ${l}</span>`;
  /* v11.6: selo do tipo só se o título não diz o tipo; marcadores ficam */
  const typeBadge=titleSaysType(up.description,up.type)?'':`<span class="badge t-${esc(up.type)}">${TYPES[up.type].svg}${TYPES[up.type].label}</span>`;

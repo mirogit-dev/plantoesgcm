@@ -15,7 +15,7 @@ function buildIcs(list,partial){
   const x=shiftInterval(s),t=TYPES[s.type==='especial'?'ras':s.type],team=cleanTeam(s.team),comp=isCompulsorio(s)||s.type==='especial';
   /* Tipo: continua 'RAS' (o app de alarmes lê essa linha); compulsório vai no
      título e numa linha própria da descrição, sem mudar o contrato */
-  const desc=[`Tipo: ${t.label}`,comp?'Compulsório: sim':'',s.transito&&t===TYPES.ras?'Trânsito: sim':'',s.description?(s.type==='curso'?'Curso: ':isAvulso(s)?'Descrição: ':'Ordem de Serviço: ')+s.description:'',isTreino(s)?'Modalidade: '+cleanModalidade(s.modalidade):'',isMedico(s)?MEDICO_KINDS[cleanMedKind(s.medKind)]+(s.especialidade?' · '+s.especialidade:''):'',isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):'',team.length?'Grupamento: '+team.map(n=>'GCM '+n).join(', '):''].filter(Boolean).join('\n');
+  const desc=[`Tipo: ${t.label}`,comp?'Compulsório: sim':'',s.transito&&t===TYPES.ras?'Trânsito: sim':'',s.description?(s.type==='curso'?'Curso: ':isAvulso(s)?'Descrição: ':'Ordem de Serviço: ')+s.description:'',isTreino(s)?'Modalidade: '+cleanModalidade(s.modalidade):'',isMedico(s)?MEDICO_KINDS[cleanMedKind(s.medKind)]+(s.especialidade?' · '+s.especialidade:''):'',isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):'',team.length?'Guarnição: '+team.map(n=>'GCM '+n).join(', '):''].filter(Boolean).join('\n');
   L.push('BEGIN:VEVENT',`UID:${icsEsc(s.id)}@plantoes-gcm`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,`DTSTART:${icsDT(x.start)}`,`DTEND:${icsDT(x.end)}`,`SUMMARY:${icsEsc(`${comp?'⭐ ':''}${t.icon} ${t.label}${comp?' compulsório':''}${s.description?' · '+s.description:''}`)}`);
   if(s.location)L.push(`LOCATION:${icsEsc(s.location)}`);
   L.push(`DESCRIPTION:${icsEsc(desc)}`,'STATUS:CONFIRMED','TRANSP:OPAQUE');

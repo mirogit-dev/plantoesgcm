@@ -1069,3 +1069,35 @@ TEST são homologação manual, não defeitos.
 - Roteiro: rodapé 14.2 → importar backup antigo (importa igual) →
   Possível RAS/Marcação normais → plantão 18h–06h (cruza meia-noite) →
   Vencimentos/Livro/Pré TRO abrindo normal.
+
+## v14.3 — Galeria de avatares estilo fórum com abas (2026-12-20)
+
+Pedido do Pablo: sair o sticker transparente, entrar avatar estilo fórum
+(quadrado com fundo próprio colorido por grupamento, cartoon atual) e
+separar as categorias para a seleção não virar página gigante. Versão
+**14.3** (`?v=127`, cache `plantoes-gcm-v127`).
+
+- **33 avatares** 384×384 WebP em `img/avatares/`, gerados pelo Pablo no
+  ChatGPT em 5 folhas e padronizados pela Lume: Grupamentos 16
+  (Trânsito, Ronda Escolar, Proteção Social, Maria da Penha, Meio
+  Ambiente, Comunicações, ROMU, ROMU K9 — homem e mulher), Base
+  Operacional 4 (Guarda/Policial Municipal) e Temáticos 13 (caveiras,
+  pistolas, taser, tonfa, spray, apito, sirene, roda, celular, bola,
+  peteca). Seção Institucionais acabou.
+- **Abas de categoria** no Perfil (Grupamentos 16 · Base 4 · Temáticos
+  13): só a ativa aparece, abre na categoria do avatar atual, ponto
+  dourado marca a aba do escolhido. Grade de 4 colunas, anel + ✓ no
+  escolhido, prévia com nome curto + categoria e botão "Padrão do tema".
+- **Rótulo curto** (decisão do Pablo): sem "homem/mulher" no texto
+  visível, par lado a lado com o mesmo nome; distinção só no aria-label.
+- **Compatibilidade**: códigos antigos com equivalente mapeiam para o
+  novo (`canil`→`romu-k9-homem`, `gcm-*`→`guarda-municipal-*`,
+  `protecao-ambiental`→`meio-ambiente-mulher` etc.); aposentados sem
+  equivalente (`posto-fixo`, `centro-seguro`) e desconhecidos caem no
+  padrão do tema. Backup formato/schema/checksum intocados.
+- Precache com os 33 WebP novos; artes antigas fora da lista.
+- Testes: check verde, puros 201/201, backup 95/95.
+- Roteiro: rodapé 14.3 → Perfil → abas Grupamentos/Base/Temáticos →
+  escolher avatar de cada aba (banner muda na hora) → Padrão do tema →
+  importar backup antigo (avatar antigo equivalente entra, aposentado
+  cai no padrão).

@@ -107,14 +107,26 @@ function renderKpis(){
 /* Contrato de escape: todo dado vindo do estado/backup interpolado em atributo (title/aria-label/class/data-*) passa por esc() — backup antigo/malicioso continua aceito na importação e é neutralizado só na exibição. */
 /* ícones do dia: marcador de Possível RAS, plantões que ENTRAM neste dia (seta →|) e plantões que SAEM neste dia (|→) */
 const typeImg=t=>t==='normal'?IMGIC('normal'):t==='ras'?IMGIC('ras'):TYPES[t].svg;
-function dayIcons(ds,blk,sw,byEnd,mkSet){
- const items=[];
- agOn(ds).slice(0,1).forEach(m=>items.push(`<span class="ico ag-ico" title="Marcação de RAS às ${esc(m.time)}">${IMGIC('marcacao-ras')}</span>`));
- marksOn(ds).slice(0,1).forEach(m=>items.push(`<span class="ico mk-ico" title="Possível RAS ${esc(xRange(m.start,m.end))}">${IMGIC('possivel-ras')}</span>`));
- sortedShifts([...blk,...sw.filter(isCededShift)]).forEach(s=>{const ov=!isCededShift(s)&&isoDate(new Date(shiftInterval(s).end-1))!==s.date;
-  items.push(`<span class="ico${isCededShift(s)?' swap-day-ceded':''}${ov?' eo-wrap':''}" title="${esc(isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):TYPES[s.type].label+(isCompulsorio(s)?' compulsório':'')+(s.transito&&s.type==='ras'?' · trânsito':''))}${ov?' · entra às '+esc(s.start)+' e sai '+esc(s.end)+' do dia seguinte':''}">${isSwapShift(s)?IC('swap'):typeImg(s.type)}${isCompulsorio(s)?`<i class="comp-star" aria-hidden="true">${IMGIC('compulsorio')}</i>`:''}${ov?`<i class="eo in">${IC('entra')}</i>`:''}</span>`)});
- (byEnd.get(ds)||[]).forEach(s=>items.push(`<span class="ico eo-wrap eo-out" title="Saída do plantão iniciado em ${esc(fmtDate(s.date))} às ${esc(s.start)} · termina hoje às ${esc(s.end)}">${typeImg(s.type)}<i class="eo out">${IC('sai')}</i></span>`));
- const lim=3;return items.slice(0,lim).join('')+(items.length>lim?`<span class="more">+${items.length-lim}</span>`:'')}
+function dayIcons(ds,blk,sw,byEnd,mkSet,hasAlert){
+ /* v12.5 (Pablo): no maximo 1 icone principal por dia + "+N" discreto —
+    varios eventos empilhavam icones e esticavam a celula/linha; o detalhe
+    completo aparece no card Hoje ao tocar no dia. Prioridade do principal:
+    conflito > plantao/RAS que entra (compulsorio, RAS, normal, demais,
+    troca/cedido) > saida de plantao > Marcacao de RAS > Possivel RAS. */
+ const ag=agOn(ds),mk=marksOn(ds),outs=byEnd.get(ds)||[];
+ const shifts=sortedShifts([...blk,...sw.filter(isCededShift)]);
+ const rank=s=>isCompulsorio(s)?0:s.type==='ras'?1:s.type==='normal'?2:3;
+ shifts.sort((a,b)=>rank(a)-rank(b));
+ const total=(hasAlert?1:0)+shifts.length+outs.length+ag.length+mk.length;
+ if(!total)return'';
+ let main='';
+ if(hasAlert)main=`<span class="ico" title="Conflito neste dia">${IMGIC('conflito')}</span>`;
+ else if(shifts.length){const s=shifts[0],ov=!isCededShift(s)&&isoDate(new Date(shiftInterval(s).end-1))!==s.date;
+  main=`<span class="ico${isCededShift(s)?' swap-day-ceded':''}${ov?' eo-wrap':''}" title="${esc(isSwapShift(s)?'Troca com '+(s.swapWith||'colega'):TYPES[s.type].label+(isCompulsorio(s)?' compulsório':'')+(s.transito&&s.type==='ras'?' · trânsito':''))}${ov?' · entra às '+esc(s.start)+' e sai '+esc(s.end)+' do dia seguinte':''}">${isSwapShift(s)?IC('swap'):typeImg(s.type)}${isCompulsorio(s)?`<i class="comp-star" aria-hidden="true">${IMGIC('compulsorio')}</i>`:''}${ov?`<i class="eo in">${IC('entra')}</i>`:''}</span>`}
+ else if(outs.length){const s=outs[0];main=`<span class="ico eo-wrap eo-out" title="Saída do plantão iniciado em ${esc(fmtDate(s.date))} às ${esc(s.start)} · termina hoje às ${esc(s.end)}">${typeImg(s.type)}<i class="eo out">${IC('sai')}</i></span>`}
+ else if(ag.length)main=`<span class="ico ag-ico" title="Marcação de RAS às ${esc(ag[0].time)}">${IMGIC('marcacao-ras')}</span>`;
+ else main=`<span class="ico mk-ico" title="Possível RAS ${esc(xRange(mk[0].start,mk[0].end))}">${IMGIC('possivel-ras')}</span>`;
+ return main+(total>1?`<span class="more" title="+${total-1} outro(s) neste dia — toque para ver tudo no card Hoje">+${total-1}</span>`:'')}
 function renderCalendar(){
  planLoad();
  const y=viewDate.getFullYear(),m=viewDate.getMonth();
@@ -128,7 +140,7 @@ function renderCalendar(){
  const planSet=planDays(gridDates);ctx.planSet=planSet;const mkSet=new Set(getMarks().map(m=>m.date));
  let h=WD.map(n=>`<div class="weekday">${n}</div>`).join('');
  for(let i=0;i<cells;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=isoDate(d),hol=feriadoDe(ds),sh=by.get(ds)||[],sw=sh.filter(isSwapShift),blk=sh.filter(isBlocking),types=[...new Set(blk.map(s=>s.type))],mins=blk.filter(s=>!isAvulso(s)).reduce((n,s)=>n+shiftInterval(s).minutes,0);
-  h+=`<button class="day${d.getMonth()!==m?' outside':''}${ds===today?' today':''}${ds===selectedDate?' selected':''}${planSet.has(ds)?' plan':''}${mkSet.has(ds)?' has-mk':''}${sw.length?' has-swap':''}${hol?' hol hol-'+esc(hol.kind):''}" data-day="${ds}"${hol?` title="${esc(hol.name)}"`:''} aria-label="${esc(fmtDate(ds))}${hol?', '+esc(FERIADO_TIPO[hol.kind])+': '+esc(hol.name):''}${blk.length?', '+blk.length+' plantão(ões)':''}${(byEnd.get(ds)||[]).length?', saída de plantão':''}"><span class="dn">${d.getDate()}</span>${hol?`<span class="hn">${esc(hol.name)}</span>`:''}${alertDates.has(ds)?'<span class="da">'+IMGIC('conflito')+'</span>':''}<span class="dots">${dayIcons(ds,blk,sw,byEnd,mkSet)}</span>${mins?`<span class="dh">${shortH(mins)}</span>`:''}</button>`}
+  h+=`<button class="day${d.getMonth()!==m?' outside':''}${ds===today?' today':''}${ds===selectedDate?' selected':''}${planSet.has(ds)?' plan':''}${mkSet.has(ds)?' has-mk':''}${sw.length?' has-swap':''}${hol?' hol hol-'+esc(hol.kind):''}" data-day="${ds}"${hol?` title="${esc(hol.name)}"`:''} aria-label="${esc(fmtDate(ds))}${hol?', '+esc(FERIADO_TIPO[hol.kind])+': '+esc(hol.name):''}${blk.length?', '+blk.length+' plantão(ões)':''}${(byEnd.get(ds)||[]).length?', saída de plantão':''}"><span class="dn">${d.getDate()}</span>${hol?`<span class="hn">${esc(hol.name)}</span>`:''}<span class="dots">${dayIcons(ds,blk,sw,byEnd,mkSet,alertDates.has(ds))}</span>${mins?`<span class="dh">${shortH(mins)}</span>`:''}</button>`}
  $('calendar').innerHTML=h;
  const a=first.getTime(),b=new Date(y,m+1,1).getTime();let r=0,p=0;for(const s of state.shifts){if(!isBlocking(s)||isAvulso(s))continue;const v=minutesIn(s,a,b);if(s.status==='Realizado')r+=v;else p+=v}
  $('monthSum').innerHTML=`<div class="ms-box done"><span>Realizadas</span><b>${fmtH(r)}</b></div><div class="ms-box plan"><span>Previstas</span><b>${fmtH(p)}</b></div>`;

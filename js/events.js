@@ -1,9 +1,10 @@
 'use strict';
 /* ---------- eventos ---------- */
 /* navegação pelo menu flutuante: ver js/menu.js */
-/* v11.5: olho atualiza na hora o topo e o card Meta (inicial/RAS a Receber);
+/* v11.5/v14.1: olho atualiza na hora o topo, a Meta e a tela atual com valores
+   (inicial, Plantões, RAS a Receber, Vencimentos, Estatísticas);
    renderRasr não remonta formulário aberto do mesmo mês, digitação fica */
-$('eyeBtn').onclick=()=>{state.settings.hideValues=!state.settings.hideValues;save();renderHeader();if(page==='home')renderKpis();else if(page==='rasr')renderRasr()};
+$('eyeBtn').onclick=()=>{state.settings.hideValues=!state.settings.hideValues;save();renderHeader();if(page==='home'){renderKpis();renderCalendar()}else if(page==='register')renderList();else if(page==='rasr')renderRasr();else if(page==='pay')renderPay();else if(page==='stats')renderStats()};
 $('heroStrip').addEventListener('click',()=>navigate('pay'));$('newShiftBtn').onclick=()=>openShiftForm(null,selectedDate);$('addOnDay').onclick=()=>openShiftForm(null,selectedDate);
 $('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};
 $('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};

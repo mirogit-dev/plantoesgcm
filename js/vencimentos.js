@@ -3,22 +3,29 @@
 let payYM=null;
 const nowYM=()=>ymOf(isoDate(new Date()));
 function curPay(){if(!state.settings.pay||!Array.isArray(state.settings.pay.profiles)||!state.settings.pay.profiles.length)state.settings.pay=defaultPay();return state.settings.pay}
+/* v14.1: olho de privacidade também em Vencimentos/Estatísticas (auditoria pré-merge) —
+   mascara R$, horas/contagens/% ligados a ganho; formulários de configuração não mascaram */
+const payHide=()=>!!state.settings.hideValues;
+const pv=c=>payHide()?'R$ •••••':fmtBRL(c);
+const ph=m=>payHide()?'•••':fmtH(m);
+const pn=n=>payHide()?'•••':n;
+const pp=v=>payHide()?'•••%':fmtPct(v);
 
 /* linha de valor nos cartões de plantão RAS */
 function rasLine(s){
  if(s.type!=='ras'||(s.status!=='Realizado'&&s.status!=='Previsto'))return '';
  const v=rasValue(s,curPay());if(!v)return '';
- return s.status==='Realizado'?`<div class="s-meta pay-line">${IC('coin')}<b>${fmtBRL(v)}</b> · recebe em ${ymShort(addMonths(ymOf(s.date),1))}</div>`:`<div class="s-meta pay-line muted">${IC('coin')}${fmtBRL(v)} previsto</div>`}
+ return s.status==='Realizado'?`<div class="s-meta pay-line">${IC('coin')}<b>${pv(v)}</b> · recebe em ${ymShort(addMonths(ymOf(s.date),1))}</div>`:`<div class="s-meta pay-line muted">${IC('coin')}${pv(v)} previsto</div>`}
 
 /* ---------- página ---------- */
 /* v14: ícones de Vencimentos com ?v= p/ furar cache HTTP de 404 da publicação em lotes */
-const PAYIC=n=>`<img class="img-ico" src="img/icones/${n}.webp?v=124" alt="" aria-hidden="true" draggable="false">`;
+const PAYIC=n=>`<img class="img-ico" src="img/icones/${n}.webp?v=125" alt="" aria-hidden="true" draggable="false">`;
 const prow=(ic,l,note,v,cls='')=>`<div class="pay-row ${cls}"><div class="pr-l"><span class="pr-t">${ic?PAYIC(ic):''}${l}</span>${note?`<small>${note}</small>`:''}</div><b class="pr-v">${v}</b></div>`;
 const payPlural=(n,s,p)=>n===1?s:p; /* v13.9: textos sem "(s)"/"(ões)" (plural já existe em backup.js) */
 function baseNote(st){
  if(st.beforeStart)return 'antes do início do exercício';
  let n=st.partial?`proporcional: ${st.days}/${st.denom} dias · início em ${fmtDate(st.start)}`:'valor integral';
- if(st.faltas.minutes>0)n+=`<br>− ${fmtBRL(st.faltas.cents)} por ${fmtH(st.faltas.minutes)} de plantão normal não realizado (${st.faltas.count} ${payPlural(st.faltas.count,'plantão','plantões')}), carga de ${st.faltas.weekly} h semanais`;
+ if(st.faltas.minutes>0)n+=`<br>− ${pv(st.faltas.cents)} por ${ph(st.faltas.minutes)} de plantão normal não realizado (${pn(st.faltas.count)} ${payPlural(st.faltas.count,'plantão','plantões')}), carga de ${st.faltas.weekly} h semanais`;
  return n}
 function renderPayBase(st){
  const pr=st.profile,def=payIsDefault(pr),pay=curPay(),since=pr.from<'2001-01'?'desde o início':'desde '+ymLabel(pr.from);
@@ -30,7 +37,7 @@ function renderPayBase(st){
  $('sumPayBase').textContent=(def?PAY_CARGO:'Meus valores')+' · '+(Number(pay.weekly)||40)+' h semanais';
  const chip=$('payBaseChip');chip.className='badge pb-chip '+(def?'def':'cust');chip.textContent=def?'Padrão do cargo':'Personalizado ✓';
  $('payBaseBody').innerHTML=`<div class="pb-cargo">${def?esc(PAY_CARGO):'Meus valores'} <small>· ${Number(pay.weekly)||40} h semanais</small></div>
- <div class="pb-grid">${tile('base','Vencimento base',fmtBRL(pr.base))}${tile('risco','Risco de vida',pr.riskPct+'%')}${tile('previdencia','Previdência',pr.prevPct+'%')}${tile('noturno','Adicional noturno',pr.nightPct?pr.nightPct+'% · '+pr.nightFrom+'h–'+pr.nightTo+'h':'desligado')}</div>
+ <div class="pb-grid">${tile('base','Vencimento base',pv(pr.base))}${tile('risco','Risco de vida',pp(pr.riskPct))}${tile('previdencia','Previdência',pp(pr.prevPct))}${tile('noturno','Adicional noturno',payHide()?'•••%':pr.nightPct?pp(pr.nightPct)+' · '+pr.nightFrom+'h–'+pr.nightTo+'h':'desligado')}</div>
  <div class="pb-start">${pay.start?`Primeiro dia de trabalho: <b>${fmtDate(pay.start)}</b>. Meses anteriores ficam zerados e o mês de início é proporcional.`:'Primeiro dia de trabalho não informado: todos os meses são calculados <b>integralmente</b>.'} <button type="button" class="link-btn" id="payStartBtn">Alterar</button></div>
  <div class="pb-note">${def?'Estes são os valores <b>padrão</b> de um Guarda Civil Municipal. Se o seu salário mudou, é diferente ou algo não bate com o contracheque, <b>ajuste quando quiser</b>: os meses anteriores não são alterados.':`Valores personalizados, vigentes ${since}. Mudou o salário? Crie uma nova vigência e os meses antigos continuam como estão.`}</div>
  <button type="button" class="btn ${def?'primary':''} pb-btn" id="payBaseBtn">${PAYIC('meus-valores')}${def?'Conferir e ajustar meus valores':'Ajustar meus valores'}</button>`}
@@ -39,36 +46,36 @@ function renderPay(){
  const st=statement(state.shifts,pay,payYM,now),pr=st.profile;
  $('payLabel').textContent=ymLabel(payYM);renderPayBase(st);
  const isFuture=payYM>now,isNow=payYM===now;
- $('payHero').innerHTML=`<div class="label">${PAYIC('liquido')}Líquido estimado · ${ymLabel(payYM)}</div><div class="pay-big">${fmtBRL(st.net)}</div><div class="pay-sub"><span>Bruto <b>${fmtBRL(st.gross)}</b></span><span>Descontos <b>${fmtBRL(st.disc)}</b></span></div>${isFuture?'<span class="pill">Projeção</span>':isNow?'<span class="pill">Mês atual</span>':''}`+
-  `<div class="pay-plan"><div class="pp-l">Com previstos <small>(realizados + previstos)</small></div><div class="pp-v">${fmtBRL(st.netPlan)}</div><div class="pp-n">${st.rasPlanned.count||st.night.planned.count?`Soma ${st.rasPlanned.count?`<b>${fmtBRL(st.rasPlanned.cents)}</b> de ${st.rasPlanned.count} RAS ${payPlural(st.rasPlanned.count,'previsto','previstos')} de ${ymLabel(st.rasPaidFrom)}`:''}${st.rasPlanned.count&&st.night.planned.count?' e ':''}${st.night.planned.count?`<b>${fmtBRL(st.night.planned.cents)}</b> de adicional noturno de ${ymLabel(st.rasPaidFrom)} em ${st.night.planned.count} ${payPlural(st.night.planned.count,'plantão','plantões')} de 24h ${payPlural(st.night.planned.count,'previsto','previstos')}`:''}. Vale se você realizar todos os previstos.`:`Nenhum RAS nem plantão de 24h previsto — por isso, igual ao líquido acima.`}</div></div>`;
+ $('payHero').innerHTML=`<div class="label">${PAYIC('liquido')}Líquido estimado · ${ymLabel(payYM)}</div><div class="pay-big">${pv(st.net)}</div><div class="pay-sub"><span>Bruto <b>${pv(st.gross)}</b></span><span>Descontos <b>${pv(st.disc)}</b></span></div>${isFuture?'<span class="pill">Projeção</span>':isNow?'<span class="pill">Mês atual</span>':''}`+
+  `<div class="pay-plan"><div class="pp-l">Com previstos <small>(realizados + previstos)</small></div><div class="pp-v">${pv(st.netPlan)}</div><div class="pp-n">${st.rasPlanned.count||st.night.planned.count?`Soma ${st.rasPlanned.count?`<b>${pv(st.rasPlanned.cents)}</b> de ${pn(st.rasPlanned.count)} RAS ${payPlural(st.rasPlanned.count,'previsto','previstos')} de ${ymLabel(st.rasPaidFrom)}`:''}${st.rasPlanned.count&&st.night.planned.count?' e ':''}${st.night.planned.count?`<b>${pv(st.night.planned.cents)}</b> de adicional noturno de ${ymLabel(st.rasPaidFrom)} em ${pn(st.night.planned.count)} ${payPlural(st.night.planned.count,'plantão','plantões')} de 24h ${payPlural(st.night.planned.count,'previsto','previstos')}`:''}. Vale se você realizar todos os previstos.`:`Nenhum RAS nem plantão de 24h previsto — por isso, igual ao líquido acima.`}</div></div>`;
  const rp=st.rasPaid,w=st.rasWin,dm=d=>fmtDate(d).slice(0,5),rasTitle=w.custom?`RAS de ${dm(w.from)} a ${dm(w.to)}`:`RAS de ${ymLabel(st.rasPaidFrom)}`;
- const exRow=x=>prow('lancamento',esc(x.label),`lançamento manual · <button type="button" class="link-btn" data-xe="${esc(x.id)}">Editar</button>`,(x.kind==='desc'?'− ':'')+fmtBRL(x.cents),x.kind==='desc'?'neg':'');
- const rasNote=(w.custom?'corte antecipado da folha · ':'')+(rp.count?`${rp.count} RAS · ${fmtH(rp.minutes)}${rp.transitCount?` · ${rp.transitCount} no trânsito`:''}`:'nenhum RAS realizado');
+ const exRow=x=>prow('lancamento',esc(x.label),`lançamento manual · <button type="button" class="link-btn" data-xe="${esc(x.id)}">Editar</button>`,(x.kind==='desc'?'− ':'')+pv(x.cents),x.kind==='desc'?'neg':'');
+ const rasNote=(w.custom?'corte antecipado da folha · ':'')+(rp.count?`${pn(rp.count)} RAS · ${ph(rp.minutes)}${rp.transitCount?` · ${pn(rp.transitCount)} no trânsito`:''}`:'nenhum RAS realizado');
  $('payBreak').innerHTML=
   `<div class="pay-group">${PAYIC('liquido')}Proventos</div>`+
-  prow('base','Vencimento base',baseNote(st),fmtBRL(st.base))+
-  prow('risco',`Risco de vida (${fmtPct(pr.riskPct)})`,'sobre o vencimento base',fmtBRL(st.risk))+
-  (st.night.done.count?prow('noturno',`${w.custom?`Adicional noturno de ${dm(w.from)} a ${dm(w.to)}`:`Adicional noturno de ${ymLabel(st.rasPaidFrom)}`} (${fmtPct(st.nightProfile.nightPct)})`,`${st.night.done.count} ${payPlural(st.night.done.count,'plantão','plantões')} de 24h · ${fmtH(st.night.done.minutes)} entre ${st.nightProfile.nightFrom}h e ${st.nightProfile.nightTo}h · hora = ${fmtBRL(st.night.hourCents)}`,fmtBRL(st.night.done.cents)):'')+
-  prow('vale','Vale alimentação',st.partial?'proporcional ao mês de início':'pago junto com o vencimento',fmtBRL(st.food))+
-  prow('ras',rasTitle,rasNote,fmtBRL(rp.cents))+
-  (st.rasPlanned.count?prow('previsto',`${rasTitle.replace('RAS de','RAS previstos de')}`,`${st.rasPlanned.count} RAS · ${fmtH(st.rasPlanned.minutes)} · ainda não realizados (fora do total)`,'+ '+fmtBRL(st.rasPlanned.cents),'plan'):'')+
-  (st.night.planned.count?prow('noturno',`Adicional noturno previsto de ${w.custom?dm(w.from)+' a '+dm(w.to):ymLabel(st.rasPaidFrom)}`,`${st.night.planned.count} ${payPlural(st.night.planned.count,'plantão','plantões')} de 24h ainda não realizados (fora do total)`,'+ '+fmtBRL(st.night.planned.cents),'plan'):'')+
+  prow('base','Vencimento base',baseNote(st),pv(st.base))+
+  prow('risco',`Risco de vida (${pp(pr.riskPct)})`,'sobre o vencimento base',pv(st.risk))+
+  (st.night.done.count?prow('noturno',`${w.custom?`Adicional noturno de ${dm(w.from)} a ${dm(w.to)}`:`Adicional noturno de ${ymLabel(st.rasPaidFrom)}`} (${pp(st.nightProfile.nightPct)})`,`${pn(st.night.done.count)} ${payPlural(st.night.done.count,'plantão','plantões')} de 24h · ${ph(st.night.done.minutes)} entre ${st.nightProfile.nightFrom}h e ${st.nightProfile.nightTo}h · hora = ${pv(st.night.hourCents)}`,pv(st.night.done.cents)):'')+
+  prow('vale','Vale alimentação',st.partial?'proporcional ao mês de início':'pago junto com o vencimento',pv(st.food))+
+  prow('ras',rasTitle,rasNote,pv(rp.cents))+
+  (st.rasPlanned.count?prow('previsto',`${rasTitle.replace('RAS de','RAS previstos de')}`,`${pn(st.rasPlanned.count)} RAS · ${ph(st.rasPlanned.minutes)} · ainda não realizados (fora do total)`,'+ '+pv(st.rasPlanned.cents),'plan'):'')+
+  (st.night.planned.count?prow('noturno',`Adicional noturno previsto de ${w.custom?dm(w.from)+' a '+dm(w.to):ymLabel(st.rasPaidFrom)}`,`${pn(st.night.planned.count)} ${payPlural(st.night.planned.count,'plantão','plantões')} de 24h ainda não realizados (fora do total)`,'+ '+pv(st.night.planned.cents),'plan'):'')+
   st.extras.filter(x=>x.kind!=='desc').map(exRow).join('')+
-  prow('total','Total bruto','',fmtBRL(st.gross),'total')+
+  prow('total','Total bruto','',pv(st.gross),'total')+
   `<div class="pay-group">${PAYIC('desconto')}Descontos</div>`+
-  prow('previdencia',`Previdência (${fmtPct(pr.prevPct)})`,pr.nightPrev&&st.night.done.count?'sobre base + risco + adicional noturno':'sobre base + risco de vida','− '+fmtBRL(st.prev),'neg')+
-  (pr.vtPct>0?prow('vale',`Vale transporte (${fmtPct(pr.vtPct)})`,'sobre o vencimento base','− '+fmtBRL(st.vt),'neg'):'')+
-  (st.consig>0?prow('desconto','Empréstimo consignado','parcela fixa mensal','− '+fmtBRL(st.consig),'neg'):'')+
-  (st.other>0?prow('desconto','Outros descontos','','− '+fmtBRL(st.other),'neg'):'')+
+  prow('previdencia',`Previdência (${pp(pr.prevPct)})`,pr.nightPrev&&st.night.done.count?'sobre base + risco + adicional noturno':'sobre base + risco de vida','− '+pv(st.prev),'neg')+
+  (pr.vtPct>0?prow('vale',`Vale transporte (${pp(pr.vtPct)})`,'sobre o vencimento base','− '+pv(st.vt),'neg'):'')+
+  (st.consig>0?prow('desconto','Empréstimo consignado','parcela fixa mensal','− '+pv(st.consig),'neg'):'')+
+  (st.other>0?prow('desconto','Outros descontos','','− '+pv(st.other),'neg'):'')+
   st.extras.filter(x=>x.kind==='desc').map(exRow).join('')+
-  prow('desconto','Total de descontos','','− '+fmtBRL(st.disc),'total neg')+
-  prow('liquido','Líquido estimado','sem os previstos',fmtBRL(st.net),'total net')+
-  (st.rasPlanned.count||st.night.planned.count?prow('liquido','Líquido com previstos','se todos os RAS e plantões de 24h marcados forem realizados',fmtBRL(st.netPlan),'total net plan'):'')+
+  prow('desconto','Total de descontos','','− '+pv(st.disc),'total neg')+
+  prow('liquido','Líquido estimado','sem os previstos',pv(st.net),'total net')+
+  (st.rasPlanned.count||st.night.planned.count?prow('liquido','Líquido com previstos','se todos os RAS e plantões de 24h marcados forem realizados',pv(st.netPlan),'total net plan'):'')+
   `<div class="pay-tools"><button type="button" class="btn small" id="payExtraBtn">${PAYIC('lancamento')}Lançamento manual</button><button type="button" class="btn small" id="payCutBtn">${PAYIC('corte-ras')}${w.custom?'Ajustar corte do RAS':'Corte do RAS'}</button></div><div class="hint">Lançamento manual: 13º, férias, retroativos ou qualquer valor que o app não calcula. Corte do RAS: use quando a folha fechar antes do fim do mês.</div>`;
  const nx=st.rasNext,d=nx.done,p=nx.planned;
- $('payRas').innerHTML=`<div class="label">${PAYIC('ras')}RAS feito em ${ymLabel(payYM)}</div><div class="pay-mid">${fmtBRL(d.cents)}</div><div class="sub">${st.rasSplit?'Pago em duas partes (veja abaixo).':`Será pago no contracheque de <b>${ymLabel(st.rasNextMonth)}</b>.`}</div>`+
-  (st.rasSplit?`<div class="hint" style="margin:8px 0">A folha de <b>${ymLabel(st.rasNextMonth)}</b> fechou antes: o RAS feito até <b>${fmtDate(st.rasSplit.cut).slice(0,5)}</b> (${fmtBRL(st.rasSplit.now.done.cents)}) entra em ${ymLabel(st.rasNextMonth)}; o restante (${fmtBRL(st.rasSplit.later.done.cents)}) será pago em <b>${ymLabel(addMonths(st.rasNextMonth,1))}</b>, junto com o RAS de ${ymLabel(st.rasNextMonth)}.</div>`:'')+`<div class="pay-chips"><span class="badge">${PAYIC('ras')}${d.normalCount} normal · ${fmtBRL(d.normalCents)}</span><span class="badge">${PAYIC('transito')}${d.transitCount} trânsito · ${fmtBRL(d.transitCents)}</span><span class="badge">${PAYIC('horas')}${fmtH(d.minutes)}</span></div>`+
-  (p.count?`<div class="hint" style="margin-top:10px">Mais ${p.count} RAS ${payPlural(p.count,'previsto','previstos')} neste mês: <b>${fmtBRL(p.cents)}</b>. Total se todos forem realizados: <b>${fmtBRL(d.cents+p.cents)}</b>.</div>`:'')}
+ $('payRas').innerHTML=`<div class="label">${PAYIC('ras')}RAS feito em ${ymLabel(payYM)}</div><div class="pay-mid">${pv(d.cents)}</div><div class="sub">${st.rasSplit?'Pago em duas partes (veja abaixo).':`Será pago no contracheque de <b>${ymLabel(st.rasNextMonth)}</b>.`}</div>`+
+  (st.rasSplit?`<div class="hint" style="margin:8px 0">A folha de <b>${ymLabel(st.rasNextMonth)}</b> fechou antes: o RAS feito até <b>${fmtDate(st.rasSplit.cut).slice(0,5)}</b> (${pv(st.rasSplit.now.done.cents)}) entra em ${ymLabel(st.rasNextMonth)}; o restante (${pv(st.rasSplit.later.done.cents)}) será pago em <b>${ymLabel(addMonths(st.rasNextMonth,1))}</b>, junto com o RAS de ${ymLabel(st.rasNextMonth)}.</div>`:'')+`<div class="pay-chips"><span class="badge">${PAYIC('ras')}${pn(d.normalCount)} normal · ${pv(d.normalCents)}</span><span class="badge">${PAYIC('transito')}${pn(d.transitCount)} trânsito · ${pv(d.transitCents)}</span><span class="badge">${PAYIC('horas')}${ph(d.minutes)}</span></div>`+
+  (p.count?`<div class="hint" style="margin-top:10px">Mais ${pn(p.count)} RAS ${payPlural(p.count,'previsto','previstos')} neste mês: <b>${pv(p.cents)}</b>. Total se todos forem realizados: <b>${pv(d.cents+p.cents)}</b>.</div>`:'')}
 function openPayConfig(sel){
  const pay=curPay(),ps=pay.profiles,isNew=sel==='';
  if(sel===undefined)sel=profileFor(pay,nowYM()).from;
@@ -135,30 +142,30 @@ $('payBaseHead').addEventListener('click',()=>setPayBaseOpen($('payBaseBody').hi
 /* ---------- ganhos nas Estatísticas ---------- */
 function moneyBars(bk,aria){
  const W=420,Ht=176,pl=8,pr=8,pt=18,pb=24,n=bk.length,cw=W-pl-pr,ch=Ht-pt-pb,mx=Math.max(1,...bk.map(b=>b.r+b.p)),slot=cw/n,bw=Math.min(40,slot*.62);
- const bars=bk.map((b,i)=>{const cx=pl+slot*i+slot/2,x=cx-bw/2,hr=ch*b.r/mx,hp=ch*b.p/mx;let s='';
+ const hide=payHide(),bars=bk.map((b,i)=>{const cx=pl+slot*i+slot/2,x=cx-bw/2,hr=hide?0:ch*b.r/mx,hp=hide?0:ch*b.p/mx;let s='';
   if(b.r>0)s+=`<rect x="${x}" y="${pt+ch-hr}" width="${bw}" height="${hr}" rx="3" style="fill:var(--ok)"/>`;
   if(b.p>0)s+=`<rect x="${x}" y="${pt+ch-hr-hp}" width="${bw}" height="${hp}" rx="3" style="fill:var(--ok);opacity:.45"/>`;
-  if(b.r+b.p>0)s+=`<text x="${cx}" y="${pt+ch-hr-hp-4}" text-anchor="middle" class="vl">${Math.round((b.r+b.p)/100).toLocaleString('pt-BR')}</text>`;
+  if(!hide&&b.r+b.p>0)s+=`<text x="${cx}" y="${pt+ch-hr-hp-4}" text-anchor="middle" class="vl">${Math.round((b.r+b.p)/100).toLocaleString('pt-BR')}</text>`;
   s+=`<text x="${cx}" y="${Ht-8}" text-anchor="middle" class="ax${b.hi?' hi':''}">${esc(b.label)}</text>`;
-  return `<g><title>${esc(b.tip)}: ${fmtBRL(b.r)} realizado · ${fmtBRL(b.p)} previsto</title>${s}<rect x="${cx-slot/2}" y="${pt}" width="${slot}" height="${ch+pb}" fill="transparent"/></g>`}).join('');
+  return `<g><title>${esc(b.tip)}${hide?': valores ocultos':`: ${pv(b.r)} realizado · ${pv(b.p)} previsto`}</title>${s}<rect x="${cx-slot/2}" y="${pt}" width="${slot}" height="${ch+pb}" fill="transparent"/></g>`}).join('');
  return `<div class="chart-scroll"><svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${esc(aria)}"><line x1="${pl}" x2="${W-pr}" y1="${pt+ch}" y2="${pt+ch}" class="gl"/>${bars}</svg></div>`}
-function deltaHtml(a,b){const d=a-b;if(d===0&&a===0)return '<span class="muted">—</span>';const pc=b?Math.round(d/b*100):null;const cls=d>0?'up':d<0?'down':'';return `<span class="delta ${cls}">${d>0?'▲ +':d<0?'▼ −':'= '}${fmtBRL(Math.abs(d))}${pc===null?'':` (${d>0?'+':d<0?'−':''}${Math.abs(pc)}%)`}</span>`}
+function deltaHtml(a,b){if(payHide())return '<span class="delta">•••</span>';const d=a-b;if(d===0&&a===0)return '<span class="muted">—</span>';const pc=b?Math.round(d/b*100):null;const cls=d>0?'up':d<0?'down':'';return `<span class="delta ${cls}">${d>0?'▲ +':d<0?'▼ −':'= '}${pv(Math.abs(d))}${pc===null?'':` (${d>0?'+':d<0?'−':''}${Math.abs(pc)}%)`}</span>`}
 function renderEarnStats(aa,bb){
  const pay=curPay(),z=()=>({c:0,n:0,m:0,tc:0,tn:0,tm:0,cc:0,cn:0,cm:0});let D=z(),P=z();
  for(const s of state.shifts){if(s.type!=='ras')continue;const st=shiftInterval(s).start;if(st<aa||st>=bb)continue;
   const b=s.status==='Realizado'?D:s.status==='Previsto'?P:null;if(!b)continue;const v=rasValue(s,pay),mi=shiftInterval(s).minutes;b.c+=v;b.n++;b.m+=mi;if(s.transito){b.tc+=v;b.tn++;b.tm+=mi}if(s.compulsorio){b.cc+=v;b.cn++;b.cm+=mi}}
  const met=(l,v,s)=>`<div class="metric"><div class="label">${l}</div><div class="value">${v}</div>${s?`<div class="sub">${s}</div>`:''}</div>`;
- $('earnMetrics').innerHTML=met('RAS ganho',fmtBRL(D.c),`${D.n} ${payPlural(D.n,'realizado','realizados')}`)+met('RAS previsto',fmtBRL(P.c),`${P.n} ${payPlural(P.n,'previsto','previstos')}`)+met('Média por RAS',D.n?fmtBRL(D.c/D.n):'—','realizados')+met('Ganho por hora',D.m?fmtBRL(D.c/(D.m/60)):'—','média dos realizados')+met('RAS no trânsito '+IC('light'),fmtBRL(D.tc),`${D.tn} ${payPlural(D.tn,'realizado','realizados')} · ${fmtH(D.tm)}`)+met('RAS compulsório '+IC('star'),fmtBRL(D.cc),`${D.cn} ${payPlural(D.cn,'realizado','realizados')} · ${fmtH(D.cm)}`);
+ $('earnMetrics').innerHTML=met('RAS ganho',pv(D.c),`${pn(D.n)} ${payPlural(D.n,'realizado','realizados')}`)+met('RAS previsto',pv(P.c),`${pn(P.n)} ${payPlural(P.n,'previsto','previstos')}`)+met('Média por RAS',D.n?pv(D.c/D.n):'—','realizados')+met('Ganho por hora',D.m?pv(D.c/(D.m/60)):'—','média dos realizados')+met('RAS no trânsito '+IC('light'),pv(D.tc),`${pn(D.tn)} ${payPlural(D.tn,'realizado','realizados')} · ${ph(D.tm)}`)+met('RAS compulsório '+IC('star'),pv(D.cc),`${pn(D.cn)} ${payPlural(D.cn,'realizado','realizados')} · ${ph(D.cm)}`);
  renderNightStats(aa,bb,pay);renderCursoStats(aa,bb);
  // últimos 6 meses (mês do serviço)
  const now=nowYM(),bk=[];for(let i=5;i>=0;i--){const ym=addMonths(now,-i),r=rasMonth(state.shifts,pay,ym);bk.push({label:ymShort(ym),r:r.done.cents,p:r.planned.cents,hi:ym===now,tip:ymLabel(ym)})}
  $('earnChart').innerHTML=bk.some(b=>b.r+b.p>0)?moneyBars(bk,'Ganhos de RAS por mês'):'<div class="empty">Nenhum RAS nos últimos 6 meses.</div>';
  // normal × trânsito (período)
  const rows=[{l:IC('car')+'Padrão',v:D.c-D.tc,c:'var(--ras)'},{l:IC('light')+'Trânsito',v:D.tc,c:'var(--ok)'}];
- $('earnSplit').innerHTML=rows.every(r=>!r.v)?'<div class="empty">Sem RAS realizado neste período.</div>':(()=>{const mx=Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="bar-row money"><span>${r.l}</span><div class="bar-track"><div class="bar-fill" style="width:${r.v/mx*100}%;background:${r.c}"></div></div><strong>${fmtBRL(r.v)}</strong></div>`).join('')})();
+ $('earnSplit').innerHTML=rows.every(r=>!r.v)?'<div class="empty">Sem RAS realizado neste período.</div>':(()=>{const mx=Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="bar-row money"><span>${r.l}</span><div class="bar-track"><div class="bar-fill" style="width:${payHide()?0:r.v/mx*100}%;background:${r.c}"></div></div><strong>${pv(r.v)}</strong></div>`).join('')})();
  // mês atual × anterior (contracheques)
  const a=statement(state.shifts,pay,now,now),b=statement(state.shifts,pay,addMonths(now,-1),now);
- const cr=(l,x,y)=>`<div class="cmp-row"><div class="cmp-l">${l}</div><div class="cmp-v"><b>${fmtBRL(x)}</b><span class="muted">antes: ${fmtBRL(y)}</span></div><div class="cmp-d">${deltaHtml(x,y)}</div></div>`;
+ const cr=(l,x,y)=>`<div class="cmp-row"><div class="cmp-l">${l}</div><div class="cmp-v"><b>${pv(x)}</b><span class="muted">antes: ${pv(y)}</span></div><div class="cmp-d">${deltaHtml(x,y)}</div></div>`;
  $('earnCompare').innerHTML=`<div class="hint" style="margin-bottom:6px">${ymLabel(now)} × ${ymLabel(addMonths(now,-1))}</div>`+cr('Líquido estimado',a.net,b.net)+cr('Bruto estimado',a.gross,b.gross)+cr('RAS recebido no mês',a.rasPaid.cents,b.rasPaid.cents)+cr('RAS feito no mês',a.rasNext.done.cents,b.rasNext.done.cents)
 }
 
@@ -168,7 +175,7 @@ function renderNightStats(aa,bb,pay){
  let D={c:0,m:0,n:0},P={c:0,n:0};
  for(const s of state.shifts){if(!isShift24(s))continue;const st=shiftInterval(s).start;if(st<aa||st>=bb)continue;const b=s.status==='Realizado'?D:s.status==='Previsto'?P:null;if(!b)continue;const o=nightOfShift(s,pay);if(!o.min)continue;b.c+=o.cents;b.n++;if(b===D)b.m+=o.min}
  const met=(l,v,s)=>`<div class="metric"><div class="label">${l}</div><div class="value">${v}</div>${s?`<div class="sub">${s}</div>`:''}</div>`;
- $('nightMetrics').innerHTML=met('Adicional ganho',fmtBRL(D.c),`${D.n} ${payPlural(D.n,'plantão','plantões')} de 24h`)+met('Previsto',fmtBRL(P.c),`${P.n} ${payPlural(P.n,'plantão','plantões')}`)+met('Horas noturnas',fmtH(D.m),'dos realizados')+met('Média por plantão',D.n?fmtBRL(D.c/D.n):'—','realizados');
+ $('nightMetrics').innerHTML=met('Adicional ganho',pv(D.c),`${pn(D.n)} ${payPlural(D.n,'plantão','plantões')} de 24h`)+met('Previsto',pv(P.c),`${pn(P.n)} ${payPlural(P.n,'plantão','plantões')}`)+met('Horas noturnas',ph(D.m),'dos realizados')+met('Média por plantão',D.n?pv(D.c/D.n):'—','realizados');
  const now=nowYM(),bk=[];for(let i=5;i>=0;i--){const ym=addMonths(now,-i),pr=profileFor(pay,ym),n=nightMonth(state.shifts,pay,ym,pr,(Number(pay.weekly)||40)*5);bk.push({label:ymShort(ym),r:n.done.cents,p:n.planned.cents,hi:ym===now,tip:ymLabel(ym)})}
  $('nightChart').innerHTML=bk.some(b=>b.r+b.p>0)?moneyBars(bk,'Adicional noturno por mês'):'<div class="empty">Nenhum adicional noturno nos últimos 6 meses.</div>'}
 

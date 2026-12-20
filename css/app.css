@@ -522,3 +522,4 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 #page-profile .sum-line{display:flex;align-items:baseline;gap:8px;min-width:0}
 #page-profile .sum-line em{flex:none;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 #page-profile .sum-line span{min-width:0;overflow-wrap:anywhere;color:var(--text)}
+#page-profile .sum-desc{color:var(--muted);font-size:13.5px;line-height:1.35;margin-bottom:2px}

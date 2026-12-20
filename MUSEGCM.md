@@ -896,3 +896,15 @@ Pablo: adicionar Treino e Médico aos tipos da agenda (Plantão Normal, RAS, Cur
 - **Backup**: formato/schema/checksum intocados; campos `modalidade`/`medKind`/`especialidade`/`remind` sanitizados sem nova rejeição (valor estranho cai no padrão); backup antigo sem os tipos importa igual. Backup novo aberto em versão antiga: ela rejeita o arquivo por tipo desconhecido (degradação aceita, como qualquer tipo novo).
 - Roteiro: rodapé 13.2 → + Neste dia → Treino (modalidade, repetir seg/qua/sex) → tentar treino no horário do plantão (bloqueia e sugere livre) → Médico (consulta/especialidade/lembrete) → calendário/Hoje com ícones → Feito no treino passado.
 - Testes: check verde, puros **180/180**, backup **87/87** (incl. antigo importando e treino/médico ida-e-volta), `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v13.3 — Novo/Editar evento em página própria (20/12/2026)
+
+Pablo, com print do popup: "A tela Novo Evento hoje abre em pop up, podemos criar uma tela para ela?" Aprovou implementar direto na musegcm. Versão **13.3**, `?v=117`, cache `plantoes-gcm-v117`. Backup intocado — só apresentação/navegação.
+
+- **Página própria** (`#page-event`, como Perfil/Configurações): título Novo evento/Editar …, botão **Voltar** para a tela anterior (inicial, Meus plantões etc., guardada em `eventFrom`) e campos em **cards por seção** — Tipo e categoria (tipos com os ícones existentes + troca/compulsório/trânsito/modalidade/repetir/médico), Quando (data, situação, horário rápido/duração, início/término, duração/conflito), Local e descrição (local, descrição/OS, grupamento) e Anotações.
+- **Salvar/Cancelar fixos** no fim da tela (barra sticky acima da borda inferior, botões de 48px).
+- **Todas as entradas** caem na página: + Neste dia, Novo plantão, Editar (card Hoje/lista/Alertas), Duplicar, Abrir leitura → Editar, anotações → Editar e Planejar RAS → usar dia. Virar RAS continua direto (não abria formulário).
+- **Comportamento intacto**: mesmas validações, conflito bloqueante de Treino/Médico com "Usar próximo livre", aviso confirmável de plantão/RAS, troca, compulsório/trânsito, repetir treino, lembrete médico, equipe, local e anotações. Trocar de tipo não remonta o formulário — digitação preservada.
+- **Sair sem salvar**: Voltar/Cancelar e também sair pelo menu flutuante pedem confirmação se algo foi editado (`eventDirty`); sem edição, volta direto. Salvar volta para a tela anterior já atualizada. `renderAll` não remonta a página do evento (não perde digitação em re-render).
+- Roteiro: rodapé 13.3 → + Neste dia abre página (não popup) → trocar tipos sem perder o digitado → Voltar com edição pede confirmação → Editar um plantão da lista e salvar volta à lista → treino no horário do plantão continua bloqueando.
+- Testes: check verde, puros **181/181** (1 asserção v13.3 nova), backup **87/87**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

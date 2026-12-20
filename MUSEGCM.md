@@ -908,3 +908,13 @@ Pablo, com print do popup: "A tela Novo Evento hoje abre em pop up, podemos cria
 - **Sair sem salvar**: Voltar/Cancelar e também sair pelo menu flutuante pedem confirmação se algo foi editado (`eventDirty`); sem edição, volta direto. Salvar volta para a tela anterior já atualizada. `renderAll` não remonta a página do evento (não perde digitação em re-render).
 - Roteiro: rodapé 13.3 → + Neste dia abre página (não popup) → trocar tipos sem perder o digitado → Voltar com edição pede confirmação → Editar um plantão da lista e salvar volta à lista → treino no horário do plantão continua bloqueando.
 - Testes: check verde, puros **181/181** (1 asserção v13.3 nova), backup **87/87**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v13.4 — Pacote de ícones Novo evento (20/12/2026)
+
+Pablo mandou a folha 4×3 gerada no ChatGPT (Plantão Normal, RAS, Curso, Outros / Treino, Médico, Troca, Calendário / Horário, Local, Equipe, Salvar; fundo cinza sem alpha). Versão **13.4**, `?v=118`, cache `plantoes-gcm-v118`. Backup intocado — só apresentação.
+
+- **Recorte**: os 12 ícones vazavam das células da folha, então foram separados por componentes conectados na folha inteira (exatamente 12), fundo cinza removido por flood-fill a partir das bordas + erosão de defringe (alpha real, sem comer o contorno branco sticker), padronizados **256×256 WebP q82** em `img/icones/`, precache offline. Conferidos sobre fundo claro e escuro sem halo e legíveis em 20px. Peso total dos 12: **122.118 bytes (~122 KB)**.
+- **Nomes reaproveitados** (arte atualizada pela nova): `normal`, `ras`, `treino`, `medico`, `local`, `equipe`. **Novos**: `curso`, `outros`, `troca`, `calendario`, `horario`, `salvar`.
+- **Onde entram**: botões de tipo da tela Novo evento (os 6 tipos agora usam o pacote PNG via `TYPES[k].svg=IMGIC(k)` em `js/icons.js`, o que também padroniza calendário/legendas/selos), Plantão de troca e Repetir toda semana (`troca`), seções Quando (`calendario`), Horário rápido (`horario`), Local e descrição (`local`), Grupamento (`equipe`) e botão Salvar (`salvar`). Legenda do calendário: Curso/Outros saíram do SVG para o PNG. Texto ao lado mantido, ícones decorativos (`alt=""`/`aria-hidden`).
+- Roteiro: rodapé 13.4 → + Neste dia → tipos com ícones novos → troca/Quando/Local/Grupamento/Salvar com ícones → calendário/legenda com Curso/Outros em PNG.
+- Testes: check verde, puros **182/182** (1 asserção v13.4 nova), backup **87/87**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

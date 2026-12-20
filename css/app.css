@@ -212,6 +212,10 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .seg-btn.t-normal.active{background:var(--normal)}.seg-btn.t-ras.active{background:var(--ras)}.seg-btn.t-curso.active{background:var(--curso)}.seg-btn.t-outros.active{background:var(--outros)}.seg-btn.t-treino.active{background:var(--treino)}.seg-btn.t-medico.active{background:var(--medico)}
 .seg-btn.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .chip{padding:5px 10px;font-size:12.5px}
+/* v13.5: duração rápida do Novo evento (+6/+8/+12/+24h somados ao início) */
+#fDurSeg .chip{padding:8px 14px;font-size:14px;min-height:40px}
+#fDurSeg .chip.suggested{border-color:var(--accent);color:var(--accent)}
+#fDurSeg .chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
 .field,select,textarea,input[type=date],input[type=time],input[type=datetime-local],input[type=number],input[type=text]{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 11px}
 .form-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .form-group{display:flex;flex-direction:column;gap:6px;min-width:0}

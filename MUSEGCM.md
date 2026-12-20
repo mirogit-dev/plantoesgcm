@@ -766,3 +766,12 @@ Pablo: "precisamos trabalhar nesse calendário da mesma forma que fizemos no car
 - Títulos padrão 19px mantidos; 5 temas (cores só de variáveis); mobile sem overflow (grades `minmax(0,1fr)`/auto-fit, chip de dias restantes some ≤420px p/ caber a setinha).
 - Roteiro: rodapé 11.9 → calendário c/ caixinhas e WhatsApp → tocar num dia atualiza o card Hoje → ações do dia no Hoje → Abrir leitura/Editar, Excluir pede confirmação → recolher/expandir Meta e reabrir o app mantém → olho mascara Meta fechada e aberta.
 - Testes: check verde (?v=103 42×/42×, cache coerente, 191 ids), puros **162/162** (1 asserção v11.9 nova), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v12 — Ícones próprios da agenda (20/12/2026)
+
+Pablo sugeriu redesenhar os ícones da agenda em PNG e gerou o pack no ChatGPT a partir da especificação (folha 4×2, fundo acinzentado sem transparência real — aviso do próprio ChatGPT). Versão **12**, `?v=104`, cache `plantoes-gcm-v104`. Backup intocado — só apresentação.
+
+- **Arte padronizada**: os 8 ícones recortados da folha por componentes conectados (estrela com brilhos e despertador com arcos laterais incluídos), fundo removido por flood-fill a partir das bordas + erosão de 1px (defringe sem comer o contorno), quadrados 256×256 WebP q82 com alpha em `img/icones/` — normal (escudo+estrela), ras (viatura azul), compulsorio (estrela dourada), conflito (triângulo), feriado (calendário+estrela), possivel-ras (viatura roxa+?), marcacao-ras (despertador), whatsapp (balão verde). Total ~75 KB, precache offline. Conferidos sobre claro e escuro (sem halo) e em 16/20/24px: todos legíveis/reconhecíveis em tamanho real — nenhum precisou de reworking.
+- **Onde entram**: marcadores do calendário (Normal/RAS 19px, estrela do compulsório 12px sobreposta, conflito 15px no canto, Possível RAS e Marcação de RAS), legenda (Normal/RAS/Compulsório/conflito/feriado/Possível RAS), botões WhatsApp/Possível RAS/Marcação de RAS e cabeçalhos/diálogos dos cards Possível RAS e Marcação de RAS — texto ao lado mantido, `alt=""`/`aria-hidden` (decorativos; o texto/título carrega o sentido). Emoji/SVG antigo sai onde o ícone entra; Curso/Outros/Troca/entra/sai seguem no SVG atual (fora do pack).
+- Helper `IMGIC` em `js/icons.js`; CSS `.img-ico` em `css/brand.css`.
+- Roteiro: rodapé 12 → calendário com viatura/escudo/estrela → legenda com ícones → botões WhatsApp/Possível RAS/Marcação de RAS → abrir diálogos → 5 temas (ícones coloridos iguais em todos).

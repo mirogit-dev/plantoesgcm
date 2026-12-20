@@ -59,6 +59,22 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
 /* fechado: contagem discreta numa linha, sem faixa/caixinhas */
 .next-mini{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:9px;color:var(--muted);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
 .next-mini b{color:var(--text);font-weight:800}
+/* v12.1: fechado = UMA faixa (data pequena + título + contagem + setinha);
+   [hidden] precisa vencer display:flex/grid dos detalhes/mini */
+.next-details[hidden],.next-mini[hidden]{display:none}
+.next-card.is-closed{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center;padding:9px 12px}
+.next-card.is-closed .next-head{order:2;margin:0}
+.next-card.is-closed .next-head h3{display:none}
+.next-card.is-closed .next-summary{order:1;display:flex;align-items:center;gap:8px;min-width:0}
+.next-card.is-closed .next-body{gap:8px;flex:1;min-width:0}
+.next-card.is-closed .next-date{width:42px}
+.next-card.is-closed .next-wd{padding:2px 0;font-size:9.5px}
+.next-card.is-closed .next-date b{font-size:19px}
+.next-card.is-closed .next-mon{padding-bottom:2px;font-size:9px}
+.next-card.is-closed .next-info{min-width:0}
+.next-card.is-closed .next-title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next-card.is-closed .next-badges{display:none}
+.next-card.is-closed .next-mini{margin:0;flex:none;flex-wrap:nowrap;gap:3px 5px;font-size:12.5px}
 .next-actions{display:flex;justify-content:flex-end;margin-top:10px}
 .next-body{display:flex;gap:11px;align-items:center}
 .next-date{flex:none;width:58px;text-align:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel2)}
@@ -599,5 +615,12 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .gw.is-open .next-chev{transform:rotate(90deg)}
 .gw-summary{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gw-details{display:grid;gap:12px}
-.gw-mini{margin-top:0}
+.gw-details[hidden]{display:none}
+.gw-mini{margin:0 0 0 auto;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;justify-content:flex-end;text-align:right;white-space:nowrap}
+/* v12.1: Meta fechada = UMA faixa compacta (título + %/faltam + setinha) */
+.gw.is-closed{padding:9px 12px;gap:0}
+.gw-head-closed{align-items:center;gap:8px}
+.gw-head-closed .gw-title{gap:7px;flex:none}
+.gw-head-closed .gw-title>span{font-size:20px}
+.gw-head-closed .gw-title b{white-space:nowrap}
 @media(max-width:420px){.gw-days{display:none}.today-actions,.plan-bar{grid-template-columns:1fr 1fr}}

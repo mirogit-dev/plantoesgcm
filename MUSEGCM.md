@@ -1009,3 +1009,27 @@ Versão **14**, `?v=124`, cache `plantoes-gcm-v124`. Backup/cálculos intocados.
 - Testes: check verde (?v=124 uniforme, cache coerente, 200 ids), puros
   **188/188**, backup **87/87**, `node --check` em todos JS+sw+tools, servidor local 200 incluindo
   os 16 ícones da tela com `?v=124`. **Sem aparelho real** — Pablo valida.
+
+## v14.1 — Olho de privacidade em Vencimentos e Estatísticas (2026-12-20)
+
+Pedido do Pablo após a auditoria pré-merge (achado médio 1): corrigir antes
+do merge. Versão **14.1** (`?v=125`, cache `plantoes-gcm-v125`).
+
+- **Vencimentos**: líquido, bruto, descontos, composição inteira (proventos,
+  descontos, extras, totais), RAS do mês, chips, Base de Cálculo (valor base
+  e percentuais de risco/previdência/noturno) e a linha de valor do RAS nos
+  cards passam pelo helper `pv`/`ph`/`pn`/`pp` em `js/vencimentos.js`:
+  olho fechado mostra `R$ •••••`, horas/contagens `•••` e percentuais
+  `•••%`, mesma estrutura/layout. Formulários de configuração (Meus valores,
+  lançamento manual, corte do RAS) **não** mascaram — é onde se edita.
+- **Estatísticas (ganhos)**: métricas de RAS e adicional noturno, gráficos
+  de ganhos por mês (sem alturas, sem valores no topo e sem tooltip com
+  valor — só "valores ocultos"), padrão × trânsito (largura zerada) e
+  comparativo mês × mês (valor, % e direção mascarados). Estatísticas
+  gerais de horas/plantões não são ganho e ficam como estavam.
+- **Olho re-renderiza a tela atual** (`js/events.js`): inicial (KPIs +
+  calendário), Plantões, RAS a Receber, Vencimentos e Estatísticas.
+- Backup/cálculos intocados; `hideValues` já existia e persiste.
+- Roteiro: rodapé 14.1 → fechar o olho → Vencimentos (tudo `R$ •••••`,
+  Base idem) → Estatísticas (ganhos mascarados, gráficos sem barra) →
+  abrir Meus valores (formulário legível) → abrir o olho (valores voltam).

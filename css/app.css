@@ -523,3 +523,15 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 #page-profile .sum-line em{flex:none;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 #page-profile .sum-line span{min-width:0;overflow-wrap:anywhere;color:var(--text)}
 #page-profile .sum-desc{color:var(--muted);font-size:13.5px;line-height:1.35;margin-bottom:2px}
+/* pop-up de leitura do plantão (v10.7): layout padrão dos cards, rolagem
+   interna do modal, Fechar/Editar lado a lado embaixo */
+.sv-body{min-width:0}
+.sv-rows{margin-top:12px;border-top:1px solid var(--line)}
+.sv-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sv-row>span{flex:none;color:var(--muted);font-size:11.5px;font-weight:750;text-transform:uppercase;letter-spacing:.05em}
+.sv-row>b{font-weight:650;text-align:right;overflow-wrap:anywhere;min-width:0}
+.sv-row small{color:var(--muted);font-weight:600}
+.sv-sec{margin-top:12px}
+.sv-lbl{font-size:11.5px;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.sv-notes{font-size:14px}
+.sv-actions .btn{flex:1 1 0;min-height:48px}

@@ -4,7 +4,7 @@
    Carrega os módulos REAIS (core, pay, components, meta) em node:vm, sem DOM:
    só funções puras de dinheiro, datas/descanso, temas/módulos e meta de RAS.
    Backup tem suíte própria: tools/test-backup.mjs. */
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -603,7 +603,7 @@ eq(run(`[
       comp=readFileSync(join(ROOT,'js/components.js'),'utf8'),ev=readFileSync(join(ROOT,'js/events.js'),'utf8'),
       share=readFileSync(join(ROOT,'js/share.js'),'utf8'),forms=readFileSync(join(ROOT,'js/forms.js'),'utf8');
  eq([idx.includes('id="todayCard"'),idx.includes('Possível RAS'),idx.includes('Marcação de RAS'),
-     !idx.includes('RAS planejado'),!idx.includes('Agendar RAS'),share.includes('💬 WhatsApp'),
+     !idx.includes('RAS planejado'),!idx.includes('Agendar RAS'),share.includes('WhatsApp'),
      home.includes('ms-box done'),home.includes("$('todayTitle')"),css.includes('.today-actions'),
      css.includes('.ms-box'),comp.includes('Abrir leitura'),comp.includes('s-main-actions'),
      comp.includes('s-danger'),forms.includes("confirm(`Excluir"),
@@ -611,6 +611,22 @@ eq(run(`[
      ev.includes("act==='goaltoggle'"),css.includes('.gw.is-open .next-chev')],
     Array(19).fill(true),
     'v11.9: Hoje separado, WhatsApp/Possivel RAS/Marcacao de RAS, caixinhas, acoes agrupadas, Excluir c/ confirmacao, Meta expansivel c/ pref. local');}
+
+/* v12: icones proprios da agenda */
+{const idx=readFileSync(join(ROOT,'index.html'),'utf8'),sw=readFileSync(join(ROOT,'sw.js'),'utf8'),
+      home=readFileSync(join(ROOT,'js/home.js'),'utf8'),icons=readFileSync(join(ROOT,'js/icons.js'),'utf8'),
+      share=readFileSync(join(ROOT,'js/share.js'),'utf8'),marks=readFileSync(join(ROOT,'js/marks.js'),'utf8'),
+      rasag=readFileSync(join(ROOT,'js/rasag.js'),'utf8'),brand=readFileSync(join(ROOT,'css/brand.css'),'utf8'),
+      nomes=['normal','ras','compulsorio','conflito','feriado','possivel-ras','marcacao-ras','whatsapp'];
+ eq([icons.includes('IMGIC'),nomes.every(n=>sw.includes('img/icones/'+n+'.webp')),
+     nomes.every(n=>existsSync(join(ROOT,'img/icones/'+n+'.webp'))),
+     idx.includes('img/icones/normal.webp'),idx.includes('img/icones/feriado.webp'),
+     !idx.includes('🧭 Possível RAS'),!idx.includes('⏰ Marcação de RAS'),
+     home.includes("IMGIC('conflito')"),home.includes("IMGIC('compulsorio')"),home.includes('typeImg'),
+     share.includes("IMGIC('whatsapp')"),marks.includes("IMGIC('possivel-ras')"),
+     rasag.includes("IMGIC('marcacao-ras')"),brand.includes('.day .ico .img-ico{width:19px')],
+    Array(14).fill(true),
+    'v12: 8 icones proprios (WebP alpha, precache) em marcadores/legenda/botoes, emoji antigo fora');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

@@ -585,3 +585,12 @@ Pablo mandou print anotado (21:01) com 6 pedidos. Versão **10.2**, `?v=86`, cac
 - Preservados: shine, saudação ROMU/PMU, olho de privacidade, faixa de previsão, contador ao vivo, 5 temas.
 - Testes: check verde (?v=86 42×/42×, cache coerente, 186 ids), puros **136/136** (asserção v10.2 nova + v9.5/v10/v10.1 atualizadas), backup **83/83**, `node --check` em todos JS+sw, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
 - Roteiro: rodapé 10.2 → topo sem logo, botão Perfil → Perfil: nome/avatar/tema em um lugar, Voltar à inicial → tocar no avatar abre o mesmo Perfil → Configurações sem Perfil/Aparência → banner: avatar maior, data por extenso legível nos 5 temas → Próximo Plantão: data mais larga, equipe sem contagem.
+
+## v10.3 — Nome de guerra limitado a 20 caracteres (19/12/2026)
+
+Pedido do Pablo (21:04): com o Perfil concentrado fora das Configurações, o nome de guerra se personaliza ali — e, por segurança, fica limitado a **20 caracteres contando espaços e especiais**. Versão **10.3**, `?v=87`, cache `plantoes-gcm-v87`. Backup/cálculos intocados.
+
+- **Limite só ao editar**: `NAME_MAX=20`, `nameLen`/`warNameTooLong` puros em `js/core.js`, contagem por **code points** (emoji conta 1 e não quebra). Campo do Perfil (`setName`) e do onboarding (`nameIn`) com `maxlength="20"`, contador visível **x/20** (`setNameCount`/`nameCount`, vermelho acima do limite) e recusa ao salvar acima de 20 (toast + foco; onboarding idem). Nome de colegas/equipe não foi limitado (não é o nome do agente).
+- **Nome antigo >20 preservado**: carga local e importação de backup NÃO truncam nem rejeitam (regra dura) — o saneamento `cleanName` segue com teto de 30, agora por code points. No Perfil o campo mostra o nome atual inteiro, contador acima de 20 em vermelho e aviso para reduzir; salvar só aceita ≤20. Saudação continua exibindo o nome longo inteiro, sem espremer.
+- Testes: check verde (?v=87 42×/42×, cache coerente, 188 ids), puros **139/139** (3 asserções novas: limite/espaços/especiais/emoji, saudação com nome >20, maxlength/contador/recusa), backup **84/84** (caso novo: backup com nome de 24 caracteres valida e importa substituindo, inteiro), `node --check` em todos JS+sw, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+- Roteiro: rodapé 10.3 → Perfil: digitar nome e ver contador x/20, travar em 20 → salvar nome válido: saudação atualiza → nome antigo >20 (se houver): campo mostra inteiro com aviso, salvar sem reduzir é recusado → onboarding (usuário novo): mesmo limite/contador.

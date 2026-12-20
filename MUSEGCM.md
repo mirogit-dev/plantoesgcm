@@ -1116,3 +1116,18 @@ retrato cortando os Temáticos. Causa: `aspect-ratio:1` inválido (o certo
 - Testes: check verde, puros 201/201, backup 95/95.
 - Roteiro: rodapé 14.4 → Perfil → abas numa linha, tiles quadrados,
   Temáticos sem corte nas laterais.
+
+## v14.5 — Recortes novos 300×300 e grade de 3 colunas (2026-12-20)
+
+Pablo não aprovou os recortes da v14.3/14.4 e mandou o pack refeito pelo
+Gemini: 33 PNG 300×300 zipados, busto preenchendo o quadro e objetos
+inteiros com respiro. Versão **14.5** (`?v=129`, cache
+`plantoes-gcm-v129`).
+
+- Os 33 WebP substituídos pelos recortes novos (mesmos códigos/nomes,
+  qualidade 85); backup e mapeamento de códigos antigos intocados.
+- Grade da galeria de 4 para **3 colunas** (decisão do Pablo, para ficar
+  certinho sem distorcer), rótulo um pouco maior.
+- Testes: check verde, puros 201/201, backup 95/95.
+- Roteiro: rodapé 14.5 → Perfil → 3 colunas, avatares maiores, objetos
+  dos Temáticos inteiros.

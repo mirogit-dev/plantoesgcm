@@ -443,9 +443,10 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .home-hero{display:grid;gap:0;margin-bottom:14px;padding:0;overflow:hidden}
 /* v9.2 — banner do tema (img/temas/banner-<tema>.webp, arte do ChatGPT): véu escuro à
    esquerda p/ saudação ler, desenho à direita; se a imagem faltar, gradiente da marca segura */
-/* véu da cor do painel (mais discreto que o preto da v9.2): a arte do tema aparece à
-   direita e some atrás da saudação; no Branco o painel é branco e o texto fica escuro */
-.hero-banner{position:relative;display:flex;align-items:center;gap:12px;min-height:120px;padding:14px 16px;color:var(--text);overflow:hidden;background-color:var(--panel);background-image:linear-gradient(100deg,color-mix(in srgb,var(--panel) 90%,transparent) 0%,color-mix(in srgb,var(--panel) 68%,transparent) 55%,color-mix(in srgb,var(--panel) 28%,transparent) 86%),var(--banner-tema),var(--grad-brand);background-size:auto,cover,auto;background-position:center,center,center;background-repeat:no-repeat}
+/* v10.8 (Pablo): banners novos com viatura à direita; véu reforçado com o tom do tema
+   (cor do painel) à esquerda/centro p/ avatar+saudação+data lerem bem, viatura visível
+   à direita; no Branco o painel é branco e o texto fica escuro */
+.hero-banner{position:relative;display:flex;align-items:center;gap:12px;min-height:120px;padding:14px 16px;color:var(--text);overflow:hidden;background-color:var(--panel);background-image:linear-gradient(100deg,color-mix(in srgb,var(--panel) 94%,transparent) 0%,color-mix(in srgb,var(--panel) 84%,transparent) 42%,color-mix(in srgb,var(--panel) 52%,transparent) 68%,color-mix(in srgb,var(--panel) 20%,transparent) 100%),var(--banner-tema),var(--grad-brand);background-size:auto,cover,auto;background-position:center,right center,center;background-repeat:no-repeat}
 [data-theme="branco"] .hero-banner{color:var(--text)}
 [data-theme="branco"] .hero-greet h1{color:var(--text);-webkit-text-fill-color:var(--text);text-shadow:0 1px 10px #ffffffb3}
 [data-theme="branco"] .hero-sub{color:color-mix(in srgb,var(--text) 75%,transparent)}
@@ -466,7 +467,7 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .hero-photo .hero-emblem-img{object-fit:contain;padding:5px;box-sizing:border-box;filter:drop-shadow(0 4px 10px #0006)}
 .hero-greet{min-width:0;flex:1}
 /* saudação no tamanho dos títulos dos cards, com destaque de fonte display/peso */
-.hero-greet h1{color:#fff;font-size:clamp(19px,5vw,23px);line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}
+.hero-greet h1{color:#fff;text-shadow:0 1px 12px #0009;font-size:clamp(19px,5vw,23px);line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}
 .hero-sub{margin:3px 0 0;color:color-mix(in srgb,var(--text) 88%,transparent);font-size:13px;font-weight:600;overflow-wrap:anywhere}
 .hero-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 16px;background:transparent;border:0;border-top:1px solid var(--line);text-align:left;cursor:pointer}
 .hero-strip:focus-visible{outline-offset:-3px}

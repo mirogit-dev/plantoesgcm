@@ -202,6 +202,25 @@ eq(run(`[titleSaysType('Atividade Normal','normal'),titleSaysType('Plantão Norm
      css.includes('.next-box>span{display:block'),home.includes('na equipe')],
     [true,true,true,true,true,true,true,false,false,true,true,true,true,true,true,false],
     'v11.6: caixinhas Horário/Duração/Local c/ copiar e sem-local discreto, sem data repetida, contagem em faixa, equipe rotulada sem contagem, Abrir/EM ANDAMENTO mantidos')}
+
+/* v11.7 (Pablo, 20/12): Próximo Plantão expansível p/ limpar a inicial —
+   setinha que gira + aria-expanded, fechado só data/título/contagem
+   discreta, preferência em localStorage fora do backup, padrão aberto */
+{const home=readFileSync(join(ROOT,'js/home.js'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8'),
+      ev=readFileSync(join(ROOT,'js/events.js'),'utf8');
+ eq([home.includes('data-next-toggle'),home.includes('aria-expanded="${open}"'),
+     home.includes('aria-controls="nextDetails"'),home.includes('class="next-chev"'),
+     home.includes("const NEXT_OPEN_KEY='gcm_next_open_v1'"),
+     home.includes("localStorage.getItem(NEXT_OPEN_KEY)!=='0'"),
+     home.includes("localStorage.setItem(NEXT_OPEN_KEY,open?'1':'0')"),
+     home.includes('class="next-mini'),home.includes('id="nextDetails"${open?\'\':\' hidden\'}'),
+     home.includes('class="next-actions"'),home.includes("querySelectorAll('[data-next-count]')"),
+     ev.includes("act==='nexttoggle'"),ev.includes("closest('.next-head,.next-summary')"),
+     ev.includes("closest('button,a,[data-act]')"),
+     css.includes('.next-card.is-open .next-chev{transform:rotate(90deg)}'),
+     css.includes('.next-mini{display:flex'),css.includes('.next-toggle{flex:none;width:38px')],
+    [true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true],
+    'v11.7: expansível c/ setinha/aria, fechado discreto, aberto c/ detalhes/Abrir, pref. local fora do backup padrão aberto, timer nos dois mostradores, toque no resumo sem duplicar')}
 run(`delete state.settings.rasGoal;state.settings.weeklyGoal=2`);
 eq(run(`goalFor('2026-12').hours`), 0, 'meta semanal legada padrão (2) continua sem meta');
 run(`state.settings.weeklyGoal=3`);

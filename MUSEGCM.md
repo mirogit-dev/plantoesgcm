@@ -1193,3 +1193,12 @@ verde, puros 201/201, backup 95/95. Roteiro: rodapé 15 → escolher um
 tema → atualizar a página algumas vezes: nasce direto no tema, sem
 piscar azul. (Primeira abertura pós-update ainda pode piscar uma vez,
 até o espelho ser gravado.)
+
+## v15.1 — Reflexo branco também no banner (2026-12-20)
+
+Pedido do Pablo: o mesmo shine branco sutil do avatar varrendo o
+banner inteiro, sincronizado (mesma animação de 5,5s). Faixa mais
+larga e um pouco mais fraca que a do avatar. Versão **15.1**
+(`?v=135`, cache `plantoes-gcm-v135`). Testes: check verde, puros
+201/201, backup 95/95. Roteiro: rodapé 15.1 → tela inicial, luz branca
+passando pelo banner e avatar juntos.

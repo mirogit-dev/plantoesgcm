@@ -195,9 +195,9 @@ eq(run(`[titleSaysType('Atividade Normal','normal'),titleSaysType('Plantão Norm
    'v11.6: selo do tipo só quando o título não diz o tipo (palavra inteira)');
 {const home=readFileSync(join(ROOT,'js/home.js'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8');
  eq([home.includes('class="next-boxes"'),home.includes('<span>Horário</span>'),home.includes('<span>Duração</span>'),
-     home.includes('<span>Local</span>'),home.includes('Não informado'),home.includes('copyBtn(up.location)'),
+     home.includes("IMGIC('local')"),home.includes('Não informado'),home.includes('copyBtn(up.location)'),
      home.includes('titleSaysType(up.description,up.type)'),home.includes('next-when'),home.includes('next-loc'),
-     home.includes('👥 Equipe'),home.includes('data-act="view"'),home.includes('EM ANDAMENTO'),
+     home.includes("IMGIC('equipe')"),home.includes('data-act="view"'),home.includes('EM ANDAMENTO'),
      home.includes('next-count-nums'),css.includes('.next-count{margin-top:8px;border:1px solid var(--line)'),
      css.includes('.next-box>span{display:block'),home.includes('na equipe')],
     [true,true,true,true,true,true,true,false,false,true,true,true,true,true,true,false],
@@ -532,7 +532,7 @@ eq(run(`greetDisplayName('Agente de Teste Comprido','azul')`), 'GCM Agente de Te
      home.includes('data-act="view" data-id="${esc(up.id)}"'),home.includes('>Ver 1º registro'),
      home.includes('data-act="view" data-id="${esc(c.a.id)}"'),ev.includes("act==='view')openShiftView(id)"),
      rr.includes('data-act="view"'),css.includes('.sv-actions .btn{flex:1 1 0;min-height:48px}'),
-     comp.includes('data-act="edit" data-id="${esc(s.id)}">Editar')],
+     comp.includes('data-act="edit" data-id="${esc(s.id)}">${IMGIC(')],
     [true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true],
     'v10.7: Abrir/Ver/linha RAS abrem leitura completa (contador, valor c/ olho, equipe, anotações), Fechar/Editar embaixo, Editar explícito segue direto');}
 
@@ -645,7 +645,7 @@ eq(run(`[
      css.includes('.next-card.is-closed .next-badges{display:none}'),
      css.includes('text-overflow:ellipsis'),
      home.includes("miniNum('d',c.d,'d')"),
-     core.includes("APP_VERSION='12.5'")],
+     core.includes("APP_VERSION='12.6'")],
     Array(13).fill(true),
     'v12.1: Meta/Proximo fechados em faixa compacta, hidden vencendo display, privacidade/memoria/aria mantidos');}
 
@@ -661,7 +661,7 @@ eq(run(`[
      home.includes("$('alertsCard').classList.toggle('hidden',!total)"),
      home.includes("if(!total){box.innerHTML='';return}"),
      !home.includes('Tudo certo: nenhum conflito'),
-     core.includes("APP_VERSION='12.5'")],
+     core.includes("APP_VERSION='12.6'")],
     Array(7).fill(true),
     'v12.2: Alertas some sem pendencia/conflito/marcador vencido e aparece com qualquer um');}
 
@@ -677,7 +677,7 @@ eq(run(`[
      home.includes('meta de RAS é o <b>mínimo</b>'),
      meta.includes('Meta mínima em horas'),meta.includes('meta é o mínimo, não o máximo'),
      meta.includes('Planejar RAS continua listando dias livres'),
-     core.includes("APP_VERSION='12.5'")],
+     core.includes("APP_VERSION='12.6'")],
     Array(9).fill(true),
     'v12.3: Meta abaixo do Proximo; meta minima nao bloqueia Planejar RAS');}
 
@@ -692,7 +692,7 @@ eq(run(`[
      css.includes('gap:var(--home-gap);align-items:start'),
      css.includes('.stack{display:grid;gap:var(--home-gap)}'),
      css.includes('.cols>.stack:has(>#alertsCard.hidden){display:none}'),
-     core.includes("APP_VERSION='12.5'")],
+     core.includes("APP_VERSION='12.6'")],
     Array(8).fill(true),
     'v12.4: espacamento uniforme 12px entre cards da inicial, sem colar em nenhum estado');}
 
@@ -709,9 +709,32 @@ eq(run(`[
      css.includes('.day{height:62px;overflow:hidden'),
      css.includes('.dots{display:flex;gap:3px;flex-wrap:nowrap'),
      css.includes('.day{height:56px;padding:4px}'),
-     core.includes("APP_VERSION='12.5'")],
+     core.includes("APP_VERSION='12.6'")],
     Array(9).fill(true),
     'v12.5: 1 icone principal por dia + +N, celula de altura fixa');}
+
+/* v12.6: 2o pack de icones (acoes) nos botoes do Hoje/lista, Possivel
+   RAS, Marcacao, Planejar RAS e Local; emoji antigo fora onde entra */
+{const idx=readFileSync(join(ROOT,'index.html'),'utf8'),sw=readFileSync(join(ROOT,'sw.js'),'utf8'),
+      comp=readFileSync(join(ROOT,'js/components.js'),'utf8'),home=readFileSync(join(ROOT,'js/home.js'),'utf8'),
+      marks=readFileSync(join(ROOT,'js/marks.js'),'utf8'),rasag=readFileSync(join(ROOT,'js/rasag.js'),'utf8'),
+      crew=readFileSync(join(ROOT,'js/crew.js'),'utf8'),tro=readFileSync(join(ROOT,'js/tro.js'),'utf8'),
+      core=readFileSync(join(ROOT,'js/core.js'),'utf8'),
+      nomes=['equipe','realizado','exportar','anotar','duplicar','editar','excluir','leitura','virar-ras','alarmes','planejar-ras','local'];
+ eq([nomes.every(n=>sw.includes('img/icones/'+n+'.webp')),
+     nomes.every(n=>existsSync(join(ROOT,'img/icones/'+n+'.webp'))),
+     comp.includes("IMGIC('leitura')"),comp.includes("IMGIC('editar')"),comp.includes("IMGIC('excluir')"),
+     comp.includes("IMGIC('realizado')"),comp.includes("IMGIC('exportar')"),comp.includes("IMGIC('equipe')"),
+     comp.includes("IMGIC('anotar')"),comp.includes("IMGIC('duplicar')"),comp.includes("IMGIC('local')"),
+     !comp.includes('👥 Guarnição'),!comp.includes('📝 Anotar'),!comp.includes('👥 Equipe'),
+     marks.includes("IMGIC('virar-ras')"),marks.includes("IMGIC('excluir')"),
+     rasag.includes("IMGIC('alarmes')"),rasag.includes("IMGIC('editar')"),
+     home.includes("IMGIC('planejar-ras')"),!home.includes('🧭 Planejar'),
+     crew.includes("IMGIC('equipe')"),tro.includes("IMGIC('anotar')"),
+     idx.includes('img/icones/exportar.webp'),
+     core.includes("APP_VERSION='12.6'")],
+    Array(24).fill(true),
+    'v12.6: 12 icones de acoes (WebP alpha, precache) nos botoes, emoji antigo fora');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

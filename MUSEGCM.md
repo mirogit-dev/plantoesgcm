@@ -833,3 +833,13 @@ Pablo, aprovando o card Hoje: "que tal criar novos ícones PNG? A idéia é usar
 - CSS `.img-ico` em `css/brand.css` (botão 20px; rótulo Local 16px, Equipe/Anotações 18px, título de diálogo 24px).
 - Roteiro: rodapé 12.6 → card Hoje com ícones nos botões → Possível RAS/Marcação de RAS → Planejar RAS → pop-up de leitura → 5 temas (ícones coloridos iguais em todos).
 - Testes: check verde (?v=110 42×/42×, cache coerente, 192 ids, precache dos 12 ícones), puros **169/169** (1 asserção v12.6 nova; v10.7/v11.6 atualizadas p/ os ícones no lugar dos emojis), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v12.7 — Calendário um pouco maior: ícone e selo "+N" legíveis (20/12/2026)
+
+Pablo, com print: selo "+2" escondido na célula — "Será que é possível aumentar um pouco o calendário para caber sem o tornar algo grande e feio?" Versão **12.7**, `?v=111`, cache `plantoes-gcm-v111`. Backup intocado — só apresentação.
+
+- **Célula maior**: altura celular **56→64px**, desktop **62→70px** (padding celular 5px); grade uniforme, altura fixa e `overflow:hidden` mantidos — nenhuma quantidade de eventos estica a linha, card continua contido.
+- **Ícone principal 19→22px** (estrela do compulsório 12→13px, legenda 19→20px) e **número do dia 12→13px**.
+- **Selo "+N" legível**: fonte 10→**11,5px**, cor `--muted`→`--text`, padding 1×5→2×6, borda com tom do accent — aparece sem sobrepor borda/seleção; linha dos ícones `min-height` 19→22px.
+- Roteiro: rodapé 12.7 → dia com "+2" legível ao lado do ícone → grade uniforme → 5 temas.
+- Testes: check verde (?v=111 42×/42×, cache coerente, 192 ids), puros **170/170** (1 asserção v12.7 nova; v12.5/v12.6 atualizadas p/ os novos tamanhos), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

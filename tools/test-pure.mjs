@@ -452,7 +452,7 @@ eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'
  eq([html.includes('<div class="card home-hero">'),css.includes('.home-hero{display:grid;gap:0;margin-bottom:14px;padding:0;overflow:hidden}'),
      css.includes('border-radius:20px'),css.includes('.hero-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:8px 16px 10px;background:transparent;border:0'),
      css.includes('.hero-link{flex:none;display:inline-flex;align-items:center;gap:3px;padding:5px 9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)'),
-     css.includes('font-size:clamp(19px,5vw,23px)'),css.includes('min-height:108px'),css.includes('color-mix(in srgb,var(--panel) 42%,transparent)'),
+     css.includes('font-size:clamp(19px,5vw,23px)'),css.includes('min-height:118px'),css.includes('color-mix(in srgb,var(--panel) 42%,transparent)'),
      css.includes('.hero-greet h1{color:var(--text)'),css.includes('button.hero-photo::after'),css.includes('.home-hero:has(.hero-strip.hidden) .hero-note')],
     [true,true,false,true,true,true,true,true,true,true,true],
     'v10.1/v11.4: moldura .card, faixa integrada, link = .btn.small, saudacao abaixo do banner, veu leve so atras do avatar, shine preservado');}
@@ -468,7 +468,7 @@ eq(run(`(()=>{const x=shiftInterval({date:'2026-12-19',start:'19:00',end:'07:00'
      profPage.includes('id="avatarGrid"'),setPage.includes('cardProfile'),setPage.includes('cardTheme'),
      theme.includes('openThemePicker'),prof.includes("navigate('profile')"),prof.includes('profileFrom'),
      home.includes('na equipe'),home.includes('Só você'),css.includes('.next-date{flex:none;width:58px'),
-     css.includes('.hero-photo{width:92px;height:92px'),css.includes('border:1px solid var(--line);box-shadow:var(--shadow)'),
+     css.includes('.hero-photo{width:101px;height:101px'),css.includes('border:1px solid var(--line);box-shadow:var(--shadow)'),
      set.includes("weekday:'long',day:'numeric',month:'long',year:'numeric'"),set.includes('Campos dos Goytacazes · ')],
     [true,true,false,false,true,true,true,false,false,false,true,true,false,false,true,true,true,true,false],
     'v10.2: botão Perfil, sem logo/popup Tema, nome+avatar+tema no Perfil e fora das Configurações, sem contagem de equipe, data larga, avatar maior c/ borda do tema, subtítulo só data por extenso');}
@@ -491,10 +491,10 @@ eq(run(`greetDisplayName('Agente de Teste Comprido','azul')`), 'GCM Agente de Te
 /* v10.4: avatar do banner ainda maior, borda no tom dos cards (Pablo, print 21:13:
    borda dourada desconectava das demais bordas) */
 {const css=readFileSync(join(ROOT,'css/app.css'),'utf8');
- eq([css.includes('.hero-photo{width:92px;height:92px'),css.includes('border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}'),
-     css.includes('.hero-photo{width:86px;height:86px'),css.includes('.hero-banner{min-height:102px'),
+ eq([css.includes('.hero-photo{width:101px;height:101px'),css.includes('border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}'),
+     css.includes('.hero-photo{width:95px;height:95px'),css.includes('.hero-banner{min-height:112px'),
      css.includes('border:3px solid var(--gold)'),css.includes('.hero-photo.has-avatar{box-shadow:var(--shadow)}'),
-     css.includes('.hero-photo.has-avatar{box-shadow:0 4px'),css.includes('.profile-photo-prev{width:80px;height:80px;background:var(--panel2);border:1px solid var(--line)'),
+     css.includes('.hero-photo.has-avatar{box-shadow:0 4px'),css.includes('.profile-photo-prev{width:88px;height:88px;background:var(--panel2);border:1px solid var(--line)'),
      css.includes('button.hero-photo::after'),css.includes('button.hero-photo:focus-visible{outline:3px solid var(--accent)')],
     [true,true,true,true,false,true,false,true,true,true],
     'v10.4: avatar 86px celular/92px desktop, banner acompanha, borda 1px --line + sombra padrão sem anel dourado, prévia do Perfil acompanha, shine/toque preservados');}
@@ -556,7 +556,7 @@ eq(run(`greetDisplayName('Agente de Teste Comprido','azul')`), 'GCM Agente de Te
      css.includes('backdrop-filter:blur(18px)'),css.includes('max-width:min(224px,58%)'),
      css.includes('.hero-sub{margin:2px 0 0;color:var(--muted)'),
      brand.includes('.hero-greet h1{color:var(--text)'),brand.includes('.hero-greet h1{color:#fff'),
-     css.includes('button.hero-photo::after'),css.includes('.hero-photo{width:86px;height:86px')],
+     css.includes('button.hero-photo::after'),css.includes('.hero-photo{width:95px;height:95px')],
     [true,false,false,true,true,true,false,false,true,true,false,true,true],
     'v11.4: banner so com avatar tocavel+shine, saudacao/data abaixo em texto do tema sem pilula de vidro, antes da faixa Previsao/Vencimentos');}
 
@@ -585,5 +585,18 @@ eq(run(`[
     [true,true,true,true,true,true,true,true,true,true,true,true,true],
     'v11: updateViaCache none, checagem ativa c/ throttle, recarga única segura, toast se editando, skipWaiting/claim/offline/push intactos');}
 
+/* v11.8: avatar do banner +10% e titulo Meta de RAS (19px) padrao dos cards */
+{const css=readFileSync(join(ROOT,'css/app.css'),'utf8'),brand=readFileSync(join(ROOT,'css/brand.css'),'utf8'),
+      book=readFileSync(join(ROOT,'css/book.css'),'utf8');
+ eq([css.includes('--card-title:19px'),css.includes('.card h3{font-size:var(--card-title)'),
+     css.includes('.gw-title b{display:block;font-size:var(--card-title)'),
+     brand.includes('.set-t>b{font-size:var(--card-title)'),book.includes('.bk-sec h3{margin:0;font-size:var(--card-title)'),
+     css.includes('.hero-photo{width:95px;height:95px'),css.includes('.hero-photo{width:101px;height:101px'),
+     css.includes('.hero-banner{min-height:112px'),css.includes('.profile-photo-prev{width:88px;height:88px'),
+     css.includes('overflow-wrap:anywhere'),brand.includes('.card h3 .i{width:22px')],
+    [true,true,true,true,true,true,true,true,true,true,true],
+    'v11.8: avatar 86->95px celular/92->101px desktop (+10%), banner acompanha, titulo 19px do Meta padrao via --card-title');}
+
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);
+

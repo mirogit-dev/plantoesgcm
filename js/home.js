@@ -161,9 +161,11 @@ function winDates(a,b){const out=[];const d=parseDate(a),e=parseDate(b);for(let 
 const rl=t=>t.endsWith(':00')?t.slice(0,2)+'h':t;
 function planSlot(ds){const [y,m,d]=ds.split('-').map(Number),[sh,sm]=plan.start.split(':').map(Number),[eh,em]=plan.end.split(':').map(Number);const a=new Date(y,m-1,d,sh,sm),b=new Date(y,m-1,d,eh,em);if(b<=a)b.setDate(b.getDate()+1);return{start:a.getTime(),end:b.getTime()}}
 function planDays(dates){const out=new Set();if(!plan.on)return out;
- const metMemo=new Map(),metOf=ym=>{if(!metMemo.has(ym))metMemo.set(ym,goalData(ym).met);return metMemo.get(ym)},busy=state.shifts.filter(isBlocking).map(shiftInterval),rest=state.settings.restHours*H,now=Date.now();
+ /* v12.3 (Pablo): meta é o MÍNIMO p/ melhorar o salário, não o máximo —
+    mês com meta batida continua listando dias livres p/ mais RAS.
+    includeMet segue gravado/lido (compat), mas não filtra mais nada. */
+ const busy=state.shifts.filter(isBlocking).map(shiftInterval),rest=state.settings.restHours*H,now=Date.now();
  for(const ds of dates){if(plan.from&&ds<plan.from)continue;if(plan.to&&ds>plan.to)continue;const sl=planSlot(ds);if(sl.start<=now)continue;
-  if(!plan.includeMet&&metOf(ymOf(ds)))continue;
   if(busy.some(s=>sl.start<s.end+rest&&sl.end+rest>s.start))continue;
   out.add(ds)}
  return out}
@@ -180,9 +182,9 @@ function openPlanDialog(){
  <div class="form-group full"><span class="lbl">Período das datas possíveis (opcional)</span><div class="seg" id="plWin"><button type="button" class="chip" data-win="this">Esta semana</button><button type="button" class="chip" data-win="next">Próxima semana</button><button type="button" class="chip" data-win="7">Próximos 7 dias</button><button type="button" class="chip" data-win="none">Sem período</button></div></div>
  <div class="form-group"><label for="plFrom">De</label><input id="plFrom" type="date"></div><div class="form-group"><label for="plTo">Até</label><input id="plTo" type="date"></div>
  <div class="form-group full"><div class="hint" id="plWinInfo">Informe a janela de dias em que o RAS pode ser marcado (ex.: 02/11 a 08/11). Só esses dias serão destacados.</div></div>
- <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="plMet" type="checkbox" style="width:auto"> Incluir meses com a meta de RAS já batida (só pelo realizado)</label></div></div>
+ <div class="form-group full"><div class="hint">🎯 A meta de RAS é o <b>mínimo</b> que você quer fazer no mês, não o máximo: mesmo com a meta batida, os dias livres continuam listados para você fazer mais RAS se quiser.</div></div></div>
  <div class="form-actions"><button class="btn primary" id="plGo">Destacar na agenda</button><button class="btn" id="plCancel">Cancelar</button></div>`);
- $('plStart').value=plan.start;$('plEnd').value=plan.end;$('plMet').checked=plan.includeMet;$('plFrom').value=plan.from;$('plTo').value=plan.to;
+ $('plStart').value=plan.start;$('plEnd').value=plan.end;$('plFrom').value=plan.from;$('plTo').value=plan.to;
  const winInfo=()=>{const a=$('plFrom').value,b=$('plTo').value,box=$('plWinInfo');box.className='hint';if(!a&&!b){box.textContent='Sem período: todos os dias livres a partir de hoje são destacados.';return true}if(!a||!b){box.textContent='Informe as duas datas do período (De e Até).';box.className='hint err';return false}if(a>b){box.textContent='A data inicial é depois da final.';box.className='hint err';return false}const n=winDates(a,b).length;if(n>=62&&parseDate(a)<parseDate(b)&&(parseDate(b)-parseDate(a))/DAY>=62){box.textContent='Período longo demais: use até 62 dias.';box.className='hint err';return false}box.textContent=`Período de ${n} dia${n===1?'':'s'}: ${fmtShort(a)} a ${fmtShort(b)}.`;return true};
  ['plFrom','plTo'].forEach(i=>$(i).addEventListener('input',winInfo));winInfo();
  $('plWin').addEventListener('click',e=>{const b=e.target.closest('[data-win]');if(!b)return;const t=new Date(),w=b.dataset.win;let a,z;if(w==='none'){$('plFrom').value='';$('plTo').value='';winInfo();return}if(w==='7'){a=new Date(t);z=new Date(t);z.setDate(z.getDate()+6)}else{const mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7)+(w==='next'?7:0));a=mon;z=new Date(mon);z.setDate(mon.getDate()+6)}$('plFrom').value=isoDate(a);$('plTo').value=isoDate(z);winInfo()});
@@ -190,5 +192,5 @@ function openPlanDialog(){
  ['plStart','plEnd'].forEach(i=>$(i).addEventListener('input',info));info();
  document.querySelector('#modalRoot .seg').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(b){const [a,z]=b.dataset.pre.split('-');$('plStart').value=a;$('plEnd').value=z;info()}});
  $('plClose').onclick=close;$('plCancel').onclick=close;
- $('plGo').onclick=()=>{if(!info()||!winInfo())return;plan.start=$('plStart').value;plan.end=$('plEnd').value;plan.includeMet=$('plMet').checked;plan.from=$('plFrom').value;plan.to=$('plTo').value;plan.on=true;planSave();close();const t=new Date(),ref=plan.from&&plan.from>isoDate(t)?parseDate(plan.from):t;viewDate=new Date(ref.getFullYear(),ref.getMonth(),1,12);renderCalendar();toast('Dias disponíveis destacados na agenda.')}}
+ $('plGo').onclick=()=>{if(!info()||!winInfo())return;plan.start=$('plStart').value;plan.end=$('plEnd').value;plan.from=$('plFrom').value;plan.to=$('plTo').value;plan.on=true;planSave();close();const t=new Date(),ref=plan.from&&plan.from>isoDate(t)?parseDate(plan.from):t;viewDate=new Date(ref.getFullYear(),ref.getMonth(),1,12);renderCalendar();toast('Dias disponíveis destacados na agenda.')}}
 

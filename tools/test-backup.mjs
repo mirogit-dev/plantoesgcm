@@ -171,7 +171,7 @@ const ev = code => vm.runInContext(code, ctx);
 /* Arquivos reais, na ordem do index.html (só os do caminho backup/exibição). */
 const APP_FILES = ['core.js', 'icons.js', 'copy.js', 'pay.js', 'storage.js', 'rich.js',
   'components.js', 'feriados.js', 'meta.js', 'home.js', 'marks.js', 'rasag.js',
-  'book.js', 'share.js', 'vencimentos.js', 'settings.js', 'backup.js', 'ics.js',
+  'book.js', 'share.js', 'vencimentos.js', 'profile.js', 'settings.js', 'backup.js', 'ics.js',
   'ctb.js', 'fines.js', 'tro.js'];
 for (const f of APP_FILES) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), ctx, { filename: 'js/' + f });
@@ -270,6 +270,13 @@ for (const spec of SPECS) {
     JSON.stringify(v.meta));
   check(`${tag}: tema migrado ${spec.rawTheme} -> ${spec.theme}`,
     v.settings.theme === spec.theme && v.settings.themeUser === true, `theme=${v.settings.theme}`);
+  /* v8.5: a fixture tem RAS Especial da época — importa e converte, sem rejeição */
+  const rawEsp = raw.shifts.filter(s => s.type === 'especial');
+  check(`${tag}: RAS Especial do backup antigo importa e vira RAS + compulsorio (nenhum 'especial' sobra)`,
+    rawEsp.length >= 1 && v.shifts.every(s => s.type !== 'especial') &&
+    rawEsp.every(rs => { const c = v.shifts.find(s => s.id === rs.id);
+      return c && c.type === 'ras' && c.compulsorio === true && c.date === rs.date && c.start === rs.start && c.end === rs.end; }),
+    stable(v.shifts.filter(s => s.compulsorio)));
   check(`${tag}: pay/extras/cortes sobrevivem à validação`, extrasCortesOk(v, raw),
     stable(payOf(v)));
   check(`${tag}: settings-chave preservadas na validação`,
@@ -279,7 +286,7 @@ for (const spec of SPECS) {
     v.settings.defaultDuration === raw.settings.defaultDuration &&
     v.settings.includeSpecial === raw.settings.includeSpecial &&
     v.settings.holidaysExtra === raw.settings.holidaysExtra &&
-    eq(v.settings.rasGoal, raw.settings.rasGoal));
+    eq(v.settings.rasGoal, raw.settings.rasGoal && {def:{mode:'hours',hours:48,qty:8,cents:0},months:{'2026-12':{mode:'money',hours:0,qty:0,cents:250000}}}));
   if (spec.hasModules) check(`${tag}: modules do arquivo saneados na validação (tro novo nasce ativo)`, eq(v.settings.modules, { ...raw.settings.modules, tro: true }));
   if (spec.hasNotify) check(`${tag}: notify do arquivo presente na validação (importação é que preserva o local)`,
     eq(v.settings.notify, raw.settings.notify));
@@ -328,6 +335,9 @@ for (const spec of SPECS) {
     exported.formatVersion === spec.exportFormat && exported.settings.theme === spec.theme &&
     ev(`sumOf(${JSON.stringify(exported.shifts)},${JSON.stringify(exported.settings)},${JSON.stringify(exported.fines)},${JSON.stringify(exported.book)})`) === exported.checksum,
     `format=${exported.formatVersion} theme=${exported.settings.theme}`);
+  check(`${tag}: exportação sai unificada (sem 'especial', compulsorio preservado)`,
+    exported.shifts.every(s => s.type !== 'especial') &&
+    exported.shifts.some(s => s.type === 'ras' && s.compulsorio === true));
   const localB = LOCAL_B();
   setState(localB);
   const r3 = await importRaw(exported, [false, true]);
@@ -387,6 +397,23 @@ console.log('\n--- regra dura: nenhuma rejeição nova, checksum/schema intactos
     `romu=${vRomu.settings.theme} desconhecido=${vX.settings.theme}`);
 }
 
+/* v10.3: backup com nome de guerra >20 (antigo) importa inteiro, sem rejeição nem truncamento */
+{
+  const raw72 = JSON.parse(fs.readFileSync(path.join(FIX, 'backup-7.2.json'), 'utf8'));
+  const nomeLongo = 'Agente de Teste Comprido'; /* 24 caracteres: acima do limite de edição (20) */
+  const comNome = JSON.parse(JSON.stringify(raw72));
+  comNome.settings.userName = nomeLongo;
+  comNome.checksum = ev(`sumOf(${JSON.stringify(comNome.shifts)},${JSON.stringify(comNome.settings)},${JSON.stringify(comNome.fines)},${JSON.stringify(comNome.book)})`);
+  const vNome = JSON.parse(ev(`JSON.stringify(validateBackup(${JSON.stringify(comNome)}))`));
+  setState(LOCAL_A());
+  const rNome = await importRaw(comNome, [false, true]); /* substituir: adota o nome do arquivo */
+  const stNome = getState();
+  check('v10.3: backup com nome de guerra de 24 caracteres importa inteiro (sem rejeitar/truncar p/ 20)',
+    vNome.settings.userName === nomeLongo && rNome.alerts.length === 0 &&
+    stNome.settings.userName === nomeLongo,
+    `validado=${vNome.settings.userName} importado=${stNome.settings.userName} alertas=${rNome.alerts.join(' | ')}`);
+}
+
 /* ================= Desfazer (restoreCopy com IDB mockado) ================= */
 console.log('\n--- Desfazer após importar (restoreCopy / cópia anterior) ---');
 {
@@ -406,6 +433,40 @@ console.log('\n--- Desfazer após importar (restoreCopy / cópia anterior) ---')
     eq(ids(st.shifts), ['s_local_A']) && st.settings.userName === 'Local A' &&
     eq(ids(st.fines), ['f_local_A']) && eq(ids(st.book), ['b_local_A']),
     stable(ids(st.shifts)));
+
+  /* v8.5: mesclar preserva o marcador dos dois lados; Desfazer também */
+  const localComp = LOCAL_A();
+  localComp.shifts.push({ id: 's_local_comp', type: 'ras', compulsorio: true, transito: true,
+    date: '2026-10-05', start: '07:00', end: '15:00', location: 'Posto Local', description: '',
+    status: 'Realizado', notes: '', notesRich: '', team: ['Local A'], swap: false,
+    swapDirection: '', swapWith: '', swapReturnDate: '', swapReturned: false, owner: 'Local A' });
+  setState(localComp);
+  ev('save()'); await flushWrites();
+  const rM = await importRaw(raw72, [true]);        // mesclar (fixture tem especial)
+  st = getState();
+  check('compulsório: mesclar preserva o marcador local e converte o especial do arquivo',
+    rM.alerts.length === 0 && st.shifts.every(s => s.type !== 'especial') &&
+    st.shifts.find(s => s.id === 's_local_comp')?.compulsorio === true &&
+    st.shifts.find(s => s.id === 's_local_comp')?.transito === true &&
+    st.shifts.some(s => s.id !== 's_local_comp' && s.type === 'ras' && s.compulsorio === true),
+    rM.alerts.join(' | '));
+  await ev('undoLastChange()');
+  await flushWrites();
+  st = getState();
+  check('compulsório: Desfazer após mesclar restaura o estado com o marcador',
+    eq(ids(st.shifts), ['s_local_A', 's_local_comp']) &&
+    st.shifts.find(s => s.id === 's_local_comp')?.compulsorio === true,
+    stable(ids(st.shifts)));
+
+  /* v8.5: carga local (migrateState) converte especial de estado/cópia antiga */
+  const mig = JSON.parse(ev(`JSON.stringify(migrateState({schemaVersion:2,
+    shifts:[{id:'s_old_esp',type:'especial',date:'2026-10-06',start:'07:00',end:'15:00',status:'Realizado',transito:true},
+            {id:'s_old_ras',type:'ras',date:'2026-10-07',start:'07:00',end:'15:00',status:'Previsto'}],
+    settings:{theme:'branco',themeUser:false}}))`));
+  check('compulsório: migrateState (carga local/cópia) converte especial e marca o RAS comum como não compulsório',
+    mig.shifts[0].type === 'ras' && mig.shifts[0].compulsorio === true && mig.shifts[0].transito === true &&
+    mig.shifts[1].type === 'ras' && mig.shifts[1].compulsorio === false,
+    stable(mig.shifts));
 }
 
 /* ================= backup malicioso: aceito, exibição escapada ================= */
@@ -512,6 +573,103 @@ console.log('\n--- Pré TRO: ida e volta, órfão, malicioso escapado ---');
   const txt = ev(`troText(state.tro.find(e => e.id === 'tro_mal_1'))`);
   check('tro: texto de leitura/compartilhar leva carimbo de rascunho e não é HTML',
     txt.startsWith('PRÉ-REGISTRO (rascunho de apoio') && txt.includes('não substitui o TRO oficial') === false || txt.includes('rascunho de apoio'));
+}
+
+/* v9.3: avatar entra no backup; backup antigo sem o campo importa igual */
+{
+  const raw72 = JSON.parse(fs.readFileSync(path.join(FIX, 'backup-7.2.json'), 'utf8'));
+  setState(LOCAL_A());
+  ev(`state.settings.avatar='caveira-romu'`);
+  const exported = JSON.parse(ev(`JSON.stringify(buildBackup(${Date.parse('2026-12-19T18:00:00.000Z')}))`));
+  check('avatar: escolha entra no backup', exported.settings.avatar === 'caveira-romu');
+  const r = await importRaw(raw72, [false, true]);
+  check('avatar: backup antigo sem o campo importa igual (padrão)', r.alerts.length === 0 && ev(`avatarId(state.settings.avatar)`) === '', r.alerts.join(' | '));
+  ev(`state.settings.avatar='nao-existe'`);
+  const exp2 = JSON.parse(ev(`JSON.stringify(buildBackup(${Date.parse('2026-12-19T18:00:00.000Z')}))`));
+  check('avatar: código desconhecido exporta como padrão, sem rejeitar', exp2.settings.avatar === '');
+}
+
+/* v13.2: Treino e Medico no backup; antigo sem os tipos importa igual */
+{
+  const raw72 = JSON.parse(fs.readFileSync(path.join(FIX, 'backup-7.2.json'), 'utf8'));
+  setState(LOCAL_A());
+  const rOld = await importRaw(raw72, [false, true]);
+  check('treino/medico: backup antigo sem os tipos importa igual', rOld.alerts.length === 0, rOld.alerts.join(' | '));
+  ev(`state.shifts.push(
+    {id:'tr1',type:'treino',modalidade:'Boxe',status:'Previsto',date:'2026-12-22',start:'18:00',end:'19:00',location:'CT',description:'Treino · Boxe',notes:'',team:[]},
+    {id:'md1',type:'medico',medKind:'exame',especialidade:'Cardiologia',remind:120,status:'Previsto',date:'2026-12-23',start:'09:00',end:'09:45',location:'Clínica',description:'Exame · Cardiologia',notes:'',team:[]},
+    {id:'tr2',type:'treino',modalidade:'inventada',status:'Previsto',date:'2026-12-24',start:'18:00',end:'19:00',location:'',description:'',notes:'',team:[]})`);
+  const exported = JSON.parse(ev(`JSON.stringify(buildBackup(${Date.parse('2026-12-20T18:00:00.000Z')}))`));
+  check('treino/medico: exportacao leva tipos e campos proprios',
+    exported.shifts.some(s=>s.type==='treino'&&s.modalidade==='Boxe') &&
+    exported.shifts.some(s=>s.type==='medico'&&s.medKind==='exame'&&s.remind===120));
+  setState(LOCAL_B());
+  const r = await importRaw(exported, [false, true]);
+  const st = getState();
+  check('treino/medico: reimportar mantem campos; modalidade estranha sanitiza sem rejeitar',
+    r.alerts.length === 0 &&
+    st.shifts.some(s=>s.id==='tr1'&&s.modalidade==='Boxe') &&
+    st.shifts.some(s=>s.id==='md1'&&s.especialidade==='Cardiologia'&&s.remind===120) &&
+    st.shifts.some(s=>s.id==='tr2'&&s.modalidade==='Outro'), r.alerts.join(' | '));
+}
+
+/* v14.2: datas/horarios impossiveis (auditoria externa DATA-01/HORA-01) —
+   registro invalido descartado sozinho, backup inteiro NUNCA rejeitado,
+   nada normalizado p/ outro dia/hora */
+{
+  const raw = JSON.parse(fs.readFileSync(path.join(FIX, 'backup-7.2.json'), 'utf8'));
+  delete raw.checksum; /* caminho de backup antigo sem checksum, aceito como sempre */
+  const base = raw.shifts[0];
+  raw.shifts.push(
+    { ...base, id: 'ok_bissexto', date: '2024-02-29', start: '07:00', end: '19:00' },
+    { ...base, id: 'bad_fev31', date: '2026-02-31' },
+    { ...base, id: 'bad_fev29', date: '2025-02-29' },
+    { ...base, id: 'bad_mes13', date: '2026-13-01' },
+    { ...base, id: 'bad_hora', date: '2026-12-20', start: '25:90', end: '99:99' },
+    { ...base, id: 'ok_troca', type: 'normal', swap: true, swapDirection: 'assumed',
+      swapWith: 'Colega', swapReturnDate: '2026-02-31', date: '2026-12-21' });
+  const v = JSON.parse(ev(`JSON.stringify(validateBackup(${JSON.stringify(raw)}))`));
+  check('v14.2: backup com registros impossíveis NÃO é rejeitado; válidos importam (bissexto incluído)',
+    v.shifts.some(x => x.id === 'ok_bissexto' && x.date === '2024-02-29') &&
+    v.shifts.some(x => x.id === 'ok_troca'));
+  check('v14.2: registros impossíveis descartados sem normalizar p/ outro dia/hora',
+    !v.shifts.some(x => ['bad_fev31','bad_fev29','bad_mes13','bad_hora'].includes(x.id)) &&
+    !v.shifts.some(x => x.date === '2026-03-03' && x.id.startsWith('bad')) &&
+    v.meta.dropped === 4, `dropped=${v.meta.dropped}`);
+  check('v14.2: swapReturnDate impossível saneada p/ vazia (campo secundário não derruba o registro)',
+    v.shifts.find(x => x.id === 'ok_troca')?.swapReturnDate === '');
+  check('v14.2: diálogo avisa os descartados (backupMetaLines)',
+    ev(`backupMetaLines(validateBackup(${JSON.stringify(raw)}))`).includes('4 registro(s)'));
+  setState(LOCAL_B());
+  const r = await importRaw(raw, [true]);
+  check('v14.2: mesclar importa os válidos sem alerta de rejeição',
+    r.alerts.length === 0 && getState().shifts.some(x => x.id === 'ok_bissexto'),
+    r.alerts.join(' | '));
+  /* marcadores/agenda/livro/TRO: mesma regra central na leitura/saneamento */
+  ev(`state.settings.rasMarks=[
+        {id:'mk_ok',date:'2024-02-29',start:'07:00',end:'13:00'},
+        {id:'mk_bad_data',date:'2026-02-31',start:'07:00',end:'13:00'},
+        {id:'mk_bad_hora',date:'2026-12-20',start:'25:90',end:'99:99'}];
+      state.settings.rasAgenda=[
+        {id:'ag_ok',date:'2026-12-20',time:'08:00'},
+        {id:'ag_bad',date:'2025-02-29',time:'24:00'}]`);
+  check('v14.2: Possível RAS/Marcação com data/horário impossível fora da leitura, válidos ficam',
+    eq(JSON.parse(ev(`JSON.stringify(getMarks().map(m=>m.id))`)), ['mk_ok']) &&
+    eq(JSON.parse(ev(`JSON.stringify(getAg().map(m=>m.id))`)), ['ag_ok']));
+  const bk = JSON.parse(ev(`JSON.stringify(sanitizeBook([
+    {id:'bk_bad',d1:'2026-02-31',d2:'2026-03-01',topics:[]},
+    {id:'bk_ok',d1:'2024-02-29',t1:'25:90',d2:'2024-03-01',t2:'07:00',sd:'2026-02-31',
+     topics:[{k:'saida',evs:[{name:'Agente',hh:'99:99',dd:'2026-04-31'}]}]}]))`));
+  check('v14.2: Livro — registro de data impossível descartado; hora/data secundárias saneadas',
+    bk.length === 1 && bk[0].id === 'bk_ok' && bk[0].t1 === '07:00' &&
+    bk[0].sd === '2024-03-01' && bk[0].topics[0].evs[0].hh === '' &&
+    bk[0].topics[0].evs[0].dd === '');
+  const tro = JSON.parse(ev(`JSON.stringify(sanitizeTro([
+    {id:'tro1',emissao:'2026-02-31',shiftSnap:{date:'2025-02-29',start:'07:00',end:'19:00',type:'normal'},
+     envolvidos:[{cond:'V',nome:'Alguém',nasc:'2026-13-01'}]}]))`));
+  check('v14.2: Pré TRO — datas impossíveis saneadas p/ vazio/snap nulo, anotação preservada',
+    tro.length === 1 && tro[0].emissao === '' && tro[0].shiftSnap === null &&
+    tro[0].envolvidos[0].nasc === '');
 }
 
 /* ================= resumo ================= */

@@ -38,7 +38,15 @@ const MIGRATIONS={
 function migrateState(src){
  const from=Number(src.schemaVersion)||1;
  if(from>SCHEMA_VERSION)throw Error('Dados criados por uma versão mais nova do app.');
- let s={shifts:src.shifts.slice(),settings:{...src.settings},fines:sanitizeFines(src.fines),book:sanitizeBook(src.book),tro:sanitizeTro(src.tro)};
+ /* v8.5: 'especial' antigo vira RAS + compulsorio já na carga (vale p/ estado
+    local, cópias internas e Desfazer, que passam todos por aqui) */
+ /* v14.2: registro local com data/horário impossível (só entrava por backup
+    antigo) é descartado na carga em vez de normalizar p/ outro dia; a data
+    de devolução da troca inválida só é limpa (campo secundário) */
+ let s={shifts:src.shifts.map(migrateShiftType)
+   .filter(x=>x&&typeof x==='object'&&isValidISODate(x.date)&&isValidTime(x.start)&&isValidTime(x.end))
+   .map(x=>x.swapReturnDate&&!isValidISODate(x.swapReturnDate)?{...x,swapReturnDate:''}:x),
+  settings:{...src.settings},fines:sanitizeFines(src.fines),book:sanitizeBook(src.book),tro:sanitizeTro(src.tro)};
  if(s.settings.modules!==undefined)s.settings.modules=sanitizeModules(s.settings.modules);
  s.settings.theme=s.settings.themeUser?themeId(s.settings.theme):'branco';/* migração de tema: light->branco, dark->azul; sem escolha, Branco */
  for(let v=from+1;v<=SCHEMA_VERSION;v++)if(MIGRATIONS[v])s=MIGRATIONS[v](s);
@@ -85,7 +93,7 @@ async function loadState(){
   catch(e){saveBlocked=true;alert('Seus dados foram criados por uma versão mais nova do app. Atualize o app para abri-los. Nada foi alterado.');throw e}
   integrity=recovered?'recuperado':(src.checksum?'ok':'legado');
   /* grava de volta se veio do localStorage, de recuperação ou de esquema antigo (gera checksum e versão) */
-  if(dbOK&&(src===lsRec||recovered||!src.checksum||(Number(src.schemaVersion)||1)<SCHEMA_VERSION)){try{await idbCommit(buildSnap())}catch(e){dbOK=false}}
+  if(dbOK&&(src===lsRec||recovered||!src.checksum||(Number(src.schemaVersion)||1)<SCHEMA_VERSION||src.shifts.some(x=>x&&x.type==='especial'))){try{await idbCommit(buildSnap())}catch(e){dbOK=false}}
   loadOK=true;
   if(recovered)setTimeout(()=>toast(`Os dados principais estavam danificados. Restauramos ${recovered}.`),600);
   else if(src===lsRec&&dbOK&&!okI)setTimeout(()=>toast('Dados migrados para o novo armazenamento (IndexedDB).'),600);
@@ -121,7 +129,7 @@ async function restoreCopy(key){
  state={shifts:m.shifts,settings:{...DEFAULTS,...m.settings},fines:m.fines,book:m.book,tro:m.tro};
  unlockSave();save();await writeChain;applyTheme()}
 /* apaga o estado e todas as cópias internas (usado por "Limpar todos os dados") */
-async function wipeAllData(){try{await writeChain;const ks=(await idbKeys()).filter(k=>k===DB_KEY||k===DB_PREV||(typeof k==='string'&&k.startsWith(SNAP_PREFIX)));await idbDel(ks)}catch(e){}}
+async function wipeAllData(){if(typeof clearLegacyProfilePhoto==='function')clearLegacyProfilePhoto();try{await writeChain;const ks=(await idbKeys()).filter(k=>k===DB_KEY||k===DB_PREV||(typeof k==='string'&&k.startsWith(SNAP_PREFIX)));await idbDel(ks)}catch(e){}}
 
 /* ---------- situação do armazenamento (para a tela de Configurações) ---------- */
 async function storageInfo(){
@@ -133,10 +141,10 @@ async function storageInfo(){
  return r}
 async function askPersist(){try{if(navigator.storage&&navigator.storage.persist)return await navigator.storage.persist()}catch(e){}return false}
 
-function applyTheme(){const t=themeInfo(currentTheme());state.settings.theme=t.id;document.documentElement.dataset.theme=t.id;try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bar}catch(e){}paintEmblem(t.id)}
-/* emblema do tema no logo do topo e no splash (v7.1); tema sem art (branco) volta ao SVG original, sem tentar baixar imagem inexistente.
+function applyTheme(){const t=themeInfo(currentTheme());state.settings.theme=t.id;document.documentElement.dataset.theme=t.id;try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bar}catch(e){}paintEmblem(t.id);if(typeof paintProfileAvatar==='function')paintProfileAvatar()}
+/* emblema do tema no splash (v7.1; logo do topo removido na v10.2 p/ não competir com o avatar); tema sem art (branco) volta ao SVG original, sem tentar baixar imagem inexistente.
    Se a imagem falhar, o onerror esconde o <img> e o SVG reaparece. */
-function paintEmblem(id){document.querySelectorAll('.logo,.sp-mark').forEach(el=>{const svg=el.querySelector('svg');let img=el.querySelector('img.emblem-img');
+function paintEmblem(id){document.querySelectorAll('.sp-mark').forEach(el=>{const svg=el.querySelector('svg');let img=el.querySelector('img.emblem-img');
  if(!img){img=document.createElement('img');img.className='emblem-img';img.alt='';img.setAttribute('aria-hidden','true');
   img.onerror=()=>{img.style.display='none';if(svg)svg.style.display=''};el.appendChild(img)}
  if(!themeInfo(id).art){img.style.display='none';if(svg)svg.style.display=''}

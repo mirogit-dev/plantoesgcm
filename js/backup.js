@@ -6,8 +6,11 @@ const fmtBytes=b=>b==null?'—':b<1048576?Math.max(1,Math.round(b/1024))+' KB':(
 
 /* ---------- exportar (menu de compartilhar do celular; download como alternativa) ---------- */
 function buildBackup(now){
- const shifts=JSON.parse(JSON.stringify(state.shifts)),settings=JSON.parse(JSON.stringify(state.settings)),fines=JSON.parse(JSON.stringify(state.fines||[])),book=JSON.parse(JSON.stringify(state.book||[])),tro=JSON.parse(JSON.stringify(state.tro||[]));
+ /* exporta sempre unificado (v8.5): mesmo se algum registro antigo escapar da
+    migração da carga, o arquivo sai RAS + compulsorio, nunca 'especial' */
+ const shifts=JSON.parse(JSON.stringify(state.shifts)).map(migrateShiftType),settings=JSON.parse(JSON.stringify(state.settings)),fines=JSON.parse(JSON.stringify(state.fines||[])),book=JSON.parse(JSON.stringify(state.book||[])),tro=JSON.parse(JSON.stringify(state.tro||[]));
  settings.theme=settings.themeUser?themeId(settings.theme):'branco';/* exporta sempre o id novo */
+ settings.avatar=typeof avatarId==='function'?avatarId(settings.avatar):'';/* v9.3 código do avatar; desconhecido vira padrão */
  settings.lastBackup=now;settings.lastBackupHash=dataHash();settings.lastBackupCount=shifts.length;settings.backupSnoozeUntil=0;
  return{app:'Plantões GCM — Campos dos Goytacazes',formatVersion:(settings.postos||tro.length||book.some(e=>(e.topics||[]).some(t=>/^(armamentos|saida|entrada)$/.test(t.k))))?4:((fines.length||book.length)?3:2),schemaVersion:SCHEMA_VERSION,appVersion:APP_VERSION,exportedAt:new Date(now).toISOString(),shiftCount:shifts.length,fineCount:fines.length,bookCount:book.length,troCount:tro.length,checksum:sumOf(shifts,settings,fines,book,tro),shifts,settings,...(fines.length?{fines}:{}),...(book.length?{book}:{}),...(tro.length?{tro}:{})}}
 /* retorna false só quando o salvamento nativo confirma a falha; no navegador o download não tem como ser confirmado nem cancelado pelo app */
@@ -35,16 +38,28 @@ function validateBackup(x){
  if(fv>BACKUP_FORMAT)throw Error('Este backup foi criado por uma versão mais nova do app. Atualize o app e tente novamente.');
  let integ='sem verificação (backup antigo)';
  if(x.checksum){if(x.checksum!==sumOf(x.shifts,x.settings,x.fines,x.book,x.tro))throw Error('O arquivo está danificado ou foi alterado: a verificação de integridade falhou.');integ='íntegro'}
- const tm=/^([01]\d|2[0-3]):[0-5]\d$/;
- const shifts=x.shifts.map((s,i)=>{if(!s||typeof s!=='object'||!TYPES[s.type]||!STATUSES.includes(s.status)||typeof s.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!tm.test(s.start)||!tm.test(s.end))throw Error(`Registro ${i+1} contém campos inválidos.`);const z=shiftInterval(s);if(!(z.minutes>0)||z.minutes>1440)throw Error(`Registro ${i+1} tem duração inválida.`);return{...s,id:typeof s.id==='string'&&s.id?s.id:uid(),location:String(s.location||''),description:String(s.description||''),...(()=>{const r=packRich(s.notesRich||textToRich(s.notes));return r.text?{notes:r.text,notesRich:r.html}:{notes:'',notesRich:''}})(),team:cleanTeam(s.team),transito:!!s.transito&&s.type!=='normal',owner:(typeof s.owner==='string'&&cleanName(s.owner))||undefined,swap:s.type==='normal'&&!!s.swap,swapDirection:s.type==='normal'&&s.swap&&['assumed','ceded'].includes(s.swapDirection)?s.swapDirection:'',swapWith:s.type==='normal'&&s.swap?cleanName(s.swapWith||''):'',swapReturnDate:s.type==='normal'&&s.swap&&/^\d{4}-\d{2}-\d{2}$/.test(s.swapReturnDate||'')?s.swapReturnDate:'',swapReturned:s.type==='normal'&&s.swap&&!!s.swapReturned}});
+ /* 'especial' de backup antigo é ACEITO e convertido p/ RAS + compulsorio
+    (v8.5) — nenhuma rejeição nova. Registro com tipo/status/data/horário
+    impossível (ex.: 2026-02-31, 25:90 — v14.2) é DESCARTADO sozinho e
+    contado em meta.dropped p/ avisar nos diálogos: nunca rejeita o backup
+    inteiro por um registro, e nunca normaliza p/ outro dia/hora. */
+ let dropped=0;
+ const shifts=x.shifts.flatMap(s=>{
+  if(!s||typeof s!=='object'||(!TYPES[s.type]&&s.type!=='especial')||!STATUSES.includes(s.status)||!isValidISODate(s.date)||!isValidTime(s.start)||!isValidTime(s.end)){dropped++;return[]}
+  const z=shiftInterval(s);if(!(z.minutes>0)||z.minutes>1440){dropped++;return[]}
+  return[{...s,id:typeof s.id==='string'&&s.id?s.id:uid(),location:String(s.location||''),description:String(s.description||''),...(()=>{const r=packRich(s.notesRich||textToRich(s.notes));return r.text?{notes:r.text,notesRich:r.html}:{notes:'',notesRich:''}})(),team:cleanTeam(s.team),type:s.type==='especial'?'ras':s.type,compulsorio:s.type==='especial'||(s.type==='ras'&&!!s.compulsorio),transito:!!s.transito&&(s.type==='ras'||s.type==='especial'),owner:(typeof s.owner==='string'&&cleanName(s.owner))||undefined,swap:s.type==='normal'&&!!s.swap,swapDirection:s.type==='normal'&&s.swap&&['assumed','ceded'].includes(s.swapDirection)?s.swapDirection:'',swapWith:s.type==='normal'&&s.swap?cleanName(s.swapWith||''):'',swapReturnDate:s.type==='normal'&&s.swap&&isValidISODate(s.swapReturnDate)?s.swapReturnDate:'',swapReturned:s.type==='normal'&&s.swap&&!!s.swapReturned,
+   modalidade:s.type==='treino'?cleanModalidade(s.modalidade):undefined,
+   medKind:s.type==='medico'?cleanMedKind(s.medKind):undefined,
+   especialidade:s.type==='medico'?String(s.especialidade||'').slice(0,60):undefined,
+   remind:s.type==='medico'?cleanRemind(s.remind):undefined}]});
  const st={...DEFAULTS,...x.settings};
  if(!Number.isInteger(Number(st.weeklyGoal))||Number(st.weeklyGoal)<0||Number(st.weeklyGoal)>14||!Number.isFinite(Number(st.restHours))||Number(st.restHours)<0||Number(st.restHours)>48/* tema: qualquer valor é aceito aqui e normalizado por themeId() abaixo (ids novos incl. romu, antigos light/dark, desconhecido->branco); nunca rejeitar backup por causa do tema */)throw Error('Configurações do backup inválidas.');
  const fines=sanitizeFines(x.fines),book=sanitizeBook(x.book),tro=sanitizeTro(x.tro);
- return{shifts,fines,book,tro,settings:{...st,theme:st.themeUser?themeId(st.theme):'branco',themeUser:!!st.themeUser,weeklyGoal:Number(st.weeklyGoal),restHours:Number(st.restHours),defaultDuration:Number(st.defaultDuration)||480,includeSpecial:!!st.includeSpecial,lastBackup:Number(st.lastBackup)||0,userName:cleanName(st.userName),hideValues:!!st.hideValues,backupEvery:[0,7,14,30].includes(Number(st.backupEvery))?Number(st.backupEvery):14,backupSnoozeUntil:0,lastBackupHash:String(st.lastBackupHash||'').slice(0,40),lastBackupCount:Math.max(0,Number(st.lastBackupCount)||0),...(st.pay?{pay:sanitizePay(st.pay)}:{}),...(st.rasGoal?{rasGoal:sanitizeGoal(st.rasGoal)}:{}),...(sanitizeModules(st.modules)?{modules:sanitizeModules(st.modules)}:{})},meta:{integrity:integ,checksum:!!x.checksum,exportedAt:x.exportedAt||'',appVersion:x.appVersion||'',formatVersion:fv}}}
+ return{shifts,fines,book,tro,settings:{...st,theme:st.themeUser?themeId(st.theme):'branco',themeUser:!!st.themeUser,weeklyGoal:Number(st.weeklyGoal),restHours:Number(st.restHours),defaultDuration:Number(st.defaultDuration)||480,includeSpecial:!!st.includeSpecial,lastBackup:Number(st.lastBackup)||0,userName:cleanName(st.userName),avatar:typeof avatarId==='function'?avatarId(st.avatar):'',hideValues:!!st.hideValues,backupEvery:[0,7,14,30].includes(Number(st.backupEvery))?Number(st.backupEvery):14,backupSnoozeUntil:0,lastBackupHash:String(st.lastBackupHash||'').slice(0,40),lastBackupCount:Math.max(0,Number(st.lastBackupCount)||0),...(st.pay?{pay:sanitizePay(st.pay)}:{}),...(st.rasGoal?{rasGoal:sanitizeGoal(st.rasGoal)}:{}),...(sanitizeModules(st.modules)?{modules:sanitizeModules(st.modules)}:{})},meta:{integrity:integ,checksum:!!x.checksum,exportedAt:x.exportedAt||'',appVersion:x.appVersion||'',formatVersion:fv,dropped}}}
 /* linhas informativas p/ os diálogos de verificar/importar: só informam, nunca rejeitam (backup sem checksum continua aceito) */
 const fmtExportedAt=v=>{const d=v?new Date(v):null;return d&&Number.isFinite(d.getTime())?d.toLocaleString('pt-BR'):''};
 function backupMetaLines(v){const m=v.meta,when=fmtExportedAt(m.exportedAt);
- return `• Criado em: ${when?when+(m.appVersion?` (app ${m.appVersion})`:''):'data desconhecida'}\n• Integridade: ${m.checksum?'íntegro ✓ (a verificação de checksum confere)':'⚠ sem checksum (backup antigo): não dá para verificar se o arquivo foi alterado — confira a data e as contagens'}`}
+ return `• Criado em: ${when?when+(m.appVersion?` (app ${m.appVersion})`:''):'data desconhecida'}\n• Integridade: ${m.checksum?'íntegro ✓ (a verificação de checksum confere)':'⚠ sem checksum (backup antigo): não dá para verificar se o arquivo foi alterado — confira a data e as contagens'}${m.dropped?`\n• ⚠ ${m.dropped} registro(s) com data/horário impossível foram descartados (os demais importam normalmente)`:''}`}
 async function readBackupFile(e){const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return null;let raw;try{raw=JSON.parse(await file.text())}catch(err){throw Error('O arquivo não é um JSON válido.')}return validateBackup(raw)}
 /* confere o arquivo sem aplicar nada */
 async function verifyBackup(e){

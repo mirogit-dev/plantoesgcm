@@ -16,8 +16,8 @@ function bkRange(p){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=x=>iso
 async function exportShiftsCsv(p){
  const [a,b,tag]=bkRange(p),pay=curPay(),list=sortedShifts(state.shifts.filter(s=>s.date>=a&&s.date<b));
  if(!list.length){toast('Nenhum plantão neste período.');return}
- const rows=[['Data','Dia','Tipo','Início','Fim','Horas','Local','Descrição','Situação','Trânsito','Valor RAS (R$)','Grupamento','Observações']];
- for(const s of list){const x=shiftInterval(s),v=rasValue(s,pay);rows.push([fmtDate(s.date),WD[parseDate(s.date).getDay()],TYPES[s.type].label,s.start,s.end,(x.minutes/60).toFixed(2).replace('.',','),s.location,s.description,s.status,s.transito?'Sim':'',v?csvMoney(v):'',(s.team||[]).join(', '),s.notes||''])}
+ const rows=[['Data','Dia','Tipo','Início','Fim','Horas','Local','Descrição','Situação','Compulsório','Trânsito','Valor RAS (R$)','Guarnição','Observações']];
+ for(const s of list){const x=shiftInterval(s),v=rasValue(s,pay);rows.push([fmtDate(s.date),WD[parseDate(s.date).getDay()],TYPES[s.type].label,s.start,s.end,(x.minutes/60).toFixed(2).replace('.',','),s.location,s.description,s.status,isCompulsorio(s)?'Sim':'',s.transito&&s.type==='ras'?'Sim':'',v?csvMoney(v):'',(s.team||[]).join(', '),s.notes||''])}
  if(await saveFile(csvFile(rows),`plantoes-gcm-plantoes-${tag}.csv`,'Plantões GCM'))toast(`Planilha com ${list.length} plantão(ões) pronta.`)}
 async function exportFinesCsv(p){
  const [a,b,tag]=bkRange(p),list=(state.fines||[]).filter(f=>{const d=isoDate(new Date(f.ts));return d>=a&&d<b}).sort((x,y)=>x.ts-y.ts);

@@ -1,5 +1,5 @@
-const CACHE='plantoes-gcm-v65';
-const SHELL=['./','index.html','css/app.css?v=65','css/pay.css?v=65','css/book.css?v=65','css/brand.css?v=65','js/core.js?v=65','js/icons.js?v=65','js/copy.js?v=65','js/pay.js?v=65','js/storage.js?v=65','js/theme.js?v=65','js/rich.js?v=65','js/components.js?v=65','js/feriados.js?v=65','js/meta.js?v=65','js/home.js?v=65','js/marks.js?v=65','js/rasag.js?v=65','js/crew.js?v=65','js/swapcard.js?v=65','js/cursostats.js?v=65','js/book.js?v=65','js/share.js?v=65','js/list-stats.js?v=65','js/vencimentos.js?v=65','js/rasr.js?v=65','js/render.js?v=65','js/forms.js?v=65','js/settings.js?v=65','js/backup.js?v=65','js/backuppage.js?v=65','js/native.js?v=65','js/ics.js?v=65','js/ctb.js?v=65','js/pdf.js?v=65','js/finepdf.js?v=65','js/fines.js?v=65','js/tro.js?v=65','js/push.js?v=65','js/events.js?v=65','js/menu.js?v=65','js/fx.js?v=65','manifest.webmanifest','icons/icon-192.png','icons/app-icon.svg','icons/favicon-32.png','img/temas/fundo-azul.webp','img/temas/fundo-pmu.webp','img/temas/fundo-verde.webp','img/temas/fundo-romu.webp','img/temas/emblema-azul.webp','img/temas/emblema-pmu.webp','img/temas/emblema-verde.webp','img/temas/emblema-romu.webp'];
+const CACHE='plantoes-gcm-v126';
+const SHELL=['./','index.html','css/app.css?v=126','css/pay.css?v=126','css/book.css?v=126','css/brand.css?v=126','js/core.js?v=126','js/icons.js?v=126','js/copy.js?v=126','js/pay.js?v=126','js/storage.js?v=126','js/theme.js?v=126','js/rich.js?v=126','js/components.js?v=126','js/feriados.js?v=126','js/meta.js?v=126','js/home.js?v=126','js/marks.js?v=126','js/rasag.js?v=126','js/crew.js?v=126','js/swapcard.js?v=126','js/cursostats.js?v=126','js/book.js?v=126','js/share.js?v=126','js/list-stats.js?v=126','js/vencimentos.js?v=126','js/rasr.js?v=126','js/render.js?v=126','js/forms.js?v=126','js/profile.js?v=126','js/settings.js?v=126','js/backup.js?v=126','js/backuppage.js?v=126','js/native.js?v=126','js/ics.js?v=126','js/ctb.js?v=126','js/pdf.js?v=126','js/finepdf.js?v=126','js/fines.js?v=126','js/tro.js?v=126','js/push.js?v=126','js/events.js?v=126','js/menu.js?v=126','js/fx.js?v=126','manifest.webmanifest','icons/icon-192.png','icons/app-icon.svg','icons/favicon-32.png','img/temas/fundo-azul.webp','img/temas/fundo-pmu.webp','img/temas/fundo-verde.webp','img/temas/fundo-romu.webp','img/temas/emblema-azul.webp','img/temas/emblema-pmu.webp','img/temas/emblema-verde.webp','img/temas/emblema-romu.webp','img/temas/banner-branco.webp','img/temas/banner-azul.webp','img/temas/banner-pmu.webp','img/temas/banner-verde.webp','img/temas/banner-romu.webp','img/avatares/gcm-homem.webp','img/avatares/gcm-mulher.webp','img/avatares/pmu-homem.webp','img/avatares/pmu-mulher.webp','img/avatares/romu-homem.webp','img/avatares/romu-mulher.webp','img/avatares/ronda-escolar.webp','img/avatares/transito.webp','img/avatares/protecao-social.webp','img/avatares/canil.webp','img/avatares/protecao-ambiental.webp','img/avatares/maria-da-penha.webp','img/avatares/faca-caveira.webp','img/avatares/caveira-romu.webp','img/avatares/posto-fixo.webp','img/avatares/centro-seguro.webp','img/avatares/pistola.webp','img/avatares/pistola-rosa.webp','img/icones/normal.webp','img/icones/ras.webp','img/icones/ras.webp?v=126','img/icones/compulsorio.webp','img/icones/conflito.webp','img/icones/feriado.webp','img/icones/possivel-ras.webp','img/icones/marcacao-ras.webp','img/icones/whatsapp.webp','img/icones/equipe.webp','img/icones/realizado.webp','img/icones/exportar.webp','img/icones/anotar.webp','img/icones/duplicar.webp','img/icones/editar.webp','img/icones/excluir.webp','img/icones/leitura.webp','img/icones/virar-ras.webp','img/icones/alarmes.webp','img/icones/planejar-ras.webp','img/icones/local.webp','img/icones/neste-dia.webp','img/icones/treino.webp','img/icones/medico.webp','img/icones/curso.webp','img/icones/outros.webp','img/icones/troca.webp','img/icones/calendario.webp','img/icones/horario.webp','img/icones/salvar.webp','img/icones/transito.webp','img/icones/transito.webp?v=126','img/icones/valor.webp','img/icones/meta.webp','img/icones/total.webp','img/icones/total.webp?v=126','img/icones/previsto.webp','img/icones/previsto.webp?v=126','img/icones/horas.webp','img/icones/horas.webp?v=126','img/icones/comparativo.webp','img/icones/pagamento.webp','img/icones/cofrinho.webp','img/icones/inicio.webp','img/icones/plantoes.webp','img/icones/vencimentos.webp','img/icones/vencimentos.webp?v=126','img/icones/livro.webp','img/icones/pre-tro.webp','img/icones/backup.webp','img/icones/configuracoes.webp','img/icones/base.webp?v=126','img/icones/risco.webp?v=126','img/icones/previdencia.webp?v=126','img/icones/noturno.webp?v=126','img/icones/vale.webp?v=126','img/icones/liquido.webp?v=126','img/icones/desconto.webp?v=126','img/icones/lancamento.webp?v=126','img/icones/corte-ras.webp?v=126','img/icones/meus-valores.webp?v=126'];
 /* ---------- cache (v7.3): abertura rápida sem prender o usuário em versão velha ----------
    Fluxo de atualização: o navegador busca sw.js novo; no install, o precache tolerante
    baixa HTML + assets ?v= novos para o cache novo (um asset falhando não derruba os demais);
@@ -45,7 +45,7 @@ self.addEventListener('fetch',e=>{
 
 /* ---------- lembretes por push (v6.7): o texto é montado aqui, com os dados do aparelho ---------- */
 const KIND={
-  normal:['Plantão GCM','Seu plantão'],ras:['RAS','Seu RAS'],especial:['RAS Especial','Seu RAS Especial'],
+  normal:['Plantão GCM','Seu plantão'],ras:['RAS','Seu RAS'],
   curso:['Curso','Seu curso'],outros:['Compromisso','Seu compromisso'],agenda:['Agendamento de RAS','Seu agendamento de RAS']};
 const readState=()=>new Promise(res=>{
   try{const o=indexedDB.open('plantoes_gcm');
@@ -66,7 +66,8 @@ function findEvent(st,k){
   const s=((st&&st.shifts)||[]).find(x=>x.id===k);
   if(s){
     if(s.status!=='Previsto'||(s.type==='normal'&&s.swap&&s.swapDirection==='ceded'))return null;
-    return{kind:s.type,date:s.date,start:s.start,end:s.end,location:s.location,notes:s.notes}}
+    /* estado ainda não migrado (push antes de abrir a v8.5): 'especial' = RAS compulsório */
+    return{kind:s.type==='especial'?'ras':s.type,compulsorio:s.type==='especial'||(s.type==='ras'&&!!s.compulsorio),date:s.date,start:s.start,end:s.end,location:s.location,notes:s.notes}}
   const m=((st&&st.settings&&st.settings.rasAgenda)||[]).find(x=>x.id===k);
   return m?{kind:'agenda',date:m.date,start:m.time}:null}
 function reminderText(st,msg){
@@ -74,7 +75,8 @@ function reminderText(st,msg){
   const e=findEvent(st,msg.k),ms=e&&localMs(e.date,e.start);
   /* excluído, cancelado ou alterado sem o servidor saber */
   if(!e||ms-msg.lead*60000!==msg.at)return['Plantões GCM','Sua agenda mudou. Abra o app para conferir.'];
-  const [name,mine]=KIND[e.kind]||KIND.outros,time=hhmm(e.start);
+  const [baseName,baseMine]=KIND[e.kind]||KIND.outros,time=hhmm(e.start);
+  const name=e.compulsorio?baseName+' compulsório':baseName,mine=e.compulsorio?baseMine+' compulsório':baseMine;
   const title=msg.lead===1440?`Lembrete de ${name}`:`${name} em ${msg.lead===720?'12 horas':'1 hora'}`;
   let first=msg.lead===60&&e.kind!=='agenda'?`${mine} começará às ${time}.`:`${mine} começa ${dayWord(ms)}, às ${time}.`;
   if(msg.lead===60&&e.kind!=='agenda')first+=' Prepare-se para o serviço.';

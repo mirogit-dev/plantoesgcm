@@ -15,9 +15,9 @@ const TRO_COND={V:'Vítima',A:'Autor',T:'Testemunha',S:'Solicitante'};
 const TRO_NAT=['Dano ao patrimônio público','Perturbação do sossego','Veículo abandonado','Apoio a outro órgão','Abordagem','Acidente de trânsito','Fiscalização','Outra ocorrência'];
 const troCut=(v,n)=>String(v==null?'':v).replace(/[ \t]+/g,' ').trim().slice(0,n);
 const troTxt=(v,n)=>String(v==null?'':v).slice(0,n);
-const troDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';
-const troTime=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||'')?v:'';
-function troSnap(s){return s?{date:s.date,start:s.start,end:s.end,type:s.type,location:troCut(s.location,120),description:troCut(s.description,120)}:null}
+const troDate=v=>isValidISODate(v)?v:'';
+const troTime=v=>isValidTime(v)?v:'';
+function troSnap(s){return s?{date:s.date,start:s.start,end:s.end,type:s.type==='especial'?'ras':s.type,...(isCompulsorio(s)||s.type==='especial'?{compulsorio:true}:{}),location:troCut(s.location,120),description:troCut(s.description,120)}:null}
 function sanitizeTroPerson(p){if(!p||typeof p!=='object')return null;
  return{cond:TRO_COND[p.cond]?p.cond:'V',nome:troCut(p.nome,120),sexo:['M','F'].includes(p.sexo)?p.sexo:'',nasc:troDate(p.nasc),
   mae:troCut(p.mae,120),cpf:troCut(p.cpf,20),rg:troCut(p.rg,30),orgao:troCut(p.orgao,30),ufRg:troCut(p.ufRg,2).toUpperCase(),
@@ -29,7 +29,10 @@ function sanitizeTro(arr){
   let id=typeof e.id==='string'&&e.id?e.id:uid();if(seen.has(id))id=uid();seen.add(id);
   const snap=e.shiftSnap&&typeof e.shiftSnap==='object'&&troDate(e.shiftSnap.date)
    ?{date:e.shiftSnap.date,start:troTime(e.shiftSnap.start)||'07:00',end:troTime(e.shiftSnap.end)||'19:00',
-     type:TYPES[e.shiftSnap.type]?e.shiftSnap.type:'normal',location:troCut(e.shiftSnap.location,120),description:troCut(e.shiftSnap.description,120)}:null;
+     /* snap antigo 'especial' vira RAS compulsório, igual ao plantão (v8.5) */
+     type:e.shiftSnap.type==='especial'?'ras':(TYPES[e.shiftSnap.type]?e.shiftSnap.type:'normal'),
+     ...(e.shiftSnap.type==='especial'||(e.shiftSnap.type==='ras'&&e.shiftSnap.compulsorio)?{compulsorio:true}:{}),
+     location:troCut(e.shiftSnap.location,120),description:troCut(e.shiftSnap.description,120)}:null;
   const vias=e.vias&&typeof e.vias==='object'?e.vias:{};
   out.push({id,shiftId:typeof e.shiftId==='string'?e.shiftId.slice(0,80):'',shiftSnap:snap,
    createdAt:Number(e.createdAt)>0?Number(e.createdAt):Date.now(),updatedAt:Number(e.updatedAt)>0?Number(e.updatedAt):Date.now(),
@@ -63,7 +66,7 @@ const troShiftOpts=sel=>{const l=troShifts(),top=l.slice(0,14);
  /* o plantão ligado entra sempre, mesmo fora dos 14 recentes: sem isso o seletor
     mostraria outro plantão e o agente poderia religar a anotação sem perceber */
  if(sel&&!top.some(s=>s.id===sel)){const cur=l.find(s=>s.id===sel);if(cur)top.push(cur)}
- return top.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(fmtDate(s.date))} · ${esc(s.start)}–${esc(s.end)} · ${esc(TYPES[s.type].label)}${s.location?' · '+esc(s.location):''}</option>`).join('')};
+ return top.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(fmtDate(s.date))} · ${esc(s.start)}–${esc(s.end)} · ${esc(TYPES[s.type].label)}${isCompulsorio(s)?' compulsório ⭐':''}${s.location?' · '+esc(s.location):''}</option>`).join('')};
 
 /* ---------- lista ---------- */
 const tv={q:'',st:''};
@@ -152,7 +155,7 @@ function openTroQuick(shiftId){
  if(!shift){toast('Cadastre um plantão primeiro: a anotação fica sempre ligada a um plantão.');navigate('register');return}
  const e=troBlank(shift);let saved=false;
  const chips=TRO_NAT.map(n=>`<button type="button" class="chip" data-nat="${esc(n)}">${esc(n)}</button>`).join('');
- const close=openModal(`<div class="modal-head"><h2>📝 Anotar ocorrência</h2><button class="icon-btn" id="tqClose" aria-label="Fechar">×</button></div>
+ const close=openModal(`<div class="modal-head"><h2>${IMGIC('anotar')}Anotar ocorrência</h2><button class="icon-btn" id="tqClose" aria-label="Fechar">×</button></div>
  <div class="hint" style="margin-bottom:10px">Anote o essencial para não esquecer. O resto você completa depois, com calma, e passa a limpo no talão. Não substitui o TRO oficial.</div>
  <div class="form-grid">
   <div class="form-group full"><label for="tqShift">Plantão ligado</label><select id="tqShift">${troShiftOpts(shift.id)}</select></div>
@@ -279,7 +282,7 @@ function openTroForm(id){
    else if(a==='destino'){e.destino=e.destino===b.dataset.d?'':b.dataset.d;persist();draw()}
    else if(a==='status'){e.status=b.dataset.s;e.transcribedAt=e.status==='transcrito'?(e.transcribedAt||Date.now()):0;persist();draw()}
    else if(a==='sigla'){const t=$('tfHist');if(t){const s=b.dataset.s+' ';t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');e.historico=t.value;soon();t.focus()}}})};
- const close=openModal(`<div class="modal-head"><h2>📝 Pré TRO — completar</h2><button class="icon-btn" id="tfClose" aria-label="Fechar">×</button></div>
+ const close=openModal(`<div class="modal-head"><h2>${IMGIC('anotar')}Pré TRO — completar</h2><button class="icon-btn" id="tfClose" aria-label="Fechar">×</button></div>
  <div id="troFormBody"></div>
  <div class="form-actions"><button class="btn" type="button" id="tfRead">👁 Ler / transcrever</button><button class="btn primary" type="button" id="tfDone">Pronto</button></div>`);
  draw();

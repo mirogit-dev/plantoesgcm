@@ -8,13 +8,13 @@ function crewText(s,names,fmt,greet){
  const line=(n,i)=>fmt==='gcm'?`GCM ${n}`:fmt==='num'?`${i+1}. ${n}`:fmt==='marca'?`✅ ${n}`:fmt==='completa'?`${i+1}. GCM ${n}`:n;
  const body=names.map(line).join('\n');
  if(fmt==='completa'){const x=shiftInterval(s),hh=t=>t.endsWith(':00')?t.slice(0,2)+'h':t.replace(':','h');
-  return `${head.replace('guarnição de serviço','*guarnição de serviço*')}\n📅 ${cap(fmtDate(s.date,{weekday:'long',day:'2-digit',month:'2-digit'}))} · ${hh(s.start)} às ${hh(s.end)}${x.end-x.start>0&&new Date(x.end).getDate()!==new Date(x.start).getDate()?' (dia seguinte)':''}\n${s.location?`📍 ${s.location}\n`:''}\n${body}`}
+  return `${head.replace('guarnição de serviço','*guarnição de serviço*')}\n📅 ${cap(fmtDate(s.date,{weekday:'long',day:'2-digit',month:'2-digit'}))} · ${hh(s.start)} às ${hh(s.end)}${x.end-x.start>0&&new Date(x.end).getDate()!==new Date(x.start).getDate()?' (dia seguinte)':''}\n${isCompulsorio(s)?'⭐ RAS compulsório\n':''}${s.location?`📍 ${s.location}\n`:''}\n${body}`}
  return `${head}\n${body}`}
 function openCrewDialog(id){
  const s=state.shifts.find(x=>x.id===id);if(!s)return;
  const all=cleanTeam(s.team);if(!all.length){toast('Este plantão não tem grupamento cadastrado.');return}
  const pref=state.settings.crewFmt||{},C={fmt:CREW_FMT.some(f=>f[0]===pref.fmt)?pref.fmt:'simples',greet:CREW_GREET.some(f=>f[0]===pref.greet)?pref.greet:'auto',off:new Set()};
- const close=openModal(`<div class="modal-head"><h2>👥 Guarnição do plantão</h2><button class="icon-btn" id="cwClose" aria-label="Fechar">×</button></div>
+ const close=openModal(`<div class="modal-head"><h2>${IMGIC('equipe')}Guarnição do plantão</h2><button class="icon-btn" id="cwClose" aria-label="Fechar">×</button></div>
  <div class="hint" style="margin-bottom:10px">${cap(fmtDate(s.date,{weekday:'long',day:'2-digit',month:'long'}))} · ${s.start}–${s.end}. Escolha o formato; o texto pode ser editado antes de enviar.</div>
  <div class="lbl" style="font-weight:650;font-size:13px;margin-bottom:6px">Quem entra na lista</div><div class="seg" id="cwNames">${all.map((n,i)=>`<button type="button" class="chip on" data-n="${i}">${esc(n)}</button>`).join('')}</div>
  <div class="lbl" style="font-weight:650;font-size:13px;margin:12px 0 6px">Formato</div><div class="seg" id="cwFmt">${CREW_FMT.map(([k,l])=>`<button type="button" class="chip" data-f="${k}">${l}</button>`).join('')}</div>

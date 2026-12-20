@@ -1,13 +1,17 @@
 'use strict';
 /* ---------- eventos ---------- */
 /* navegação pelo menu flutuante: ver js/menu.js */
-$('eyeBtn').onclick=()=>{state.settings.hideValues=!state.settings.hideValues;save();renderHeader()};
-$('greetMsg').addEventListener('click',e=>{if(e.target.closest('[data-go="pay"]'))navigate('pay')});$('newShiftBtn').onclick=()=>openShiftForm(null,selectedDate);$('addOnDay').onclick=()=>openShiftForm(null,selectedDate);
+/* v11.5/v14.1: olho atualiza na hora o topo, a Meta e a tela atual com valores
+   (inicial, Plantões, RAS a Receber, Vencimentos, Estatísticas);
+   renderRasr não remonta formulário aberto do mesmo mês, digitação fica */
+$('eyeBtn').onclick=()=>{state.settings.hideValues=!state.settings.hideValues;save();renderHeader();if(page==='home'){renderKpis();renderCalendar()}else if(page==='register')renderList();else if(page==='rasr')renderRasr();else if(page==='pay')renderPay();else if(page==='stats')renderStats()};
+$('heroStrip').addEventListener('click',()=>navigate('pay'));$('newShiftBtn').onclick=()=>openShiftForm(null,selectedDate);$('addOnDay').onclick=()=>openShiftForm(null,selectedDate);
 $('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};
 $('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};
 $('calendar').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;selectedDate=b.dataset.day;const d=parseDate(selectedDate);if(d.getMonth()!==viewDate.getMonth()){viewDate=new Date(d.getFullYear(),d.getMonth(),1,12)}renderCalendar()});
 document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act;
  if(act==='edit')openShiftForm(id);
+ else if(act==='view')openShiftView(id);
  else if(act==='dup'){const s=state.shifts.find(x=>x.id===id);if(s)openShiftForm(null,s.date,{...s,status:'Previsto',notes:'',notesRich:''})}
  else if(act==='del')deleteShift(id);
  else if(act==='read')openReader(id);
@@ -19,7 +23,6 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='backupnow')exportBackup();
  else if(act==='backuplater')snoozeBackup();
  else if(act==='plan')openPlanDialog();
- else if(act==='goal')openGoalDialog(b.dataset.ym);
  else if(act==='share')openShareDialog();
  else if(act==='planclear'){plan.on=false;plan.from='';plan.to='';planSave();renderCalendar()}
  else if(act==='swappend')showSwapsPending();
@@ -35,7 +38,16 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='mkdel')removeMark(id);
  else if(act==='mkdo')markToRas(id);
  else if(act==='planuse')openShiftForm(null,selectedDate,{type:'ras',start:plan.start,end:plan.end,status:'Previsto'});
+ else if(act==='goalconfig')openGoalConfig();
+ else if(act==='nexttoggle')toggleNextCard(b);
+ else if(act==='goaltoggle')toggleGoalCard(b);
  else if(act==='add')openShiftForm(null,selectedDate)});
+/* v11.7: tocar no cabeçalho/resumo do Próximo Plantão também expande/recolhe
+   (padrão summary dos cards expansíveis); botões internos (setinha, Abrir,
+   copiar local) ficam de fora p/ não alternar duas vezes nem por engano */
+$('nextCard').addEventListener('click',e=>{
+ if(e.target.closest('button,a,[data-act]'))return;
+ if(e.target.closest('.next-head,.next-summary'))toggleNextCard(document.querySelector('[data-next-toggle]'))});
 let tSearch;$('listSearch').addEventListener('input',()=>{clearTimeout(tSearch);tSearch=setTimeout(renderList,120)});
 $('listType').onchange=renderList;$('listStatus').onchange=renderList;
 $('listPeriod').onchange=()=>{$('listPeriodDates').classList.toggle('hidden',$('listPeriod').value!=='custom');renderList()};
@@ -54,9 +66,14 @@ $('basisSeg').addEventListener('click',e=>{const b=e.target.closest('[data-b]');
 setInterval(()=>{if(document.hidden)return;renderHeader();if(page==='home'&&!closeModalFn){renderKpis()}},60000);
 
 /* toque na notificação: abre a agenda no dia do evento */
-function openDay(ds){if(!/^\d{4}-\d{2}-\d{2}$/.test(ds||''))return;selectedDate=ds;viewDate=parseDate(ds);viewDate.setDate(1);viewDate.setHours(12);navigate('home')}
+function openDay(ds){if(!isValidISODate(ds))return;selectedDate=ds;viewDate=parseDate(ds);viewDate.setDate(1);viewDate.setHours(12);navigate('home')}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='abrir-dia')openDay(e.data.date)});
 /* Abertura (E1): render mesmo se o load falhar (a trava saveBlocked protege os dados) e
    stateLoaded ligado em finally — exceção de render não trava Configurações/Tema/push na sessão. */
 loadState().catch(()=>{}).then(()=>{try{renderAll()}catch(e){console.error('renderAll:',e)}finally{stateLoaded=true}
  if(page==='settings')enterSettings();openDay(new URLSearchParams(location.search).get('dia'));pushStart()});
+
+/* v11.9: tocar no cabeçalho da Meta também expande/recolhe (padrão summary) */
+$('goalCard').addEventListener('click',e=>{
+ if(e.target.closest('button,a,[data-act]'))return;
+ if(e.target.closest('.gw-summary'))toggleGoalCard(document.querySelector('[data-goal-toggle]'))});

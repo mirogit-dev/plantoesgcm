@@ -38,8 +38,88 @@ function ring(pct,color,big,sub){const R=30,C=2*Math.PI*R,p=Math.max(0,Math.min(
 function hbars(rows,empty){if(!rows.length||rows.every(r=>!r.v))return `<div class="empty">${empty||'Sem dados neste período.'}</div>`;const mx=Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="bar-row"><span title="${esc(r.l)}">${r.h||esc(r.l)}</span><div class="bar-track"><div class="bar-fill" style="width:${r.v/mx*100}%;background:${r.c}"></div></div><strong>${fmtH(r.v)}</strong></div>`).join('')}
 
 /* ---------- cartões de plantão ---------- */
+/* selo do RAS compulsório (v8.5): estrela na cor do antigo RAS Especial */
+const compBadge=s=>isCompulsorio(s)?'<span class="badge b-compulsorio">'+IC('star')+'Compulsório</span>':'';
 function shiftCard(s,showDate){
+ /* v11.9 (Pablo): dia organizado como o Próximo Plantão — título sem selo
+    repetido, caixinhas Horário/Duração/Local, equipe rotulada, ações
+    agrupadas (Abrir leitura/Editar principais, secundárias discretas,
+    Excluir separado c/ confirmação em deleteShift). Vale p/ Hoje e lista. */
  const x=shiftInterval(s),t=s.type,ceded=isCededShift(s),swapped=isSwapShift(s),dim=(s.status==='Cancelado'||s.status==='Não realizado'||ceded)?' dim':'';
  const statusCls=s.status==='Não realizado'?'s-NR':'s-'+s.status;
- return `<div class="shift t-${t}${dim}${swapped?' swap-shift':''}${ceded?' swap-ceded':''}"><div class="s-main"><div class="s-time"><b>${s.start}</b><span>${s.end}${s.end<=s.start?'<sup class="nd">+1</sup>':''}</span></div><div class="s-body"><div class="s-title">${esc(s.description||TYPES[t].label)}<span class="badge t-${t}">${TYPES[t].svg}${TYPES[t].label}</span>${s.transito&&t!=='normal'?'<span class="badge b-transito">'+IC('light')+'Trânsito</span>':''}${swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:''}<span class="badge ${statusCls}">${esc(s.status)}</span></div><div class="s-meta">${showDate?fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})+' · ':''}${fmtH(x.minutes)}${x.end-x.start>0&&new Date(x.end).getDate()!==new Date(x.start).getDate()?' · termina no dia seguinte':''} · <span class="loc">${esc(s.location||'Local não informado')}</span>${copyBtn(s.location)}</div>${rasLine(s)}${gcmChips(s.team,s.owner)}${noteBlock(s)}</div></div><div class="s-actions">${swapped&&!s.swapReturned?`<button class="btn small ok" data-act="swapreturn" data-id="${esc(s.id)}">✓ Marcar devolvida</button>`:''}${s.status==='Previsto'&&!ceded?`<button class="btn small ok" data-act="done" data-id="${esc(s.id)}">✓ Realizado</button>`:''}${s.status==='Previsto'&&!ceded&&x.end>Date.now()?`<button class="btn small" data-act="ics" data-id="${esc(s.id)}">${IC('alarm')}Exportar .ics</button>`:''}${!ceded&&cleanTeam(s.team).length?`<button class="btn small" data-act="crew" data-id="${esc(s.id)}">👥 Guarnição</button>`:''}${moduleOn('tro')&&!isAvulso(s)&&!ceded?`<button class="btn small" data-act="tro" data-id="${esc(s.id)}">📝 Anotar ocorrência</button>`:''}<button class="btn small" data-act="edit" data-id="${esc(s.id)}">Editar</button><button class="btn small" data-act="dup" data-id="${esc(s.id)}">Duplicar</button><button class="btn small danger" data-act="del" data-id="${esc(s.id)}">Excluir</button></div></div>`}
+ const typeBadge=titleSaysType(s.description,t)?'':`<span class="badge t-${t}">${TYPES[t].svg}${TYPES[t].label}</span>`;
+ const badges=typeBadge+(isTreino(s)?`<span class="badge t-treino">${esc(cleanModalidade(s.modalidade))}</span>`:'')+(isMedico(s)?`<span class="badge t-medico">${esc(MEDICO_KINDS[cleanMedKind(s.medKind)])}${s.especialidade?' · '+esc(s.especialidade):''}</span>`:'')+compBadge(s)+(s.transito&&t==='ras'?'<span class="badge b-transito">'+IMGIC('transito')+'Trânsito</span>':'')+(swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:'')+`<span class="badge ${statusCls}">${esc(s.status)}</span>`;
+ const overnight=new Date(x.end-1).getDate()!==parseDate(s.date).getDate();
+ const team=cleanTeam(s.team);
+ const secondary=[swapped&&!s.swapReturned?`<button class="btn small ok" data-act="swapreturn" data-id="${esc(s.id)}">${IMGIC('realizado')}Marcar devolvida</button>`:'',
+  s.status==='Previsto'&&!ceded?`<button class="btn small ok" data-act="done" data-id="${esc(s.id)}">${IMGIC('realizado')}${isTreino(s)?'Feito':'Realizado'}</button>`:'',
+  s.status==='Previsto'&&!ceded&&x.end>Date.now()?`<button class="btn small" data-act="ics" data-id="${esc(s.id)}">${IMGIC('exportar')}Exportar .ics</button>`:'',
+  !ceded&&team.length?`<button class="btn small" data-act="crew" data-id="${esc(s.id)}">${IMGIC('equipe')}Guarnição</button>`:'',
+  moduleOn('tro')&&!isAvulso(s)&&!ceded?`<button class="btn small" data-act="tro" data-id="${esc(s.id)}">${IMGIC('anotar')}Anotar ocorrência</button>`:'',
+  `<button class="btn small" data-act="dup" data-id="${esc(s.id)}">${IMGIC('duplicar')}Duplicar</button>`].filter(Boolean).join('');
+ return `<div class="shift t-${t}${dim}${swapped?' swap-shift':''}${ceded?' swap-ceded':''}">
+  <div class="s-head"><div class="s-title">${esc(s.description||TYPES[t].label)}</div><div class="next-badges">${badges}</div></div>
+  ${showDate?`<div class="s-meta">${fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}</div>`:''}
+  <div class="next-boxes">
+   <div class="next-box"><span>Horário</span><b>${esc(s.start)}–${esc(s.end)}${overnight?'<small> · dia seguinte</small>':''}</b></div>
+   <div class="next-box"><span>Duração</span><b>${fmtH(x.minutes)}</b></div>
+   <div class="next-box next-box-loc"><span>${IMGIC('local')}Local</span><b>${s.location?`<span class="loc">${esc(s.location)}</span>${copyBtn(s.location)}`:'<span class="next-noloc">Não informado</span>'}</b></div>
+  </div>
+  ${rasLine(s)}
+  ${team.length?`<div class="next-team"><span class="next-team-lbl">${IMGIC('equipe')}Guarnição</span>${gcmChips(s.team,s.owner)}</div>`:''}
+  ${noteBlock(s)}
+  <div class="s-main-actions"><button class="btn small primary" data-act="view" data-id="${esc(s.id)}">${IMGIC('leitura')}Abrir leitura</button><button class="btn small" data-act="edit" data-id="${esc(s.id)}">${IMGIC('editar')}Editar</button></div>
+  ${secondary?`<div class="s-actions s-secondary">${secondary}</div>`:''}
+  <div class="s-danger"><button class="btn small danger ghost" data-act="del" data-id="${esc(s.id)}">${IMGIC('excluir')}Excluir</button></div>
+ </div>`}
 
+
+/* ---------- pop-up de leitura do plantão (v10.7, pedido do Pablo) ----------
+   "Abrir" não cai direto no editar: mostra os dados completos em modo
+   leitura polido, no layout padrão dos cards; abaixo, Fechar e Editar.
+   Editar fecha o pop-up e abre a edição atual. */
+function openShiftView(id){
+ const s0=state.shifts.find(v=>v.id===id);if(!s0)return;
+ const s=migrateShiftType(s0),x=shiftInterval(s),t=TYPES[s.type],now=Date.now();
+ const d=parseDate(s.date),wd=WD[d.getDay()].toUpperCase(),
+  mon=d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','').toUpperCase();
+ const statusCls=s.status==='Não realizado'?'s-NR':'s-'+s.status;
+ const swapped=isSwapShift(s),ceded=isCededShift(s);
+ const endDay=new Date(x.end),overnight=endDay.getDate()!==d.getDate()||endDay.getMonth()!==d.getMonth();
+ const row=(l,v)=>v?`<div class="sv-row"><span>${l}</span><b>${v}</b></div>`:'';
+ let count='';
+ if(s.status==='Previsto'&&x.end>now){const c=nextCountdown(x,now);
+  const box=(v,l)=>`<span class="next-chip"><b>${pad(v)}</b> ${l}</span>`;
+  count=`<div class="next-count${c.running?' running':''}" role="timer" aria-label="${c.running?'Em andamento, término em':'Faltam'} ${c.d} dia(s), ${c.h} hora(s) e ${c.m} minuto(s)"><div class="next-count-row">${c.running?'<span class="next-live">▶ EM ANDAMENTO</span><span class="next-count-lbl">🏁 Término em</span>':'<span class="next-count-lbl">🕐 Faltam</span>'}${box(c.d,c.d===1?'dia':'dias')}${box(c.h,'h')}${box(c.m,'min')}</div>${c.running?`<div class="next-prog" aria-hidden="true"><i style="width:${c.pct.toFixed(1)}%"></i></div>`:''}</div>`}
+ let value='';
+ if(s.type==='ras'&&moduleOn('rasr')&&(s.status==='Realizado'||s.status==='Previsto')){
+  const v=rasValue(s,curPay());
+  if(v)value=row('Valor do RAS',`${IMGIC('valor')} ${state.settings.hideValues?'R$ •••••':esc(fmtBRL(v))} <small>${s.status==='Realizado'?'· recebe em '+esc(ymShort(addMonths(ymOf(s.date),1))):'previsto'}</small>`)}
+ const swap=swapped?row('Troca',`${ceded?'Cedido para':'Assumido de'} ${esc(s.swapWith||'colega')}${s.swapReturnDate?' · devolução em '+esc(fmtDate(s.swapReturnDate)):''}${s.swapReturned?' · devolvida ✓':''}`):'';
+ const team=cleanTeam(s.team);
+ const notes=noteHtml(s);
+ const close=openModal(`<div class="modal-head"><h2>${IC('timer')}${s.type==='curso'?'Curso':s.type==='outros'?'Compromisso':t.label}</h2><button class="icon-btn" id="svClose" aria-label="Fechar">×</button></div>
+ <div class="sv-body">
+  <div class="next-body">
+   <div class="next-date" aria-hidden="true"><span class="next-wd">${wd}</span><b>${pad(d.getDate())}</b><span class="next-mon">${esc(mon)}</span></div>
+   <div class="next-info">
+    <div class="next-title-row"><span class="next-title">${esc(s.description||t.label)}</span><span class="badge t-${esc(s.type)}">${t.svg}${t.label}</span>${compBadge(s)}${s.transito&&s.type==='ras'?'<span class="badge b-transito">'+IMGIC('transito')+'Trânsito</span>':''}${swapped?`<span class="badge b-swap">${IC('swap')}${ceded?'Cedido':'Troca'}${s.swapWith?' · '+esc(s.swapWith):''}</span>`:''}<span class="badge ${statusCls}">${esc(s.status)}</span></div>
+    <div class="next-when">🕐 ${esc(cap(fmtDate(s.date,{weekday:'long',day:'2-digit',month:'long',year:'numeric'})))}</div>
+    <div class="next-when">${esc(s.start)} – ${esc(s.end)}${overnight?' do dia seguinte':''} (${fmtH(x.minutes)})</div>
+   </div>
+  </div>
+  ${count}
+  <div class="sv-rows">
+   ${row('Local',s.location?`${IMGIC('local')}<span class="loc">${esc(s.location)}</span>${copyBtn(s.location)}`:'<span class="muted">Local não informado</span>')}
+   ${isTreino(s)?row('Modalidade',esc(cleanModalidade(s.modalidade))):''}
+   ${isMedico(s)?row('Tipo',esc(MEDICO_KINDS[cleanMedKind(s.medKind)]))+row('Especialidade',esc(s.especialidade||''))+row('Lembrete',esc(remindLabel(s.remind))):''}
+   ${row('Situação',esc(s.status))}
+   ${value}${swap}
+  </div>
+  ${team.length?`<div class="sv-sec"><div class="sv-lbl">${IMGIC('equipe')}Guarnição</div>${gcmChips(s.team,s.owner)}</div>`:''}
+  <div class="sv-sec"><div class="sv-lbl">${IMGIC('anotar')}Anotações</div><div class="rt-view sv-notes">${notes||'<p class="muted">Nenhuma anotação neste registro.</p>'}</div></div>
+ </div>
+ <div class="form-actions sv-actions"><button class="btn" id="svCancel">Fechar</button><button class="btn primary" id="svEdit">${IMGIC('editar')}Editar</button></div>`);
+ $('svClose').onclick=close;$('svCancel').onclick=close;
+ $('svEdit').onclick=()=>{close();openShiftForm(id)};
+ $('svCancel').focus()}

@@ -637,3 +637,13 @@ Pablo (print 22:28): "O botão abrir abre o plantão no formato editar. Gostaria
 - XSS escapado (descrição/local/equipe/troca; anotações pelo `noteHtml` saneado de sempre).
 - Roteiro: rodapé 10.7 → Abrir no Próximo Plantão: leitura completa → Fechar/Esc/fora não altera → Editar abre a edição → RAS: valor some com olho fechado e sem a função → linha do RAS a Receber abre a mesma leitura.
 - Testes: check verde (?v=91 42×/42×, cache coerente, 188 ids), puros **143/143** (asserção v10.7 nova), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.
+
+## v10.8 — Banners dos temas com viatura (19/12/2026)
+
+Pablo: banners "um pouco sem graça"; gerou no ChatGPT 5 artes com silhueta de viatura por tema (Branco sedã branco, Azul sedã azul/dourado, PMU SUV grafite tipo Duster, Verde SUV verde tipo Nivus, ROMU SUV preta com raio azul) e pediu: "Só não deixa de escurecer o banner com o tom do tema, para o texto acima ficar legível." Versão **10.8**, `?v=92`, cache `plantoes-gcm-v92`. Backup/cálculos intocados.
+
+- Artes padronizadas p/ `img/temas/banner-{branco,azul,pmu,verde,romu}.webp` **1080×360 WebP q80** (21.984 / 25.150 / 24.646 / 24.646 / 25.036 bytes; ~122 KB total, antes ~76 KB), precache já existente conferido.
+- **Véu reforçado com o tom do tema** (cor do painel): 94% → 84% (42%) → 52% (68%) → 20% (direita), antes 90/68/28; `background-position` da arte à direita p/ viatura não ser cortada; sombra de texto na saudação (temas escuros). Branco segue claro com texto escuro.
+- Composição simulada (avatar+saudação+data sobre o véu, recorte mobile) conferida nos 5 temas: texto legível, viatura visível à direita.
+- Roteiro: rodapé 10.8 → trocar os 5 temas no Perfil: viatura à direita, saudação/data legíveis, avatar sem competir.
+- Testes: check verde (?v=92 42×/42×, cache coerente, 188 ids), puros **144/144** (asserção v10.8 nova; v10.1 atualizada p/ véu 94%), backup **84/84**, `node --check` em todos JS+sw+tools, servidor local 200. **Sem aparelho real** — Pablo valida no celular.

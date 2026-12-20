@@ -402,6 +402,9 @@ svg .vl{fill:var(--text);font-size:10px;font-weight:700}
 .gw-bar i{display:block;height:100%;border-radius:999px;background:var(--ras)}
 .gw-rest{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .gw-done{color:var(--ok);font-weight:700}
+/* v11.3: ganhos em R$ discretos na meta em horas (widget + card RAS a Receber) */
+.gw-money,.goal-money{color:var(--muted);font-size:12.5px;line-height:1.45;overflow-wrap:anywhere}
+.gw-money{margin-top:-6px}
 .gw-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .gw-chip{border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0;background:var(--panel2)}
 .gw-chip span{display:block;font-size:12px;font-weight:700;color:var(--muted)}

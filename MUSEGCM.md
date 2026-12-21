@@ -1250,3 +1250,13 @@ margem superior.
 Versão **15.4** (`?v=138`, cache `plantoes-gcm-v138`). Só CSS/versão;
 backup/cálculos/comportamento intocados. Testes: check verde, puros
 203/203, backup 95/95.
+
+## v15.5 — "+ Neste dia" sem sombra (2026-12-21)
+
+Pedido do Pablo antes do merge: remover a sombra do botão
+"+ Neste dia" no card Hoje, mantendo o azul de destaque para ele não
+ficar tão diferente dos demais botões. `#addOnDay` ganha
+`box-shadow:none` (vence o `.btn.primary` de `css/brand.css` pela
+especificidade do id); fundo/borda primários intactos.
+Versão **15.5** (`?v=139`, cache `plantoes-gcm-v139`). Só CSS/versão;
+backup/cálculos/comportamento intocados. Testes: check verde, puros 204/204, backup 95/95.

@@ -67,7 +67,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* botões */
 .btn{transition:transform .15s var(--ease),filter .15s,box-shadow .2s,border-color .2s}
 .btn:active:not(:disabled){transform:scale(.97)}
-.btn.primary{background:var(--grad-brand);border-color:transparent;box-shadow:0 8px 18px -8px color-mix(in srgb,var(--brand) 90%,transparent),inset 0 1px 0 #ffffff38}
+.btn.primary{background:var(--grad-brand);border-color:transparent;box-shadow:none}/* v15.6: primary sem sombra, destaque só pela cor (Pablo) */
 .btn.small .i{width:1.05em;height:1.05em}
 
 /* calendário */

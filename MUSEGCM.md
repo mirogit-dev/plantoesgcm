@@ -1232,3 +1232,21 @@ separar áreas com linha e tornar expansível como Próximo/Meta.
   evento único.
 Versão **15.3** (`?v=137`, cache `plantoes-gcm-v137`). Backup/cálculos
 intocados. Testes: check verde, puros 202/202, backup 95/95.
+
+## v15.4 — Altura única dos botões do card de evento (2026-12-21)
+
+Print do Pablo na v15.3: botões secundários (Realizado, Exportar .ics,
+Guarnição, Anotar ocorrência, Duplicar) mais finos que Abrir
+leitura/Editar, e última linha de botões colada na linha separadora do
+Excluir. Causa: só `.s-main-actions .btn` tinha `min-height:44px`;
+secundários ficavam na altura do conteúdo e `.s-danger` não tinha
+margem superior.
+- Todos os botões de ação do card (principais, secundários e Excluir)
+  com a mesma regra: `inline-flex` centrado, `min-height:44px`,
+  `padding:8px 10px`, `line-height:1.15`, sem quebrar palavra.
+- `.s-secondary` com `gap:8px` (igual às demais linhas) e `.s-danger`
+  com `margin-top:10px;padding-top:10px` — respiro dos dois lados da
+  linha tracejada.
+Versão **15.4** (`?v=138`, cache `plantoes-gcm-v138`). Só CSS/versão;
+backup/cálculos/comportamento intocados. Testes: check verde, puros
+203/203, backup 95/95.

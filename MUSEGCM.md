@@ -1260,3 +1260,16 @@ ficar tão diferente dos demais botões. `#addOnDay` ganha
 especificidade do id); fundo/borda primários intactos.
 Versão **15.5** (`?v=139`, cache `plantoes-gcm-v139`). Só CSS/versão;
 backup/cálculos/comportamento intocados. Testes: check verde, puros 204/204, backup 95/95.
+
+## v15.6 — Todos os botões primary sem sombra (2026-12-21)
+
+Pedido do Pablo após aprovar a v15.5: remover também a sombra dos
+outros botões com a mesma sombra do "+ Neste dia", antes do merge.
+`.btn.primary` em `css/brand.css` passa a `box-shadow:none` (sai a
+sombra projetada e o brilho interno); o destaque continua pelo fundo
+gradiente da marca. A regra redundante `#addOnDay{box-shadow:none}`
+foi retirada (a global cobre). Sombras de cards, FAB/menu, calendário
+e demais elementos não mudam.
+Versão **15.6** (`?v=140`, cache `plantoes-gcm-v140`). Só CSS/versão;
+backup/cálculos/comportamento intocados.
+Testes: check verde, puros 205/205, backup 95/95.

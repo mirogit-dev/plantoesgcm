@@ -2,7 +2,7 @@
 /* ---------- formulário Novo/Editar evento (v13.3: página própria) ----------
    Pablo: a tela Novo evento abria em popup; virou página como Perfil/
    Configurações, com Voltar p/ a tela anterior e campos em cards por
-   seção. Todas as entradas (+ Neste dia, Novo plantão, Editar, Duplicar,
+   seção. Todas as entradas (+ Neste dia, Novo evento, Editar, Duplicar,
    leitura, conflitos) chamam openShiftForm e caem aqui. Comportamento,
    validações e conflitos são os mesmos do popup. */
 let noteEd=null;

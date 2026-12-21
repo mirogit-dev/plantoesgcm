@@ -12,7 +12,7 @@ function swapStats(){
  return{month:cnt(month),week:cnt(week),open,next:pend[0]||null}}
 let swapOnly=false;
 const swapPending=s=>isSwapShift(s)&&!s.swapReturned&&(s.status==='Previsto'||s.status==='Realizado');
-function showSwapsPending(){swapOnly=true;['listSearch','listType','listStatus','listPeriod','listFrom','listTo'].forEach(i=>{$(i).value=''});$('listPeriodDates').classList.add('hidden');navigate('register')}
+function showSwapsPending(){swapOnly=true;listPage=1;['listSearch','listType','listStatus','listPeriod','listFrom','listTo'].forEach(i=>{$(i).value=''});$('listPeriodDates').classList.add('hidden');navigate('register')}
 function swapCard(){
  const st=swapStats();if(!st.month.n&&!st.week.n)return '';
  const sub=c=>c.n?`${c.asm?`${c.asm} assumida${c.asm>1?'s':''}`:''}${c.asm&&c.ced?' · ':''}${c.ced?`${c.ced} cedida${c.ced>1?'s':''}`:''}`:'nenhuma';

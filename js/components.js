@@ -71,11 +71,14 @@ function shiftCard(s,showDate,opts){
   moduleOn('tro')&&!isAvulso(s)&&!ceded?`<button class="btn small" data-act="tro" data-id="${esc(s.id)}">${IMGIC('anotar')}Anotar ocorrência</button>`:'',
   `<button class="btn small" data-act="dup" data-id="${esc(s.id)}">${IMGIC('duplicar')}Duplicar</button>`].filter(Boolean).join('');
  const open=shiftOpenPref(s.id,opts&&opts.open);
+ /* v15.8 (Pablo): icone do tipo na lista de Agendamentos p/ identificar
+    de olho (treino/medico/RAS/...); compulsorio ganha a estrela ao lado. */
+ const typeIco=opts&&opts.icon?`<span class="s-type-ico" title="${esc(TYPES[t].label)}${isCompulsorio(s)?' compulsório':''}">${IMGIC(t)}${isCompulsorio(s)?IMGIC('compulsorio','s-comp-ico'):''}</span>`:'';
  const detId='sdet-'+String(s.id).replace(/[^a-zA-Z0-9_-]/g,'_');
  const mini=`${showDate?fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit'})+' · ':''}${esc(s.start)}–${esc(s.end)} · ${fmtH(x.minutes)}${s.location?' · '+esc(s.location):''}`;
  return `<div class="shift t-${t}${dim}${swapped?' swap-shift':''}${ceded?' swap-ceded':''} ${open?'is-open':'is-closed'}" data-shift-card="${esc(s.id)}">
   <div class="s-summary" data-shift-summary>
-   <div class="s-head"><div class="s-title">${esc(s.description||TYPES[t].label)}</div><div class="next-badges">${badges}</div></div>
+   <div class="s-head"><div class="s-title">${typeIco}<span>${esc(s.description||TYPES[t].label)}</span></div><div class="next-badges">${badges}</div></div>
    <div class="s-mini">${mini}</div>
    <button type="button" class="next-toggle s-toggle" data-act="shifttoggle" data-shift-toggle aria-expanded="${open}" aria-controls="${detId}" aria-label="${open?'Recolher':'Expandir'} evento: ${esc(s.description||TYPES[t].label)}" title="${open?'Recolher':'Expandir'}"><span class="next-chev" aria-hidden="true">›</span></button>
   </div>

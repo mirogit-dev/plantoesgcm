@@ -1069,3 +1069,148 @@ TEST são homologação manual, não defeitos.
 - Roteiro: rodapé 14.2 → importar backup antigo (importa igual) →
   Possível RAS/Marcação normais → plantão 18h–06h (cruza meia-noite) →
   Vencimentos/Livro/Pré TRO abrindo normal.
+
+## v14.3 — Galeria de avatares estilo fórum com abas (2026-12-20)
+
+Pedido do Pablo: sair o sticker transparente, entrar avatar estilo fórum
+(quadrado com fundo próprio colorido por grupamento, cartoon atual) e
+separar as categorias para a seleção não virar página gigante. Versão
+**14.3** (`?v=127`, cache `plantoes-gcm-v127`).
+
+- **33 avatares** 384×384 WebP em `img/avatares/`, gerados pelo Pablo no
+  ChatGPT em 5 folhas e padronizados pela Lume: Grupamentos 16
+  (Trânsito, Ronda Escolar, Proteção Social, Maria da Penha, Meio
+  Ambiente, Comunicações, ROMU, ROMU K9 — homem e mulher), Base
+  Operacional 4 (Guarda/Policial Municipal) e Temáticos 13 (caveiras,
+  pistolas, taser, tonfa, spray, apito, sirene, roda, celular, bola,
+  peteca). Seção Institucionais acabou.
+- **Abas de categoria** no Perfil (Grupamentos 16 · Base 4 · Temáticos
+  13): só a ativa aparece, abre na categoria do avatar atual, ponto
+  dourado marca a aba do escolhido. Grade de 4 colunas, anel + ✓ no
+  escolhido, prévia com nome curto + categoria e botão "Padrão do tema".
+- **Rótulo curto** (decisão do Pablo): sem "homem/mulher" no texto
+  visível, par lado a lado com o mesmo nome; distinção só no aria-label.
+- **Compatibilidade**: códigos antigos com equivalente mapeiam para o
+  novo (`canil`→`romu-k9-homem`, `gcm-*`→`guarda-municipal-*`,
+  `protecao-ambiental`→`meio-ambiente-mulher` etc.); aposentados sem
+  equivalente (`posto-fixo`, `centro-seguro`) e desconhecidos caem no
+  padrão do tema. Backup formato/schema/checksum intocados.
+- Precache com os 33 WebP novos; artes antigas fora da lista.
+- Testes: check verde, puros 201/201, backup 95/95.
+- Roteiro: rodapé 14.3 → Perfil → abas Grupamentos/Base/Temáticos →
+  escolher avatar de cada aba (banner muda na hora) → Padrão do tema →
+  importar backup antigo (avatar antigo equivalente entra, aposentado
+  cai no padrão).
+
+## v14.4 — Correção de layout da galeria (2026-12-20)
+
+Print do Pablo no celular: abas gigantes em duas linhas e tiles em
+retrato cortando os Temáticos. Causa: `aspect-ratio:1` inválido (o certo
+é `1/1`), a imagem voltava ao tamanho natural. Versão **14.4**
+(`?v=128`, cache `plantoes-gcm-v128`).
+
+- Tiles quadrados de verdade (`aspect-ratio:1/1`), Temáticos inteiros.
+- Abas compactas numa linha só (fonte menor, sem quebra).
+- Celular e Peteca recortados em quadrado central da folha original,
+  sem esticar fundo nas laterais.
+- Testes: check verde, puros 201/201, backup 95/95.
+- Roteiro: rodapé 14.4 → Perfil → abas numa linha, tiles quadrados,
+  Temáticos sem corte nas laterais.
+
+## v14.5 — Recortes novos 300×300 e grade de 3 colunas (2026-12-20)
+
+Pablo não aprovou os recortes da v14.3/14.4 e mandou o pack refeito pelo
+Gemini: 33 PNG 300×300 zipados, busto preenchendo o quadro e objetos
+inteiros com respiro. Versão **14.5** (`?v=129`, cache
+`plantoes-gcm-v129`).
+
+- Os 33 WebP substituídos pelos recortes novos (mesmos códigos/nomes,
+  qualidade 85); backup e mapeamento de códigos antigos intocados.
+- Grade da galeria de 4 para **3 colunas** (decisão do Pablo, para ficar
+  certinho sem distorcer), rótulo um pouco maior.
+- Testes: check verde, puros 201/201, backup 95/95.
+- Roteiro: rodapé 14.5 → Perfil → 3 colunas, avatares maiores, objetos
+  dos Temáticos inteiros.
+
+## v14.6 — Temáticos refeitos pelo Gemini (2026-12-20)
+
+Nos Temáticos da v14.5 o Gemini tinha misturado fundo degradê e cor
+sólida no mesmo avatar; Pablo pediu de novo e ele refez os 13 do zero
+(300×300, fundo uniforme, objeto maior). Versão **14.6** (`?v=130`,
+cache `plantoes-gcm-v130`). Só os 13 WebP dos Temáticos trocam; códigos,
+grade de 3 colunas e backup intocados. Testes: check verde, puros
+201/201, backup 95/95. Roteiro: rodapé 14.6 → Perfil → Temáticos com
+fundo uniforme.
+
+## v14.7 — Pack 2 na Base Operacional (2026-12-20)
+
+Pack novo gerado pelo ChatGPT a partir do prompt da Lume e recortado
+pelo Gemini em 12 PNG 300×300: Administrativo (prancheta), Reserva
+(grisalho), Guarita (lanterna), Supervisão (headset+HT), Banda
+(trompete) e Comando (quepe de gala), homem e mulher. Entram na aba
+**Base Operacional**, que vai de 4 para 16; galeria total 45 avatares.
+Versão **14.7** (`?v=131`, cache `plantoes-gcm-v131`). Códigos novos
+`administrativo-*`, `reserva-*`, `guarita-*`, `supervisao-*`, `banda-*`,
+`comando-*`; backup intocado (código novo entra, antigo importa igual).
+Testes: check verde, puros 201/201, backup 95/95. Roteiro: rodapé 14.7
+→ Perfil → aba Base 16 com os 12 novos no fim.
+
+## v14.8 — Avatar padrão da galeria (2026-12-20)
+
+Pedido do Pablo: quem nunca escolheu avatar (novo ou antigo) usa um da
+galeria como padrão, escolha da Lume: **Guarda Municipal homem**
+(`AVATAR_DEFAULT` em `js/profile.js`, o mais neutro, sem amarrar a
+grupamento). `avatarEffective()` devolve o escolhido ou o padrão;
+banner, prévia, resumo, anel de selecionado e aba inicial usam o
+efetivo. Quem já escolheu não muda; botão vira "Avatar padrão" e volta
+para ele (grava vazio, como antes). Backup intocado: sem escolha salva
+o padrão aparece, backup antigo importa igual. Versão **14.8**
+(`?v=132`, cache `plantoes-gcm-v132`). Testes: check verde, puros
+201/201, backup 95/95. Roteiro: rodapé 14.8 → sem avatar escolhido o
+banner mostra o Guarda Municipal → escolher outro troca → Avatar
+padrão volta.
+
+## v14.9 — Reflexo do avatar branco e sutil (2026-12-20)
+
+Pedido do Pablo: o shine que varre o avatar do banner era dourado;
+agora é branco bem sutil (gradiente só de branco translúcido, opacidade
+.4). Versão **14.9** (`?v=133`, cache `plantoes-gcm-v133`). Testes:
+check verde, puros 201/201, backup 95/95. Roteiro: rodapé 14.9 → tela
+inicial, reflexo branco passando no avatar a cada ~5,5s.
+
+## v15 — Sem piscar Azul Marinho ao atualizar (2026-12-20)
+
+Bug relatado pelo Pablo: ao atualizar a página, ela nascia Azul
+Marinho por instantes e voltava ao tema escolhido. Causa: `:root` do
+CSS trazia as variáveis do azul e o tema salvo só era aplicado depois
+da carga assíncrona (IndexedDB). Correção: `:root` agora é o Branco
+(padrão de quem nunca escolheu) e a escolha ganha espelho rápido em
+`localStorage` (`gcm_theme_v1`, gravado em `applyTheme`), lido por
+script inline no `<head>` antes da primeira pintura. Backup intocado
+(espelho é só visual; a fonte continua settings.theme/themeUser).
+Versão **15** (`?v=134`, cache `plantoes-gcm-v134`). Testes: check
+verde, puros 201/201, backup 95/95. Roteiro: rodapé 15 → escolher um
+tema → atualizar a página algumas vezes: nasce direto no tema, sem
+piscar azul. (Primeira abertura pós-update ainda pode piscar uma vez,
+até o espelho ser gravado.)
+
+## v15.1 — Reflexo branco também no banner (2026-12-20)
+
+Pedido do Pablo: o mesmo shine branco sutil do avatar varrendo o
+banner inteiro, sincronizado (mesma animação de 5,5s). Faixa mais
+larga e um pouco mais fraca que a do avatar. Versão **15.1**
+(`?v=135`, cache `plantoes-gcm-v135`). Testes: check verde, puros
+201/201, backup 95/95. Roteiro: rodapé 15.1 → tela inicial, luz branca
+passando pelo banner e avatar juntos.
+
+## v15.2 — Corrige fontes/espaçamento da v15 (2026-12-20)
+
+Print do Pablo: layout quebrado (fonte serifada, espaçamentos e cantos
+errados). Causa minha na v15: ao tirar o `:root` do bloco Azul, as
+variáveis compartilhadas que só existiam ali (`--font-display`,
+`--font-body`, `--r`, `--card-title`, `--home-gap`) sumiram nos outros
+temas. Correção: bloco `:root` próprio com as compartilhadas, temas só
+com cores. Versão **15.2** (`?v=136`, cache `plantoes-gcm-v136`).
+Testes: check verde, puros 201/201, backup 95/95. Roteiro: rodapé 15.2
+→ fontes Barlow, avatar com cantos arredondados, espaçamento normal
+nos 5 temas.

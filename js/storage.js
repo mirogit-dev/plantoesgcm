@@ -141,7 +141,7 @@ async function storageInfo(){
  return r}
 async function askPersist(){try{if(navigator.storage&&navigator.storage.persist)return await navigator.storage.persist()}catch(e){}return false}
 
-function applyTheme(){const t=themeInfo(currentTheme());state.settings.theme=t.id;document.documentElement.dataset.theme=t.id;try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bar}catch(e){}paintEmblem(t.id);if(typeof paintProfileAvatar==='function')paintProfileAvatar()}
+function applyTheme(){const t=themeInfo(currentTheme());state.settings.theme=t.id;document.documentElement.dataset.theme=t.id;try{localStorage.setItem('gcm_theme_v1',t.id)}catch(e){}try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bar}catch(e){}paintEmblem(t.id);if(typeof paintProfileAvatar==='function')paintProfileAvatar()}
 /* emblema do tema no splash (v7.1; logo do topo removido na v10.2 p/ não competir com o avatar); tema sem art (branco) volta ao SVG original, sem tentar baixar imagem inexistente.
    Se a imagem falhar, o onerror esconde o <img> e o SVG reaparece. */
 function paintEmblem(id){document.querySelectorAll('.sp-mark').forEach(el=>{const svg=el.querySelector('svg');let img=el.querySelector('img.emblem-img');

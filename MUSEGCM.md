@@ -1202,3 +1202,15 @@ larga e um pouco mais fraca que a do avatar. Versão **15.1**
 (`?v=135`, cache `plantoes-gcm-v135`). Testes: check verde, puros
 201/201, backup 95/95. Roteiro: rodapé 15.1 → tela inicial, luz branca
 passando pelo banner e avatar juntos.
+
+## v15.2 — Corrige fontes/espaçamento da v15 (2026-12-20)
+
+Print do Pablo: layout quebrado (fonte serifada, espaçamentos e cantos
+errados). Causa minha na v15: ao tirar o `:root` do bloco Azul, as
+variáveis compartilhadas que só existiam ali (`--font-display`,
+`--font-body`, `--r`, `--card-title`, `--home-gap`) sumiram nos outros
+temas. Correção: bloco `:root` próprio com as compartilhadas, temas só
+com cores. Versão **15.2** (`?v=136`, cache `plantoes-gcm-v136`).
+Testes: check verde, puros 201/201, backup 95/95. Roteiro: rodapé 15.2
+→ fontes Barlow, avatar com cantos arredondados, espaçamento normal
+nos 5 temas.

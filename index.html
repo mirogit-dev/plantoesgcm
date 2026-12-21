@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=142">
-<link rel="stylesheet" href="css/pay.css?v=142">
-<link rel="stylesheet" href="css/book.css?v=142">
-<link rel="stylesheet" href="css/brand.css?v=142">
+<link rel="stylesheet" href="css/app.css?v=143">
+<link rel="stylesheet" href="css/pay.css?v=143">
+<link rel="stylesheet" href="css/book.css?v=143">
+<link rel="stylesheet" href="css/brand.css?v=143">
 <script>try{var gt=localStorage.getItem("gcm_theme_v1");if(["branco","azul","pmu","verde","romu"].includes(gt))document.documentElement.dataset.theme=gt}catch(e){}</script>
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
@@ -75,10 +75,11 @@
 </section>
 
 <section id="page-register" class="page">
-  <div class="section-head"><div><h2>Meus plantões</h2><div class="muted">Cadastre, confirme e gerencie seus serviços.</div></div><div class="s-actions"><button class="btn" id="icsAll"><img class="img-ico" src="img/icones/exportar.webp" alt="" aria-hidden="true">Exportar .ics</button><button class="btn primary" id="newShiftBtn"><svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo plantão</button></div></div>
+  <div class="section-head"><div><h2>Agendamentos</h2><div class="muted">Plantões, RAS, curso, treino, médico e outros compromissos da sua agenda.</div></div><div class="s-actions"><button class="btn" id="icsAll"><img class="img-ico" src="img/icones/exportar.webp" alt="" aria-hidden="true">Exportar .ics</button><button class="btn primary" id="newShiftBtn"><svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo evento</button></div></div>
   <div class="card">
-    <div class="filters"><input id="listSearch" type="text" placeholder="Buscar local, descrição…" aria-label="Buscar"><select id="listType" aria-label="Tipo"><option value="">Todos os tipos</option><option value="normal">Plantão Normal</option><option value="ras">RAS</option><option value="curso">Curso</option><option value="treino">Treino</option><option value="medico">Médico</option><option value="outros">Outros</option></select><select id="listStatus" aria-label="Situação"><option value="">Todas as situações</option><option>Previsto</option><option>Realizado</option><option>Cancelado</option><option>Não realizado</option></select><select id="listPeriod" aria-label="Período"><option value="">Período: todos</option><option value="mes">Este mês</option><option value="mes-passado">Mês passado</option><option value="custom">Personalizado (De/Até)…</option></select></div>
-    <div class="period-dates hidden" id="listPeriodDates"><label>De <input id="listFrom" type="date" aria-label="Período de"></label><label>Até <input id="listTo" type="date" aria-label="Período até"></label><span class="muted">pela data de início do plantão</span></div>
+    <div class="seg list-scope" id="listScope" role="radiogroup" aria-label="Listar por"><button type="button" class="seg-btn" data-scope="dia" role="radio" aria-checked="false">Dia</button><button type="button" class="seg-btn on" data-scope="semana" role="radio" aria-checked="true">Semana</button><button type="button" class="seg-btn" data-scope="mes" role="radio" aria-checked="false">Mês</button></div>
+    <div class="filters"><input id="listSearch" type="text" placeholder="Buscar local, descrição…" aria-label="Buscar"><select id="listType" aria-label="Tipo"><option value="">Todos os tipos</option><option value="normal">Plantão Normal</option><option value="ras">RAS</option><option value="curso">Curso</option><option value="treino">Treino</option><option value="medico">Médico</option><option value="outros">Outros</option></select><select id="listStatus" aria-label="Situação"><option value="">Todas as situações</option><option>Previsto</option><option>Realizado</option><option>Cancelado</option><option>Não realizado</option></select><select id="listPeriod" aria-label="Outros períodos"><option value="">Outros períodos…</option><option value="todos">Todos os eventos</option><option value="mes-passado">Mês passado</option><option value="custom">Personalizado (De/Até)…</option></select></div>
+    <div class="period-dates hidden" id="listPeriodDates"><label>De <input id="listFrom" type="date" aria-label="Período de"></label><label>Até <input id="listTo" type="date" aria-label="Período até"></label><span class="muted">pela data de início do evento</span></div>
     <div id="listChips"></div><div id="listSummary"></div>
     <div id="swapBalance"></div><div id="allShifts"></div>
   </div>
@@ -89,11 +90,11 @@
 </section>
 
 <section id="page-pay" class="page">
-  <div class="section-head"><div><h2>Vencimentos</h2><div class="muted">Estimativa do seu contracheque, calculada com os plantões da agenda.</div></div><div class="s-actions"><button class="btn primary" id="payConfig"><img class="img-ico" src="img/icones/meus-valores.webp?v=142" alt="" aria-hidden="true" draggable="false">Meus valores</button></div></div>
+  <div class="section-head"><div><h2>Vencimentos</h2><div class="muted">Estimativa do seu contracheque, calculada com os plantões da agenda.</div></div><div class="s-actions"><button class="btn primary" id="payConfig"><img class="img-ico" src="img/icones/meus-valores.webp?v=143" alt="" aria-hidden="true" draggable="false">Meus valores</button></div></div>
   <div class="card nav-card"><div class="nav-mini"><button class="icon-btn" id="payPrev" aria-label="Mês anterior">‹</button><button class="month-label" id="payLabel" title="Voltar ao mês atual"></button><button class="icon-btn" id="payNext" aria-label="Próximo mês">›</button></div></div>
-  <section class="card pay-base" id="payBase" aria-label="Base de cálculo"><button type="button" class="pay-base-head" id="payBaseHead" aria-expanded="false" aria-controls="payBaseBody"><span class="set-t"><b><img class="img-ico" src="img/icones/base.webp?v=142" alt="" aria-hidden="true" draggable="false">Base de cálculo</b><small id="sumPayBase">Configurações de Vencimentos</small></span><span class="badge pb-chip" id="payBaseChip"></span><span class="pb-chev" aria-hidden="true">›</span></button><div class="set-body pay-base-body" id="payBaseBody" hidden></div></section>
+  <section class="card pay-base" id="payBase" aria-label="Base de cálculo"><button type="button" class="pay-base-head" id="payBaseHead" aria-expanded="false" aria-controls="payBaseBody"><span class="set-t"><b><img class="img-ico" src="img/icones/base.webp?v=143" alt="" aria-hidden="true" draggable="false">Base de cálculo</b><small id="sumPayBase">Configurações de Vencimentos</small></span><span class="badge pb-chip" id="payBaseChip"></span><span class="pb-chev" aria-hidden="true">›</span></button><div class="set-body pay-base-body" id="payBaseBody" hidden></div></section>
   <div class="card pay-hero" id="payHero" aria-live="polite"></div>
-  <div class="card"><div class="card-head"><h3><img class="img-ico" src="img/icones/vencimentos.webp?v=142" alt="" aria-hidden="true" draggable="false">Composição</h3></div><div id="payBreak"></div></div>
+  <div class="card"><div class="card-head"><h3><img class="img-ico" src="img/icones/vencimentos.webp?v=143" alt="" aria-hidden="true" draggable="false">Composição</h3></div><div id="payBreak"></div></div>
   <div class="card" id="payRas"></div>
   <div class="notice">Estimativa aproximada, que não substitui o contracheque oficial. Considera a carga horária semanal configurada em “Meus valores”: plantões normais “Não realizados” descontam do vencimento base na proporção das horas. Plantões normais de 24h “Realizados” recebem adicional noturno sobre as horas da janela noturna configurada (padrão: das 22h às 5h). Não considera imposto de renda, férias, 13º nem outras rubricas. O RAS é pago no mês seguinte ao que foi realizado. Os valores ficam só neste aparelho.</div>
 </section>
@@ -139,7 +140,7 @@
   <details class="card set-card" id="cardHolidays"><summary><span class="set-t"><b>🎉 Feriados na agenda</b><small id="sumHolidays"></small></span></summary>
    <div class="set-body"><label class="set-check"><input id="setHol" type="checkbox"> Mostrar feriados no calendário</label><div class="form-group"><label for="setHolX">Meus feriados (opcional)</label><textarea id="setHolX" rows="4" placeholder="28/03 Aniversário de Campos&#10;10/05/2027 Folga especial" spellcheck="false"></textarea><span class="hint">Um por linha: dia/mês e nome. Com o ano, vale só naquele ano. Nacionais, do RJ, de Campos e pontos facultativos já estão incluídos; confira as datas municipais no decreto.</span></div><div class="form-actions"><button class="btn primary" type="button" id="saveHolidays">Salvar</button></div></div></details>
   <details class="card set-card" id="cardModules"><summary><span class="set-t"><b>🧩 Funções do aplicativo</b><small id="sumModules"></small></span></summary>
-   <div class="set-body"><span class="hint">Escolha o que aparece no menu. Agenda, Plantões, Backup e Configurações ficam sempre. Desmarcar só esconde a função: <b>não apaga nenhum dado</b> — ao remarcar, tudo volta como estava. A mudança vale na hora.</span>
+   <div class="set-body"><span class="hint">Escolha o que aparece no menu. Início, Agendamentos, Backup e Configurações ficam sempre. Desmarcar só esconde a função: <b>não apaga nenhum dado</b> — ao remarcar, tudo volta como estava. A mudança vale na hora.</span>
    <label class="set-check"><input id="setMod_pay" type="checkbox"><span><b>Vencimentos</b><br><small class="mod-desc">Estimativa do contracheque, RAS e adicional noturno.</small></span></label>
    <label class="set-check"><input id="setMod_rasr" type="checkbox"><span><b>RAS a Receber</b><br><small class="mod-desc">Quanto de RAS você fez no mês e a meta de RAS. Lançar plantão do tipo RAS na agenda continua funcionando mesmo com esta função oculta.</small></span></label>
    <label class="set-check"><input id="setMod_book" type="checkbox"><span><b>Livro</b><br><small class="mod-desc">Parte diária do posto para passar a limpo.</small></span></label>
@@ -161,7 +162,7 @@
    <div class="hint" style="margin-top:8px">Para importar do <b>Google Drive</b>, toque em Importar backup e, no seletor de arquivos do celular, escolha <b>Drive</b> no menu lateral. O backup pode ser .json ou .txt. Ao importar, você escolhe entre <b>mesclar</b> (mantém o que existe e adiciona o novo) ou <b>substituir</b>. “Validar” confere um arquivo sem alterar nada. “Desfazer” volta à versão anterior à última alteração.</div></div>
   <div class="card"><div class="card-head"><h3>Planilhas (Excel / Google Planilhas)</h3></div>
    <div class="form-group"><label for="bkPeriod">Período</label><select id="bkPeriod"><option value="month">Este mês</option><option value="prev">Mês anterior</option><option value="year">Este ano</option><option value="all">Todo o período</option></select></div>
-   <div class="bk-actions" style="margin-top:10px"><button class="btn" type="button" data-bk="csvShift">📄 Plantões (CSV)</button><button class="btn" type="button" data-bk="csvFine">📄 Pré Autuações (CSV)</button></div>
+   <div class="bk-actions" style="margin-top:10px"><button class="btn" type="button" data-bk="csvShift">📄 Agendamentos (CSV)</button><button class="btn" type="button" data-bk="csvFine">📄 Pré Autuações (CSV)</button></div>
    <div class="hint" style="margin-top:8px">Para consultar ou imprimir fora do app. Planilha não é backup: ela não serve para restaurar os dados.</div></div>
   <div class="card"><div class="card-head"><h3>Lembrete de backup</h3></div>
    <div class="form-group"><label for="bkEvery">Avisar na tela inicial quando houver alterações sem backup há</label><select id="bkEvery"><option value="7">7 dias</option><option value="14">14 dias</option><option value="30">30 dias</option><option value="0">Nunca (desligado)</option></select><span class="hint">O aviso só aparece se algo mudou desde o último backup.</span></div></div>
@@ -234,7 +235,7 @@
   <li><button type="button" class="bubble" data-page="book" style="--i:4;--out:4"><span class="ico"><img class="img-ico" src="img/icones/livro.webp" alt="" aria-hidden="true" draggable="false"></span><span>Livro</span></button></li>
     <li><button type="button" class="bubble" data-page="pay" style="--i:3;--out:5"><span class="ico"><img class="img-ico" src="img/icones/vencimentos.webp" alt="" aria-hidden="true" draggable="false"></span><span>Vencimentos</span></button></li>
   <li><button type="button" class="bubble" data-page="rasr" style="--i:2;--out:6"><span class="ico"><img class="img-ico" src="img/icones/total.webp" alt="" aria-hidden="true" draggable="false"></span><span>RAS a Receber</span></button></li>
-  <li><button type="button" class="bubble" data-page="register" style="--i:1;--out:7"><span class="ico"><img class="img-ico" src="img/icones/plantoes.webp" alt="" aria-hidden="true" draggable="false"></span><span>Plantões</span></button></li>
+  <li><button type="button" class="bubble" data-page="register" style="--i:1;--out:7"><span class="ico"><img class="img-ico" src="img/icones/plantoes.webp" alt="" aria-hidden="true" draggable="false"></span><span>Agendamentos</span></button></li>
   <li><button type="button" class="bubble" data-page="home" aria-current="page" style="--i:0;--out:8"><span class="ico"><img class="img-ico" src="img/icones/inicio.webp" alt="" aria-hidden="true" draggable="false"></span><span>Início</span></button></li>
 </ul>
 <div class="fab-wrap" id="fabWrap">
@@ -247,44 +248,44 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=142"></script>
-<script src="js/icons.js?v=142"></script>
-<script src="js/copy.js?v=142"></script>
-<script src="js/pay.js?v=142"></script>
-<script src="js/storage.js?v=142"></script>
-<script src="js/theme.js?v=142"></script>
-<script src="js/rich.js?v=142"></script>
-<script src="js/components.js?v=142"></script>
-<script src="js/feriados.js?v=142"></script>
-<script src="js/meta.js?v=142"></script>
-<script src="js/home.js?v=142"></script>
-<script src="js/marks.js?v=142"></script>
-<script src="js/rasag.js?v=142"></script>
-<script src="js/crew.js?v=142"></script>
-<script src="js/swapcard.js?v=142"></script>
-<script src="js/cursostats.js?v=142"></script>
-<script src="js/book.js?v=142"></script>
-<script src="js/share.js?v=142"></script>
-<script src="js/list-stats.js?v=142"></script>
-<script src="js/vencimentos.js?v=142"></script>
-<script src="js/rasr.js?v=142"></script>
-<script src="js/render.js?v=142"></script>
-<script src="js/forms.js?v=142"></script>
-<script src="js/profile.js?v=142"></script>
-<script src="js/settings.js?v=142"></script>
-<script src="js/backup.js?v=142"></script>
-<script src="js/backuppage.js?v=142"></script>
-<script src="js/native.js?v=142"></script>
-<script src="js/ics.js?v=142"></script>
-<script src="js/ctb.js?v=142"></script>
-<script src="js/pdf.js?v=142"></script>
-<script src="js/finepdf.js?v=142"></script>
-<script src="js/fines.js?v=142"></script>
-<script src="js/tro.js?v=142"></script>
-<script src="js/push.js?v=142"></script>
-<script src="js/events.js?v=142"></script>
-<script src="js/menu.js?v=142"></script>
-<script src="js/fx.js?v=142"></script>
+<script src="js/core.js?v=143"></script>
+<script src="js/icons.js?v=143"></script>
+<script src="js/copy.js?v=143"></script>
+<script src="js/pay.js?v=143"></script>
+<script src="js/storage.js?v=143"></script>
+<script src="js/theme.js?v=143"></script>
+<script src="js/rich.js?v=143"></script>
+<script src="js/components.js?v=143"></script>
+<script src="js/feriados.js?v=143"></script>
+<script src="js/meta.js?v=143"></script>
+<script src="js/home.js?v=143"></script>
+<script src="js/marks.js?v=143"></script>
+<script src="js/rasag.js?v=143"></script>
+<script src="js/crew.js?v=143"></script>
+<script src="js/swapcard.js?v=143"></script>
+<script src="js/cursostats.js?v=143"></script>
+<script src="js/book.js?v=143"></script>
+<script src="js/share.js?v=143"></script>
+<script src="js/list-stats.js?v=143"></script>
+<script src="js/vencimentos.js?v=143"></script>
+<script src="js/rasr.js?v=143"></script>
+<script src="js/render.js?v=143"></script>
+<script src="js/forms.js?v=143"></script>
+<script src="js/profile.js?v=143"></script>
+<script src="js/settings.js?v=143"></script>
+<script src="js/backup.js?v=143"></script>
+<script src="js/backuppage.js?v=143"></script>
+<script src="js/native.js?v=143"></script>
+<script src="js/ics.js?v=143"></script>
+<script src="js/ctb.js?v=143"></script>
+<script src="js/pdf.js?v=143"></script>
+<script src="js/finepdf.js?v=143"></script>
+<script src="js/fines.js?v=143"></script>
+<script src="js/tro.js?v=143"></script>
+<script src="js/push.js?v=143"></script>
+<script src="js/events.js?v=143"></script>
+<script src="js/menu.js?v=143"></script>
+<script src="js/fx.js?v=143"></script>
 <script>
 /* Atualização do PWA (v11): checagem ativa na abertura e ao voltar p/ o app
    (throttle de 5 min) + recarregar UMA vez quando o SW novo assume.

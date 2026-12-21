@@ -626,7 +626,7 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .today-sub{margin:-4px 0 10px;color:var(--muted);font-size:13.5px;font-weight:650;overflow-wrap:anywhere}
 .today-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
 .today-actions .btn{justify-content:center;min-height:42px}
-#addOnDay{font-weight:700}#addOnDay .i{width:1.3em;height:1.3em;stroke-width:2.6}
+#addOnDay{font-weight:700}/* v15.5/v15.6: destaque azul sem sombra (Pablo) */#addOnDay .i{width:1.3em;height:1.3em;stroke-width:2.6}
 .today-card .hol-chip{margin-bottom:10px}
 .s-head{display:grid;gap:5px;justify-items:start}
 .s-main-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -670,3 +670,31 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .ras-value{display:flex;gap:10px;align-items:center;border:1px dashed var(--accent);border-radius:12px;padding:10px 12px;font-size:13.5px}
 .ras-value .img-ico{width:28px;height:28px;margin:0}
 .badge .img-ico{width:14px;height:14px;margin-right:.3em;vertical-align:-.25em}
+
+/* v15.3: card de evento expansivel organizado (Pablo) */
+.shift{gap:0}
+.s-summary{position:relative;display:grid;gap:4px;padding-right:46px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.s-toggle{position:absolute;top:0;right:0}
+.shift.is-open .s-toggle .next-chev{transform:rotate(90deg)}
+.s-mini{color:var(--muted);font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shift.is-closed{padding:10px 12px}
+.s-details{display:grid;gap:0}
+.s-details[hidden]{display:none}
+.s-boxes{grid-template-columns:1fr 1fr;margin-top:10px}
+.s-boxes .next-box-loc{grid-column:1/-1}
+.s-boxes .next-box b{overflow-wrap:normal;word-break:normal}
+.s-boxes .loc{overflow-wrap:normal;word-break:normal}
+.s-sec{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.s-sec .next-team{margin-top:0}
+.s-actions-sec{display:grid;gap:8px}
+.s-main-actions .btn{box-shadow:none}
+/* v15.4 (Pablo): altura unica dos botoes de acao do card de evento.
+  Antes so Abrir leitura/Editar tinham min-height:44px e os secundarios
+  (Realizado/Exportar/Guarnição/Anotar/Duplicar) ficavam mais finos.
+  Todos (incl. Excluir) com a mesma altura/padding/alinhamento; texto
+  numa linha sem quebrar palavra, icone centrado. Linha do Excluir com
+  respiro (margin-top) p/ nao colar na ultima linha de botoes. */
+.shift .s-actions-sec .btn,.shift .s-danger .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;line-height:1.15;text-align:center;overflow-wrap:normal;word-break:normal}
+.shift .s-actions-sec .btn .img-ico,.shift .s-danger .btn .img-ico{flex:none}
+.s-secondary{gap:8px}
+.s-danger{margin-top:10px;padding-top:10px}

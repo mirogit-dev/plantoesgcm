@@ -1214,3 +1214,62 @@ com cores. Versão **15.2** (`?v=136`, cache `plantoes-gcm-v136`).
 Testes: check verde, puros 201/201, backup 95/95. Roteiro: rodapé 15.2
 → fontes Barlow, avatar com cantos arredondados, espaçamento normal
 nos 5 temas.
+
+## v15.3 — Card de evento expansível e organizado (2026-12-21)
+Pedido do Pablo (print Hoje/Atividade Normal): organizar a div do evento,
+alinhar informações, simplificar Abrir leitura (só ele tinha sombra),
+separar áreas com linha e tornar expansível como Próximo/Meta.
+- `shiftCard` (Hoje e Meus plantões): fechado = título + selos + resumo
+  horário/duração/local + setinha (compacto); aberto = caixinhas
+  Horário/Duração lado a lado e Local em largura total (não quebra
+  "Prefeitura"), Guarnição, Anotações e ações em seções com linha
+  separadora, Excluir separado com confirmação.
+- Abrir leitura sem `primary`/sombra, padrão dos demais botões; botão
+  "Abrir" duplicado das anotações virou "Ler anotações/Ler completo".
+- Preferência aberto/fechado por evento em localStorage
+  (`gcm_shift_open_v1`), fora do backup. Padrão: aberto quando é o único
+  evento do dia (Hoje), fechado na lista — limpar a tela sem esconder o
+  evento único.
+Versão **15.3** (`?v=137`, cache `plantoes-gcm-v137`). Backup/cálculos
+intocados. Testes: check verde, puros 202/202, backup 95/95.
+
+## v15.4 — Altura única dos botões do card de evento (2026-12-21)
+
+Print do Pablo na v15.3: botões secundários (Realizado, Exportar .ics,
+Guarnição, Anotar ocorrência, Duplicar) mais finos que Abrir
+leitura/Editar, e última linha de botões colada na linha separadora do
+Excluir. Causa: só `.s-main-actions .btn` tinha `min-height:44px`;
+secundários ficavam na altura do conteúdo e `.s-danger` não tinha
+margem superior.
+- Todos os botões de ação do card (principais, secundários e Excluir)
+  com a mesma regra: `inline-flex` centrado, `min-height:44px`,
+  `padding:8px 10px`, `line-height:1.15`, sem quebrar palavra.
+- `.s-secondary` com `gap:8px` (igual às demais linhas) e `.s-danger`
+  com `margin-top:10px;padding-top:10px` — respiro dos dois lados da
+  linha tracejada.
+Versão **15.4** (`?v=138`, cache `plantoes-gcm-v138`). Só CSS/versão;
+backup/cálculos/comportamento intocados. Testes: check verde, puros
+203/203, backup 95/95.
+
+## v15.5 — "+ Neste dia" sem sombra (2026-12-21)
+
+Pedido do Pablo antes do merge: remover a sombra do botão
+"+ Neste dia" no card Hoje, mantendo o azul de destaque para ele não
+ficar tão diferente dos demais botões. `#addOnDay` ganha
+`box-shadow:none` (vence o `.btn.primary` de `css/brand.css` pela
+especificidade do id); fundo/borda primários intactos.
+Versão **15.5** (`?v=139`, cache `plantoes-gcm-v139`). Só CSS/versão;
+backup/cálculos/comportamento intocados. Testes: check verde, puros 204/204, backup 95/95.
+
+## v15.6 — Todos os botões primary sem sombra (2026-12-21)
+
+Pedido do Pablo após aprovar a v15.5: remover também a sombra dos
+outros botões com a mesma sombra do "+ Neste dia", antes do merge.
+`.btn.primary` em `css/brand.css` passa a `box-shadow:none` (sai a
+sombra projetada e o brilho interno); o destaque continua pelo fundo
+gradiente da marca. A regra redundante `#addOnDay{box-shadow:none}`
+foi retirada (a global cobre). Sombras de cards, FAB/menu, calendário
+e demais elementos não mudam.
+Versão **15.6** (`?v=140`, cache `plantoes-gcm-v140`). Só CSS/versão;
+backup/cálculos/comportamento intocados.
+Testes: check verde, puros 205/205, backup 95/95.

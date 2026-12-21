@@ -40,7 +40,20 @@ function hbars(rows,empty){if(!rows.length||rows.every(r=>!r.v))return `<div cla
 /* ---------- cartões de plantão ---------- */
 /* selo do RAS compulsório (v8.5): estrela na cor do antigo RAS Especial */
 const compBadge=s=>isCompulsorio(s)?'<span class="badge b-compulsorio">'+IC('star')+'Compulsório</span>':'';
-function shiftCard(s,showDate){
+/* v15.3 (Pablo): card de evento expansivel como Proximo/Meta. Fechado =
+   titulo+selos+resumo horario/local+setinha; aberto = caixinhas, guarnicao,
+   anotacoes e acoes separadas por linhas. Preferencia por evento em
+   localStorage FORA do backup; padrao: aberto se unico evento do dia
+   (Hoje), fechado na lista (limpar a tela). */
+const SHIFT_OPEN_KEY='gcm_shift_open_v1';
+function shiftOpenPref(id,def){try{const m=JSON.parse(localStorage.getItem(SHIFT_OPEN_KEY)||'{}');return id in m?!!m[id]:!!def}catch(e){return !!def}}
+function toggleShiftCard(btn){const card=btn&&btn.closest?btn.closest('.shift'):null;if(!card)return;
+ const open=!card.classList.contains('is-open'),id=card.dataset.shiftCard;
+ card.classList.toggle('is-open',open);card.classList.toggle('is-closed',!open);
+ const det=card.querySelector('.s-details');if(det)det.hidden=!open;
+ const t=card.querySelector('[data-shift-toggle]');if(t){t.setAttribute('aria-expanded',open);t.setAttribute('aria-label',(open?'Recolher':'Expandir')+' evento')}
+ try{const m=JSON.parse(localStorage.getItem(SHIFT_OPEN_KEY)||'{}');m[id]=open?1:0;localStorage.setItem(SHIFT_OPEN_KEY,JSON.stringify(m))}catch(e){}}
+function shiftCard(s,showDate,opts){
  /* v11.9 (Pablo): dia organizado como o Próximo Plantão — título sem selo
     repetido, caixinhas Horário/Duração/Local, equipe rotulada, ações
     agrupadas (Abrir leitura/Editar principais, secundárias discretas,
@@ -57,20 +70,30 @@ function shiftCard(s,showDate){
   !ceded&&team.length?`<button class="btn small" data-act="crew" data-id="${esc(s.id)}">${IMGIC('equipe')}Guarnição</button>`:'',
   moduleOn('tro')&&!isAvulso(s)&&!ceded?`<button class="btn small" data-act="tro" data-id="${esc(s.id)}">${IMGIC('anotar')}Anotar ocorrência</button>`:'',
   `<button class="btn small" data-act="dup" data-id="${esc(s.id)}">${IMGIC('duplicar')}Duplicar</button>`].filter(Boolean).join('');
- return `<div class="shift t-${t}${dim}${swapped?' swap-shift':''}${ceded?' swap-ceded':''}">
-  <div class="s-head"><div class="s-title">${esc(s.description||TYPES[t].label)}</div><div class="next-badges">${badges}</div></div>
-  ${showDate?`<div class="s-meta">${fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}</div>`:''}
-  <div class="next-boxes">
-   <div class="next-box"><span>Horário</span><b>${esc(s.start)}–${esc(s.end)}${overnight?'<small> · dia seguinte</small>':''}</b></div>
-   <div class="next-box"><span>Duração</span><b>${fmtH(x.minutes)}</b></div>
-   <div class="next-box next-box-loc"><span>${IMGIC('local')}Local</span><b>${s.location?`<span class="loc">${esc(s.location)}</span>${copyBtn(s.location)}`:'<span class="next-noloc">Não informado</span>'}</b></div>
+ const open=shiftOpenPref(s.id,opts&&opts.open);
+ const detId='sdet-'+String(s.id).replace(/[^a-zA-Z0-9_-]/g,'_');
+ const mini=`${showDate?fmtDate(s.date,{weekday:'short',day:'2-digit',month:'2-digit'})+' · ':''}${esc(s.start)}–${esc(s.end)} · ${fmtH(x.minutes)}${s.location?' · '+esc(s.location):''}`;
+ return `<div class="shift t-${t}${dim}${swapped?' swap-shift':''}${ceded?' swap-ceded':''} ${open?'is-open':'is-closed'}" data-shift-card="${esc(s.id)}">
+  <div class="s-summary" data-shift-summary>
+   <div class="s-head"><div class="s-title">${esc(s.description||TYPES[t].label)}</div><div class="next-badges">${badges}</div></div>
+   <div class="s-mini">${mini}</div>
+   <button type="button" class="next-toggle s-toggle" data-act="shifttoggle" data-shift-toggle aria-expanded="${open}" aria-controls="${detId}" aria-label="${open?'Recolher':'Expandir'} evento: ${esc(s.description||TYPES[t].label)}" title="${open?'Recolher':'Expandir'}"><span class="next-chev" aria-hidden="true">›</span></button>
   </div>
-  ${rasLine(s)}
-  ${team.length?`<div class="next-team"><span class="next-team-lbl">${IMGIC('equipe')}Guarnição</span>${gcmChips(s.team,s.owner)}</div>`:''}
-  ${noteBlock(s)}
-  <div class="s-main-actions"><button class="btn small primary" data-act="view" data-id="${esc(s.id)}">${IMGIC('leitura')}Abrir leitura</button><button class="btn small" data-act="edit" data-id="${esc(s.id)}">${IMGIC('editar')}Editar</button></div>
-  ${secondary?`<div class="s-actions s-secondary">${secondary}</div>`:''}
-  <div class="s-danger"><button class="btn small danger ghost" data-act="del" data-id="${esc(s.id)}">${IMGIC('excluir')}Excluir</button></div>
+  <div class="s-details" id="${detId}"${open?'':' hidden'}>
+   <div class="next-boxes s-boxes">
+    <div class="next-box"><span>Horário</span><b>${esc(s.start)}–${esc(s.end)}${overnight?'<small> · dia seguinte</small>':''}</b></div>
+    <div class="next-box"><span>Duração</span><b>${fmtH(x.minutes)}</b></div>
+    <div class="next-box next-box-loc"><span>${IMGIC('local')}Local</span><b>${s.location?`<span class="loc">${esc(s.location)}</span>${copyBtn(s.location)}`:'<span class="next-noloc">Não informado</span>'}</b></div>
+   </div>
+   ${rasLine(s)}
+   ${team.length?`<div class="s-sec"><div class="next-team"><span class="next-team-lbl">${IMGIC('equipe')}Guarnição</span>${gcmChips(s.team,s.owner)}</div></div>`:''}
+   ${noteBlock(s)?`<div class="s-sec">${noteBlock(s)}</div>`:''}
+   <div class="s-sec s-actions-sec">
+    <div class="s-main-actions"><button class="btn small" data-act="view" data-id="${esc(s.id)}">${IMGIC('leitura')}Abrir leitura</button><button class="btn small" data-act="edit" data-id="${esc(s.id)}">${IMGIC('editar')}Editar</button></div>
+    ${secondary?`<div class="s-actions s-secondary">${secondary}</div>`:''}
+   </div>
+   <div class="s-danger"><button class="btn small danger ghost" data-act="del" data-id="${esc(s.id)}">${IMGIC('excluir')}Excluir</button></div>
+  </div>
  </div>`}
 
 

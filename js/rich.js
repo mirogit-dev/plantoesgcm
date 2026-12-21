@@ -141,4 +141,4 @@ function openReader(id){
 function noteBlock(s){
  const t=noteText(s).trim();if(!t)return'';
  const sum=noteSummary(s),more=sum!==t.replace(/\s+/g,' ')||/\n/.test(t)||!!s.notesRich&&/<(strong|em|mark|ul|ol|span)/.test(s.notesRich);
- return `<div class="note-box"><div class="note-lbl">📄 Anotações</div><div class="note-sum">${esc(sum)}</div><div class="s-actions"><button class="btn small" data-act="read" data-id="${esc(s.id)}">${more?'Ler completo':'Abrir'}</button><button class="btn small" data-act="print" data-id="${esc(s.id)}">${IC('print')}Imprimir</button></div></div>`}
+ return `<div class="note-box"><div class="note-lbl">📄 Anotações</div><div class="note-sum">${esc(sum)}</div><div class="s-actions"><button class="btn small" data-act="read" data-id="${esc(s.id)}">${more?'Ler completo':'Ler anotações'}</button><button class="btn small" data-act="print" data-id="${esc(s.id)}">${IC('print')}Imprimir</button></div></div>`}

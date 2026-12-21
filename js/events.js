@@ -40,6 +40,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
  else if(act==='planuse')openShiftForm(null,selectedDate,{type:'ras',start:plan.start,end:plan.end,status:'Previsto'});
  else if(act==='goalconfig')openGoalConfig();
  else if(act==='nexttoggle')toggleNextCard(b);
+ else if(act==='shifttoggle')toggleShiftCard(b);
  else if(act==='goaltoggle')toggleGoalCard(b);
  else if(act==='add')openShiftForm(null,selectedDate)});
 /* v11.7: tocar no cabeçalho/resumo do Próximo Plantão também expande/recolhe
@@ -77,3 +78,6 @@ loadState().catch(()=>{}).then(()=>{try{renderAll()}catch(e){console.error('rend
 $('goalCard').addEventListener('click',e=>{
  if(e.target.closest('button,a,[data-act]'))return;
  if(e.target.closest('.gw-summary'))toggleGoalCard(document.querySelector('[data-goal-toggle]'))});
+
+/* v15.3: tocar no resumo do card de evento expande/recolhe */
+document.body.addEventListener('click',e=>{if(e.target.closest('button,a,[data-act]'))return;const sum=e.target.closest('[data-shift-summary]');if(sum)toggleShiftCard(sum.querySelector('[data-shift-toggle]'))});

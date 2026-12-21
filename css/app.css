@@ -73,7 +73,7 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
 .next-card.is-closed .next-date b{font-size:19px}
 .next-card.is-closed .next-mon{padding-bottom:2px;font-size:9px}
 .next-card.is-closed .next-info{min-width:0}
-.next-card.is-closed .next-title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next-card.is-closed .next-title{font-size:15px;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .next-card.is-closed .next-badges{display:none}
 .next-card.is-closed .next-mini{margin:0;flex:none;flex-wrap:nowrap;gap:3px 5px;font-size:12.5px}
 .next-actions{display:flex;justify-content:flex-end;margin-top:10px}
@@ -82,7 +82,7 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
 .next-wd{display:block;padding:3px 0;background:var(--accent);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.07em}
 .next-date b{display:block;font-family:var(--font-display);font-size:26px;line-height:1.05;padding-top:2px;font-variant-numeric:tabular-nums}
 .next-mon{display:block;padding-bottom:3px;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.07em}
-.next-info{flex:1;min-width:0;display:grid;gap:5px;justify-items:start}
+.next-info{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;justify-items:start}
 .next-badges{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
 .next-boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .next-box{border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0;background:var(--panel2)}
@@ -100,6 +100,10 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
 .next-count-lbl{font-weight:700;color:var(--muted);font-size:13px}
 .next-count-nums{display:inline-flex;flex-wrap:wrap;gap:5px}
 .next-live{padding:2px 9px;border-radius:99px;background:var(--ok);color:#fff;font-size:11px;font-weight:850;letter-spacing:.04em;white-space:nowrap}
+/* v15.7 (desenho C do Pablo): pontinho vivo 'em andamento' do mini fechado, sem play */
+.next-live-dot{flex:none;width:10px;height:10px;margin:0 4px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 20%,transparent);animation:next-live-pulse 2s ease-in-out infinite}
+@keyframes next-live-pulse{0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 24%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 8%,transparent)}}
+@media(prefers-reduced-motion:reduce){.next-live-dot{animation:none}}
 .next-chip{display:inline-flex;align-items:baseline;gap:3px;padding:3px 9px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
 .next-chip b{color:var(--text);font-size:14px;font-weight:800}
 .next-count.running .next-chip{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}

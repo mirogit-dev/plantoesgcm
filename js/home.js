@@ -39,9 +39,10 @@ function paintNextCount(){
  const el=els[0],x={start:+el.dataset.start,end:+el.dataset.end},c=nextCountdown(x,Date.now());
  if(String(c.running)!==el.dataset.running){renderKpis();return}
  els.forEach(n=>{
-  n.querySelector('[data-nc="d"]').textContent=pad(c.d);
-  n.querySelector('[data-nc="h"]').textContent=pad(c.h);
-  n.querySelector('[data-nc="m"]').textContent=pad(c.m);
+  const set=(k,v)=>{const e=n.querySelector('[data-nc="'+k+'"]');if(e)e.textContent=pad(v)};
+  /* v15.7: mini em andamento (ou <24h) mostra só horas totais+min, sem dias */
+  const mini=n.classList.contains('next-mini'),totH=c.d*24+c.h;
+  set('d',c.d);set('h',mini&&(c.running||!c.d)?totH:c.h);set('m',c.m);
   const bar=n.querySelector('.next-prog>i');if(bar)bar.style.width=c.pct.toFixed(1)+'%';
   n.setAttribute('aria-label',(c.running?'Em andamento, término em ':'Faltam ')+c.d+' dia(s), '+c.h+' hora(s) e '+c.m+' minuto(s)')})}
 function armNextTimer(){
@@ -77,7 +78,7 @@ function nextCardHtml(up,now){
      ${badges?`<div class="next-badges">${badges}</div>`:''}
     </div>
    </div>
-   <div class="next-mini${c.running?' running':''}" ${countAttrs}${open?' hidden':''}>${c.running?'<span class="next-live">▶</span><span aria-hidden="true">🏁</span>':'<span aria-hidden="true">🕐</span>'}${miniNum('d',c.d,'d')}${miniNum('h',c.h,'h')}${miniNum('m',c.m,'min')}</div>
+   <div class="next-mini${c.running?' running':''}" ${countAttrs}${open?' hidden':''}>${c.running?'<span class="next-live-dot" aria-hidden="true"></span><span aria-hidden="true">🏁</span>':'<span aria-hidden="true">🕐</span>'}${!c.running&&c.d?miniNum('d',c.d,'d'):''}${miniNum('h',c.running||!c.d?c.d*24+c.h:c.h,'h')}${miniNum('m',c.m,'min')}</div>
   </div>
   <div class="next-details" id="nextDetails"${open?'':' hidden'}>
    <div class="next-boxes">

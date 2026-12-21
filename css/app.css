@@ -670,3 +670,21 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .ras-value{display:flex;gap:10px;align-items:center;border:1px dashed var(--accent);border-radius:12px;padding:10px 12px;font-size:13.5px}
 .ras-value .img-ico{width:28px;height:28px;margin:0}
 .badge .img-ico{width:14px;height:14px;margin-right:.3em;vertical-align:-.25em}
+
+/* v15.3: card de evento expansivel organizado (Pablo) */
+.shift{gap:0}
+.s-summary{position:relative;display:grid;gap:4px;padding-right:46px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.s-toggle{position:absolute;top:0;right:0}
+.shift.is-open .s-toggle .next-chev{transform:rotate(90deg)}
+.s-mini{color:var(--muted);font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shift.is-closed{padding:10px 12px}
+.s-details{display:grid;gap:0}
+.s-details[hidden]{display:none}
+.s-boxes{grid-template-columns:1fr 1fr;margin-top:10px}
+.s-boxes .next-box-loc{grid-column:1/-1}
+.s-boxes .next-box b{overflow-wrap:normal;word-break:normal}
+.s-boxes .loc{overflow-wrap:normal;word-break:normal}
+.s-sec{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.s-sec .next-team{margin-top:0}
+.s-actions-sec{display:grid;gap:8px}
+.s-main-actions .btn{box-shadow:none}

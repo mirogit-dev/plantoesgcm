@@ -2,7 +2,7 @@
 /* ---------- eventos ---------- */
 /* navegação pelo menu flutuante: ver js/menu.js */
 /* v11.5/v14.1: olho atualiza na hora o topo, a Meta e a tela atual com valores
-   (inicial, Plantões, RAS a Receber, Vencimentos, Estatísticas);
+   (inicial, Agendamentos, RAS a Receber, Vencimentos, Estatísticas);
    renderRasr não remonta formulário aberto do mesmo mês, digitação fica */
 $('eyeBtn').onclick=()=>{state.settings.hideValues=!state.settings.hideValues;save();renderHeader();if(page==='home'){renderKpis();renderCalendar()}else if(page==='register')renderList();else if(page==='rasr')renderRasr();else if(page==='pay')renderPay();else if(page==='stats')renderStats()};
 $('heroStrip').addEventListener('click',()=>navigate('pay'));$('newShiftBtn').onclick=()=>openShiftForm(null,selectedDate);$('addOnDay').onclick=()=>openShiftForm(null,selectedDate);
@@ -49,16 +49,20 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]'
 $('nextCard').addEventListener('click',e=>{
  if(e.target.closest('button,a,[data-act]'))return;
  if(e.target.closest('.next-head,.next-summary'))toggleNextCard(document.querySelector('[data-next-toggle]'))});
-let tSearch;$('listSearch').addEventListener('input',()=>{clearTimeout(tSearch);tSearch=setTimeout(renderList,120)});
-$('listType').onchange=renderList;$('listStatus').onchange=renderList;
-$('listPeriod').onchange=()=>{$('listPeriodDates').classList.toggle('hidden',$('listPeriod').value!=='custom');renderList()};
-const listDateChange=()=>{const a=$('listFrom'),b=$('listTo');if(a.value&&b.value&&b.value<a.value){const t=a.value;a.value=b.value;b.value=t}renderList()};
+let tSearch;$('listSearch').addEventListener('input',()=>{listPage=1;clearTimeout(tSearch);tSearch=setTimeout(renderList,120)});
+$('listType').onchange=()=>{listPage=1;renderList()};$('listStatus').onchange=()=>{listPage=1;renderList()};
+/* v15.8: escopo Dia/Semana/Mês + paginação da lista de Agendamentos */
+$('listScope').addEventListener('click',e=>{const b=e.target.closest('[data-scope]');if(!b)return;swapOnly=false;setListScope(b.dataset.scope);renderList()});
+$('allShifts').addEventListener('click',e=>{const b=e.target.closest('[data-list-page]');if(!b||b.disabled)return;listPage=Number(b.dataset.listPage)||1;renderList();$('page-register').scrollIntoView({behavior:'smooth',block:'start'})});
+$('listPeriod').onchange=()=>{const v=$('listPeriod').value;$('listPeriodDates').classList.toggle('hidden',v!=='custom');swapOnly=false;setListScope(v||'semana');renderList()};
+const listDateChange=()=>{const a=$('listFrom'),b=$('listTo');if(a.value&&b.value&&b.value<a.value){const t=a.value;a.value=b.value;b.value=t}listPage=1;renderList()};
 $('listFrom').onchange=listDateChange;$('listTo').onchange=listDateChange;
 $('listChips').addEventListener('click',e=>{const b=e.target.closest('[data-clear]');if(!b)return;const k=b.dataset.clear;
  if(k==='search'||k==='all')$('listSearch').value='';
  if(k==='type'||k==='all')$('listType').value='';
  if(k==='status'||k==='all')$('listStatus').value='';
- if(k==='period'||k==='all'){$('listPeriod').value='';$('listFrom').value='';$('listTo').value='';$('listPeriodDates').classList.add('hidden')}
+ if(k==='period'||k==='all'){$('listFrom').value='';$('listTo').value='';setListScope('semana')}
+ listPage=1;
  renderList()});
 $('statsPreset').onchange=()=>{const c=$('statsPreset').value==='custom';$('statsStart').classList.toggle('hidden',!c);$('statsEnd').classList.toggle('hidden',!c);renderStats()};
 $('statsStart').onchange=renderStats;$('statsEnd').onchange=renderStats;

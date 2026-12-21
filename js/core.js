@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',avatar:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='15.7';
+const SCHEMA_VERSION=2,APP_VERSION='15.8';
 const MIN=60000,H=3600000,DAY=86400000;
 /* atualização do PWA (v11): decisão pura/testável do recarregar automático.
    - primeira instalação (sem controller anterior): nunca recarrega;
@@ -167,10 +167,19 @@ function typeMatch(shiftType,filter){return !filter||shiftType===filter}
    Retorna {from,to} em ISO (null = aberto) ou null = sem filtro de período. */
 function periodRange(preset,de,ate,todayIso){
  const ok=s=>isValidISODate(s);
+ /* v15.8 (Pablo): escopo da tela Agendamentos Dia/Semana/Mes (padrao
+    Semana) integrado ao periodo que ja existia (mes passado/todos/custom).
+    Semana = domingo a sabado, mesma base do calendario/startOfWeek. */
+ if(preset==='dia'&&ok(todayIso))return{from:todayIso,to:todayIso};
+ if(preset==='semana'&&ok(todayIso)){const a=startOfWeek(parseDate(todayIso)),b=new Date(a);b.setDate(b.getDate()+6);return{from:isoDate(a),to:isoDate(b)}}
  if(preset==='mes'||preset==='mes-passado'){const [y,m]=todayIso.split('-').map(Number);const d=new Date(y,m-1-(preset==='mes-passado'?1:0),1);const last=new Date(d.getFullYear(),d.getMonth()+1,0);return{from:isoDate(d),to:isoDate(last)}}
  if(preset==='custom'){let from=ok(de)?de:null,to=ok(ate)?ate:null;if(from&&to&&to<from){const t=from;from=to;to=t}return(from||to)?{from,to}:null}
  return null}
 function inPeriod(dateIso,range){return !range||((!range.from||dateIso>=range.from)&&(!range.to||dateIso<=range.to))}
+/* v15.8: paginacao da lista de Agendamentos (10 por pagina, Pablo);
+   pagina fora do intervalo e presa na ultima valida. Puro/testavel. */
+const LIST_PAGE_SIZE=10;
+function paginateList(arr,page,per){const size=Math.max(1,Number(per)||LIST_PAGE_SIZE),total=(arr||[]).length,pages=Math.max(1,Math.ceil(total/size)),p=Math.min(pages,Math.max(1,Number(page)||1));return{items:(arr||[]).slice((p-1)*size,p*size),page:p,pages,total,size}}
 
 /* ---------- temas (v7, branch musegcm; romu na v7.5) ----------
    5 temas: branco (padrão, o claro de sempre), azul (Azul Marinho, o escuro de sempre),

@@ -1302,3 +1302,35 @@ mesma v15.7, ainda sem merge). Implementado:
 Versão **15.7** (`?v=142`, cache `plantoes-gcm-v142` — cache subiu na troca
 para o desenho C, pois a opção A já tinha subido com `?v=141`). Backup/cálculos
 intocados. Testes: check verde, puros 206/206, backup 95/95.
+
+## v15.8 — Agendamentos: nome novo, extrato por dia e paginação (2026-12-21)
+
+Prints do Pablo: a tela não é mais só plantões (tem RAS, curso, treino,
+médico e outros), então o menu **Plantões vira Agendamentos**, com fundo
+amarelo bem clarinho discreto (`.bubble[data-page="register"]`, bolhas são
+claras em todos os temas, texto escuro legível). Varredura de textos junto:
+título da tela **Agendamentos** + subtítulo com os tipos, botão
+**+ Novo evento**, dica de Funções nas Configurações ("Início,
+Agendamentos, Backup e Configurações"), botão CSV do Backup
+("Agendamentos (CSV)") e mensagens vazias da lista. Nome do app
+(Plantões GCM) e o conceito plantão (Próximo Plantão, Plantão Normal,
+estatísticas de plantões) ficam como estão.
+- **Filtro adaptado:** segmentado **Dia · Semana · Mês** no topo, padrão
+  **Semana** (só os eventos da semana atual, domingo a sábado). Os períodos
+  que já existiam foram integrados sem duplicar: o seletor vira
+  **Outros períodos…** (Todos os eventos / Mês passado / Personalizado
+  De–Até). Busca, tipo e situação continuam valendo junto; "Limpar
+  filtros" volta ao padrão Semana; trocas pendentes ignoram o escopo.
+  `periodRange()` ganhou os presets `dia`/`semana` (puros/testáveis).
+- **Extrato por dia:** agrupamento por mês saiu; agora cabeçalho por dia
+  (Hoje/Ontem/Amanhã quando cai, data por extenso, contagem), dias do mais
+  recente para o mais antigo, eventos do dia em ordem de horário. Resumo
+  sempre visível: "N evento(s) · esta semana (datas) · horas".
+- **Paginação:** 10 itens por página (`paginateList()` puro, página presa
+  no intervalo), Anterior/Próxima com "Página X de Y · N evento(s)" só
+  quando passa de uma página; trocar filtro/escopo/busca volta à página 1.
+- **Ícone do tipo** em cada evento da lista (`shiftCard(...,{icon:true})`:
+  normal/RAS/curso/treino/médico/outros, estrela do compulsório ao lado),
+  usando os WebP existentes; card do Hoje não muda.
+Versão **15.8** (`?v=143`, cache `plantoes-gcm-v143`). Backup/cálculos
+intocados. Testes: check verde, puros 211/211, backup 95/95.

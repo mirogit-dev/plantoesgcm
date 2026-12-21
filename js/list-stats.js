@@ -7,28 +7,44 @@ function renderSwapBalance(){
  $('swapBalance').innerHTML=xs.length?`<div class="swap-balance"><div class="card-head"><h3>🔁 Saldo de trocas</h3><span class="badge">${open.length} em aberto</span></div><div class="swap-balance-cols"><div><b>Devem a você (${owed.length})</b>${owed.length?owed.map(row).join(''):'<div class="muted">Nenhuma</div>'}</div><div><b>Você deve (${iOwe.length})</b>${iOwe.length?iOwe.map(row).join(''):'<div class="muted">Nenhuma</div>'}</div></div></div>`:'';
 }
 const LIST_TYPE_LABEL={'ras':'RAS','normal':'Plantão Normal','curso':'Curso','outros':'Outros','treino':'Treino','medico':'Médico'};
-function listPeriodRange(){return periodRange($('listPeriod').value,$('listFrom').value,$('listTo').value,isoDate(new Date()))}
+/* v15.8 (Pablo): tela Agendamentos — escopo Dia/Semana/Mês (padrão Semana,
+   só os eventos da semana atual) integrado aos períodos que já existiam
+   (Todos/Mês passado/Personalizado no seletor "Outros períodos"), lista
+   agrupada por dia estilo extrato, 10 itens por página com Anterior/Próxima
+   e ícone do tipo em cada evento. Busca/tipo/situação continuam valendo. */
+let listScope='semana',listPage=1;
+const LIST_SCOPE_LABEL={dia:'hoje',semana:'esta semana',mes:'este mês','mes-passado':'mês passado',todos:'todos os eventos',custom:'período personalizado'};
+function setListScope(scope){listScope=scope;listPage=1;
+ document.querySelectorAll('#listScope .seg-btn').forEach(b=>{const on=b.dataset.scope===scope;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+ if(['dia','semana','mes'].includes(scope)){$('listPeriod').value='';$('listPeriodDates').classList.add('hidden')}}
+function listPeriodRange(){return periodRange(listScope,$('listFrom').value,$('listTo').value,isoDate(new Date()))}
 function renderListChips(q,type,status,range){
  const chips=[];
  if(q)chips.push(['search','Busca: '+q]);
  if(type)chips.push(['type',LIST_TYPE_LABEL[type]||type]);
  if(status)chips.push(['status',status]);
- if(range)chips.push(['period','🗓️ '+(range.from&&range.to?fmtDate(range.from)+' a '+fmtDate(range.to):range.from?'desde '+fmtDate(range.from):'até '+fmtDate(range.to))]);
+ if(!swapOnly&&listScope!=='semana')chips.push(['period','🗓️ '+cap(LIST_SCOPE_LABEL[listScope]||listScope)+(range&&listScope==='custom'?' · '+(range.from&&range.to?fmtDate(range.from)+' a '+fmtDate(range.to):range.from?'desde '+fmtDate(range.from):'até '+fmtDate(range.to)):'')]);
  $('listChips').innerHTML=chips.length?`<div class="filter-chips">${chips.map(([k,l])=>`<button class="filter-chip" data-clear="${k}" title="Remover filtro">${esc(l)} ✕</button>`).join('')}<button class="filter-chip clear-all" data-clear="all">Limpar filtros</button></div>`:'';
  return chips.length}
+function listDayHead(dateIso,count){
+ const today=isoDate(new Date()),d=parseDate(dateIso),y=new Date();y.setDate(y.getDate()-1);const t=new Date();t.setDate(t.getDate()+1);
+ const tag=dateIso===today?'Hoje':dateIso===isoDate(y)?'Ontem':dateIso===isoDate(t)?'Amanhã':'';
+ return `<div class="day-head"><div>${tag?`<span class="day-tag">${tag}</span> `:''}${cap(fmtDate(dateIso,{weekday:'long',day:'2-digit',month:'long',year:'numeric'}))}</div><span>${count} evento(s)</span></div>`}
 function renderList(){renderSwapBalance();
- const q=$('listSearch').value.trim().toLowerCase(),type=$('listType').value,status=$('listStatus').value,range=listPeriodRange();
+ const q=$('listSearch').value.trim().toLowerCase(),type=$('listType').value,status=$('listStatus').value,range=swapOnly?null:listPeriodRange();
  const active=renderListChips(q,type,status,range);
  const arr=sortedShifts(state.shifts,true).filter(s=>(!q||`${s.location} ${s.description} ${s.notes} ${s.swapWith||''}`.toLowerCase().includes(q))&&typeMatch(s.type,type)&&(!status||s.status===status)&&inPeriod(s.date,range)&&(!swapOnly||swapPending(s)));
- if(range){const mins=st=>arr.filter(s=>!isCededShift(s)&&!isAvulso(s)&&s.status===st).reduce((n,s)=>n+shiftInterval(s).minutes,0);const done=mins('Realizado'),planned=mins('Previsto');
-  $('listSummary').innerHTML=`<div class="period-summary"><b>${arr.length} plantão(ões) no período</b>${done?` · ${fmtH(done)} realizadas`:''}${planned?` · ${fmtH(planned)} previstas`:''}</div>`}
- else $('listSummary').innerHTML='';
- const ban=swapOnly?`<div class="sw-filter"><span>🤝 Mostrando só as trocas pendentes de devolução</span><button class="btn small" data-act="swapall">Ver todos os plantões ✕</button></div>`:'';
- if(!arr.length){$('allShifts').innerHTML=ban+(swapOnly?'<div class="empty">Nenhuma troca pendente. Tudo devolvido! 🤝</div>':active?'<div class="empty">Nenhum plantão com estes filtros. Ajuste o período ou toque em “Limpar filtros”.</div>':'<div class="empty">Nenhum plantão encontrado. Use “Novo plantão” para cadastrar um serviço.</div>');return}
- const groups=new Map();for(const s of arr){const k=s.date.slice(0,7);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s)}
- let html='';for(const [k,list] of groups){const mins=list.filter(s=>!isCededShift(s)&&!isAvulso(s)&&s.status==='Realizado').reduce((n,s)=>n+shiftInterval(s).minutes,0);html+=`<div class="month-head"><div>${cap(parseDate(k+'-01').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}</div><span>${list.length} plantão(ões) · ${fmtH(mins)} realizadas</span></div><div class="shift-list">${list.map(s=>shiftCard(s,true)).join('')}</div>`}
+ const mins=st=>arr.filter(s=>!isCededShift(s)&&!isAvulso(s)&&s.status===st).reduce((n,s)=>n+shiftInterval(s).minutes,0);
+ const done=mins('Realizado'),planned=mins('Previsto');
+ $('listSummary').innerHTML=`<div class="period-summary"><b>${arr.length} evento(s) · ${swapOnly?'trocas pendentes':LIST_SCOPE_LABEL[listScope]}</b>${range?` <span class="muted">(${fmtDate(range.from)} a ${fmtDate(range.to)})</span>`:''}${done?` · ${fmtH(done)} realizadas`:''}${planned?` · ${fmtH(planned)} previstas`:''}</div>`;
+ const ban=swapOnly?`<div class="sw-filter"><span>🤝 Mostrando só as trocas pendentes de devolução</span><button class="btn small" data-act="swapall">Ver todos os agendamentos ✕</button></div>`:'';
+ if(!arr.length){$('allShifts').innerHTML=ban+(swapOnly?'<div class="empty">Nenhuma troca pendente. Tudo devolvido! 🤝</div>':active?'<div class="empty">Nenhum evento com estes filtros. Ajuste o período ou toque em “Limpar filtros”.</div>':`<div class="empty">Nenhum evento ${LIST_SCOPE_LABEL[listScope]}. Use “Novo evento” para cadastrar ou escolha outro período acima.</div>`);return}
+ const pg=paginateList(arr,listPage);listPage=pg.page;
+ const groups=new Map();for(const s of pg.items){if(!groups.has(s.date))groups.set(s.date,[]);groups.get(s.date).push(s)}
+ let html='';for(const [day,list] of groups){const byTime=[...list].sort((a,b)=>shiftInterval(a).start-shiftInterval(b).start);
+  html+=listDayHead(day,list.length)+`<div class="shift-list">${byTime.map(s=>shiftCard(s,false,{icon:true})).join('')}</div>`}
+ if(pg.pages>1)html+=`<nav class="list-pager" aria-label="Páginas da lista"><button type="button" class="btn small" data-list-page="${pg.page-1}"${pg.page<=1?' disabled':''}>‹ Anterior</button><span>Página ${pg.page} de ${pg.pages} · ${pg.total} evento(s)</span><button type="button" class="btn small" data-list-page="${pg.page+1}"${pg.page>=pg.pages?' disabled':''}>Próxima ›</button></nav>`;
  $('allShifts').innerHTML=ban+html}
-
 /* ---------- estatísticas ---------- */
 function statsRange(){const p=$('statsPreset').value,n=new Date();let a,b;
  if(p==='week'){a=startOfWeek(n);b=new Date(a);b.setDate(b.getDate()+7)}

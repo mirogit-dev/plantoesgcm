@@ -78,7 +78,7 @@ function nextCardHtml(up,now){
      ${badges?`<div class="next-badges">${badges}</div>`:''}
     </div>
    </div>
-   <div class="next-mini${c.running?' running':''}" ${countAttrs}${open?' hidden':''}>${c.running?'<span class="next-live-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg></span><span aria-hidden="true">🏁</span>':'<span aria-hidden="true">🕐</span>'}${!c.running&&c.d?miniNum('d',c.d,'d'):''}${miniNum('h',c.running||!c.d?c.d*24+c.h:c.h,'h')}${miniNum('m',c.m,'min')}</div>
+   <div class="next-mini${c.running?' running':''}" ${countAttrs}${open?' hidden':''}>${c.running?'<span class="next-live-dot" aria-hidden="true"></span><span aria-hidden="true">🏁</span>':'<span aria-hidden="true">🕐</span>'}${!c.running&&c.d?miniNum('d',c.d,'d'):''}${miniNum('h',c.running||!c.d?c.d*24+c.h:c.h,'h')}${miniNum('m',c.m,'min')}</div>
   </div>
   <div class="next-details" id="nextDetails"${open?'':' hidden'}>
    <div class="next-boxes">

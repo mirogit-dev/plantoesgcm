@@ -1274,7 +1274,7 @@ Versão **15.6** (`?v=140`, cache `plantoes-gcm-v140`). Só CSS/versão;
 backup/cálculos/comportamento intocados.
 Testes: check verde, puros 205/205, backup 95/95.
 
-## v15.7 — Próximo Plantão minimizado: só horas/minutos + ícone customizado (2026-12-21)
+## v15.7 — Próximo Plantão minimizado: só horas/minutos + pontinho vivo (2026-12-21)
 
 Print do Pablo (conta de teste, v15.6): no card Próximo Plantão
 minimizado com plantão em andamento, o selo `.next-live` sozinho (▶ sem
@@ -1283,10 +1283,12 @@ verde parecido com botão de vídeo, e o título longo vazava por baixo
 dele — `.next-info` era `display:grid` sem coluna `minmax(0,1fr)`,
 então o título `nowrap` não encolhia de verdade.
 
-Desenho do Pablo: remover os dias da contagem minimizada e fazer um
-ícone customizado que caiba certinho. Implementado:
-- Mini fechado em andamento: ícone circular verde compacto
-  (`.next-live-ico`, 20px, play SVG branco) + 🏁 + **só horas totais e
+Desenho do Pablo: remover os dias da contagem minimizada. Na comparação
+visual ele escolheu o **desenho C — pontinho vivo, sem play** (trocado na
+mesma v15.7, ainda sem merge). Implementado:
+- Mini fechado em andamento: pontinho verde pulsante sutil
+  (`.next-live-dot`, 10px + halo, animação desligada com
+  `prefers-reduced-motion`) + 🏁 + **só horas totais e
   minutos** (ex.: 16h 33min, sem "00 d"). Plantão futuro a mais de 24h
   continua em dias (2d 04h); futuro abaixo de 24h também só h/min.
 - Card aberto intacto: selo rotulado "▶ EM ANDAMENTO" + caixinhas
@@ -1297,5 +1299,6 @@ Desenho do Pablo: remover os dias da contagem minimizada e fazer um
 - `paintNextCount()` protege elemento ausente (mini sem span de dias) e
   pinta horas totais no mini em andamento/<24h, mantendo dia/h/min na
   faixa aberta.
-Versão **15.7** (`?v=141`, cache `plantoes-gcm-v141`). Backup/cálculos
+Versão **15.7** (`?v=142`, cache `plantoes-gcm-v142` — cache subiu na troca
+para o desenho C, pois a opção A já tinha subido com `?v=141`). Backup/cálculos
 intocados. Testes: check verde, puros 206/206, backup 95/95.

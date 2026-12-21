@@ -100,9 +100,10 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,36px
 .next-count-lbl{font-weight:700;color:var(--muted);font-size:13px}
 .next-count-nums{display:inline-flex;flex-wrap:wrap;gap:5px}
 .next-live{padding:2px 9px;border-radius:99px;background:var(--ok);color:#fff;font-size:11px;font-weight:850;letter-spacing:.04em;white-space:nowrap}
-/* v15.7: ícone customizado 'em andamento' do mini fechado — círculo verde compacto */
-.next-live-ico{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ok);display:inline-grid;place-items:center}
-.next-live-ico svg{width:11px;height:11px;fill:#fff;margin-left:1px}
+/* v15.7 (desenho C do Pablo): pontinho vivo 'em andamento' do mini fechado, sem play */
+.next-live-dot{flex:none;width:10px;height:10px;margin:0 4px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 20%,transparent);animation:next-live-pulse 2s ease-in-out infinite}
+@keyframes next-live-pulse{0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 24%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 8%,transparent)}}
+@media(prefers-reduced-motion:reduce){.next-live-dot{animation:none}}
 .next-chip{display:inline-flex;align-items:baseline;gap:3px;padding:3px 9px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
 .next-chip b{color:var(--text);font-size:14px;font-weight:800}
 .next-count.running .next-chip{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}

@@ -975,14 +975,14 @@ eq(run(`repeatDates('2026-12-21',[1,3,5],2)`),
  const pay=['base','risco','previdencia','noturno','vale','liquido','desconto','lancamento','corte-ras','meus-valores'];
  eq([!idx.includes('<details class="card set-card pay-base"')&&!idx.includes('Saiba mais'),
      idx.includes('id="payBaseHead"')&&idx.includes('aria-expanded="false"')&&idx.includes('aria-controls="payBaseBody"')&&idx.includes('class="pb-chev"'),
-     idx.includes('src="img/icones/meus-valores.webp?v=141"')&&idx.includes('src="img/icones/base.webp?v=141"'),
-     venc.includes('const PAYIC=')&&venc.includes('.webp?v=141')&&!venc.includes('IMGIC('),
+     idx.includes('src="img/icones/meus-valores.webp?v=142"')&&idx.includes('src="img/icones/base.webp?v=142"'),
+     venc.includes('const PAYIC=')&&venc.includes('.webp?v=142')&&!venc.includes('IMGIC('),
      venc.includes("setAttribute('aria-expanded'")&&venc.includes("$('payBaseBody').hidden=!open"),
-     pay.every(n=>sw.includes(`img/icones/${n}.webp?v=141`)&&existsSync(join(ROOT,'img/icones/'+n+'.webp'))),
+     pay.every(n=>sw.includes(`img/icones/${n}.webp?v=142`)&&existsSync(join(ROOT,'img/icones/'+n+'.webp'))),
      css.includes('.pay-base-head{')&&css.includes('.pay-base-body[hidden]{display:none}'),
      core.includes("APP_VERSION='15.7'")],
     Array(8).fill(true),
-    'v14: Base card expansivel c/ cabecalho-botao, icones versionados ?v=141');}
+    'v14: Base card expansivel c/ cabecalho-botao, icones versionados ?v=142');}
 
 /* v14.1: olho de privacidade em Vencimentos/Estatisticas (auditoria pre-merge) */
 {const venc=readFileSync(join(ROOT,'js/vencimentos.js'),'utf8'),
@@ -1055,16 +1055,16 @@ eq(run(`shiftInterval({date:'2026-12-15',start:'18:00',end:'06:00'}).minutes`), 
      core.includes("APP_VERSION='15.7'")],Array(3).fill(true),
     'v15.6: todos os botoes primary sem sombra, cor de destaque mantida');}
 
-/* v15.7: mini fechado em andamento so horas+min, icone circular, titulo sem vazar */
+/* v15.7 desenho C: mini fechado em andamento so horas+min, pontinho vivo sem play, titulo sem vazar */
 {const home=readFileSync(join(ROOT,'js/home.js'),'utf8'),css=readFileSync(join(ROOT,'css/app.css'),'utf8'),core=readFileSync(join(ROOT,'js/core.js'),'utf8');
- eq([home.includes('next-live-ico'),
+ eq([home.includes('next-live-dot')&&!home.includes('next-live-ico'),
      home.includes("!c.running&&c.d?miniNum('d',c.d,'d'):''"),
      home.includes('c.d*24+c.h'),
      home.includes('▶ EM ANDAMENTO'),
-     css.includes('.next-live-ico{flex:none;width:20px;height:20px;border-radius:50%'),
+     css.includes('.next-live-dot{flex:none;width:10px;height:10px')&&css.includes('@media(prefers-reduced-motion:reduce){.next-live-dot{animation:none}}'),
      css.includes('grid-template-columns:minmax(0,1fr)'),
      core.includes("APP_VERSION='15.7'")],Array(7).fill(true),
-    'v15.7: Proximo minimizado em andamento sem dias, icone customizado, titulo contido');}
+    'v15.7: Proximo minimizado em andamento sem dias, pontinho vivo, titulo contido');}
 
 console.log(`\n${pass} passaram, ${fail} falharam.`);
 process.exit(fail ? 1 : 0);

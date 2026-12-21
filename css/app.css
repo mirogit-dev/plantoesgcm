@@ -688,3 +688,13 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .s-sec .next-team{margin-top:0}
 .s-actions-sec{display:grid;gap:8px}
 .s-main-actions .btn{box-shadow:none}
+/* v15.4 (Pablo): altura unica dos botoes de acao do card de evento.
+  Antes so Abrir leitura/Editar tinham min-height:44px e os secundarios
+  (Realizado/Exportar/Guarnição/Anotar/Duplicar) ficavam mais finos.
+  Todos (incl. Excluir) com a mesma altura/padding/alinhamento; texto
+  numa linha sem quebrar palavra, icone centrado. Linha do Excluir com
+  respiro (margin-top) p/ nao colar na ultima linha de botoes. */
+.shift .s-actions-sec .btn,.shift .s-danger .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;line-height:1.15;text-align:center;overflow-wrap:normal;word-break:normal}
+.shift .s-actions-sec .btn .img-ico,.shift .s-danger .btn .img-ico{flex:none}
+.s-secondary{gap:8px}
+.s-danger{margin-top:10px;padding-top:10px}

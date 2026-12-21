@@ -1214,3 +1214,21 @@ com cores. Versão **15.2** (`?v=136`, cache `plantoes-gcm-v136`).
 Testes: check verde, puros 201/201, backup 95/95. Roteiro: rodapé 15.2
 → fontes Barlow, avatar com cantos arredondados, espaçamento normal
 nos 5 temas.
+
+## v15.3 — Card de evento expansível e organizado (2026-12-21)
+Pedido do Pablo (print Hoje/Atividade Normal): organizar a div do evento,
+alinhar informações, simplificar Abrir leitura (só ele tinha sombra),
+separar áreas com linha e tornar expansível como Próximo/Meta.
+- `shiftCard` (Hoje e Meus plantões): fechado = título + selos + resumo
+  horário/duração/local + setinha (compacto); aberto = caixinhas
+  Horário/Duração lado a lado e Local em largura total (não quebra
+  "Prefeitura"), Guarnição, Anotações e ações em seções com linha
+  separadora, Excluir separado com confirmação.
+- Abrir leitura sem `primary`/sombra, padrão dos demais botões; botão
+  "Abrir" duplicado das anotações virou "Ler anotações/Ler completo".
+- Preferência aberto/fechado por evento em localStorage
+  (`gcm_shift_open_v1`), fora do backup. Padrão: aberto quando é o único
+  evento do dia (Hoje), fechado na lista — limpar a tela sem esconder o
+  evento único.
+Versão **15.3** (`?v=137`, cache `plantoes-gcm-v137`). Backup/cálculos
+intocados. Testes: check verde, puros 202/202, backup 95/95.

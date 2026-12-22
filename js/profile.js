@@ -103,8 +103,8 @@ function avatarGridHtml(){
 
 /* v16.2 (Pablo): banner personalizavel, galeria com abas como avatares */
 const BANNERS=[
- {g:'GCM',items:[['viatura-noite','Viatura à Noite'],['romu-operacao','ROMU em Operação'],['transito','Trânsito'],['ronda-escolar','Ronda Escolar'],['campos-amanhecer','Campos ao Amanhecer'],['campos-noite','Campos à Noite'],['romu-k9','ROMU K9'],['maria-da-penha','Maria da Penha'],['meio-ambiente','Meio Ambiente'],['banda-guarda','Banda da Guarda']]},
- {g:'Anime',items:[['guerreiro-anime','Guerreiro Anime'],['ninja','Ninja'],['pirata','Pirata']]}];
+ {g:'Guarda Municipal',items:[['viatura-noite','Viatura à Noite'],['romu-operacao','ROMU em Operação'],['transito','Trânsito'],['ronda-escolar','Ronda Escolar'],['campos-amanhecer','Campos ao Amanhecer'],['campos-noite','Campos à Noite'],['romu-k9','ROMU K9'],['maria-da-penha','Maria da Penha'],['meio-ambiente','Meio Ambiente'],['banda-guarda','Banda da Guarda']]},
+ {g:'Temáticos',items:[['guerreiro-anime','Guerreiro Anime'],['ninja','Ninja'],['pirata','Pirata']]}];
 const BANNER_IDS=BANNERS.flatMap(x=>x.items.map(i=>i[0]));
 const bannerId=v=>BANNER_IDS.includes(v)?v:'';
 const bannerName=id=>{for(const x of BANNERS)for(const i of x.items)if(i[0]===id)return i[1];return 'Padrão do tema'};
@@ -118,7 +118,7 @@ function paintBanner(){
  if(grid)grid.querySelectorAll('[data-banner]').forEach(b=>{const on=b.dataset.banner===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
 function bannerGridHtml(){
  const id=bannerId(typeof state!=='undefined'&&state.settings&&state.settings.banner);
- if(!bannerTab||!BANNERS.some(x=>x.g===bannerTab))bannerTab='GCM';
+ if(!bannerTab||!BANNERS.some(x=>x.g===bannerTab))bannerTab='Guarda Municipal';
  const tabs=BANNERS.map(x=>`<button type="button" class="avatar-tab${x.g===bannerTab?' on':''}" data-banner-tab="${esc(x.g)}" aria-pressed="${String(x.g===bannerTab)}">${esc(x.g)} <span class="avatar-tab-n">${x.items.length}</span></button>`).join('');
  const cat=BANNERS.find(x=>x.g===bannerTab);
  const items=[['','Padrão do tema']].concat(cat.items).map(([bid,name])=>

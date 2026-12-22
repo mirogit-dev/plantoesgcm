@@ -1384,3 +1384,8 @@ Banners anime espelhados: rosto vai para a direita, longe do avatar. `?v=151`, c
 ## v16.8 — Abas de banner renomeadas (2026-12-22)
 
 GCM → Guarda Municipal, Anime → Temáticos. `?v=153`, cache `plantoes-gcm-v153`.
+
+
+## v16.9 — Revisão de textos (2026-12-22)
+
+Resumo do Nome de guerra sem duplicar Avatar; suporte sem 'oficial' (projeto independente). `?v=154`, cache `plantoes-gcm-v154`.

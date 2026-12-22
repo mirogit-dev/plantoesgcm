@@ -1379,3 +1379,8 @@ Banners anime espelhados: rosto vai para a direita, longe do avatar. `?v=151`, c
 ## v16.7 — Banners em alta resolução, 13 no total (2026-12-22)
 
 8 banners substituídos por artes individuais 2048×682 convertidas para 1080×360 WebP; 5 novos: Campos à Noite, ROMU K9, Maria da Penha, Meio Ambiente, Banda da Guarda (GCM 10 + Anime 3). `?v=152`, cache `plantoes-gcm-v152`.
+
+
+## v16.8 — Abas de banner renomeadas (2026-12-22)
+
+GCM → Guarda Municipal, Anime → Temáticos. `?v=153`, cache `plantoes-gcm-v153`.

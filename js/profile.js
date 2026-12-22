@@ -113,6 +113,7 @@ function paintBanner(){
  const id=bannerId(typeof state!=='undefined'&&state.settings&&state.settings.banner);
  const hero=$('heroBanner');
  if(hero&&hero.style&&hero.style.setProperty){if(id)hero.style.setProperty('--banner-tema',`url('../img/banners/${id}.webp')`);else hero.style.removeProperty('--banner-tema')}
+ try{if(id)localStorage.setItem('gcm_banner_v1',id);else localStorage.removeItem('gcm_banner_v1')}catch(e){}
  const sum=$('sumBanner');if(sum)sum.textContent=bannerName(id)+' · fundo do topo da tela inicial';
  const grid=$('bannerGrid');
  if(grid)grid.querySelectorAll('[data-banner]').forEach(b=>{const on=b.dataset.banner===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}

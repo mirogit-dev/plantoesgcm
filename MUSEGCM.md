@@ -1359,3 +1359,8 @@ Perfil separado em Nome de guerra, Avatar, Banner e Aparência. Galeria de banne
 ## v16.3 — Ícones do Perfil (2026-12-22)
 
 Cards do Perfil com ícones sticker próprios (nome, avatar, banner, aparencia). `?v=148`, cache `plantoes-gcm-v148`.
+
+
+## v16.4 — Correção do banner + descrições do Perfil (2026-12-22)
+
+Banner escolhido não carregava: URL da variável CSS resolvia a partir de `css/`; corrigido para `../img/banners/`. `paintBanner` também roda no `applyTheme` (após carregar o estado), então a escolha persiste ao reabrir. Descrições dos cards do Perfil explicando cada um. `?v=149`, cache `plantoes-gcm-v149`.

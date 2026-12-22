@@ -1344,3 +1344,8 @@ Pedido do Pablo: proteção contra curioso com o telefone aberto, sem criptograf
 ## v16 — Ordem das Configurações + avatares anime (2026-12-22)
 
 Configurações reordenadas: Funções, Notificações, Bloqueio, Descanso, Feriados, Suporte; resumo do Bloqueio mostra PIN/biometria. Seis avatares temáticos novos (Guerreiro Anime, Ninja, Pirata, Garota Mágica, Monstrinho, Herói Aranha) em WebP 300×300 na aba Temáticos (51 avatares no total). `?v=145`, cache `plantoes-gcm-v145`.
+
+
+## v16.1 — Ícones das Configurações (2026-12-22)
+
+Emojis dos cards de Configurações trocados por ícones sticker próprios (funcoes, notificacoes, bloqueio, descanso, feriados, suporte), recortados do pack do ChatGPT com fundo transparente. `?v=146`, cache `plantoes-gcm-v146`.

@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=155">
-<link rel="stylesheet" href="css/pay.css?v=155">
-<link rel="stylesheet" href="css/book.css?v=155">
-<link rel="stylesheet" href="css/brand.css?v=155">
+<link rel="stylesheet" href="css/app.css?v=156">
+<link rel="stylesheet" href="css/pay.css?v=156">
+<link rel="stylesheet" href="css/book.css?v=156">
+<link rel="stylesheet" href="css/brand.css?v=156">
 <script>try{var gt=localStorage.getItem("gcm_theme_v1");if(["branco","azul","pmu","verde","romu"].includes(gt))document.documentElement.dataset.theme=gt;var gb=localStorage.getItem("gcm_banner_v1");if(/^[a-z0-9-]+$/.test(gb||""))document.documentElement.style.setProperty("--banner-tema","url('../img/banners/"+gb+".webp')")}catch(e){}</script>
 <script>try{if(sessionStorage.getItem("gcm_splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("gcm_splash","1")}catch(e){}</script>
 </head>
@@ -38,7 +38,7 @@
 <section id="page-home" class="page active">
   <div class="card home-hero">
     <div class="hero-banner" id="heroBanner">
-      <button type="button" class="hero-photo" id="heroPhoto" aria-label="Abrir perfil" title="Abrir perfil"><span class="hero-shield" aria-hidden="true">🛡️</span></button>
+      <button type="button" class="hero-photo" id="heroPhoto" aria-label="Abrir perfil" title="Abrir perfil"><span class="hero-shield" aria-hidden="true">🛡️</span></button><script>try{var ga=localStorage.getItem("gcm_avatar_v1");if(/^[a-z0-9-]+$/.test(ga||"")){var hp=document.getElementById("heroPhoto");hp.classList.add("has-avatar");var im=document.createElement("img");im.alt="";im.className="hero-avatar-img";im.src="img/avatares/"+ga+".webp";hp.textContent="";hp.appendChild(im)}}catch(e){}</script>
     </div>
     <div class="hero-greet"><h1 id="greetTitle">Olá, GCM.</h1><p class="hero-sub" id="heroSub"></p></div>
     <button type="button" class="hero-strip" id="heroStrip" aria-label="Previsão do mês. Abrir Vencimentos"></button>
@@ -91,11 +91,11 @@
 </section>
 
 <section id="page-pay" class="page">
-  <div class="section-head"><div><h2>Vencimentos</h2><div class="muted">Estimativa do seu contracheque, calculada com os plantões da agenda.</div></div><div class="s-actions"><button class="btn primary" id="payConfig"><img class="img-ico" src="img/icones/meus-valores.webp?v=155" alt="" aria-hidden="true" draggable="false">Meus valores</button></div></div>
+  <div class="section-head"><div><h2>Vencimentos</h2><div class="muted">Estimativa do seu contracheque, calculada com os plantões da agenda.</div></div><div class="s-actions"><button class="btn primary" id="payConfig"><img class="img-ico" src="img/icones/meus-valores.webp?v=156" alt="" aria-hidden="true" draggable="false">Meus valores</button></div></div>
   <div class="card nav-card"><div class="nav-mini"><button class="icon-btn" id="payPrev" aria-label="Mês anterior">‹</button><button class="month-label" id="payLabel" title="Voltar ao mês atual"></button><button class="icon-btn" id="payNext" aria-label="Próximo mês">›</button></div></div>
-  <section class="card pay-base" id="payBase" aria-label="Base de cálculo"><button type="button" class="pay-base-head" id="payBaseHead" aria-expanded="false" aria-controls="payBaseBody"><span class="set-t"><b><img class="img-ico" src="img/icones/base.webp?v=155" alt="" aria-hidden="true" draggable="false">Base de cálculo</b><small id="sumPayBase">Configurações de Vencimentos</small></span><span class="badge pb-chip" id="payBaseChip"></span><span class="pb-chev" aria-hidden="true">›</span></button><div class="set-body pay-base-body" id="payBaseBody" hidden></div></section>
+  <section class="card pay-base" id="payBase" aria-label="Base de cálculo"><button type="button" class="pay-base-head" id="payBaseHead" aria-expanded="false" aria-controls="payBaseBody"><span class="set-t"><b><img class="img-ico" src="img/icones/base.webp?v=156" alt="" aria-hidden="true" draggable="false">Base de cálculo</b><small id="sumPayBase">Configurações de Vencimentos</small></span><span class="badge pb-chip" id="payBaseChip"></span><span class="pb-chev" aria-hidden="true">›</span></button><div class="set-body pay-base-body" id="payBaseBody" hidden></div></section>
   <div class="card pay-hero" id="payHero" aria-live="polite"></div>
-  <div class="card"><div class="card-head"><h3><img class="img-ico" src="img/icones/vencimentos.webp?v=155" alt="" aria-hidden="true" draggable="false">Composição</h3></div><div id="payBreak"></div></div>
+  <div class="card"><div class="card-head"><h3><img class="img-ico" src="img/icones/vencimentos.webp?v=156" alt="" aria-hidden="true" draggable="false">Composição</h3></div><div id="payBreak"></div></div>
   <div class="card" id="payRas"></div>
   <div class="notice">Estimativa aproximada, que não substitui o contracheque oficial. Considera a carga horária semanal configurada em “Meus valores”: plantões normais “Não realizados” descontam do vencimento base na proporção das horas. Plantões normais de 24h “Realizados” recebem adicional noturno sobre as horas da janela noturna configurada (padrão: das 22h às 5h). Não considera imposto de renda, férias, 13º nem outras rubricas. O RAS é pago no mês seguinte ao que foi realizado. Os valores ficam só neste aparelho.</div>
 </section>
@@ -117,16 +117,16 @@
 
 <section id="page-profile" class="page">
   <div class="section-head set-head profile-head"><button type="button" class="btn back-btn" id="profileBack"><span aria-hidden="true">‹</span> Voltar</button><div class="profile-head-txt"><h2>Perfil</h2><div class="muted">Personalizações do usuário: deixe o app com a sua cara.</div></div></div>
-  <details class="card set-card" id="cardProfile"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/nome.webp?v=155" alt="" aria-hidden="true">Nome de guerra</b><small id="sumProfile"></small></span></summary>
+  <details class="card set-card" id="cardProfile"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/nome.webp?v=156" alt="" aria-hidden="true">Nome de guerra</b><small id="sumProfile"></small></span></summary>
    <div class="set-body"><div class="form-group"><label for="setName">Nome de guerra</label><input id="setName" type="text" maxlength="20" autocomplete="off"><span class="name-meta"><span class="hint" id="setNameHint">Aparece na saudação. Máximo de 20 caracteres. Não altera os plantões já cadastrados.</span><span class="hint name-count" id="setNameCount" aria-live="polite">0/20</span></span></div><div class="form-actions"><button class="btn primary" type="button" id="saveProfile">Salvar</button></div>
    </div></details>
-  <details class="card set-card" id="cardAvatar"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/avatar.webp?v=155" alt="" aria-hidden="true">Avatar</b><small id="sumAvatar"></small></span></summary>
+  <details class="card set-card" id="cardAvatar"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/avatar.webp?v=156" alt="" aria-hidden="true">Avatar</b><small id="sumAvatar"></small></span></summary>
    <div class="set-body"><div class="profile-photo-row"><div class="hero-photo profile-photo-prev" id="profileAvatarPrev" aria-hidden="true"><span class="hero-shield">🛡️</span></div><div class="profile-photo-txt"><b id="avatarPrevName">Avatar do perfil</b><span class="hint" id="avatarPrevCat">Escolha um avatar da galeria: ele aparece no banner da tela inicial.</span><button type="button" class="btn small avatar-default-btn" id="avatarDefault" aria-pressed="false">Avatar padrão</button></div></div>
    <div class="avatar-grid" id="avatarGrid" role="group" aria-label="Galeria de avatares"></div></div></details>
-  <details class="card set-card" id="cardBanner"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/banner.webp?v=155" alt="" aria-hidden="true">Banner</b><small id="sumBanner"></small></span></summary>
+  <details class="card set-card" id="cardBanner"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/banner.webp?v=156" alt="" aria-hidden="true">Banner</b><small id="sumBanner"></small></span></summary>
    <div class="set-body"><span class="hint">A imagem de fundo do topo da tela inicial. Escolha uma da galeria ou volte ao padrão do tema.</span>
    <div class="avatar-grid" id="bannerGrid" role="group" aria-label="Galeria de banners"></div></div></details>
-  <details class="card set-card" id="cardTheme"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/aparencia.webp?v=155" alt="" aria-hidden="true">Aparência</b><small id="sumTheme"></small></span></summary>
+  <details class="card set-card" id="cardTheme"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/aparencia.webp?v=156" alt="" aria-hidden="true">Aparência</b><small id="sumTheme"></small></span></summary>
    <div class="set-body"><span class="hint">As cores de todo o aplicativo. A mudança vale na hora e fica guardada neste aparelho.</span>
    <div class="theme-grid" role="group" aria-label="Tema do aplicativo">
    <button type="button" class="theme-opt" id="setTheme_branco" data-theme-opt="branco" aria-pressed="true"><span class="theme-prev tp-branco" aria-hidden="true"></span><span class="theme-name">Branco</span><small>Claro, o padrão de sempre</small></button>
@@ -139,7 +139,7 @@
 
 <section id="page-settings" class="page">
   <div class="section-head set-head"><button type="button" class="btn" id="setBack">‹ Voltar</button><div><h2>Configurações</h2></div></div>
-  <details class="card set-card" id="cardModules"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/funcoes.webp?v=155" alt="" aria-hidden="true">Funções do aplicativo</b><small id="sumModules"></small></span></summary>
+  <details class="card set-card" id="cardModules"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/funcoes.webp?v=156" alt="" aria-hidden="true">Funções do aplicativo</b><small id="sumModules"></small></span></summary>
    <div class="set-body"><span class="hint">Escolha o que aparece no menu. Início, Agendamentos, Backup e Configurações ficam sempre. Desmarcar só esconde a função: <b>não apaga nenhum dado</b> — ao remarcar, tudo volta como estava. A mudança vale na hora.</span>
    <label class="set-check"><input id="setMod_pay" type="checkbox"><span><b>Vencimentos</b><br><small class="mod-desc">Estimativa do contracheque, RAS e adicional noturno.</small></span></label>
    <label class="set-check"><input id="setMod_rasr" type="checkbox"><span><b>RAS a Receber</b><br><small class="mod-desc">Quanto de RAS você fez no mês e a meta de RAS. Lançar plantão do tipo RAS na agenda continua funcionando mesmo com esta função oculta.</small></span></label>
@@ -148,16 +148,16 @@
    <label class="set-check"><input id="setMod_stats" type="checkbox"><span><b>Estatísticas</b><br><small class="mod-desc">Horas, ganhos de RAS e rotina por período.</small></span></label>
    <label class="set-check"><input id="setMod_tro" type="checkbox"><span><b>Pré TRO</b><br><small class="mod-desc">Anotação de ocorrência ligada ao plantão, para passar a limpo no talão. Guarda dados de envolvidos só neste aparelho.</small></span></label>
    </div></details>
-  <details class="card set-card" id="cardNotify"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/notificacoes.webp?v=155" alt="" aria-hidden="true">Notificações e Lembretes</b><small id="sumNotify"></small></span></summary>
+  <details class="card set-card" id="cardNotify"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/notificacoes.webp?v=156" alt="" aria-hidden="true">Notificações e Lembretes</b><small id="sumNotify"></small></span></summary>
    <div class="set-body"><div class="notice" id="ntStatus" aria-live="polite"></div><span class="hint">Para avisar com o app fechado, o servidor de lembretes guarda a inscrição deste aparelho, um código de cada evento e os horários dos avisos — sem local, nome ou observações. Desses horários dá para deduzir o início exato do plantão. O aviso passa pelo serviço push do seu aparelho (Google, Apple, Mozilla ou Microsoft, conforme o navegador), e a hospedagem do servidor pode registrar IP e horários de acesso em logs. Sem sincronizar por 180 dias, a inscrição e os avisos são apagados do servidor. Desativar também apaga do servidor.</span><label class="set-check"><input id="nt_h24" type="checkbox"> Avisar 24 horas antes</label><label class="set-check"><input id="nt_h12" type="checkbox"> Avisar 12 horas antes</label><label class="set-check"><input id="nt_h1" type="checkbox"> Avisar 1 hora antes</label><span class="hint">Precisa de internet. A economia de bateria do celular pode atrasar o aviso.</span><div class="form-actions"><button class="btn primary hidden" type="button" id="ntOn">Ativar notificações</button><button class="btn hidden" type="button" id="ntTest">Testar notificação</button><button class="btn danger hidden" type="button" id="ntOff">Desativar</button></div></div></details>
-  <details class="card set-card" id="cardLock"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/bloqueio.webp?v=155" alt="" aria-hidden="true">Bloqueio do app</b><small id="sumLock">Desativado</small></span></summary>
+  <details class="card set-card" id="cardLock"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/bloqueio.webp?v=156" alt="" aria-hidden="true">Bloqueio do app</b><small id="sumLock">Desativado</small></span></summary>
    <div class="set-body"><span class="hint">Proteção simples contra curiosos com o telefone aberto: pede um PIN de 4 dígitos ao abrir o app e ao voltar depois de 5 minutos fora. Não é criptografia dos dados. O PIN fica só neste aparelho e não entra no backup. <b>Sem o PIN não há como recuperar o acesso pelo app</b> — guarde bem.</span>
    <div class="form-actions"><button class="btn primary" type="button" id="lockEnable">Ativar bloqueio</button><button class="btn" type="button" id="lockChange" hidden>Trocar PIN</button><button class="btn" type="button" id="lockBioOpt" hidden>Ativar biometria</button><button class="btn danger" type="button" id="lockDisable" hidden>Desativar</button></div></div></details>
-  <details class="card set-card" id="cardRest"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/descanso.webp?v=155" alt="" aria-hidden="true">Descanso e regras</b><small id="sumRest"></small></span></summary>
+  <details class="card set-card" id="cardRest"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/descanso.webp?v=156" alt="" aria-hidden="true">Descanso e regras</b><small id="sumRest"></small></span></summary>
    <div class="set-body"><div class="form-group"><label for="setRest">Descanso mínimo (horas)</label><input id="setRest" type="number" min="0" max="48" step=".5" inputmode="decimal"><span class="hint">Usado nos alertas de intervalo entre plantões.</span></div><div class="form-actions"><button class="btn primary" type="button" id="saveRest">Salvar</button></div></div></details>
-  <details class="card set-card" id="cardHolidays"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/feriados.webp?v=155" alt="" aria-hidden="true">Feriados na agenda</b><small id="sumHolidays"></small></span></summary>
+  <details class="card set-card" id="cardHolidays"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/feriados.webp?v=156" alt="" aria-hidden="true">Feriados na agenda</b><small id="sumHolidays"></small></span></summary>
    <div class="set-body"><label class="set-check"><input id="setHol" type="checkbox"> Mostrar feriados no calendário</label><div class="form-group"><label for="setHolX">Meus feriados (opcional)</label><textarea id="setHolX" rows="4" placeholder="28/03 Aniversário de Campos&#10;10/05/2027 Folga especial" spellcheck="false"></textarea><span class="hint">Um por linha: dia/mês e nome. Com o ano, vale só naquele ano. Nacionais, do RJ, de Campos e pontos facultativos já estão incluídos; confira as datas municipais no decreto.</span></div><div class="form-actions"><button class="btn primary" type="button" id="saveHolidays">Salvar</button></div></div></details>
-  <details class="card set-card" id="cardSupport"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/suporte.webp?v=155" alt="" aria-hidden="true">Suporte e novidades</b><small>@plantoesgcm no Instagram</small></span></summary>
+  <details class="card set-card" id="cardSupport"><summary><span class="set-t"><b><img class="img-ico" src="img/icones/suporte.webp?v=156" alt="" aria-hidden="true">Suporte e novidades</b><small>@plantoesgcm no Instagram</small></span></summary>
    <div class="set-body"><span class="hint">Dúvidas, sugestões e novidades do app no Instagram do projeto. É um canal público: não envie dados pessoais, escala, matrícula ou valores por lá.</span>
    <div class="form-actions"><a class="btn primary ig-btn" href="https://www.instagram.com/plantoesgcm/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8h.01"/></svg>@plantoesgcm</a></div></div></details></section>
 
@@ -256,45 +256,45 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="js/core.js?v=155"></script>
-<script src="js/icons.js?v=155"></script>
-<script src="js/copy.js?v=155"></script>
-<script src="js/pay.js?v=155"></script>
-<script src="js/storage.js?v=155"></script>
-<script src="js/theme.js?v=155"></script>
-<script src="js/rich.js?v=155"></script>
-<script src="js/components.js?v=155"></script>
-<script src="js/feriados.js?v=155"></script>
-<script src="js/meta.js?v=155"></script>
-<script src="js/home.js?v=155"></script>
-<script src="js/marks.js?v=155"></script>
-<script src="js/rasag.js?v=155"></script>
-<script src="js/crew.js?v=155"></script>
-<script src="js/swapcard.js?v=155"></script>
-<script src="js/cursostats.js?v=155"></script>
-<script src="js/book.js?v=155"></script>
-<script src="js/share.js?v=155"></script>
-<script src="js/list-stats.js?v=155"></script>
-<script src="js/vencimentos.js?v=155"></script>
-<script src="js/rasr.js?v=155"></script>
-<script src="js/render.js?v=155"></script>
-<script src="js/forms.js?v=155"></script>
-<script src="js/profile.js?v=155"></script>
-<script src="js/settings.js?v=155"></script>
-<script src="js/lock.js?v=155"></script>
-<script src="js/backup.js?v=155"></script>
-<script src="js/backuppage.js?v=155"></script>
-<script src="js/native.js?v=155"></script>
-<script src="js/ics.js?v=155"></script>
-<script src="js/ctb.js?v=155"></script>
-<script src="js/pdf.js?v=155"></script>
-<script src="js/finepdf.js?v=155"></script>
-<script src="js/fines.js?v=155"></script>
-<script src="js/tro.js?v=155"></script>
-<script src="js/push.js?v=155"></script>
-<script src="js/events.js?v=155"></script>
-<script src="js/menu.js?v=155"></script>
-<script src="js/fx.js?v=155"></script>
+<script src="js/core.js?v=156"></script>
+<script src="js/icons.js?v=156"></script>
+<script src="js/copy.js?v=156"></script>
+<script src="js/pay.js?v=156"></script>
+<script src="js/storage.js?v=156"></script>
+<script src="js/theme.js?v=156"></script>
+<script src="js/rich.js?v=156"></script>
+<script src="js/components.js?v=156"></script>
+<script src="js/feriados.js?v=156"></script>
+<script src="js/meta.js?v=156"></script>
+<script src="js/home.js?v=156"></script>
+<script src="js/marks.js?v=156"></script>
+<script src="js/rasag.js?v=156"></script>
+<script src="js/crew.js?v=156"></script>
+<script src="js/swapcard.js?v=156"></script>
+<script src="js/cursostats.js?v=156"></script>
+<script src="js/book.js?v=156"></script>
+<script src="js/share.js?v=156"></script>
+<script src="js/list-stats.js?v=156"></script>
+<script src="js/vencimentos.js?v=156"></script>
+<script src="js/rasr.js?v=156"></script>
+<script src="js/render.js?v=156"></script>
+<script src="js/forms.js?v=156"></script>
+<script src="js/profile.js?v=156"></script>
+<script src="js/settings.js?v=156"></script>
+<script src="js/lock.js?v=156"></script>
+<script src="js/backup.js?v=156"></script>
+<script src="js/backuppage.js?v=156"></script>
+<script src="js/native.js?v=156"></script>
+<script src="js/ics.js?v=156"></script>
+<script src="js/ctb.js?v=156"></script>
+<script src="js/pdf.js?v=156"></script>
+<script src="js/finepdf.js?v=156"></script>
+<script src="js/fines.js?v=156"></script>
+<script src="js/tro.js?v=156"></script>
+<script src="js/push.js?v=156"></script>
+<script src="js/events.js?v=156"></script>
+<script src="js/menu.js?v=156"></script>
+<script src="js/fx.js?v=156"></script>
 <script>
 /* Atualização do PWA (v11): checagem ativa na abertura e ao voltar p/ o app
    (throttle de 5 min) + recarregar UMA vez quando o SW novo assume.

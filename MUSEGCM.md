@@ -1394,3 +1394,8 @@ Resumo do Nome de guerra sem duplicar Avatar; suporte sem 'oficial' (projeto ind
 ## v17 — Banner sem piscar o tema (2026-12-22)
 
 Espelho `gcm_banner_v1` no localStorage + script no head aplica `--banner-tema` antes da primeira pintura. `?v=155`, cache `plantoes-gcm-v155`.
+
+
+## v17.1 — Avatar sem piscar (2026-12-22)
+
+Espelho `gcm_avatar_v1` + script inline após o heroPhoto pinta o avatar escolhido na primeira pintura. `?v=156`, cache `plantoes-gcm-v156`.

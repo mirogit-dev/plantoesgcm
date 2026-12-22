@@ -721,3 +721,26 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 .s-type-ico{display:inline-flex;align-items:center;gap:2px;flex:none}
 .s-type-ico .img-ico{width:30px;height:30px;margin:0}
 .s-type-ico .s-comp-ico{width:20px;height:20px;margin-left:-6px}
+
+/* v15.9 bloqueio simples */
+#lockOverlay{position:fixed;inset:0;z-index:9999;background:var(--bg,#eef2f7);display:flex;align-items:center;justify-content:center;padding:20px}
+#lockOverlay[hidden]{display:none}
+.lock-box{text-align:center;max-width:320px;width:100%}
+.lock-ico{font-size:44px}.lock-dots{display:flex;gap:14px;justify-content:center;margin:18px 0 8px}
+.lock-dot{width:14px;height:14px;border-radius:50%;border:2px solid #2459b0;background:transparent}
+.lock-dot.on{background:#2459b0}
+#lockMsg{min-height:22px;color:#c0392b;font-size:14px}
+.lock-pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;justify-content:center;margin:12px 0 18px}
+.lock-pad button{height:72px;border-radius:50%;border:1px solid var(--border,#d5dde8);background:var(--card,#fff);font-size:26px;font-weight:700;color:inherit}
+.lock-pad button:active{transform:scale(.96)}
+@keyframes lockShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#lockOverlay.shake .lock-box{animation:lockShake .3s}
+body.locked{overflow:hidden}
+
+/* v16.2 galeria de banners */
+.banner-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.banner-opt{border:2px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:var(--panel);color:var(--text);cursor:pointer;text-align:left}
+.banner-opt img{width:100%;aspect-ratio:3/1;object-fit:cover;display:block}
+.banner-opt small{display:block;padding:6px 8px;font-size:12px}
+.banner-opt.on{border-color:var(--accent)}
+.banner-default{display:flex;align-items:center;justify-content:center;aspect-ratio:3/1;background:var(--grad-brand);color:#fff;font-weight:700}

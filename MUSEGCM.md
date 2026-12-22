@@ -1334,3 +1334,58 @@ estatísticas de plantões) ficam como estão.
   usando os WebP existentes; card do Hoje não muda.
 Versão **15.8** (`?v=143`, cache `plantoes-gcm-v143`). Backup/cálculos
 intocados. Testes: check verde, puros 211/211, backup 95/95.
+
+
+## v15.9 — Bloqueio simples do app (2026-12-22)
+
+Pedido do Pablo: proteção contra curioso com o telefone aberto, sem criptografia. PIN opcional de 4 dígitos em Configurações (desligado por padrão), hash SHA-256+salt em localStorage fora do backup, tela de bloqueio ao abrir e ao voltar após 5 min, biometria WebAuthn opcional quando o aparelho suporta, aviso de que sem PIN não há recuperação. Backup/cálculos intocados. `?v=144`, cache `plantoes-gcm-v144`.
+
+
+## v16 — Ordem das Configurações + avatares anime (2026-12-22)
+
+Configurações reordenadas: Funções, Notificações, Bloqueio, Descanso, Feriados, Suporte; resumo do Bloqueio mostra PIN/biometria. Seis avatares temáticos novos (Guerreiro Anime, Ninja, Pirata, Garota Mágica, Monstrinho, Herói Aranha) em WebP 300×300 na aba Temáticos (51 avatares no total). `?v=145`, cache `plantoes-gcm-v145`.
+
+
+## v16.1 — Ícones das Configurações (2026-12-22)
+
+Emojis dos cards de Configurações trocados por ícones sticker próprios (funcoes, notificacoes, bloqueio, descanso, feriados, suporte), recortados do pack do ChatGPT com fundo transparente. `?v=146`, cache `plantoes-gcm-v146`.
+
+
+## v16.2 — Banner personalizável + Perfil organizado (2026-12-22)
+
+Perfil separado em Nome de guerra, Avatar, Banner e Aparência. Galeria de banners com abas GCM (5) e Anime (3), opção Padrão do tema; escolha em `settings.banner` (entra no backup, código inválido cai no padrão). Banners 1080×360 em `img/banners/`. `?v=147`, cache `plantoes-gcm-v147`.
+
+
+## v16.3 — Ícones do Perfil (2026-12-22)
+
+Cards do Perfil com ícones sticker próprios (nome, avatar, banner, aparencia). `?v=148`, cache `plantoes-gcm-v148`.
+
+
+## v16.4 — Correção do banner + descrições do Perfil (2026-12-22)
+
+Banner escolhido não carregava: URL da variável CSS resolvia a partir de `css/`; corrigido para `../img/banners/`. `paintBanner` também roda no `applyTheme` (após carregar o estado), então a escolha persiste ao reabrir. Descrições dos cards do Perfil explicando cada um. `?v=149`, cache `plantoes-gcm-v149`.
+
+
+## v16.5 — Ícones do Perfil do Gemini + crédito (2026-12-22)
+
+Ícones nome/avatar/banner/aparencia substituídos pelos recortes do Gemini (zip do Pablo). Rodapé passa a creditar Claude, Lume, ChatGPT e Gemini. `?v=150`, cache `plantoes-gcm-v150`.
+
+
+## v16.6 — Banners anime invertidos (2026-12-22)
+
+Banners anime espelhados: rosto vai para a direita, longe do avatar. `?v=151`, cache `plantoes-gcm-v151`.
+
+
+## v16.7 — Banners em alta resolução, 13 no total (2026-12-22)
+
+8 banners substituídos por artes individuais 2048×682 convertidas para 1080×360 WebP; 5 novos: Campos à Noite, ROMU K9, Maria da Penha, Meio Ambiente, Banda da Guarda (GCM 10 + Anime 3). `?v=152`, cache `plantoes-gcm-v152`.
+
+
+## v16.8 — Abas de banner renomeadas (2026-12-22)
+
+GCM → Guarda Municipal, Anime → Temáticos. `?v=153`, cache `plantoes-gcm-v153`.
+
+
+## v16.9 — Revisão de textos (2026-12-22)
+
+Resumo do Nome de guerra sem duplicar Avatar; suporte sem 'oficial' (projeto independente). `?v=154`, cache `plantoes-gcm-v154`.

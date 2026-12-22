@@ -1389,3 +1389,8 @@ GCM → Guarda Municipal, Anime → Temáticos. `?v=153`, cache `plantoes-gcm-v1
 ## v16.9 — Revisão de textos (2026-12-22)
 
 Resumo do Nome de guerra sem duplicar Avatar; suporte sem 'oficial' (projeto independente). `?v=154`, cache `plantoes-gcm-v154`.
+
+
+## v17 — Banner sem piscar o tema (2026-12-22)
+
+Espelho `gcm_banner_v1` no localStorage + script no head aplica `--banner-tema` antes da primeira pintura. `?v=155`, cache `plantoes-gcm-v155`.

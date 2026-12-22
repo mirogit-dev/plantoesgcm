@@ -1354,3 +1354,8 @@ Emojis dos cards de Configurações trocados por ícones sticker próprios (func
 ## v16.2 — Banner personalizável + Perfil organizado (2026-12-22)
 
 Perfil separado em Nome de guerra, Avatar, Banner e Aparência. Galeria de banners com abas GCM (5) e Anime (3), opção Padrão do tema; escolha em `settings.banner` (entra no backup, código inválido cai no padrão). Banners 1080×360 em `img/banners/`. `?v=147`, cache `plantoes-gcm-v147`.
+
+
+## v16.3 — Ícones do Perfil (2026-12-22)
+
+Cards do Perfil com ícones sticker próprios (nome, avatar, banner, aparencia). `?v=148`, cache `plantoes-gcm-v148`.

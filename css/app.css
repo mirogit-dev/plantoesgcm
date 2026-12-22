@@ -736,3 +736,11 @@ button.hero-photo::after{content:"";position:absolute;top:-25%;bottom:-25%;left:
 @keyframes lockShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 #lockOverlay.shake .lock-box{animation:lockShake .3s}
 body.locked{overflow:hidden}
+
+/* v16.2 galeria de banners */
+.banner-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.banner-opt{border:2px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:var(--panel);color:var(--text);cursor:pointer;text-align:left}
+.banner-opt img{width:100%;aspect-ratio:3/1;object-fit:cover;display:block}
+.banner-opt small{display:block;padding:6px 8px;font-size:12px}
+.banner-opt.on{border-color:var(--accent)}
+.banner-default{display:flex;align-items:center;justify-content:center;aspect-ratio:3/1;background:var(--grad-brand);color:#fff;font-weight:700}

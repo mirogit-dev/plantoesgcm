@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',avatar:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='17';
+const SCHEMA_VERSION=2,APP_VERSION='17.1';
 const MIN=60000,H=3600000,DAY=86400000;
 /* atualização do PWA (v11): decisão pura/testável do recarregar automático.
    - primeira instalação (sem controller anterior): nunca recarrega;

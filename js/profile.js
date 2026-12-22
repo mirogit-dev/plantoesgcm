@@ -67,6 +67,7 @@ function paintProfileAvatar(){
    img.className=av?'hero-avatar-img':'hero-emblem-img';box.textContent='';box.appendChild(img);return}
   const shield=document.createElement('span');shield.className='hero-shield';shield.textContent='🛡️';shield.setAttribute('aria-hidden','true');
   box.textContent='';box.appendChild(shield)};
+ try{localStorage.setItem('gcm_avatar_v1',av)}catch(e){}
  fill($('heroPhoto'));fill($('profileAvatarPrev'));
  const grid=$('avatarGrid');
  if(grid)grid.querySelectorAll('[data-avatar]').forEach(b=>{const on=b.dataset.avatar===av;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});

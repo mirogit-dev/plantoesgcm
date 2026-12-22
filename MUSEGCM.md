@@ -1364,3 +1364,8 @@ Cards do Perfil com ícones sticker próprios (nome, avatar, banner, aparencia).
 ## v16.4 — Correção do banner + descrições do Perfil (2026-12-22)
 
 Banner escolhido não carregava: URL da variável CSS resolvia a partir de `css/`; corrigido para `../img/banners/`. `paintBanner` também roda no `applyTheme` (após carregar o estado), então a escolha persiste ao reabrir. Descrições dos cards do Perfil explicando cada um. `?v=149`, cache `plantoes-gcm-v149`.
+
+
+## v16.5 — Ícones do Perfil do Gemini + crédito (2026-12-22)
+
+Ícones nome/avatar/banner/aparencia substituídos pelos recortes do Gemini (zip do Pablo). Rodapé passa a creditar Claude, Lume, ChatGPT e Gemini. `?v=150`, cache `plantoes-gcm-v150`.

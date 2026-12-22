@@ -34,7 +34,9 @@ const AVATARS=[
   ['faca-na-caveira','Faca na Caveira'],['caveira-romu','Caveira ROMU'],
   ['pistola','Pistola'],['pistola-rosa','Pistola Rosa'],['taser','Taser'],['tonfa','Tonfa'],
   ['spray-pimenta','Spray'],['apito','Apito'],['sirene','Sirene'],['roda','Roda'],
-  ['celular','Celular'],['bola-futebol','Bola'],['peteca','Peteca']]}];
+  ['celular','Celular'],['bola-futebol','Bola'],['peteca','Peteca'],
+  ['guerreiro-anime','Guerreiro Anime'],['ninja','Ninja'],['pirata','Pirata'],
+  ['garota-magica','Garota Mágica'],['monstrinho','Monstrinho'],['heroi-aranha','Herói Aranha']]}];
 const AVATAR_IDS=AVATARS.flatMap(x=>x.items.map(i=>i[0]));
 /* códigos das galerias anteriores: equivalente novo entra no lugar;
    aposentado sem equivalente (posto-fixo, centro-seguro) cai no padrão */

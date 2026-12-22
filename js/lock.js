@@ -23,7 +23,7 @@ async function lockTry(){if(Date.now()<lockUntil)return;if(await lockCheck(lockP
  const m=document.getElementById('lockMsg');if(lockFails>=3){lockUntil=Date.now()+Math.min(60000,5000*(lockFails-2));if(m)m.textContent='Muitas tentativas. Aguarde alguns segundos.'}else if(m)m.textContent='PIN incorreto.'}
 function lockKey(k){if(Date.now()<lockUntil)return;const m=document.getElementById('lockMsg');if(m&&lockFails<3)m.textContent='';
  if(k==='del')lockPin=lockPin.slice(0,-1);else if(lockPin.length<4)lockPin+=k;lockPaint();if(lockPin.length===4)lockTry()}
-function paintLockSettings(){const s=document.getElementById('sumLock');if(s)s.textContent=lockOn()?'Ativado · PIN de 4 dígitos':'Desativado';
+function paintLockSettings(){const s=document.getElementById('sumLock');if(s)s.textContent=lockOn()?('Ativado · PIN'+(lockCfg().bio?' + biometria':'')):'Desativado';
  const on=document.getElementById('lockEnable'),off=document.getElementById('lockDisable'),ch=document.getElementById('lockChange'),bio=document.getElementById('lockBioOpt');
  if(on)on.hidden=lockOn();if(off)off.hidden=!lockOn();if(ch)ch.hidden=!lockOn();
  if(bio){bio.hidden=true;if(lockOn())bioAvailable().then(ok=>{bio.hidden=!ok;bio.textContent=lockCfg().bio?'Remover biometria':'Ativar biometria'})}}

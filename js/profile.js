@@ -103,7 +103,7 @@ function avatarGridHtml(){
 
 /* v16.2 (Pablo): banner personalizavel, galeria com abas como avatares */
 const BANNERS=[
- {g:'GCM',items:[['viatura-noite','Viatura à Noite'],['romu-operacao','ROMU em Operação'],['transito','Trânsito'],['ronda-escolar','Ronda Escolar'],['campos-amanhecer','Campos ao Amanhecer']]},
+ {g:'GCM',items:[['viatura-noite','Viatura à Noite'],['romu-operacao','ROMU em Operação'],['transito','Trânsito'],['ronda-escolar','Ronda Escolar'],['campos-amanhecer','Campos ao Amanhecer'],['campos-noite','Campos à Noite'],['romu-k9','ROMU K9'],['maria-da-penha','Maria da Penha'],['meio-ambiente','Meio Ambiente'],['banda-guarda','Banda da Guarda']]},
  {g:'Anime',items:[['guerreiro-anime','Guerreiro Anime'],['ninja','Ninja'],['pirata','Pirata']]}];
 const BANNER_IDS=BANNERS.flatMap(x=>x.items.map(i=>i[0]));
 const bannerId=v=>BANNER_IDS.includes(v)?v:'';

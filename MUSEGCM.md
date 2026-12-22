@@ -1334,3 +1334,8 @@ estatísticas de plantões) ficam como estão.
   usando os WebP existentes; card do Hoje não muda.
 Versão **15.8** (`?v=143`, cache `plantoes-gcm-v143`). Backup/cálculos
 intocados. Testes: check verde, puros 211/211, backup 95/95.
+
+
+## v15.9 — Bloqueio simples do app (2026-12-22)
+
+Pedido do Pablo: proteção contra curioso com o telefone aberto, sem criptografia. PIN opcional de 4 dígitos em Configurações (desligado por padrão), hash SHA-256+salt em localStorage fora do backup, tela de bloqueio ao abrir e ao voltar após 5 min, biometria WebAuthn opcional quando o aparelho suporta, aviso de que sem PIN não há recuperação. Backup/cálculos intocados. `?v=144`, cache `plantoes-gcm-v144`.

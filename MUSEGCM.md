@@ -1349,3 +1349,8 @@ Configurações reordenadas: Funções, Notificações, Bloqueio, Descanso, Feri
 ## v16.1 — Ícones das Configurações (2026-12-22)
 
 Emojis dos cards de Configurações trocados por ícones sticker próprios (funcoes, notificacoes, bloqueio, descanso, feriados, suporte), recortados do pack do ChatGPT com fundo transparente. `?v=146`, cache `plantoes-gcm-v146`.
+
+
+## v16.2 — Banner personalizável + Perfil organizado (2026-12-22)
+
+Perfil separado em Nome de guerra, Avatar, Banner e Aparência. Galeria de banners com abas GCM (5) e Anime (3), opção Padrão do tema; escolha em `settings.banner` (entra no backup, código inválido cai no padrão). Banners 1080×360 em `img/banners/`. `?v=147`, cache `plantoes-gcm-v147`.

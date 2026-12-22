@@ -1369,3 +1369,8 @@ Banner escolhido não carregava: URL da variável CSS resolvia a partir de `css/
 ## v16.5 — Ícones do Perfil do Gemini + crédito (2026-12-22)
 
 Ícones nome/avatar/banner/aparencia substituídos pelos recortes do Gemini (zip do Pablo). Rodapé passa a creditar Claude, Lume, ChatGPT e Gemini. `?v=150`, cache `plantoes-gcm-v150`.
+
+
+## v16.6 — Banners anime invertidos (2026-12-22)
+
+Banners anime espelhados: rosto vai para a direita, longe do avatar. `?v=151`, cache `plantoes-gcm-v151`.

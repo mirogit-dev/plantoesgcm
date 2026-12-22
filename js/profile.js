@@ -70,6 +70,7 @@ function paintProfileAvatar(){
  fill($('heroPhoto'));fill($('profileAvatarPrev'));
  const grid=$('avatarGrid');
  if(grid)grid.querySelectorAll('[data-avatar]').forEach(b=>{const on=b.dataset.avatar===av;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+ const sa=$('sumAvatar');if(sa)sa.textContent=avatarName(av)+' · aparece no banner da tela inicial';
  const pn=$('avatarPrevName'),pc=$('avatarPrevCat'),pd=$('avatarDefault');
  if(pn)pn.textContent=avatarName(av);
  if(pc)pc.textContent=avatarCat(av)+(chosen?'':' · avatar padrão');
@@ -84,7 +85,7 @@ function paintProfileAvatar(){
 function sumLine(label,value){return `<span class="sum-line"><em>${esc(label)}</em><span>${esc(value)}</span></span>`}
 function sumDesc(text){return `<span class="sum-desc">${esc(text)}</span>`}
 function profileSummaryHtml(){const s=state.settings,av=avatarId(s.avatar);
- return sumDesc('Seu nome de guerra e o avatar que aparece na tela inicial.')+
+ return sumDesc('Como o app chama você na saudação da tela inicial.')+
   sumLine('Nome de guerra',s.userName||'Não informado')+sumLine('Avatar',avatarName(avatarEffective(av)))}
 function themeSummaryHtml(tid){return sumDesc('Escolha o tema de cores do aplicativo.')+sumLine('Tema atual',themeInfo(tid).label)}
 function avatarGridHtml(){
@@ -111,8 +112,8 @@ let bannerTab=null;
 function paintBanner(){
  const id=bannerId(typeof state!=='undefined'&&state.settings&&state.settings.banner);
  const hero=$('heroBanner');
- if(hero&&hero.style&&hero.style.setProperty){if(id)hero.style.setProperty('--banner-tema',`url('img/banners/${id}.webp')`);else hero.style.removeProperty('--banner-tema')}
- const sum=$('sumBanner');if(sum)sum.textContent=bannerName(id);
+ if(hero&&hero.style&&hero.style.setProperty){if(id)hero.style.setProperty('--banner-tema',`url('../img/banners/${id}.webp')`);else hero.style.removeProperty('--banner-tema')}
+ const sum=$('sumBanner');if(sum)sum.textContent=bannerName(id)+' · fundo do topo da tela inicial';
  const grid=$('bannerGrid');
  if(grid)grid.querySelectorAll('[data-banner]').forEach(b=>{const on=b.dataset.banner===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
 function bannerGridHtml(){

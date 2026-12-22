@@ -4,7 +4,7 @@ const IG_URL='https://www.instagram.com/plantoesgcm/';
 const IG_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8h.01"/></svg>';
 function renderFooter(){const b=state.settings.lastBackup;
  $('footerNote').innerHTML=`<div class="ft-line">Dados guardados neste navegador · ${b?'Último backup: '+new Date(b).toLocaleDateString('pt-BR'):'Nenhum backup exportado ainda'} · Versão ${APP_VERSION}</div>
- <div class="credits">Desenvolvido por <b>GCM Prado</b> · GCMCG/RJ<br>Programado por IA · <b>Claude</b>, <b>Lume</b> e <b>ChatGPT</b><br><a class="ig-link" href="${IG_URL}" target="_blank" rel="noopener">${IG_SVG}@plantoesgcm no Instagram</a></div>`}
+ <div class="credits">Desenvolvido por <b>GCM Prado</b> · GCMCG/RJ<br>Programado por IA · <b>Claude</b>, <b>Lume</b>, <b>ChatGPT</b> e <b>Gemini</b><br><a class="ig-link" href="${IG_URL}" target="_blank" rel="noopener">${IG_SVG}@plantoesgcm no Instagram</a></div>`}
 /* esconde do menu as funções inativas e reindexa a animação das bolhas visíveis */
 function applyModules(){
  const cfg=modulesCfg(),bubbles=[...document.querySelectorAll('.bubble[data-page]')];

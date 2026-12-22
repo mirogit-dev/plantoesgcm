@@ -99,9 +99,34 @@ function avatarGridHtml(){
    abre a página Perfil (nome, avatar e tema concentrados; saiu das
    Configurações e o popup Tema foi removido). Voltar retorna à página
    anterior (inicial, no uso normal). */
+
+/* v16.2 (Pablo): banner personalizavel, galeria com abas como avatares */
+const BANNERS=[
+ {g:'GCM',items:[['viatura-noite','Viatura à Noite'],['romu-operacao','ROMU em Operação'],['transito','Trânsito'],['ronda-escolar','Ronda Escolar'],['campos-amanhecer','Campos ao Amanhecer']]},
+ {g:'Anime',items:[['guerreiro-anime','Guerreiro Anime'],['ninja','Ninja'],['pirata','Pirata']]}];
+const BANNER_IDS=BANNERS.flatMap(x=>x.items.map(i=>i[0]));
+const bannerId=v=>BANNER_IDS.includes(v)?v:'';
+const bannerName=id=>{for(const x of BANNERS)for(const i of x.items)if(i[0]===id)return i[1];return 'Padrão do tema'};
+let bannerTab=null;
+function paintBanner(){
+ const id=bannerId(typeof state!=='undefined'&&state.settings&&state.settings.banner);
+ const hero=$('heroBanner');
+ if(hero&&hero.style&&hero.style.setProperty){if(id)hero.style.setProperty('--banner-tema',`url('img/banners/${id}.webp')`);else hero.style.removeProperty('--banner-tema')}
+ const sum=$('sumBanner');if(sum)sum.textContent=bannerName(id);
+ const grid=$('bannerGrid');
+ if(grid)grid.querySelectorAll('[data-banner]').forEach(b=>{const on=b.dataset.banner===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+function bannerGridHtml(){
+ const id=bannerId(typeof state!=='undefined'&&state.settings&&state.settings.banner);
+ if(!bannerTab||!BANNERS.some(x=>x.g===bannerTab))bannerTab='GCM';
+ const tabs=BANNERS.map(x=>`<button type="button" class="avatar-tab${x.g===bannerTab?' on':''}" data-banner-tab="${esc(x.g)}" aria-pressed="${String(x.g===bannerTab)}">${esc(x.g)} <span class="avatar-tab-n">${x.items.length}</span></button>`).join('');
+ const cat=BANNERS.find(x=>x.g===bannerTab);
+ const items=[['','Padrão do tema']].concat(cat.items).map(([bid,name])=>
+  `<button type="button" class="banner-opt${bid===id?' on':''}" data-banner="${bid}" aria-pressed="${String(bid===id)}">${bid?`<img src="img/banners/${bid}.webp" alt="" loading="lazy" decoding="async">`:'<span class="banner-default">Tema</span>'}<small>${esc(name)}</small></button>`).join('');
+ return `<div class="avatar-tabs" role="group" aria-label="Categorias de banners">${tabs}</div><div class="banner-tiles">${items}</div>`}
+
 let profileFrom='home';
 function enterProfile(){if(typeof fillProfile==='function')fillProfile();renderProfile()}
-function renderProfile(){
+function renderProfile(){paintBanner();
  const sum=$('sumProfile');
  if(sum)sum.innerHTML=profileSummaryHtml();
  const tid=currentTheme();
@@ -125,4 +150,13 @@ function openProfile(){navigate('profile')}
    paintProfileAvatar();toast('Avatar padrão aplicado: '+avatarName(AVATAR_DEFAULT)+'.')})}
  const hero=$('heroPhoto');if(hero)hero.addEventListener('click',openProfile);
  const back=$('profileBack');if(back)back.onclick=()=>navigate(profileFrom);
+ const bg=$('bannerGrid');
+ if(bg){bg.innerHTML=bannerGridHtml();
+  bg.addEventListener('click',e=>{
+   const tab=e.target.closest('[data-banner-tab]');
+   if(tab){bannerTab=tab.dataset.bannerTab;bg.innerHTML=bannerGridHtml();paintBanner();return}
+   const b=e.target.closest('[data-banner]');if(!b)return;
+   state.settings.banner=bannerId(b.dataset.banner);if(!save())return;
+   bg.innerHTML=bannerGridHtml();paintBanner();toast('Banner aplicado: '+bannerName(state.settings.banner)+'.')})}
+ paintBanner();
  paintProfileAvatar()})();

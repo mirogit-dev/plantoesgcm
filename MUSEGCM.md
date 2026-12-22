@@ -1339,3 +1339,8 @@ intocados. Testes: check verde, puros 211/211, backup 95/95.
 ## v15.9 — Bloqueio simples do app (2026-12-22)
 
 Pedido do Pablo: proteção contra curioso com o telefone aberto, sem criptografia. PIN opcional de 4 dígitos em Configurações (desligado por padrão), hash SHA-256+salt em localStorage fora do backup, tela de bloqueio ao abrir e ao voltar após 5 min, biometria WebAuthn opcional quando o aparelho suporta, aviso de que sem PIN não há recuperação. Backup/cálculos intocados. `?v=144`, cache `plantoes-gcm-v144`.
+
+
+## v16 — Ordem das Configurações + avatares anime (2026-12-22)
+
+Configurações reordenadas: Funções, Notificações, Bloqueio, Descanso, Feriados, Suporte; resumo do Bloqueio mostra PIN/biometria. Seis avatares temáticos novos (Guerreiro Anime, Ninja, Pirata, Garota Mágica, Monstrinho, Herói Aranha) em WebP 300×300 na aba Temáticos (51 avatares no total). `?v=145`, cache `plantoes-gcm-v145`.

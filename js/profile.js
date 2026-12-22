@@ -86,7 +86,7 @@ function sumLine(label,value){return `<span class="sum-line"><em>${esc(label)}</
 function sumDesc(text){return `<span class="sum-desc">${esc(text)}</span>`}
 function profileSummaryHtml(){const s=state.settings,av=avatarId(s.avatar);
  return sumDesc('Como o app chama você na saudação da tela inicial.')+
-  sumLine('Nome de guerra',s.userName||'Não informado')+sumLine('Avatar',avatarName(avatarEffective(av)))}
+  sumLine('Nome de guerra',s.userName||'Não informado')}
 function themeSummaryHtml(tid){return sumDesc('Escolha o tema de cores do aplicativo.')+sumLine('Tema atual',themeInfo(tid).label)}
 function avatarGridHtml(){
  const av=avatarEffective(typeof state!=='undefined'&&state.settings&&state.settings.avatar);

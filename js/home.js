@@ -163,7 +163,7 @@ function renderAlerts(){
  box.innerHTML=mHtml+pHtml+cHtml}
 
 /* ---------- planejamento de RAS na agenda ---------- */
-const plan={on:false,start:'07:00',end:'15:00',includeMet:false,from:'',to:''};
+const plan={on:false,start:'07:00',end:'13:00',includeMet:false,from:'',to:''};
 let planTouched=false;
 function planLoad(){if(planTouched)return;const p=state.settings.rasPlan;if(!p||typeof p!=='object')return;planTouched=true;
  if(isValidTime(p.start))plan.start=p.start;if(isValidTime(p.end))plan.end=p.end;plan.includeMet=!!p.includeMet;plan.from=isValidISODate(p.from)?p.from:'';plan.to=isValidISODate(p.to)?p.to:'';plan.on=!!p.on;
@@ -190,7 +190,7 @@ function openPlanDialog(){
  const close=openModal(`<div class="modal-head"><h2>${IMGIC('planejar-ras')}Planejar RAS</h2><button class="icon-btn" id="plClose" aria-label="Fechar">×</button></div>
  <div class="hint" style="margin-bottom:12px">Informe o horário do RAS. A agenda destaca os dias, a partir de hoje, que não conflitam com seus plantões e respeitam o descanso mínimo de ${state.settings.restHours}h.</div>
  <div class="form-layout"><div class="form-group"><label for="plStart">Início</label><input id="plStart" type="time"></div><div class="form-group"><label for="plEnd">Término</label><input id="plEnd" type="time"></div>
- <div class="form-group full"><span class="lbl">Horário rápido</span><div class="seg">${PRESETS.map(p=>`<button type="button" class="chip" data-pre="${p}">${presetLabel(p)}</button>`).join('')}</div></div>
+ <div class="form-group full"><span class="lbl">Duração</span><div class="seg" id="plPre">${DUR_CHIPS}</div></div>
  <div class="form-group full"><div class="hint" id="plInfo" aria-live="polite"></div></div>
  <div class="form-group full"><span class="lbl">Período das datas possíveis (opcional)</span><div class="seg" id="plWin"><button type="button" class="chip" data-win="this">Esta semana</button><button type="button" class="chip" data-win="next">Próxima semana</button><button type="button" class="chip" data-win="7">Próximos 7 dias</button><button type="button" class="chip" data-win="none">Sem período</button></div></div>
  <div class="form-group"><label for="plFrom">De</label><input id="plFrom" type="date"></div><div class="form-group"><label for="plTo">Até</label><input id="plTo" type="date"></div>
@@ -203,7 +203,7 @@ function openPlanDialog(){
  $('plWin').addEventListener('click',e=>{const b=e.target.closest('[data-win]');if(!b)return;const t=new Date(),w=b.dataset.win;let a,z;if(w==='none'){$('plFrom').value='';$('plTo').value='';winInfo();return}if(w==='7'){a=new Date(t);z=new Date(t);z.setDate(z.getDate()+6)}else{const mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7)+(w==='next'?7:0));a=mon;z=new Date(mon);z.setDate(mon.getDate()+6)}$('plFrom').value=isoDate(a);$('plTo').value=isoDate(z);winInfo()});
  const info=()=>{const a=$('plStart').value,b=$('plEnd').value,box=$('plInfo');box.className='hint';if(!a||!b){box.textContent='Informe início e término.';return false}const x=shiftInterval({date:'2000-01-01',start:a,end:b});box.textContent=`Duração: ${fmtH(x.minutes)}${b<=a?' · termina no dia seguinte':''}${a===b?' (24h)':''}`;return true};
  ['plStart','plEnd'].forEach(i=>$(i).addEventListener('input',info));info();
- document.querySelector('#modalRoot .seg').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(b){const [a,z]=b.dataset.pre.split('-');$('plStart').value=a;$('plEnd').value=z;info()}});
+ wireDur('plStart','plEnd','plPre',info);
  $('plClose').onclick=close;$('plCancel').onclick=close;
  $('plGo').onclick=()=>{if(!info()||!winInfo())return;plan.start=$('plStart').value;plan.end=$('plEnd').value;plan.from=$('plFrom').value;plan.to=$('plTo').value;plan.on=true;planSave();close();const t=new Date(),ref=plan.from&&plan.from>isoDate(t)?parseDate(plan.from):t;viewDate=new Date(ref.getFullYear(),ref.getMonth(),1,12);renderCalendar();toast('Dias disponíveis destacados na agenda.')}}
 

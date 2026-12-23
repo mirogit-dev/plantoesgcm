@@ -1,7 +1,7 @@
 'use strict';
 const STORE='gcm_plantao_app_v1';
 const DEFAULTS={rasMarks:[],rasAgenda:[],theme:'branco',themeUser:false,weeklyGoal:0,defaultDuration:480,includeSpecial:false,restHours:11,lastBackup:0,lastBackupHash:'',lastBackupCount:0,backupEvery:14,backupSnoozeUntil:0,userName:'',avatar:'',hideValues:false,showHolidays:true,holidaysExtra:''};
-const SCHEMA_VERSION=2,APP_VERSION='17.1';
+const SCHEMA_VERSION=2,APP_VERSION='17.2';
 const MIN=60000,H=3600000,DAY=86400000;
 /* atualização do PWA (v11): decisão pura/testável do recarregar automático.
    - primeira instalação (sem controller anterior): nunca recarrega;
@@ -39,6 +39,17 @@ const cleanMedKind=v=>MEDICO_KINDS[v]?v:'consulta';
 const MEDICO_LEMBRETES=[0,60,120,1440]; /* minutos antes; 0 = sem lembrete próprio */
 const cleanRemind=v=>MEDICO_LEMBRETES.includes(Number(v))?Number(v):1440;
 const remindLabel=v=>({0:'Sem lembrete',60:'1 hora antes',120:'2 horas antes',1440:'1 dia antes'})[cleanRemind(v)];
+/* v17.2: duracao rapida +6/+8/+12h somada ao inicio (padrao 07:00) */
+const DUR_CHIPS=[360,480,720].map(m=>`<button type="button" class="chip" data-dur="${m}" aria-pressed="false">+${m/60}h</button>`).join('');
+function wireDur(startId,endId,segId,info){
+ let quick=null;const S=$(startId),E=$(endId),seg=$(segId);
+ const paint=()=>seg.querySelectorAll('[data-dur]').forEach(b=>{const on=Number(b.dataset.dur)===quick;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
+ const apply=m=>{quick=m;if(S.value)E.value=hmOf(shiftInterval({date:'2000-01-01',start:S.value,end:S.value}).start+m*MIN);paint();info()};
+ const mins=(S.value&&E.value)?shiftInterval({date:'2000-01-01',start:S.value,end:E.value}).minutes:0;
+ if([360,480,720].includes(mins))quick=mins;paint();
+ seg.addEventListener('click',e=>{const b=e.target.closest('[data-dur]');if(b)apply(Number(b.dataset.dur))});
+ S.addEventListener('input',()=>{if(quick!==null)apply(quick)});
+ E.addEventListener('input',()=>{if(quick!==null){quick=null;paint()}})}
 const PRESETS=['07:00-19:00','07:00-07:00','07:00-13:00','13:00-19:00','18:00-00:00','00:00-06:00'];
 const presetLabel=p=>{const [a,b]=p.split('-');return p.replace(/:00/g,'h').replace('-','–')+(a===b?' · 24h':'')};
 const STATUSES=['Previsto','Realizado','Cancelado','Não realizado'];

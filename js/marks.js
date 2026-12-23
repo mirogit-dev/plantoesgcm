@@ -20,7 +20,7 @@ function openMarkDialog(ds,id){
  const close=openModal(`<div class="modal-head"><h2>${IMGIC('possivel-ras')}Possível RAS</h2><button class="icon-btn" id="mkClose" aria-label="Fechar">×</button></div>
  <div class="hint" style="margin-bottom:12px"><b>${cap(fmtDate(ds,{weekday:'long',day:'2-digit',month:'long'}))}</b>. O marcador fica na agenda só para lembrar o dia e o horário que você pretende marcar. Quando o RAS for confirmado, toque em “Virar RAS”.</div>
  <div class="form-layout"><div class="form-group"><label for="mkStart">Início</label><input id="mkStart" type="time"></div><div class="form-group"><label for="mkEnd">Término</label><input id="mkEnd" type="time"></div>
- <div class="form-group full"><span class="lbl">Horário rápido</span><div class="seg" id="mkPre">${PRESETS.map(p=>`<button type="button" class="chip" data-pre="${p}">${presetLabel(p)}</button>`).join('')}</div></div>
+ <div class="form-group full"><span class="lbl">Duração</span><div class="seg" id="mkPre">${DUR_CHIPS}</div></div>
  <div class="form-group full"><div class="hint" id="mkInfo" aria-live="polite"></div></div>
  <div class="form-group full"><label for="mkLoc">Local (opcional)</label><input id="mkLoc" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: Praça São Salvador"></div>
  <div class="form-group full"><label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="mkTr" type="checkbox" style="width:auto"> Atividade no trânsito</label></div></div>
@@ -28,7 +28,7 @@ function openMarkDialog(ds,id){
  $('mkStart').value=d0.start;$('mkEnd').value=d0.end;$('mkLoc').value=d0.location||'';$('mkTr').checked=!!d0.transito;
  const info=()=>{const a=$('mkStart').value,b=$('mkEnd').value,box=$('mkInfo');box.className='hint';if(!a||!b){box.textContent='Informe início e término.';return false}const x=shiftInterval({date:ds,start:a,end:b});box.textContent=`${xRange(a,b)} · ${fmtH(x.minutes)}${b<=a?' · termina no dia seguinte':''}`;return true};
  ['mkStart','mkEnd'].forEach(i=>$(i).addEventListener('input',info));info();
- $('mkPre').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(b){const [a,z]=b.dataset.pre.split('-');$('mkStart').value=a;$('mkEnd').value=z;info()}});
+ wireDur('mkStart','mkEnd','mkPre',info);
  $('mkClose').onclick=close;$('mkCancel').onclick=close;
  $('mkSave').onclick=()=>{if(!info())return;
   const rec={id:ex?ex.id:uid(),date:ds,start:$('mkStart').value,end:$('mkEnd').value,transito:$('mkTr').checked,location:$('mkLoc').value.trim()};

@@ -1399,3 +1399,8 @@ Espelho `gcm_banner_v1` no localStorage + script no head aplica `--banner-tema` 
 ## v17.1 — Avatar sem piscar (2026-12-22)
 
 Espelho `gcm_avatar_v1` + script inline após o heroPhoto pinta o avatar escolhido na primeira pintura. `?v=156`, cache `plantoes-gcm-v156`.
+
+
+## v17.2 — Duração rápida nos pop-ups de RAS (2026-12-23)
+
+Possível RAS e Planejar RAS: chips de horário fixo trocados por duração +6h/+8h/+12h somada ao início (padrão 07:00, término 13:00); editar início recalcula, término manual desativa. `wireDur` em core.js. `?v=157`, cache `plantoes-gcm-v157`.
